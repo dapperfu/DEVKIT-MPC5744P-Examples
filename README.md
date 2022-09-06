@@ -30,13 +30,13 @@ Run:
 
 ## Flashing
 
-Integrated with [opensda_flasher](https://github.com/jed-frey/opensda_flasher). Will flash a project to the development board.
+Integrated with [opensda_flasher](https://github.com/dapperfu/opensda_flasher). Will flash a project to the development board.
 
     make flash
 
 # Installation
 
-1. Download this repo: https://github.com/jed-frey/DEVKIT-Makefile/archive/master.zip
+1. Download this repo: https://github.com/dapperfu/DEVKIT-Makefile/archive/master.zip
 
 2. Unzip somewhere.
 
