@@ -55,7 +55,7 @@ void memory_config_16mhz(void) {
         /* and will pass two 32 bit unsigned integer values                  */
         /* (per EABI, the first parameter will be in r3, the second r4)      */
 
-  asm (" mbar");    /* Wait for all prior data storage accesses to complete. */
+  __asm__ (" mbar");    /* Wait for all prior data storage accesses to complete. */
 
   (*((mem_write_code_ptr_t)mem_write_code_vle))  /* PFCR1 initialization */
                          /* cast mem_write_code as func ptr                  */
@@ -102,7 +102,7 @@ void memory_config_160mhz(void) {
         /* and will pass two 32 bit unsigned integer values                  */
         /* (per EABI, the first parameter will be in r3, the second r4)      */
 
-  asm (" mbar");     /* Wait for prior code to complete before proceeding.    */
+  __asm__ (" mbar");     /* Wait for prior code to complete before proceeding.    */
 
      (*((mem_write_code_ptr_t)mem_write_code_vle))
                          /* cast mem_write_code as func ptr                  */

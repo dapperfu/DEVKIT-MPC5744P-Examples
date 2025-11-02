@@ -75,12 +75,8 @@ $(error VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set V
 endif
 
 # Set PATH for recipes to use cross-compiler tools
-ifneq (,$(filter clean,$(MAKECMDGOALS)))
-	# PATH not needed for clean
-else
-	# Add toolchain bin to PATH for all recipes
-	SHELL := PATH="${VLE_TOOLCHAIN_DIR}/bin:$${PATH}" $(SHELL)
-endif
+# Note: PATH is already exported above for sub-shells
+# The SHELL variable should not be modified as it breaks shell functions like $(shell)
 
 
 # Prefix for cross compiler
@@ -144,8 +140,9 @@ ifndef INCLUDE
 endif
 
 # Gather source files.
-SRC_C += ${realpath ${wildcard ${PROJ_DIR}/src/*.c}}
-SRC_S += ${realpath ${wildcard ${PROJ_DIR}/src/*.S}}
+# Use shell to properly handle filenames with spaces
+SRC_C += $(shell find "${PROJ_DIR}/src" -maxdepth 1 -name "*.c" -type f -print0 | xargs -0 -I {} realpath {} 2>/dev/null | tr '\n' ' ')
+SRC_S += $(shell find "${PROJ_DIR}/src" -maxdepth 1 -name "*.S" -type f -print0 | xargs -0 -I {} realpath {} 2>/dev/null | tr '\n' ' ')
 
 # Calculate
 OBJ_C = $(patsubst %.c,%.o,${SRC_C})
