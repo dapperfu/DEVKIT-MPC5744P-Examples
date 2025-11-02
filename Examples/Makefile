@@ -1,19 +1,34 @@
-# Get all subdirectories that contain a makefile
+########################################################################
+# Examples Directory Makefile
+#
+# This Makefile provides targets to build or clean all example projects
+# in subdirectories. It automatically discovers all subdirectories containing
+# a Makefile and delegates to them.
+#
+# Targets:
+#   make        - Build all example projects
+#   make clean  - Clean all example projects
+########################################################################
+
+# Get all subdirectories that contain a Makefile
 SUBMAKE := ${wildcard */Makefile}
 
-# Artificially append a .clean to the end of it to clean
+# Create clean targets by appending .clean suffix to each Makefile path
 SUBCLEAN := ${addsuffix .clean,${SUBMAKE}}
 
-# Register the phony files
+# Register phony targets
 .PHONY: force clean ${SUBCLEAN}
 
-# make all & make clean
+# Build all example projects
 all: ${SUBMAKE}
 
+# Clean all example projects
 clean: ${SUBCLEAN}
 
+# Build a single project (called for each subdirectory)
 ${SUBMAKE}: force
 	-@${MAKE} -C ${@D}
 
+# Clean a single project (called for each subdirectory)
 ${SUBCLEAN}: %.clean : force
 	-@${MAKE} -C ${@D} clean
