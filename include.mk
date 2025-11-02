@@ -24,11 +24,17 @@ ifeq (,$(SKIP_TOOLCHAIN_CHECK))
 	ifndef VLE_TOOLCHAIN_DIR
 		TOOLCHAIN_DEFAULT1 := ${E200MK_DIR}/powerpc-eabivle-4_9
 		TOOLCHAIN_DEFAULT2 := /usr/local/gcc-4.9.4-vle
+		TOOLCHAIN_DEFAULT3 := /home/jed/Downloads/extract_S32DS_Power_Linux/installer/C_/MakingInstalers/Layout/Cross_Tools_zg_ia_sf/powerpc-eabivle-4_9
 		TOOLCHAIN_CHECK1 := $(wildcard ${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc)
 		TOOLCHAIN_CHECK2 := $(wildcard ${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc)
+		TOOLCHAIN_CHECK3 := $(wildcard ${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc)
 		ifeq ($(TOOLCHAIN_CHECK1),)
 			ifeq ($(TOOLCHAIN_CHECK2),)
+				ifeq ($(TOOLCHAIN_CHECK3),)
 $(error Toolchain not found. Please install at ${TOOLCHAIN_DEFAULT1} or ${TOOLCHAIN_DEFAULT2}, or set VLE_TOOLCHAIN_DIR environment variable)
+				else
+					VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT3}
+				endif
 			else
 				VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT2}
 			endif
@@ -55,6 +61,14 @@ $(error VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set V
 	# Now resolve paths
 	VLE_TOOLCHAIN_DIR:=$(realpath ${VLE_TOOLCHAIN_DIR})
 	VLE_EWL_DIR:=$(realpath ${VLE_EWL_DIR})
+endif
+
+# Set PATH for recipes to use cross-compiler tools
+ifneq (,$(filter clean,$(MAKECMDGOALS)))
+	# PATH not needed for clean
+else
+	# Add toolchain bin to PATH for all recipes
+	SHELL := PATH="${VLE_TOOLCHAIN_DIR}/bin:$${PATH}" $(SHELL)
 endif
 
 
@@ -201,8 +215,8 @@ clean:
 
 %.o: %.c
 	$(file >$@.args) $(foreach O,${C_FLAGS},$(file >>$@.args,$O))
-	$(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$$${PATH}" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 	
 %.o: %.S
 	$(file >$@.args) $(foreach O,${C_FLAGS},$(file >>$@.args,$O))
-	$(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$$${PATH}" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
