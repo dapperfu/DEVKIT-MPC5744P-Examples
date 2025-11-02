@@ -3,16 +3,16 @@ CPU=e200z4
 SYMBOLS += MPC574xP
 
 # Startup Assembly
-SRC_S += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/*.S}}
+SRC_S += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Startup_Code/*.S}}
 # Linker Files.
-SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/libs.ld}}
+SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Linker_Files/libs.ld}}
 
 # Determine if we are loading from RAM
 ifndef RAM
-	SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/57xx_flash.ld}}
+	SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Linker_Files/57xx_flash.ld}}
 	SYMBOLS += START_FROM_FLASH
 else
-	SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/57xx_ram.ld}}
+	SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Linker_Files/57xx_ram.ld}}
 endif
 	
 ifndef OPT_FLAGS
