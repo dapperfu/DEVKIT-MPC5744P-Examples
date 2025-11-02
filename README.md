@@ -12,6 +12,24 @@ A comprehensive build system for NXP's DEVKIT-MPC57xx development boards, provid
 - ✅ **Flash programming support**: Integrated with opensda_flasher
 - ✅ **Space-aware file handling**: Properly handles filenames with spaces
 - ✅ **Clean build system**: Uses GNU Make 4.0+ features for efficient builds
+- ✅ **Dependency tracking**: Automatic `.d` file generation for incremental builds
+- ✅ **Multi-board support**: MPC5744P fully supported, MPC5748G configuration included
+
+## Why This Project Exists (or: A Gentle Ribbing of NXP)
+
+Let's be honest: it's 2025, and NXP still expects us to use Eclipse. Eclipse! The IDE that predates modern text editors, predates VS Code, and predates most of the developers using it today. Eclipse, which feels like it was designed during the Mesozoic era and occasionally shows it.
+
+Don't get us wrong—we respect what Eclipse has done for the embedded development world. It's been a faithful workhorse, carrying the burden of cross-compilation setups since many of us were still learning pointer arithmetic. But here we are, in an era where developers expect:
+- Fast, responsive IDEs that don't require a coffee break to load
+- Modern build systems that don't make us click through 47 dialog boxes
+- Command-line interfaces that actually work (yes, we're looking at you, CDT)
+- Tools that don't require a PhD in IDE configuration just to change a compiler flag
+
+So we built this Makefile system. Because sometimes, the best solution is the one that's been around since 1976 (GNU Make) combined with the one that's been around since 1971 (bash), rather than trying to wrestle with an IDE that's determined to help you whether you want it or not.
+
+**To NXP**: We love your microcontrollers. We really do. The MPC57xx family is fantastic. But please, for the love of all that is good in embedded development, give us a proper command-line toolchain that doesn't require us to install 8GB of Eclipse to compile a "Hello World" program. We're not asking for much—just the tools, without the Java virtual machine masquerading as an IDE. Until then, we'll be over here, happily building with `make`.
+
+(And if you're reading this, NXP engineers: we know you probably feel the same way. This is a gentle nudge, not a declaration of war. But seriously—command-line tools, please? 🙏)
 
 ## Supported Boards
 
@@ -26,10 +44,12 @@ A comprehensive build system for NXP's DEVKIT-MPC57xx development boards, provid
   - Linux: Usually pre-installed (`make --version` to check)
   - Windows: Use [MinGW](https://nuwen.net/mingw.html) or install via package manager
   - macOS: `brew install make` (ensure using GNU make, not BSD make)
+  - To verify: `make --version` should show "GNU Make 4.0" or higher
 
-- **Bash shell**: Used for better variable expansion
+- **Bash shell**: Used for better variable expansion in recipes
   - Linux/macOS: Usually pre-installed
   - Windows: Included with Git Bash, MinGW, or WSL
+  - macOS: Pre-installed (though it might be old; consider updating via Homebrew)
 
 ### Cross-Compilation Toolchain
 
@@ -62,9 +82,13 @@ export VLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9
 export VLE_EWL_DIR=/path/to/e200_ewl2
 ```
 
+**Option 3: Use the Toolchain from Eclipse** (Yes, You Still Need It)
+
+Ironically, despite our complaints about Eclipse, you'll still need to install S32 Design Studio to get the toolchain. But here's the thing: you can install it, extract the toolchain, and then immediately uninstall Eclipse. The toolchain is what matters, not the 8GB Java runtime it comes bundled with.
+
 ### Embedded Wrapper Library (EWL)
 
-The EWL (e200_ewl2) provides standard library functions. It should be located alongside or specified via `VLE_EWL_DIR`.
+The EWL (e200_ewl2) provides standard library functions. It should be located alongside or specified via `VLE_EWL_DIR`. The EWL is typically included with S32 Design Studio.
 
 ## Quick Start
 
@@ -77,7 +101,7 @@ cd DEVKIT-Makefile
 
 ### 2. Install Toolchain
 
-See [Cross-Compilation Toolchain](#cross-compilation-toolchain) section above.
+See [Cross-Compilation Toolchain](#cross-compilation-toolchain) section above. Yes, you'll likely need to download S32 Design Studio first. We're sorry. Blame NXP.
 
 ### 3. Build an Example
 
@@ -176,7 +200,7 @@ The Makefile provides several build targets:
 | `SPECS` | Specs file for linker | `ewl_c9x_noio.specs` |
 | `WARNINGS` | Warning level | `all` |
 | `DEBUG_LVL` | Debug level (1-3) | `3` |
-| `C_STD` | C standard | `c99` |
+| `RAM` | Use RAM linker script instead of flash | (not set, uses flash) |
 
 ### Board-Specific Configuration
 
@@ -204,6 +228,27 @@ SYMBOLS += DEBUG_MODE
 OPT_FLAGS += O2
 OPT_FLAGS += no-strict-aliasing
 
+# Custom machine options (if needed)
+# MACH_OPTS += soft-float  # Uncomment for soft-float instead of hard-float
+
+include ${E200MK_DIR}/include.mk
+```
+
+### Building for RAM Execution
+
+To build a project that runs from RAM instead of flash:
+
+```bash
+RAM=1 make
+```
+
+Or set it in your Makefile:
+
+```makefile
+MCU:=MPC5744P
+E200MK_DIR:=../../..
+RAM:=1
+
 include ${E200MK_DIR}/include.mk
 ```
 
@@ -219,6 +264,7 @@ The repository includes 19+ working examples for MPC5744P:
 | `ADC_MPC5744P` | Analog-to-Digital Converter |
 | `eDMA_MPC5744P` | Enhanced Direct Memory Access |
 | `eTimer_MPC5744P` | Enhanced Timer functionality |
+| `eTimer_Freq_Measurement_MPC5744P` | Timer frequency measurement |
 | `FlexCAN_MPC5744P` | CAN bus communication |
 | `LINFlexD_UART_MPC5744P` | UART communication |
 | `LINFlexD_LIN_Master_MPC5744P` | LIN bus master |
@@ -231,7 +277,20 @@ The repository includes 19+ working examples for MPC5744P:
 | `XBIC_DMA_MPC5744P` | Crossbar interconnect DMA |
 | `LP_STOP_MPC5744P` | Low-power stop mode |
 | `SIUL_RegisterProtection_MPC5744P` | System Integration Unit register protection |
-| `eTimer_Freq_Measurement_MPC5744P` | Timer frequency measurement |
+
+### Building All Examples
+
+To test all examples:
+
+```bash
+cd Examples/MPC5744P
+for dir in */; do
+    if [ -f "$dir/Makefile" ]; then
+        echo "Building $dir..."
+        (cd "$dir" && make clean && make && echo "✓ $dir") || echo "✗ $dir"
+    fi
+done
+```
 
 ## Troubleshooting
 
@@ -246,6 +305,17 @@ The repository includes 19+ working examples for MPC5744P:
    export VLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9
    ```
 3. Ensure `powerpc-eabivle-gcc` exists in `${VLE_TOOLCHAIN_DIR}/bin/`
+
+### EWL Not Found
+
+**Error**: `VLE_EWL_DIR not found`
+
+**Solution**: 
+1. Verify EWL is installed or set `VLE_EWL_DIR`:
+   ```bash
+   export VLE_EWL_DIR=/path/to/e200_ewl2
+   ```
+2. Ensure the directory exists and contains `EWL_C/include/`
 
 ### Permission Denied
 
@@ -266,7 +336,7 @@ chmod +x ${VLE_TOOLCHAIN_DIR}/bin/*
 
 **Error**: `No rule to make target '...'`
 
-**Solution**: The Makefile now handles spaces in filenames, but Make's pattern rules have limitations. Consider renaming files with spaces to use underscores instead.
+**Solution**: The Makefile now handles spaces in filenames using `find` with `-print0` and `xargs -0`, but Make's pattern rules have limitations. Consider renaming files with spaces to use underscores instead.
 
 ### Make Version Too Old
 
@@ -274,8 +344,106 @@ chmod +x ${VLE_TOOLCHAIN_DIR}/bin/*
 
 **Solution**: Upgrade GNU Make:
 - Linux: Check version with `make --version`, upgrade via package manager
-- macOS: `brew install make`
+- macOS: `brew install make` (note: macOS may come with old BSD make; ensure you're using GNU make)
 - Windows: Install MinGW with GNU Make 4.0+
+
+To verify you're using GNU Make:
+```bash
+make --version
+# Should show: GNU Make 4.0 or higher
+```
+
+### Build Fails with "No such file or directory"
+
+**Error**: Various "No such file or directory" errors
+
+**Solution**: 
+1. Ensure all paths are correct (check `E200MK_DIR` in your Makefile)
+2. Verify toolchain is fully installed and accessible
+3. Check that source files exist in `src/` directory
+4. Ensure include directories exist
+
+### Linker Errors
+
+**Error**: Linker cannot find libraries or linker scripts
+
+**Solution**:
+1. Verify linker scripts exist in `${E200MK_DIR}/${MCU}/Linker_Files/`
+2. Check that `e200_ewl2` directory is properly set and contains libraries
+3. Ensure `SPECS` points to a valid specs file in the EWL directory
+
+## Advanced Usage
+
+### Custom Linker Scripts
+
+You can add custom linker scripts:
+
+```makefile
+MCU:=MPC5744P
+E200MK_DIR:=../../..
+
+# Add custom linker script
+SRC_LD += ${PROJ_DIR}/Project_Settings/custom.ld
+
+include ${E200MK_DIR}/include.mk
+```
+
+### Additional Source Files
+
+Add source files outside the `src/` directory:
+
+```makefile
+MCU:=MPC5744P
+E200MK_DIR:=../../..
+
+# Add additional source files
+SRC_C += ${PROJ_DIR}/legacy/old_code.c
+
+include ${E200MK_DIR}/include.mk
+```
+
+### Pre-build and Post-build Actions
+
+You can add custom targets:
+
+```makefile
+MCU:=MPC5744P
+E200MK_DIR:=../../..
+
+include ${E200MK_DIR}/include.mk
+
+# Pre-build target
+pre-build:
+	@echo "Running pre-build steps..."
+
+# Post-build target
+post-build: ${ELF}
+	@echo "Running post-build steps..."
+	${SIZE} ${ELF}
+
+# Make 'all' depend on pre-build
+all: pre-build ${ELF} ${HEX} ${BIN} ${S19} post-build
+```
+
+### Debugging
+
+To get verbose build output:
+
+```bash
+make V=1
+```
+
+Or modify your Makefile to always show commands:
+
+```makefile
+MCU:=MPC5744P
+E200MK_DIR:=../../..
+
+# Show commands being executed
+VERBOSE := 1
+
+include ${E200MK_DIR}/include.mk
+```
 
 ## Development
 
@@ -284,37 +452,89 @@ chmod +x ${VLE_TOOLCHAIN_DIR}/bin/*
 Contributions are welcome! Please:
 
 1. Fork the repository
-2. Create a feature branch
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Test your changes with multiple examples
-4. Submit a pull request
+4. Ensure your changes work with both flash and RAM builds
+5. Submit a pull request with a clear description
 
 ### Testing
 
 Test all examples:
+
 ```bash
 cd Examples/MPC5744P
 for dir in */; do
     if [ -f "$dir/Makefile" ]; then
-        (cd "$dir" && make clean && make && echo "✓ $dir")
+        echo "Testing $dir..."
+        (cd "$dir" && make clean && make && echo "✓ $dir") || echo "✗ $dir"
     fi
 done
 ```
+
+Test with both flash and RAM configurations:
+
+```bash
+cd Examples/MPC5744P/Hello_World
+make clean && make          # Flash build
+make clean && RAM=1 make    # RAM build
+```
+
+### Project Structure
+
+```
+DEVKIT-Makefile/
+├── include.mk              # Main Makefile include
+├── common.mk               # Common functions and OS detection
+├── MPC5744P.mk            # MPC5744P board configuration
+├── MPC5748G/              # MPC5748G board files
+├── MPC5744P/              # MPC5744P board files
+│   ├── Linker_Files/      # Linker scripts
+│   └── Startup_Code/      # Startup assembly files
+├── e200_ewl2/             # Embedded Wrapper Library (if included)
+└── Examples/              # Example projects
+    └── MPC5744P/          # MPC5744P examples
+```
+
+## How It Works
+
+### Build Process
+
+1. **Configuration**: Board-specific config (`${MCU}.mk`) sets CPU, flags, linker scripts
+2. **Source Discovery**: Automatically finds `.c` and `.S` files in `src/` directory
+3. **Compilation**: Each source file compiled to object file with dependency tracking
+4. **Linking**: All object files linked into ELF using board-specific linker scripts
+5. **Conversion**: ELF converted to HEX, BIN, and S19 formats using `objcopy`
+
+### Key Features
+
+- **Incremental Builds**: Uses dependency files (`.d`) to only rebuild changed sources
+- **Argument Files**: Uses `@file` syntax to avoid command-line length limits
+- **Space Handling**: Properly handles filenames with spaces using `find -print0`
+- **Automatic Detection**: Finds toolchain in common installation locations
+- **Flexible Configuration**: Easy to override defaults per-project
 
 ## License
 
 See [LICENSE](LICENSE) file for details.
 
+Copyright (c) 2017, Jed Frey. All rights reserved.
+
+This project is licensed under the BSD 3-Clause License.
+
 ## Acknowledgments
 
 - Inspired by the [Arduino Makefile](https://github.com/sudar/Arduino-Makefile) project
-- Uses toolchains from NXP's S32 Design Studio
+- Uses toolchains from NXP's S32 Design Studio (even though we don't use the IDE itself)
 - Example projects from NXP's S32DS SDK
+- Built for developers who prefer `make` over clicking through Eclipse dialogs
 
 ## Links
 
 - **Repository**: https://github.com/dapperfu/DEVKIT-Makefile
 - **S32 Design Studio**: https://www.nxp.com/design/software/development-software/s32-design-studio-ide
+  - (Install it, extract the toolchain, then feel free to uninstall it. We won't judge.)
 - **MPC5744P Documentation**: https://www.nxp.com/products/processors-and-microcontrollers/power-architecture/mpc57xx-mpc57xxx-mcus/32-bit-mpc574x-family-mcus:MPC574xP
+- **MPC5748G Documentation**: https://www.nxp.com/products/processors-and-microcontrollers/power-architecture/mpc57xx-mpc57xxx-mcus/32-bit-mpc574x-family-mcus:MPC574xG
 - **OpenSDA Flasher**: https://github.com/dapperfu/opensda_flasher
 
 ## Version History
@@ -322,11 +542,22 @@ See [LICENSE](LICENSE) file for details.
 ### Recent Changes
 
 - ✅ Fixed source file gathering to handle filenames with spaces
-- ✅ Improved toolchain auto-detection
-- ✅ Fixed `asm` keyword usage (changed to `__asm__` for GCC)
+- ✅ Improved toolchain auto-detection with multiple search paths
+- ✅ Fixed `asm` keyword usage (changed to `__asm__` for GCC compatibility)
 - ✅ Enhanced PATH handling for cross-compilation tools
 - ✅ All 19 example projects now build successfully
+- ✅ Added dependency file generation (`.d` files) for incremental builds
+- ✅ Improved error messages and validation
+- ✅ Support for RAM builds via `RAM=1` environment variable
 
 ---
 
-**Note**: This project requires GNU Make 4.0 or later due to use of the `$(file)` function for efficient argument passing to the compiler.
+## Final Thoughts
+
+This project exists because sometimes the simplest solution is the best one. While NXP provides S32 Design Studio with Eclipse, many developers (especially those used to Linux development workflows) prefer the command line. This Makefile system gives you the power of NXP's toolchain without the overhead of a full IDE.
+
+We're not saying Eclipse is bad. We're just saying that in 2025, we have better options. And sometimes, "better" means a 40-year-old build system that actually works reliably.
+
+Happy building! 🛠️
+
+**Note**: This project requires GNU Make 4.0 or later due to use of the `$(file)` function for efficient argument passing to the compiler. If you're using an older version of Make, you'll need to upgrade. Thankfully, upgrading Make is much easier than upgrading Eclipse.
