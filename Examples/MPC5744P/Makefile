@@ -1,17 +1,19 @@
-# Get all subdirectories that contain a makefile.
-SUBMAKE=$(wildcard */Makefile)
-# Artificially append a .clean to the end of it to clean.
-SUBCLEAN = $(addsuffix .clean,$(SUBMAKE))
-# Register the phony files.
-.PHONY: force clean $(SUBCLEAN)
+# Get all subdirectories that contain a makefile
+SUBMAKE := ${wildcard */Makefile}
 
-# make all & make clean.
-all: $(SUBMAKE)
-clean: $(SUBCLEAN)
+# Artificially append a .clean to the end of it to clean
+SUBCLEAN := ${addsuffix .clean,${SUBMAKE}}
 
+# Register the phony files
+.PHONY: force clean ${SUBCLEAN}
 
-$(SUBMAKE): force
-	-@$(MAKE) -C $(@D)
+# make all & make clean
+all: ${SUBMAKE}
 
-$(SUBCLEAN): %.clean : force
-	-@$(MAKE) -C $(@D) clean
+clean: ${SUBCLEAN}
+
+${SUBMAKE}: force
+	-@${MAKE} -C ${@D}
+
+${SUBCLEAN}: %.clean : force
+	-@${MAKE} -C ${@D} clean
