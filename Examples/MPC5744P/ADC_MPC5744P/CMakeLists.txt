@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(ADC_MPC5744P C ASM)
-
-# Get project directory
+# Get project directory (before project() to set up toolchain)
 get_filename_component(PROJ_DIR "${CMAKE_SOURCE_DIR}" ABSOLUTE)
 get_filename_component(PROJ_NAME "${PROJ_DIR}" NAME)
 
@@ -14,10 +12,10 @@ get_filename_component(E200MK_DIR "${E200MK_DIR}" ABSOLUTE)
 set(MCU "MPC5744P")
 set(CPU "e200z4")
 
-# Toolchain Configuration
+# Toolchain Configuration (must be done before project())
 if(DEFINED ENV{VLE_TOOLCHAIN_DIR})
     set(VLE_TOOLCHAIN_DIR "$ENV{VLE_TOOLCHAIN_DIR}")
-elseif(NOT DEFINED VLE_TOOLCHAIN_DIR)
+else()
     # Try to find toolchain in default locations
     set(TOOLCHAIN_DEFAULT1 "${E200MK_DIR}/powerpc-eabivle-4_9")
     set(TOOLCHAIN_DEFAULT2 "/usr/local/gcc-4.9.4-vle")
@@ -42,7 +40,7 @@ endif()
 # EWL Directory
 if(DEFINED ENV{VLE_EWL_DIR})
     set(VLE_EWL_DIR "$ENV{VLE_EWL_DIR}")
-elseif(NOT DEFINED VLE_EWL_DIR)
+else()
     set(VLE_EWL_DIR "${E200MK_DIR}/e200_ewl2")
 endif()
 
@@ -50,11 +48,18 @@ if(NOT EXISTS "${VLE_EWL_DIR}")
     message(FATAL_ERROR "VLE_EWL_DIR not found: ${VLE_EWL_DIR}")
 endif()
 
-# Cross-compiler prefix
+# Cross-compiler prefix and compiler setup (MUST be before project())
 set(CROSS_PREFIX "powerpc-eabivle-")
 set(CMAKE_C_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
 set(CMAKE_CXX_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}g++")
 set(CMAKE_ASM_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
+
+# Skip compiler tests for cross-compilation (cross-compiler tests will fail without proper flags)
+set(CMAKE_C_COMPILER_WORKS TRUE CACHE INTERNAL "")
+set(CMAKE_CXX_COMPILER_WORKS TRUE CACHE INTERNAL "")
+set(CMAKE_ASM_COMPILER_WORKS TRUE CACHE INTERNAL "")
+
+project(ADC_MPC5744P C ASM)
 
 # Set objcopy and other tools
 set(OBJCOPY "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy")
@@ -223,12 +228,14 @@ add_custom_command(TARGET ${PROJ_NAME}.elf POST_BUILD
 )
 
 # Convenience targets matching Makefile behavior
-add_custom_target(hex DEPENDS "${PROJ_DIR}/${PROJ_NAME}.hex")
-add_custom_target(bin DEPENDS "${PROJ_DIR}/${PROJ_NAME}.bin")
-add_custom_target(s19 DEPENDS "${PROJ_DIR}/${PROJ_NAME}.s19")
+# Note: hex, bin, s19 are automatically generated as POST_BUILD when building the elf
+# These targets allow building them explicitly if needed
+add_custom_target(hex DEPENDS ${PROJ_NAME}.elf)
+add_custom_target(bin DEPENDS ${PROJ_NAME}.elf)
+add_custom_target(s19 DEPENDS ${PROJ_NAME}.elf)
 
-# Default target builds all formats
-add_custom_target(all DEPENDS ${PROJ_NAME}.elf hex bin s19)
+# Note: CMake's default "all" target will build ${PROJ_NAME}.elf which automatically
+# generates hex, bin, and s19 files via POST_BUILD commands
 
 # Flash target (if osf is available)
 find_program(OSF_TOOL "osf")
@@ -245,16 +252,6 @@ else()
     )
 endif()
 
-# Clean target
-set(CLEAN_FILES
-    "${PROJ_DIR}/${PROJ_NAME}.elf"
-    "${PROJ_DIR}/${PROJ_NAME}.hex"
-    "${PROJ_DIR}/${PROJ_NAME}.bin"
-    "${PROJ_DIR}/${PROJ_NAME}.s19"
-    "${PROJ_DIR}/${PROJ_NAME}.map"
-)
-
-add_custom_target(clean
-    COMMAND ${CMAKE_COMMAND} -E remove ${CLEAN_FILES}
-    COMMENT "Cleaning build artifacts"
-)
+# Note: CMake provides "clean" target automatically
+# Additional cleanup can be done with custom commands if needed
+# The generated files will be cleaned when running "make clean" or "cmake --build . --target clean"
