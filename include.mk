@@ -215,8 +215,8 @@ clean:
 
 %.o: %.c
 	$(file >$@.args) $(foreach O,${C_FLAGS},$(file >>$@.args,$O))
-	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$$${PATH}" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	PATH="${VLE_TOOLCHAIN_DIR}/bin" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 	
 %.o: %.S
 	$(file >$@.args) $(foreach O,${C_FLAGS},$(file >>$@.args,$O))
-	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$$${PATH}" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	PATH="${VLE_TOOLCHAIN_DIR}/bin" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
