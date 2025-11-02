@@ -205,7 +205,7 @@ bin: ${BIN}
 s19: ${S19}
 
 ${ELF}: ${OBJS}
-	$(CC) $(LD_FLAGS) $(OBJS) -o "$@"
+	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$$$PATH" $(CC) $(LD_FLAGS) $(OBJS) -o "$@"
 
 ${HEX}: ${ELF}
 	${OBJCOPY} --strip-all --output-target ihex $< "$@"
