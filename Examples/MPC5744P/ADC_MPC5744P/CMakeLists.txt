@@ -234,6 +234,32 @@ add_custom_target(hex DEPENDS ${PROJ_NAME}.elf)
 add_custom_target(bin DEPENDS ${PROJ_NAME}.elf)
 add_custom_target(s19 DEPENDS ${PROJ_NAME}.elf)
 
+# Explicit extraction targets from existing .elf file
+# These can be used to extract formats from an already-built .elf without rebuilding
+add_custom_target(extract_hex
+    COMMAND ${OBJCOPY} --strip-all --output-target ihex "${PROJ_DIR}/${PROJ_NAME}.elf" "${PROJ_DIR}/${PROJ_NAME}.hex"
+    DEPENDS "${PROJ_DIR}/${PROJ_NAME}.elf"
+    COMMENT "Extracting HEX from ${PROJ_NAME}.elf"
+)
+
+add_custom_target(extract_bin
+    COMMAND ${OBJCOPY} --strip-all --output-target binary "${PROJ_DIR}/${PROJ_NAME}.elf" "${PROJ_DIR}/${PROJ_NAME}.bin"
+    DEPENDS "${PROJ_DIR}/${PROJ_NAME}.elf"
+    COMMENT "Extracting BIN from ${PROJ_NAME}.elf"
+)
+
+add_custom_target(extract_s19
+    COMMAND ${OBJCOPY} --strip-all --output-target srec "${PROJ_DIR}/${PROJ_NAME}.elf" "${PROJ_DIR}/${PROJ_NAME}.s19"
+    DEPENDS "${PROJ_DIR}/${PROJ_NAME}.elf"
+    COMMENT "Extracting S19 from ${PROJ_NAME}.elf"
+)
+
+# Combined target to extract all formats
+add_custom_target(extract_all
+    DEPENDS extract_hex extract_bin extract_s19
+    COMMENT "Extracting all formats (HEX, BIN, S19) from ${PROJ_NAME}.elf"
+)
+
 # Note: CMake's default "all" target will build ${PROJ_NAME}.elf which automatically
 # generates hex, bin, and s19 files via POST_BUILD commands
 
