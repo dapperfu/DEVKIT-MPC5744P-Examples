@@ -19,7 +19,19 @@ include ${E200MK_DIR}/common.mk
 
 # Determine the toolchain and ewl directories.
 ifndef VLE_TOOLCHAIN_DIR
-	VLE_TOOLCHAIN_DIR := ${E200MK_DIR}/powerpc-eabivle-4_9
+	TOOLCHAIN_DEFAULT1 := ${E200MK_DIR}/powerpc-eabivle-4_9
+	TOOLCHAIN_DEFAULT2 := /usr/local/gcc-4.9.4-vle
+	TOOLCHAIN_CHECK1 := $(wildcard ${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc)
+	TOOLCHAIN_CHECK2 := $(wildcard ${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc)
+	ifeq ($(TOOLCHAIN_CHECK1),)
+		ifeq ($(TOOLCHAIN_CHECK2),)
+$(error Toolchain not found. Please install at ${TOOLCHAIN_DEFAULT1} or ${TOOLCHAIN_DEFAULT2}, or set VLE_TOOLCHAIN_DIR environment variable)
+		else
+			VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT2}
+		endif
+	else
+		VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT1}
+	endif
 endif
 
 ifndef VLE_EWL_DIR
