@@ -3,6 +3,9 @@
 # Makefile for NXP's DEVKIT-MPC5744P & DEVKIT-MPC5748G developmend boards
 ##########
 
+# Use bash for better variable expansion in recipes
+SHELL := /bin/bash
+
 # Determine the Project's Directory
 ifndef PROJ_DIR
 	PROJ_DIR:=$(realpath $(dir $(realpath ${firstword ${MAKEFILE_LIST}})))
@@ -61,6 +64,9 @@ $(error VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set V
 	# Now resolve paths
 	VLE_TOOLCHAIN_DIR:=$(realpath ${VLE_TOOLCHAIN_DIR})
 	VLE_EWL_DIR:=$(realpath ${VLE_EWL_DIR})
+	
+	# Export PATH so toolchain tools are available to all recipes
+	export PATH := ${VLE_TOOLCHAIN_DIR}/bin:$(PATH)
 endif
 
 # Set PATH for recipes to use cross-compiler tools
@@ -160,6 +166,7 @@ endif
 
 # C Flags
 C_FLAGS += -std=${C_STD}
+C_FLAGS += -B${VLE_TOOLCHAIN_DIR}/bin
 C_FLAGS += $(foreach d, $(SYMBOLS),-D$d)
 C_FLAGS += $(foreach d, $(OPT_FLAGS),-f$d)
 C_FLAGS += $(foreach d, $(MACH_OPTS),-m$d)
@@ -215,8 +222,8 @@ clean:
 
 %.o: %.c
 	$(file >$@.args) $(foreach O,${C_FLAGS},$(file >>$@.args,$O))
-	PATH="${VLE_TOOLCHAIN_DIR}/bin" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	$(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 	
 %.o: %.S
 	$(file >$@.args) $(foreach O,${C_FLAGS},$(file >>$@.args,$O))
-	PATH="${VLE_TOOLCHAIN_DIR}/bin" $(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	$(CC) -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
