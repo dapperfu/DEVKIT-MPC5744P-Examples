@@ -65,8 +65,13 @@ $(error VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set V
 	VLE_TOOLCHAIN_DIR:=$(realpath ${VLE_TOOLCHAIN_DIR})
 	VLE_EWL_DIR:=$(realpath ${VLE_EWL_DIR})
 	
-	# Export PATH so toolchain tools are available to all recipes
-	export PATH := ${VLE_TOOLCHAIN_DIR}/bin:$(PATH)
+	# Get current PATH from environment as a Make variable
+	# Use $(PATH) which Make reads from environment, fallback to empty if not set
+	ORIGINAL_PATH := $(or $(PATH),)
+	# Create full PATH with toolchain bin prepended
+	TOOLCHAIN_PATH := ${VLE_TOOLCHAIN_DIR}/bin:$(ORIGINAL_PATH)
+	# Export so it's available to recipes
+	export PATH := $(TOOLCHAIN_PATH)
 endif
 
 # Set PATH for recipes to use cross-compiler tools
@@ -200,7 +205,7 @@ bin: ${BIN}
 s19: ${S19}
 
 ${ELF}: ${OBJS}
-	${CC} ${LD_FLAGS} ${OBJS} -o "$@"
+	$(CC) $(LD_FLAGS) $(OBJS) -o "$@"
 
 ${HEX}: ${ELF}
 	${OBJCOPY} --strip-all --output-target ihex $< "$@"
