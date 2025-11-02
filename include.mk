@@ -21,11 +21,24 @@ include ${E200MK_DIR}/common.mk
 ifndef VLE_TOOLCHAIN_DIR
 	VLE_TOOLCHAIN_DIR := ${E200MK_DIR}/powerpc-eabivle-4_9
 endif
-VLE_TOOLCHAIN_DIR:=$(realpath ${VLE_TOOLCHAIN_DIR})
 
 ifndef VLE_EWL_DIR
 	VLE_EWL_DIR:=${E200MK_DIR}/e200_ewl2
 endif
+
+# Validate toolchain directory exists before resolving path
+TOOLCHAIN_CHECK := $(wildcard ${VLE_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc)
+ifeq ($(TOOLCHAIN_CHECK),)
+$(error VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}. Please install the toolchain or set VLE_TOOLCHAIN_DIR environment variable)
+endif
+
+EWL_CHECK := $(wildcard ${VLE_EWL_DIR})
+ifeq ($(EWL_CHECK),)
+$(error VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set VLE_EWL_DIR environment variable)
+endif
+
+# Now resolve paths
+VLE_TOOLCHAIN_DIR:=$(realpath ${VLE_TOOLCHAIN_DIR})
 VLE_EWL_DIR:=$(realpath ${VLE_EWL_DIR})
 
 
