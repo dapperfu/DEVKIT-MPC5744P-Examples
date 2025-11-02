@@ -145,12 +145,12 @@ else()
 endif()
 
 # Compiler flags
+# Note: -specs is only for linking, not compiling
 list(APPEND C_FLAGS
     "-std=${C_STD}"
     "-B${VLE_TOOLCHAIN_DIR}/bin"
     "-W${WARNINGS}"
     "-g${DEBUG_LVL}"
-    "-specs=${SPECS}"
     "--sysroot=${SYSROOT}"
 )
 
