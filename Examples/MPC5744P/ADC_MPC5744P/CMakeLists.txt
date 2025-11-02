@@ -1,0 +1,260 @@
+cmake_minimum_required(VERSION 3.15)
+
+project(ADC_MPC5744P C ASM)
+
+# Get project directory
+get_filename_component(PROJ_DIR "${CMAKE_SOURCE_DIR}" ABSOLUTE)
+get_filename_component(PROJ_NAME "${PROJ_DIR}" NAME)
+
+# Set DEVKIT-Makefile directory (relative to project)
+set(E200MK_DIR "${PROJ_DIR}/../../..")
+get_filename_component(E200MK_DIR "${E200MK_DIR}" ABSOLUTE)
+
+# MCU Configuration
+set(MCU "MPC5744P")
+set(CPU "e200z4")
+
+# Toolchain Configuration
+if(DEFINED ENV{VLE_TOOLCHAIN_DIR})
+    set(VLE_TOOLCHAIN_DIR "$ENV{VLE_TOOLCHAIN_DIR}")
+elseif(NOT DEFINED VLE_TOOLCHAIN_DIR)
+    # Try to find toolchain in default locations
+    set(TOOLCHAIN_DEFAULT1 "${E200MK_DIR}/powerpc-eabivle-4_9")
+    set(TOOLCHAIN_DEFAULT2 "/usr/local/gcc-4.9.4-vle")
+    set(TOOLCHAIN_DEFAULT3 "/home/jed/Downloads/extract_S32DS_Power_Linux/installer/C_/MakingInstalers/Layout/Cross_Tools_zg_ia_sf/powerpc-eabivle-4_9")
+    
+    if(EXISTS "${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc")
+        set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT1}")
+    elseif(EXISTS "${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc")
+        set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT2}")
+    elseif(EXISTS "${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc")
+        set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT3}")
+    else()
+        message(FATAL_ERROR "Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable")
+    endif()
+endif()
+
+# Validate toolchain
+if(NOT EXISTS "${VLE_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc")
+    message(FATAL_ERROR "VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}")
+endif()
+
+# EWL Directory
+if(DEFINED ENV{VLE_EWL_DIR})
+    set(VLE_EWL_DIR "$ENV{VLE_EWL_DIR}")
+elseif(NOT DEFINED VLE_EWL_DIR)
+    set(VLE_EWL_DIR "${E200MK_DIR}/e200_ewl2")
+endif()
+
+if(NOT EXISTS "${VLE_EWL_DIR}")
+    message(FATAL_ERROR "VLE_EWL_DIR not found: ${VLE_EWL_DIR}")
+endif()
+
+# Cross-compiler prefix
+set(CROSS_PREFIX "powerpc-eabivle-")
+set(CMAKE_C_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
+set(CMAKE_CXX_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}g++")
+set(CMAKE_ASM_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
+
+# Set objcopy and other tools
+set(OBJCOPY "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy")
+
+# SYSROOT and SPECS
+if(DEFINED ENV{SYSROOT})
+    set(SYSROOT "$ENV{SYSROOT}")
+elseif(NOT DEFINED SYSROOT)
+    set(SYSROOT "${VLE_EWL_DIR}")
+endif()
+
+if(DEFINED ENV{SPECS})
+    set(SPECS "$ENV{SPECS}")
+elseif(NOT DEFINED SPECS)
+    set(SPECS "ewl_c9x_noio.specs")
+endif()
+
+# Symbols
+set(SYMBOLS
+    MPC574xP
+    START_FROM_FLASH
+)
+
+# Machine options
+set(MACH_OPTS
+    "cpu=${CPU}"
+    "big"
+    "vle"
+    "regnames"
+    "hard-float"
+)
+
+# Optimization flags
+set(OPT_FLAGS
+    "message-length=0"
+    "signed-char"
+    "function-sections"
+    "data-sections"
+)
+
+# C Standard
+set(C_STD "c99")
+
+# Warning level
+if(DEFINED ENV{WARNINGS})
+    set(WARNINGS "$ENV{WARNINGS}")
+elseif(NOT DEFINED WARNINGS)
+    set(WARNINGS "all")
+endif()
+
+# Debug level
+if(DEFINED ENV{DEBUG_LVL})
+    set(DEBUG_LVL "$ENV{DEBUG_LVL}")
+elseif(NOT DEFINED DEBUG_LVL)
+    set(DEBUG_LVL "3")
+endif()
+
+# Include directories
+list(APPEND INCLUDE_DIRS
+    "${PROJ_DIR}/include"
+    "${VLE_EWL_DIR}/EWL_C/include"
+    "${VLE_EWL_DIR}/EWL_C/include/pa"
+)
+
+# Source files from project
+file(GLOB SRC_C_FILES "${PROJ_DIR}/src/*.c")
+file(GLOB SRC_S_FILES "${PROJ_DIR}/src/*.S")
+
+# Startup code
+file(GLOB STARTUP_FILES "${E200MK_DIR}/${MCU}/Startup_Code/*.S")
+list(APPEND SRC_S_FILES ${STARTUP_FILES})
+
+# Linker scripts
+list(APPEND LINKER_SCRIPTS
+    "${E200MK_DIR}/${MCU}/Linker_Files/libs.ld"
+)
+
+# RAM or FLASH mode
+if(DEFINED ENV{RAM} OR DEFINED RAM)
+    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_ram.ld")
+else()
+    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_flash.ld")
+endif()
+
+# Compiler flags
+list(APPEND C_FLAGS
+    "-std=${C_STD}"
+    "-B${VLE_TOOLCHAIN_DIR}/bin"
+    "-W${WARNINGS}"
+    "-g${DEBUG_LVL}"
+    "-specs=${SPECS}"
+    "--sysroot=${SYSROOT}"
+)
+
+# Add symbols as -D flags
+foreach(SYMBOL ${SYMBOLS})
+    list(APPEND C_FLAGS "-D${SYMBOL}")
+endforeach()
+
+# Add optimization flags as -f flags
+foreach(OPT_FLAG ${OPT_FLAGS})
+    list(APPEND C_FLAGS "-f${OPT_FLAG}")
+endforeach()
+
+# Add machine options as -m flags
+foreach(MACH_OPT ${MACH_OPTS})
+    list(APPEND C_FLAGS "-m${MACH_OPT}")
+endforeach()
+
+# Convert compiler flags list to string
+string(REPLACE ";" " " C_FLAGS_STR "${C_FLAGS}")
+set(CMAKE_C_FLAGS "${C_FLAGS_STR}")
+set(CMAKE_ASM_FLAGS "${C_FLAGS_STR}")
+
+# Linker flags
+list(APPEND LINKER_FLAGS
+    "-Wl,-Map,${PROJ_NAME}.map"
+    "-Xlinker"
+    "--gc-sections"
+    "-specs=${SPECS}"
+    "--sysroot=${SYSROOT}"
+)
+
+# Add machine options to linker
+foreach(MACH_OPT ${MACH_OPTS})
+    list(APPEND LINKER_FLAGS "-m${MACH_OPT}")
+endforeach()
+
+# Add linker scripts
+foreach(LD_SCRIPT ${LINKER_SCRIPTS})
+    list(APPEND LINKER_FLAGS "-T${LD_SCRIPT}")
+endforeach()
+
+# Convert list to string for linker flags
+string(REPLACE ";" " " LINKER_FLAGS_STR "${LINKER_FLAGS}")
+set(CMAKE_EXE_LINKER_FLAGS "${LINKER_FLAGS_STR}")
+
+# Create executable
+add_executable(${PROJ_NAME}.elf
+    ${SRC_C_FILES}
+    ${SRC_S_FILES}
+)
+
+# Set output directory to project root (matching Makefile behavior)
+set_target_properties(${PROJ_NAME}.elf PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${PROJ_DIR}"
+)
+
+# Add include directories using CMake target command
+target_include_directories(${PROJ_NAME}.elf PRIVATE ${INCLUDE_DIRS})
+
+# Custom targets for additional output formats
+add_custom_command(TARGET ${PROJ_NAME}.elf POST_BUILD
+    COMMAND ${OBJCOPY} --strip-all --output-target ihex $<TARGET_FILE:${PROJ_NAME}.elf> "${PROJ_DIR}/${PROJ_NAME}.hex"
+    COMMENT "Generating HEX file"
+)
+
+add_custom_command(TARGET ${PROJ_NAME}.elf POST_BUILD
+    COMMAND ${OBJCOPY} --strip-all --output-target binary $<TARGET_FILE:${PROJ_NAME}.elf> "${PROJ_DIR}/${PROJ_NAME}.bin"
+    COMMENT "Generating BIN file"
+)
+
+add_custom_command(TARGET ${PROJ_NAME}.elf POST_BUILD
+    COMMAND ${OBJCOPY} --strip-all --output-target srec $<TARGET_FILE:${PROJ_NAME}.elf> "${PROJ_DIR}/${PROJ_NAME}.s19"
+    COMMENT "Generating S19 file"
+)
+
+# Convenience targets matching Makefile behavior
+add_custom_target(hex DEPENDS "${PROJ_DIR}/${PROJ_NAME}.hex")
+add_custom_target(bin DEPENDS "${PROJ_DIR}/${PROJ_NAME}.bin")
+add_custom_target(s19 DEPENDS "${PROJ_DIR}/${PROJ_NAME}.s19")
+
+# Default target builds all formats
+add_custom_target(all DEPENDS ${PROJ_NAME}.elf hex bin s19)
+
+# Flash target (if osf is available)
+find_program(OSF_TOOL "osf")
+if(OSF_TOOL)
+    add_custom_target(flash
+        COMMAND ${OSF_TOOL} flash $<TARGET_FILE:${PROJ_NAME}.elf>
+        DEPENDS ${PROJ_NAME}.elf
+        COMMENT "Flashing to board"
+    )
+else()
+    add_custom_target(flash
+        COMMAND ${CMAKE_COMMAND} -E echo "Error: osf tool not found. Cannot flash to board."
+        DEPENDS ${PROJ_NAME}.elf
+    )
+endif()
+
+# Clean target
+set(CLEAN_FILES
+    "${PROJ_DIR}/${PROJ_NAME}.elf"
+    "${PROJ_DIR}/${PROJ_NAME}.hex"
+    "${PROJ_DIR}/${PROJ_NAME}.bin"
+    "${PROJ_DIR}/${PROJ_NAME}.s19"
+    "${PROJ_DIR}/${PROJ_NAME}.map"
+)
+
+add_custom_target(clean
+    COMMAND ${CMAKE_COMMAND} -E remove ${CLEAN_FILES}
+    COMMENT "Cleaning build artifacts"
+)
