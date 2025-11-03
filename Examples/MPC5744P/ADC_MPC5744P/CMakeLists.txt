@@ -148,7 +148,7 @@ endif()
 # Note: -specs is only for linking, not compiling
 list(APPEND C_FLAGS
     "-std=${C_STD}"
-    "-B${VLE_TOOLCHAIN_DIR}/bin"
+    "-B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin"
     "-W${WARNINGS}"
     "-g${DEBUG_LVL}"
     "--sysroot=${SYSROOT}"
@@ -176,9 +176,11 @@ set(CMAKE_ASM_FLAGS "${C_FLAGS_STR}")
 
 # Linker flags
 list(APPEND LINKER_FLAGS
+    "-B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin"
     "-Wl,-Map,${PROJ_NAME}.map"
     "-Xlinker"
     "--gc-sections"
+    "-fno-use-linker-plugin"
     "-specs=${SPECS}"
     "--sysroot=${SYSROOT}"
 )
@@ -207,6 +209,10 @@ add_executable(${PROJ_NAME}.elf
 set_target_properties(${PROJ_NAME}.elf PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${PROJ_DIR}"
 )
+
+# Note: CMake uses full paths to compilers (set above), and the -B flag
+# in compiler/linker flags points GCC to the powerpc-eabivle/bin directory
+# for finding binaries. This matches the Makefile's PATH and -B flag approach.
 
 # Add include directories using CMake target command
 target_include_directories(${PROJ_NAME}.elf PRIVATE ${INCLUDE_DIRS})
