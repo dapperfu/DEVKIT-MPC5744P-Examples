@@ -80,11 +80,11 @@ ifeq (${SKIP_TOOLCHAIN_CHECK},)
 			VLE_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${GCC_IN_PATH}")" 2>/dev/null}
 		else
 			# Search common locations for powerpc-eabivle-gcc
-			# Search order: E200MK_DIR, /usr/local, ${HOME}, /opt
+			# Search order: E200MK_DIR, /usr/local, $$HOME, /opt
 			TOOLCHAIN_SEARCH := ${shell \
 				find "${E200MK_DIR}" -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
 				find /usr/local -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
-				find "${HOME}" -maxdepth 6 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
+				find "$$HOME" -maxdepth 6 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
 				find /opt -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 \
 			}
 			ifneq (${TOOLCHAIN_SEARCH},)
