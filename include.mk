@@ -71,31 +71,47 @@ include ${E200MK_DIR}/common.mk
 SKIP_TOOLCHAIN_CHECK := ${filter clean,${MAKECMDGOALS}}
 ifeq (${SKIP_TOOLCHAIN_CHECK},)
 	# Determine the toolchain and ewl directories
-	# Searches in order: project dir, /usr/local, user-specific path
+	# Search for powerpc-eabivle-gcc in common locations
 	ifndef VLE_TOOLCHAIN_DIR
-		TOOLCHAIN_DEFAULT1 := ${E200MK_DIR}/powerpc-eabivle-4_9
-		TOOLCHAIN_DEFAULT2 := /usr/local/gcc-4.9.4-vle
-		TOOLCHAIN_DEFAULT3 := /home/jed/Downloads/extract_S32DS_Power_Linux/installer/C_/MakingInstalers/Layout/Cross_Tools_zg_ia_sf/powerpc-eabivle-4_9
-		TOOLCHAIN_CHECK1 := ${wildcard ${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc}
-		TOOLCHAIN_CHECK2 := ${wildcard ${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc}
-		TOOLCHAIN_CHECK3 := ${wildcard ${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc}
-		ifeq (${TOOLCHAIN_CHECK1},)
-			ifeq (${TOOLCHAIN_CHECK2},)
-				ifeq (${TOOLCHAIN_CHECK3},)
-${error Toolchain not found. Please install at ${TOOLCHAIN_DEFAULT1} or ${TOOLCHAIN_DEFAULT2}, or set VLE_TOOLCHAIN_DIR environment variable}
-				else
-					VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT3}
-				endif
-			else
-				VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT2}
-			endif
+		# First check if toolchain is in PATH
+		GCC_IN_PATH := ${shell which powerpc-eabivle-gcc 2>/dev/null}
+		ifneq (${GCC_IN_PATH},)
+			# Extract directory from full path (remove /bin/powerpc-eabivle-gcc)
+			VLE_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${GCC_IN_PATH}")" 2>/dev/null}
 		else
-			VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT1}
+			# Search common locations for powerpc-eabivle-gcc
+			# Search order: E200MK_DIR, /usr/local, ${HOME}, /opt
+			TOOLCHAIN_SEARCH := ${shell \
+				find "${E200MK_DIR}" -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
+				find /usr/local -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
+				find "${HOME}" -maxdepth 6 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
+				find /opt -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 \
+			}
+			ifneq (${TOOLCHAIN_SEARCH},)
+				# Extract toolchain directory from found binary path
+				VLE_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${TOOLCHAIN_SEARCH}")" 2>/dev/null}
+			endif
+		endif
+		# If still not found, error out
+		ifeq (${VLE_TOOLCHAIN_DIR},)
+${error Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable or install the toolchain in a searchable location}
 		endif
 	endif
 
 	ifndef VLE_EWL_DIR
-		VLE_EWL_DIR := ${E200MK_DIR}/e200_ewl2
+		EWL_DEFAULT1 := /usr/local/s32ds-power-linux/e200_ewl2
+		EWL_DEFAULT2 := ${E200MK_DIR}/e200_ewl2
+		EWL_CHECK1 := ${wildcard ${EWL_DEFAULT1}/lib}
+		EWL_CHECK2 := ${wildcard ${EWL_DEFAULT2}/lib}
+		ifeq (${EWL_CHECK1},)
+			ifeq (${EWL_CHECK2},)
+${error VLE_EWL_DIR not found. Please install e200_ewl2 or set VLE_EWL_DIR environment variable}
+			else
+				VLE_EWL_DIR := ${EWL_DEFAULT2}
+			endif
+		else
+			VLE_EWL_DIR := ${EWL_DEFAULT1}
+		endif
 	endif
 
 	# Validate toolchain directory exists before resolving path
@@ -131,7 +147,8 @@ CROSS_PREFIX := powerpc-eabivle-
 
 # Standard compiler utils (only define if toolchain check was done)
 # For clean target, use /bin/false to avoid errors when tools aren't needed
-ifneq (${filter clean,${MAKECMDGOALS}},)
+IS_CLEAN_TARGET := ${filter clean,${MAKECMDGOALS}}
+ifneq (${IS_CLEAN_TARGET},)
 	CC      := /bin/false
 	CXX     := /bin/false
 	LD      := /bin/false
@@ -280,6 +297,7 @@ LD_FLAGS += ${foreach d,${SRC_LD},-T"${d}"}                 # Linker script file
 LD_FLAGS += -Wl,-Map,"${BIN_ROOT}.map"                      # Generate map file
 LD_FLAGS += -Xlinker                                         # Pass next option to linker
 LD_FLAGS += --gc-sections                                    # Remove unused sections
+LD_FLAGS += -fno-use-linker-plugin                            # Disable LTO plugin (avoids 32/64-bit mismatch)
 LD_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}                 # Machine-specific options
 LD_FLAGS += -specs=${SPECS}                                   # Specs file for system calls
 LD_FLAGS += --sysroot="${SYSROOT}"                           # System root directory
@@ -309,7 +327,7 @@ s19: ${S19}
 
 # ELF linking: combine all object files with linker flags
 ${ELF}: ${OBJS}
-	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$$$PATH" ${CC} ${LD_FLAGS} ${OBJS} -o "$@"
+	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin ${LD_FLAGS} ${OBJS} -o "$@"
 
 # HEX conversion: Intel HEX format for programming
 ${HEX}: ${ELF}
@@ -341,10 +359,10 @@ clean:
 # Generates dependency files (.d) for incremental builds
 %.o: %.c
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 
 # Compile Assembly source files to object files
 # Same approach as C files for consistency
 %.o: %.S
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args

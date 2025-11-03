@@ -1,0 +1,3 @@
+[submodule "e200_ewl2"]
+	path = e200_ewl2
+	url = https://github.com/dapperfu/e200_ewl2.git
