@@ -275,7 +275,7 @@ endif
 
 # Build compiler flags from various configuration variables
 C_FLAGS += -std=${C_STD}                                    # C standard
-C_FLAGS += -B${VLE_TOOLCHAIN_DIR}/bin                       # Binary search path
+C_FLAGS += -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin      # Binary search path (for cc1, as, ld, etc.)
 C_FLAGS += ${foreach d,${SYMBOLS},-D${d}}                   # Preprocessor definitions
 C_FLAGS += ${foreach d,${OPT_FLAGS},-f${d}}                  # Optimization/feature flags
 C_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}                 # Machine-specific options
