@@ -17,7 +17,9 @@
 #     include ${E200MK_DIR}/include.mk
 #
 # Environment Variables:
+#   COMPILER          - Compiler to use: 'gcc' (default) or 'llvm'
 #   VLE_TOOLCHAIN_DIR - Path to PowerPC EABIVLE GCC toolchain (auto-detected if not set)
+#   LLVM_TOOLCHAIN_DIR - Path to LLVM toolchain (auto-detected if COMPILER=llvm)
 #   VLE_EWL_DIR       - Path to Embedded Wrapper Library (defaults to ${E200MK_DIR}/e200_ewl2)
 #   RAM               - If set, use RAM linker script instead of flash
 #   SYSROOT           - System root directory (defaults to ${VLE_EWL_DIR})
@@ -64,14 +66,56 @@ include ${E200MK_DIR}/${MCU}.mk
 include ${E200MK_DIR}/common.mk
 
 ########################################################################
+# Compiler Selection
+########################################################################
+
+# Default to GCC if not specified
+ifndef COMPILER
+	COMPILER := gcc
+endif
+
+########################################################################
 # Toolchain Detection and Validation
 ########################################################################
 
 # Skip toolchain validation for clean target (allows cleaning without toolchain)
 SKIP_TOOLCHAIN_CHECK := ${filter clean,${MAKECMDGOALS}}
 ifeq (${SKIP_TOOLCHAIN_CHECK},)
-	# Determine the toolchain and ewl directories
-	ifndef VLE_TOOLCHAIN_DIR
+	# Determine the toolchain and ewl directories based on compiler selection
+	ifeq (${COMPILER},llvm)
+		# LLVM toolchain detection
+		ifndef LLVM_TOOLCHAIN_DIR
+			# Check if LLVM toolchain is in PATH
+			CLANG_IN_PATH := ${shell which clang 2>/dev/null || which clang++ 2>/dev/null}
+			ifneq (${CLANG_IN_PATH},)
+				# Extract directory from full path
+				LLVM_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${CLANG_IN_PATH}")" 2>/dev/null}
+			else
+				# Try default location
+				LLVM_DEFAULT := /usr/local/s32ds-power-linux/llvm-powerpc-eabivle
+				# Check for clang, clang++, or clang-22 executables (not just symlinks)
+				LLVM_CHECK := ${shell if [ -f "${LLVM_DEFAULT}/bin/clang" ] && [ -x "${LLVM_DEFAULT}/bin/clang" ]; then echo "clang"; elif [ -f "${LLVM_DEFAULT}/bin/clang++" ] && [ -x "${LLVM_DEFAULT}/bin/clang++" ]; then echo "clang++"; elif [ -f "${LLVM_DEFAULT}/bin/clang-22" ] && [ -x "${LLVM_DEFAULT}/bin/clang-22" ]; then echo "clang-22"; else echo ""; fi}
+				ifeq (${LLVM_CHECK},)
+${error LLVM toolchain not found. Please set LLVM_TOOLCHAIN_DIR environment variable or install LLVM at ${LLVM_DEFAULT}. Note: clang/clang++ executables must exist (not just symlinks).}
+				else
+					LLVM_TOOLCHAIN_DIR := ${LLVM_DEFAULT}
+				endif
+			endif
+		endif
+
+		# Validate LLVM toolchain directory - check for actual executable files
+		LLVM_CLANG_CHECK := ${shell if [ -f "${LLVM_TOOLCHAIN_DIR}/bin/clang" ] && [ -x "${LLVM_TOOLCHAIN_DIR}/bin/clang" ]; then echo "ok"; elif [ -f "${LLVM_TOOLCHAIN_DIR}/bin/clang++" ] && [ -x "${LLVM_TOOLCHAIN_DIR}/bin/clang++" ]; then echo "ok"; elif [ -f "${LLVM_TOOLCHAIN_DIR}/bin/clang-22" ] && [ -x "${LLVM_TOOLCHAIN_DIR}/bin/clang-22" ]; then echo "ok"; else echo ""; fi}
+		ifeq (${LLVM_CLANG_CHECK},)
+${error LLVM toolchain clang executable not found in ${LLVM_TOOLCHAIN_DIR}/bin/. Please ensure clang/clang++/clang-22 is installed and executable.}
+		endif
+
+		# Resolve LLVM toolchain path
+		LLVM_TOOLCHAIN_DIR := ${realpath ${LLVM_TOOLCHAIN_DIR}}
+		# Set VLE_TOOLCHAIN_DIR to LLVM for compatibility with rest of build system
+		VLE_TOOLCHAIN_DIR := ${LLVM_TOOLCHAIN_DIR}
+	else
+		# GCC toolchain detection (original logic)
+		ifndef VLE_TOOLCHAIN_DIR
 		# Check if toolchain is in PATH
 		GCC_IN_PATH := ${shell which powerpc-eabivle-gcc 2>/dev/null}
 		ifneq (${GCC_IN_PATH},)
@@ -99,6 +143,7 @@ ${error Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable o
 				VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT1}
 			endif
 		endif
+		endif
 	endif
 
 	ifndef VLE_EWL_DIR
@@ -117,10 +162,12 @@ ${error VLE_EWL_DIR not found. Please install e200_ewl2 or set VLE_EWL_DIR envir
 		endif
 	endif
 
-	# Validate toolchain directory exists before resolving path
-	TOOLCHAIN_CHECK := ${wildcard ${VLE_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc}
-	ifeq (${TOOLCHAIN_CHECK},)
+	# Validate toolchain directory exists before resolving path (only for GCC)
+	ifeq (${COMPILER},gcc)
+		TOOLCHAIN_CHECK := ${wildcard ${VLE_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc}
+		ifeq (${TOOLCHAIN_CHECK},)
 ${error VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}. Please install the toolchain or set VLE_TOOLCHAIN_DIR environment variable}
+		endif
 	endif
 
 	EWL_CHECK := ${wildcard ${VLE_EWL_DIR}}
@@ -145,8 +192,12 @@ endif
 # Compiler and Tool Setup
 ########################################################################
 
-# Prefix for cross compiler
-CROSS_PREFIX := powerpc-eabivle-
+# Prefix for cross compiler (GCC only)
+ifeq (${COMPILER},llvm)
+	CROSS_PREFIX :=
+else
+	CROSS_PREFIX := powerpc-eabivle-
+endif
 
 # Standard compiler utils (only define if toolchain check was done)
 # For clean target, use /bin/false to avoid errors when tools aren't needed
@@ -161,13 +212,33 @@ ifneq (${IS_CLEAN_TARGET},)
 	NM      := /bin/false
 else
 	# Full paths to cross-compilation tools
-	CC      := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc
-	CXX     := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}g++
-	LD      := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}ld
-	OBJCOPY := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy
-	OBJDUMP := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objdump
-	SIZE    := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}size
-	NM      := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}nm
+	ifeq (${COMPILER},llvm)
+		# LLVM toolchain tools - try to find actual executables
+		CC      := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/clang" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/clang" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/clang"; elif [ -f "${VLE_TOOLCHAIN_DIR}/bin/clang++" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/clang++" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/clang++"; elif [ -f "${VLE_TOOLCHAIN_DIR}/bin/clang-22" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/clang-22" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/clang-22"; else echo ""; fi}
+		CXX     := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/clang++" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/clang++" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/clang++"; elif [ -f "${VLE_TOOLCHAIN_DIR}/bin/clang-22" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/clang-22" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/clang-22"; elif [ -f "${VLE_TOOLCHAIN_DIR}/bin/clang" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/clang" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/clang"; else echo ""; fi}
+		LD      := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/ld.lld" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/ld.lld" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/ld.lld"; elif [ -f "${VLE_TOOLCHAIN_DIR}/bin/lld" ] && [ -x "${VLE_TOOLCHAIN_DIR}/bin/lld" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/lld"; else echo ""; fi}
+		OBJCOPY := ${VLE_TOOLCHAIN_DIR}/bin/llvm-objcopy
+		OBJDUMP := ${VLE_TOOLCHAIN_DIR}/bin/llvm-objdump
+		# SIZE and NM may not have LLVM equivalents, try to find them or fallback to GCC versions
+		SIZE    := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/llvm-size" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/llvm-size"; else which powerpc-eabivle-size 2>/dev/null || echo "${VLE_TOOLCHAIN_DIR}/../powerpc-eabivle-4_9/bin/powerpc-eabivle-size" 2>/dev/null || echo ""; fi}
+		NM      := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/llvm-nm" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/llvm-nm"; else which powerpc-eabivle-nm 2>/dev/null || echo "${VLE_TOOLCHAIN_DIR}/../powerpc-eabivle-4_9/bin/powerpc-eabivle-nm" 2>/dev/null || echo ""; fi}
+		# Validate that critical tools exist
+		ifeq (${CC},)
+${error LLVM clang compiler not found in ${VLE_TOOLCHAIN_DIR}/bin/. Please install clang/clang++/clang-22 executable.}
+		endif
+		ifeq (${LD},)
+${error LLVM linker (ld.lld/lld) not found in ${VLE_TOOLCHAIN_DIR}/bin/. Please install lld executable.}
+		endif
+	else
+		# GCC toolchain tools (original)
+		CC      := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc
+		CXX     := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}g++
+		LD      := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}ld
+		OBJCOPY := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy
+		OBJDUMP := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objdump
+		SIZE    := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}size
+		NM      := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}nm
+	endif
 endif
 
 ########################################################################
@@ -275,15 +346,32 @@ endif
 
 # Build compiler flags from various configuration variables
 C_FLAGS += -std=${C_STD}                                    # C standard
-C_FLAGS += -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin      # Binary search path (for cc1, as, ld, etc.)
-C_FLAGS += ${foreach d,${SYMBOLS},-D${d}}                   # Preprocessor definitions
-C_FLAGS += ${foreach d,${OPT_FLAGS},-f${d}}                  # Optimization/feature flags
-C_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}                 # Machine-specific options
-C_FLAGS += -W${WARNINGS}                                     # Warning level
-C_FLAGS += -g${DEBUG_LVL}                                    # Debug information level
-C_FLAGS += -specs=${SPECS}                                   # Specs file for system calls
-C_FLAGS += --sysroot="${SYSROOT}"                            # System root directory
-C_FLAGS += ${foreach d,${INCLUDE},-I"${d}"}                  # Include directories
+ifeq (${COMPILER},llvm)
+	# LLVM-specific flags (clang generally accepts GCC flags but some differ)
+	# -B flag for binary search path may not be needed for LLVM
+	# LLVM uses --target instead of -m flags for architecture
+	C_FLAGS += --target=powerpc-eabivle                      # Target architecture for LLVM
+	C_FLAGS += ${foreach d,${SYMBOLS},-D${d}}               # Preprocessor definitions
+	C_FLAGS += ${foreach d,${OPT_FLAGS},-f${d}}             # Optimization/feature flags
+	C_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}             # Machine-specific options
+	C_FLAGS += -W${WARNINGS}                                 # Warning level
+	C_FLAGS += -g${DEBUG_LVL}                                # Debug information level
+	# LLVM may not support -specs the same way, but we'll try it
+	C_FLAGS += -specs=${SPECS}                               # Specs file for system calls
+	C_FLAGS += --sysroot="${SYSROOT}"                        # System root directory
+	C_FLAGS += ${foreach d,${INCLUDE},-I"${d}"}             # Include directories
+else
+	# GCC-specific flags
+	C_FLAGS += -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin   # Binary search path (for cc1, as, ld, etc.)
+	C_FLAGS += ${foreach d,${SYMBOLS},-D${d}}               # Preprocessor definitions
+	C_FLAGS += ${foreach d,${OPT_FLAGS},-f${d}}             # Optimization/feature flags
+	C_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}             # Machine-specific options
+	C_FLAGS += -W${WARNINGS}                                 # Warning level
+	C_FLAGS += -g${DEBUG_LVL}                                # Debug information level
+	C_FLAGS += -specs=${SPECS}                               # Specs file for system calls
+	C_FLAGS += --sysroot="${SYSROOT}"                        # System root directory
+	C_FLAGS += ${foreach d,${INCLUDE},-I"${d}"}             # Include directories
+endif
 
 ########################################################################
 # Linker Flags
@@ -330,7 +418,11 @@ s19: ${S19}
 
 # ELF linking: combine all object files with linker flags
 ${ELF}: ${OBJS}
+ifeq (${COMPILER},llvm)
+	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} ${LD_FLAGS} ${OBJS} -o "$@"
+else
 	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin ${LD_FLAGS} ${OBJS} -o "$@"
+endif
 
 # HEX conversion: Intel HEX format for programming
 ${HEX}: ${ELF}
@@ -362,10 +454,18 @@ clean:
 # Generates dependency files (.d) for incremental builds
 %.o: %.c
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
+ifeq (${COMPILER},llvm)
+	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+else
 	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+endif
 
 # Compile Assembly source files to object files
 # Same approach as C files for consistency
 %.o: %.S
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
+ifeq (${COMPILER},llvm)
+	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+else
 	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+endif
