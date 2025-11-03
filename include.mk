@@ -78,7 +78,26 @@ ifeq (${SKIP_TOOLCHAIN_CHECK},)
 			# Extract directory from full path (remove /bin/powerpc-eabivle-gcc)
 			VLE_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${GCC_IN_PATH}")" 2>/dev/null}
 		else
+			# Try default locations
+			TOOLCHAIN_DEFAULT1 := /usr/local/s32ds-power-linux/powerpc-eabivle-4_9
+			TOOLCHAIN_DEFAULT2 := ${E200MK_DIR}/powerpc-eabivle-4_9
+			TOOLCHAIN_DEFAULT3 := /usr/local/gcc-4.9.4-vle
+			TOOLCHAIN_CHECK1 := ${wildcard ${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc}
+			TOOLCHAIN_CHECK2 := ${wildcard ${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc}
+			TOOLCHAIN_CHECK3 := ${wildcard ${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc}
+			ifeq (${TOOLCHAIN_CHECK1},)
+				ifeq (${TOOLCHAIN_CHECK2},)
+					ifeq (${TOOLCHAIN_CHECK3},)
 ${error Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable or add powerpc-eabivle-gcc to PATH}
+					else
+						VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT3}
+					endif
+				else
+					VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT2}
+				endif
+			else
+				VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT1}
+			endif
 		endif
 	endif
 

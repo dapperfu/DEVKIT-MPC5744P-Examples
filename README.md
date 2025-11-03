@@ -55,22 +55,32 @@ So we built this Makefile system. Because sometimes, the best solution is the on
 
 You need the PowerPC EABIVLE GCC toolchain. The Makefile will automatically search for it in these locations:
 
-1. `${E200MK_DIR}/powerpc-eabivle-4_9` (project directory)
-2. `/usr/local/gcc-4.9.4-vle` (common Linux install location)
-3. `/home/jed/Downloads/extract_S32DS_Power_Linux/.../powerpc-eabivle-4_9` (default S32DS path)
+1. `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9` (new standard location)
+2. `${E200MK_DIR}/powerpc-eabivle-4_9` (project directory)
+3. `/usr/local/gcc-4.9.4-vle` (legacy common Linux install location)
+4. `/home/jed/Downloads/extract_S32DS_Power_Linux/.../powerpc-eabivle-4_9` (default S32DS path)
 
-**Option 1: Install from S32 Design Studio**
+**Option 1: Install from S32 Design Studio (Recommended)**
 
-Copy the toolchain from your S32DS installation:
+Copy the toolchain from your S32DS installation to the new standard location:
 
 ```bash
-# Linux
-cp -r /path/to/S32DS_Power_v2.1/S32DS/build_tools/powerpc-eabivle-4_9 /usr/local/gcc-4.9.4-vle
-cp -r /path/to/S32DS_Power_v2.1/S32DS/build_tools/e200_ewl2 /usr/local/e200_ewl2
+# Linux - New standard directory structure
+mkdir -p /usr/local/s32ds-power-linux
+cp -r /path/to/S32DS_Power_v2.1/S32DS/build_tools/powerpc-eabivle-4_9 /usr/local/s32ds-power-linux/
+cp -r /path/to/S32DS_Power_v2.1/S32DS/build_tools/e200_ewl2 /usr/local/s32ds-power-linux/
 
 # Or symlink to avoid duplication
-ln -s /path/to/S32DS_Power_v2.1/S32DS/build_tools/powerpc-eabivle-4_9 /usr/local/gcc-4.9.4-vle
-ln -s /path/to/S32DS_Power_v2.1/S32DS/build_tools/e200_ewl2 /usr/local/e200_ewl2
+mkdir -p /usr/local/s32ds-power-linux
+ln -s /path/to/S32DS_Power_v2.1/S32DS/build_tools/powerpc-eabivle-4_9 /usr/local/s32ds-power-linux/
+ln -s /path/to/S32DS_Power_v2.1/S32DS/build_tools/e200_ewl2 /usr/local/s32ds-power-linux/
+```
+
+For legacy installations:
+```bash
+# Legacy locations (still supported)
+cp -r /path/to/S32DS_Power_v2.1/S32DS/build_tools/powerpc-eabivle-4_9 /usr/local/gcc-4.9.4-vle
+cp -r /path/to/S32DS_Power_v2.1/S32DS/build_tools/e200_ewl2 /usr/local/e200_ewl2
 ```
 
 **Option 2: Manual Installation**
@@ -194,8 +204,8 @@ The Makefile provides several build targets:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `VLE_TOOLCHAIN_DIR` | Path to PowerPC GCC toolchain | Auto-detected |
-| `VLE_EWL_DIR` | Path to Embedded Wrapper Library | `${E200MK_DIR}/e200_ewl2` |
+| `VLE_TOOLCHAIN_DIR` | Path to PowerPC GCC toolchain | Auto-detected (checks `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9` first) |
+| `VLE_EWL_DIR` | Path to Embedded Wrapper Library | Auto-detected (checks `/usr/local/s32ds-power-linux/e200_ewl2` first, then `${E200MK_DIR}/e200_ewl2`) |
 | `SYSROOT` | System root directory | `${VLE_EWL_DIR}` |
 | `SPECS` | Specs file for linker | `ewl_c9x_noio.specs` |
 | `WARNINGS` | Warning level | `all` |
