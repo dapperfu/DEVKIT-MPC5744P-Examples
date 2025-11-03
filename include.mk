@@ -71,30 +71,32 @@ include ${E200MK_DIR}/common.mk
 SKIP_TOOLCHAIN_CHECK := ${filter clean,${MAKECMDGOALS}}
 ifeq (${SKIP_TOOLCHAIN_CHECK},)
 	# Determine the toolchain and ewl directories
-	# Search for powerpc-eabivle-gcc in common locations
+	# Searches in order: /usr/local/s32ds-power-linux, project dir, /usr/local, user-specific path
 	ifndef VLE_TOOLCHAIN_DIR
-		# First check if toolchain is in PATH
-		GCC_IN_PATH := ${shell which powerpc-eabivle-gcc 2>/dev/null}
-		ifneq (${GCC_IN_PATH},)
-			# Extract directory from full path (remove /bin/powerpc-eabivle-gcc)
-			VLE_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${GCC_IN_PATH}")" 2>/dev/null}
-		else
-			# Search common locations for powerpc-eabivle-gcc
-			# Search order: E200MK_DIR, /usr/local, $$HOME, /opt
-			TOOLCHAIN_SEARCH := ${shell \
-				find "${E200MK_DIR}" -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
-				find /usr/local -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
-				find "$$HOME" -maxdepth 6 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 || \
-				find /opt -maxdepth 4 -name "powerpc-eabivle-gcc" -type f 2>/dev/null | head -1 \
-			}
-			ifneq (${TOOLCHAIN_SEARCH},)
-				# Extract toolchain directory from found binary path
-				VLE_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${TOOLCHAIN_SEARCH}")" 2>/dev/null}
+		TOOLCHAIN_DEFAULT1 := /usr/local/s32ds-power-linux/powerpc-eabivle-4_9
+		TOOLCHAIN_DEFAULT2 := ${E200MK_DIR}/powerpc-eabivle-4_9
+		TOOLCHAIN_DEFAULT3 := /usr/local/gcc-4.9.4-vle
+		TOOLCHAIN_DEFAULT4 := /home/jed/Downloads/extract_S32DS_Power_Linux/installer/C_/MakingInstalers/Layout/Cross_Tools_zg_ia_sf/powerpc-eabivle-4_9
+		TOOLCHAIN_CHECK1 := ${wildcard ${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc}
+		TOOLCHAIN_CHECK2 := ${wildcard ${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc}
+		TOOLCHAIN_CHECK3 := ${wildcard ${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc}
+		TOOLCHAIN_CHECK4 := ${wildcard ${TOOLCHAIN_DEFAULT4}/bin/powerpc-eabivle-gcc}
+		ifeq (${TOOLCHAIN_CHECK1},)
+			ifeq (${TOOLCHAIN_CHECK2},)
+				ifeq (${TOOLCHAIN_CHECK3},)
+					ifeq (${TOOLCHAIN_CHECK4},)
+${error Toolchain not found. Please install at one of the default locations or set VLE_TOOLCHAIN_DIR environment variable}
+					else
+						VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT4}
+					endif
+				else
+					VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT3}
+				endif
+			else
+				VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT2}
 			endif
-		endif
-		# If still not found, error out
-		ifeq (${VLE_TOOLCHAIN_DIR},)
-${error Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable or install the toolchain in a searchable location}
+		else
+			VLE_TOOLCHAIN_DIR := ${TOOLCHAIN_DEFAULT1}
 		endif
 	endif
 
