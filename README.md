@@ -5,6 +5,7 @@ A comprehensive build system for NXP's DEVKIT-MPC57xx development boards, provid
 ## Features
 
 - ✅ **Cross-compilation support**: PowerPC EABIVLE GCC toolchain integration
+- ✅ **LLVM/Clang support**: Experimental LLVM compiler support (see LLVM_INTEGRATION_ISSUES.md)
 - ✅ **Multiple output formats**: Generate ELF, HEX, BIN, and S19 files
 - ✅ **Automatic toolchain detection**: Finds installed toolchains automatically
 - ✅ **Complete example projects**: 19+ working examples for MPC5744P
@@ -95,6 +96,24 @@ export VLE_EWL_DIR=/path/to/e200_ewl2
 **Option 3: Use the Toolchain from Eclipse** (Yes, You Still Need It)
 
 Ironically, despite our complaints about Eclipse, you'll still need to install S32 Design Studio to get the toolchain. But here's the thing: you can install it, extract the toolchain, and then immediately uninstall Eclipse. The toolchain is what matters, not the 8GB Java runtime it comes bundled with.
+
+#### LLVM Toolchain (Experimental)
+
+**Status**: LLVM/Clang support is experimental and requires the LLVM toolchain to be properly installed. See `LLVM_INTEGRATION_ISSUES.md` for current status and requirements.
+
+The build system will automatically search for the LLVM toolchain at:
+- `/usr/local/s32ds-power-linux/llvm-powerpc-eabivle` (default location)
+
+To use LLVM compiler:
+
+```bash
+COMPILER=llvm make
+```
+
+**Current Limitations**:
+- LLVM toolchain installation appears incomplete (missing clang/lld executables)
+- Testing blocked until LLVM tools are properly installed
+- See `LLVM_INTEGRATION_ISSUES.md` for detailed requirements
 
 ### Embedded Wrapper Library (EWL)
 
@@ -204,7 +223,9 @@ The Makefile provides several build targets:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
+| `COMPILER` | Compiler to use: `gcc` or `llvm` | `gcc` |
 | `VLE_TOOLCHAIN_DIR` | Path to PowerPC GCC toolchain | Auto-detected (checks `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9` first) |
+| `LLVM_TOOLCHAIN_DIR` | Path to LLVM toolchain | Auto-detected (checks `/usr/local/s32ds-power-linux/llvm-powerpc-eabivle` first) |
 | `VLE_EWL_DIR` | Path to Embedded Wrapper Library | Auto-detected (checks `/usr/local/s32ds-power-linux/e200_ewl2` first, then `${E200MK_DIR}/e200_ewl2`) |
 | `SYSROOT` | System root directory | `${VLE_EWL_DIR}` |
 | `SPECS` | Specs file for linker | `ewl_c9x_noio.specs` |
@@ -264,7 +285,7 @@ include ${E200MK_DIR}/include.mk
 
 ## Example Projects
 
-The repository includes 19+ working examples for MPC5744P:
+The repository includes 20+ working examples for MPC5744P:
 
 | Example | Description |
 |---------|-------------|
@@ -272,6 +293,7 @@ The repository includes 19+ working examples for MPC5744P:
 | `Hello_World_PLL` | PLL configuration example |
 | `Hello_World_PLL_Interrupt` | Interrupt handling example |
 | `ADC_MPC5744P` | Analog-to-Digital Converter |
+| `ADC_Button_CAN_MPC5744P` | **ADC/Button sensor data transmission over CAN with DBC file** |
 | `eDMA_MPC5744P` | Enhanced Direct Memory Access |
 | `eTimer_MPC5744P` | Enhanced Timer functionality |
 | `eTimer_Freq_Measurement_MPC5744P` | Timer frequency measurement |
@@ -290,7 +312,21 @@ The repository includes 19+ working examples for MPC5744P:
 
 ### Building All Examples
 
-To test all examples:
+**Option 1: Use the test script (Recommended)**
+
+A test script is provided to build all examples:
+
+```bash
+# Test with GCC (default)
+./test_all_examples.sh
+
+# Test with LLVM
+./test_all_examples.sh llvm
+```
+
+**Option 2: Manual testing**
+
+To test all examples with GCC (default):
 
 ```bash
 cd Examples/MPC5744P
@@ -301,6 +337,20 @@ for dir in */; do
     fi
 done
 ```
+
+To test all examples with LLVM compiler:
+
+```bash
+cd Examples/MPC5744P
+for dir in */; do
+    if [ -f "$dir/Makefile" ]; then
+        echo "Building $dir with LLVM..."
+        (cd "$dir" && COMPILER=llvm make clean && COMPILER=llvm make && echo "✓ $dir") || echo "✗ $dir"
+    fi
+done
+```
+
+**Note**: LLVM support is experimental. See `LLVM_INTEGRATION_ISSUES.md` for current status and requirements.
 
 ## Troubleshooting
 
