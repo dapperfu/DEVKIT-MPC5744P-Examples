@@ -322,6 +322,9 @@ A test script is provided to build all examples:
 
 # Test with LLVM
 ./test_all_examples.sh llvm
+
+# Test with both GCC and LLVM (for comparison)
+./test_all_examples.sh both
 ```
 
 **Option 2: Manual testing**
