@@ -113,6 +113,15 @@ ${error LLVM toolchain clang executable not found in ${LLVM_TOOLCHAIN_DIR}/bin/.
 		LLVM_TOOLCHAIN_DIR := ${realpath ${LLVM_TOOLCHAIN_DIR}}
 		# Set VLE_TOOLCHAIN_DIR to LLVM for compatibility with rest of build system
 		VLE_TOOLCHAIN_DIR := ${LLVM_TOOLCHAIN_DIR}
+		# Also detect GCC toolchain for assembly files (LLVM doesn't support VLE assembly)
+		# Try to find GCC toolchain for assembly support
+		ifndef GCC_TOOLCHAIN_DIR
+			GCC_TOOLCHAIN_DIR := ${shell if [ -f "/usr/local/s32ds-power-linux/powerpc-eabivle-4_9/bin/powerpc-eabivle-gcc" ]; then echo "/usr/local/s32ds-power-linux/powerpc-eabivle-4_9"; elif [ -f "/usr/local/gcc-4.9.4-vle/bin/powerpc-eabivle-gcc" ]; then echo "/usr/local/gcc-4.9.4-vle"; else GCC_IN_PATH=$$(which powerpc-eabivle-gcc 2>/dev/null); if [ -n "$$GCC_IN_PATH" ]; then dirname "$$(dirname "$$GCC_IN_PATH")"; else echo ""; fi; fi}
+		endif
+		ifndef GCC_TOOLCHAIN_DIR
+${error GCC toolchain not found. Required for VLE assembly support when using LLVM compiler. Please install GCC toolchain.}
+		endif
+		GCC_TOOLCHAIN_DIR := ${realpath ${GCC_TOOLCHAIN_DIR}}
 	else
 		# GCC toolchain detection (original logic)
 		ifndef VLE_TOOLCHAIN_DIR
@@ -222,12 +231,17 @@ else
 		# SIZE and NM may not have LLVM equivalents, try to find them or fallback to GCC versions
 		SIZE    := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/llvm-size" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/llvm-size"; else which powerpc-eabivle-size 2>/dev/null || echo "${VLE_TOOLCHAIN_DIR}/../powerpc-eabivle-4_9/bin/powerpc-eabivle-size" 2>/dev/null || echo ""; fi}
 		NM      := ${shell if [ -f "${VLE_TOOLCHAIN_DIR}/bin/llvm-nm" ]; then echo "${VLE_TOOLCHAIN_DIR}/bin/llvm-nm"; else which powerpc-eabivle-nm 2>/dev/null || echo "${VLE_TOOLCHAIN_DIR}/../powerpc-eabivle-4_9/bin/powerpc-eabivle-nm" 2>/dev/null || echo ""; fi}
+		# Use GCC's assembler for VLE assembly (LLVM assembler doesn't support VLE syntax)
+		AS      := ${shell which powerpc-eabivle-as 2>/dev/null || find /usr/local/s32ds-power-linux/powerpc-eabivle-4_9/bin -name "powerpc-eabivle-as" 2>/dev/null | head -1 || echo ""}
 		# Validate that critical tools exist
 		ifeq (${CC},)
 ${error LLVM clang compiler not found in ${VLE_TOOLCHAIN_DIR}/bin/. Please install clang/clang++/clang-22 executable.}
 		endif
 		ifeq (${LD},)
 ${error LLVM linker (ld.lld/lld) not found in ${VLE_TOOLCHAIN_DIR}/bin/. Please install lld executable.}
+		endif
+		ifeq (${AS},)
+${error GCC assembler (powerpc-eabivle-as) not found. Required for VLE assembly support with LLVM.}
 		endif
 	else
 		# GCC toolchain tools (original)
@@ -347,17 +361,30 @@ endif
 # Build compiler flags from various configuration variables
 C_FLAGS += -std=${C_STD}                                    # C standard
 ifeq (${COMPILER},llvm)
-	# LLVM-specific flags (clang generally accepts GCC flags but some differ)
-	# -B flag for binary search path may not be needed for LLVM
-	# LLVM uses --target instead of -m flags for architecture
-	C_FLAGS += --target=powerpc-eabivle                      # Target architecture for LLVM
+	# LLVM/Clang-specific flags
+	# Clang is NOT a drop-in replacement for GCC - filter incompatible flags
+	# Use -target instead of --target (Clang syntax)
+	C_FLAGS += -target powerpc-none-eabivle                  # Target architecture for LLVM/Clang
+	# Define __PPC_EABI__ for EWL (Embedded Wrapper Library) compatibility
+	C_FLAGS += -D__PPC_EABI__                                # Required by EWL headers
+	# Use GCC's assembler for inline assembly (LLVM assembler doesn't support VLE)
+	# Note: -fno-integrated-as tells clang to use external assembler
+	# The assembler path will be set via PATH in the recipe
+	C_FLAGS += -fno-integrated-as                            # Use external assembler for VLE support
 	C_FLAGS += ${foreach d,${SYMBOLS},-D${d}}               # Preprocessor definitions
 	C_FLAGS += ${foreach d,${OPT_FLAGS},-f${d}}             # Optimization/feature flags
-	C_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}             # Machine-specific options
+	# Filter GCC-specific MACH_OPTS for Clang
+	# big = big-endian (implicit in powerpc-none-eabivle target triple)
+	# vle = VLE mode (enabled by powerpc-none-eabivle target triple)
+	# cpu=e200z4 = LLVM doesn't support e200z4, use e500mc as closest equivalent
+	LLVM_MACH_OPTS := $(filter-out big vle cpu=e200z4 cpu=e200z2 cpu=e200z3 cpu=e200z6 cpu=e200z7,${MACH_OPTS})
+	# Add e500mc CPU for LLVM (closest equivalent to e200z4 with VLE support)
+	C_FLAGS += -mcpu=e500mc                                  # Use e500mc as closest LLVM-supported CPU to e200z4
+	C_FLAGS += ${foreach d,${LLVM_MACH_OPTS},-m${d}}       # Machine-specific options (filtered)
 	C_FLAGS += -W${WARNINGS}                                 # Warning level
 	C_FLAGS += -g${DEBUG_LVL}                                # Debug information level
-	# LLVM may not support -specs the same way, but we'll try it
-	C_FLAGS += -specs=${SPECS}                               # Specs file for system calls
+	# Clang doesn't support -specs flag (GCC-specific)
+	# Use --sysroot for system root (Clang syntax)
 	C_FLAGS += --sysroot="${SYSROOT}"                        # System root directory
 	C_FLAGS += ${foreach d,${INCLUDE},-I"${d}"}             # Include directories
 else
@@ -386,12 +413,28 @@ endif
 # Build linker flags
 LD_FLAGS += ${foreach d,${SRC_LD},-T"${d}"}                 # Linker script files
 LD_FLAGS += -Wl,-Map,"${BIN_ROOT}.map"                      # Generate map file
-LD_FLAGS += -Xlinker                                         # Pass next option to linker
-LD_FLAGS += --gc-sections                                    # Remove unused sections
-LD_FLAGS += -fno-use-linker-plugin                            # Disable LTO plugin (avoids 32/64-bit mismatch)
-LD_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}                 # Machine-specific options
-LD_FLAGS += -specs=${SPECS}                                   # Specs file for system calls
-LD_FLAGS += --sysroot="${SYSROOT}"                           # System root directory
+ifeq (${COMPILER},llvm)
+	# Use LLVM linker (lld) for Clang
+	LD_FLAGS += -fuse-ld=lld                                 # Use LLVM linker
+else
+	LD_FLAGS += -Xlinker                                     # Pass next option to linker
+endif
+ifeq (${COMPILER},llvm)
+	# Clang/lld: --gc-sections needs -Wl, prefix
+	LD_FLAGS += -Wl,--gc-sections                               # Remove unused sections
+	# Clang/lld doesn't support -fno-use-linker-plugin (GCC-specific)
+	# Filter MACH_OPTS for linker (big and vle are implicit in target)
+	LLVM_LD_MACH_OPTS := $(filter-out big vle,${MACH_OPTS})
+	LD_FLAGS += ${foreach d,${LLVM_LD_MACH_OPTS},-m${d}}     # Machine-specific options (filtered)
+	# Clang doesn't support -specs flag (GCC-specific)
+	# --sysroot is handled by compiler, not needed in linker flags for Clang
+else
+	LD_FLAGS += --gc-sections                                    # Remove unused sections
+	LD_FLAGS += -fno-use-linker-plugin                            # Disable LTO plugin (avoids 32/64-bit mismatch)
+	LD_FLAGS += ${foreach d,${MACH_OPTS},-m${d}}                 # Machine-specific options
+	LD_FLAGS += -specs=${SPECS}                                   # Specs file for system calls
+	LD_FLAGS += --sysroot="${SYSROOT}"                           # System root directory
+endif
 
 ########################################################################
 # Build Targets
@@ -419,22 +462,52 @@ s19: ${S19}
 # ELF linking: combine all object files with linker flags
 ${ELF}: ${OBJS}
 ifeq (${COMPILER},llvm)
-	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} ${LD_FLAGS} ${OBJS} -o "$@"
+	# Use GCC linker (since we use GCC for compilation due to VLE inline assembly)
+	# Build GCC-compatible linker flags (filter LLVM-specific, add GCC-specific)
+	@rm -f $@.ldargs
+	@for flag in ${LD_FLAGS}; do \
+		case "$$flag" in \
+			-fuse-ld=lld) ;; \
+			--gc-sections) echo "-Wl,--gc-sections" >> $@.ldargs ;; \
+			*) echo "$$flag" >> $@.ldargs ;; \
+		esac; \
+	done
+	@echo "-specs=${SPECS}" >> $@.ldargs
+	@echo "--sysroot=${SYSROOT}" >> $@.ldargs
+	@echo "-Wl,--gc-sections" >> $@.ldargs
+	@echo "-fno-use-linker-plugin" >> $@.ldargs
+	PATH="${GCC_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${GCC_TOOLCHAIN_DIR}/bin:$$PATH" ${GCC_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc -B${GCC_TOOLCHAIN_DIR}/powerpc-eabivle/bin @$@.ldargs ${OBJS} -o "$@"
+	@rm -f $@.ldargs
 else
 	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin ${LD_FLAGS} ${OBJS} -o "$@"
 endif
 
 # HEX conversion: Intel HEX format for programming
 ${HEX}: ${ELF}
+ifeq (${COMPILER},llvm)
+	# Use GCC objcopy for formats LLVM doesn't support well
+	${GCC_TOOLCHAIN_DIR}/bin/powerpc-eabivle-objcopy --strip-all --output-target ihex $< "$@"
+else
 	${OBJCOPY} --strip-all --output-target ihex $< "$@"
+endif
 
 # BIN conversion: Raw binary format
 ${BIN}: ${ELF}
+ifeq (${COMPILER},llvm)
+	# Use GCC objcopy for formats LLVM doesn't support well
+	${GCC_TOOLCHAIN_DIR}/bin/powerpc-eabivle-objcopy --strip-all --output-target binary $< "$@"
+else
 	${OBJCOPY} --strip-all --output-target binary $< "$@"
+endif
 
 # S19 conversion: Motorola S-record format for programming
 ${S19}: ${ELF}
+ifeq (${COMPILER},llvm)
+	# LLVM objcopy doesn't support srec format, use GCC objcopy
+	${GCC_TOOLCHAIN_DIR}/bin/powerpc-eabivle-objcopy --strip-all --output-target srec $< $@
+else
 	${OBJCOPY} --strip-all --output-target srec $< $@
+endif
 
 # Clean target: remove all build artifacts
 clean:
@@ -452,20 +525,48 @@ clean:
 # Compile C source files to object files
 # Uses argument files (@file) to work around command line length limits
 # Generates dependency files (.d) for incremental builds
+# Note: LLVM/clang doesn't support VLE inline assembly, so use GCC for C files
 %.o: %.c
-	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
+	@rm -f $@.args
 ifeq (${COMPILER},llvm)
-	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	# LLVM doesn't support VLE inline assembly - use GCC for C files
+	# Build GCC-compatible flags for C compilation
+	@echo "-std=${C_STD}" >> $@.args
+	@echo "-B${GCC_TOOLCHAIN_DIR}/powerpc-eabivle/bin" >> $@.args
+	@${foreach d,${SYMBOLS},echo "-D${d}" >> $@.args;}
+	@${foreach d,${OPT_FLAGS},echo "-f${d}" >> $@.args;}
+	@${foreach d,${MACH_OPTS},echo "-m${d}" >> $@.args;}
+	@echo "-W${WARNINGS}" >> $@.args
+	@echo "-g${DEBUG_LVL}" >> $@.args
+	@echo "-specs=${SPECS}" >> $@.args
+	@echo "--sysroot=${SYSROOT}" >> $@.args
+	@${foreach d,${INCLUDE},echo "-I${d}" >> $@.args;}
+	PATH="${GCC_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${GCC_TOOLCHAIN_DIR}/bin:$$PATH" ${GCC_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 else
+	# Use GCC compiler flags
+	@${foreach O,${C_FLAGS},echo "${O}" >> $@.args;}
 	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 endif
 
 # Compile Assembly source files to object files
-# Same approach as C files for consistency
+# For LLVM, use GCC's compiler driver for .S files (handles preprocessing and VLE assembly)
 %.o: %.S
-	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
 ifeq (${COMPILER},llvm)
-	PATH="${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	# Use GCC compiler driver for .S files (LLVM doesn't support VLE assembly)
+	# Build GCC-compatible flags for assembly
+	@rm -f $@.args
+	@echo "-std=${C_STD}" >> $@.args
+	@echo "-B${GCC_TOOLCHAIN_DIR}/powerpc-eabivle/bin" >> $@.args
+	@${foreach d,${SYMBOLS},echo "-D${d}" >> $@.args;}
+	@${foreach d,${MACH_OPTS},echo "-m${d}" >> $@.args;}
+	@echo "-g${DEBUG_LVL}" >> $@.args
+	@echo "-specs=${SPECS}" >> $@.args
+	@echo "--sysroot=${SYSROOT}" >> $@.args
+	@${foreach d,${INCLUDE},echo "-I${d}" >> $@.args;}
+	PATH="${GCC_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${GCC_TOOLCHAIN_DIR}/bin:$$PATH" ${GCC_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 else
+	# Use GCC compiler driver for .S files (handles preprocessing and assembly)
+	@rm -f $@.args
+	@${foreach O,${C_FLAGS},echo "${O}" >> $@.args;}
 	PATH="${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin:$$PATH" ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 endif
