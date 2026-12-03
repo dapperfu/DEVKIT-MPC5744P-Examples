@@ -1,0 +1,18 @@
+[package]
+name = "e200"
+description = "Low-level access to NXP e200 Power Architecture cores (e200z4251n3 of the MPC5744P)"
+keywords = ["e200", "powerpc", "vle", "embedded", "no-std"]
+categories = ["embedded", "hardware-support", "no-std"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+critical-section = { workspace = true, optional = true }
+
+[features]
+# Provide the critical-section implementation for a single e200 core, which
+# masks external input interrupts (MSR[EE]) for the duration of the section.
+critical-section-single-core = ["critical-section/restore-state-bool"]
