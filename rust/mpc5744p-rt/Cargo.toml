@@ -1,0 +1,21 @@
+[package]
+name = "mpc5744p-rt"
+description = "Startup code, interrupt vectors and linker scripts for the NXP MPC5744P"
+keywords = ["mpc5744p", "e200", "runtime", "startup", "no-std"]
+categories = ["embedded", "no-std"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+build = "build.rs"
+links = "mpc5744p-rt"
+include = ["build.rs", "asm/*.S", "link.x", "link-ram.x", "exceptions.x", "src/**"]
+
+[dependencies]
+mpc5744p-rt-macros.workspace = true
+
+[features]
+# Link the program to run from SRAM (loaded by a debugger) instead of flash:
+# link-ram.x in place of link.x, and no boot header.
+ram = []
