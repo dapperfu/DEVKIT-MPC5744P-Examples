@@ -1,0 +1,26 @@
+#!/bin/sh
+# Linker for the powerpc-e200z4-none-eabivle target.
+#
+# The target spec sets obj-is-bitcode, so rustc hands the linker LLVM bitcode
+# rather than machine code, and ld.lld generates the e200z4251n3 VLE code at
+# link time (LTO). Stock LLVM has no VLE, so this runs the ld.lld of the LLVM
+# build with e200 and VLE support that the C examples use with TOOLCHAIN=llvm:
+# $LLVM_TOOLCHAIN_DIR/bin/ld.lld, or the ld.lld next to the clang in PATH.
+set -e
+if [ -n "$LLVM_TOOLCHAIN_DIR" ]; then
+    dir="$LLVM_TOOLCHAIN_DIR/bin"
+else
+    clang=$(command -v clang || true)
+    if [ -z "$clang" ]; then
+        echo "e200-ld: set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support" >&2
+        exit 1
+    fi
+    dir=$(dirname "$clang")
+fi
+if ! "$dir/clang" --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mvle \
+        -fsyntax-only -x c /dev/null >/dev/null 2>&1; then
+    echo "e200-ld: $dir/clang does not support -mcpu=e200z4251n3 -mvle;" \
+         "point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support" >&2
+    exit 1
+fi
+exec "$dir/ld.lld" "$@"
