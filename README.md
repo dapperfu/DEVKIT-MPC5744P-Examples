@@ -109,7 +109,7 @@ TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm make
 
 `LLVM_TOOLCHAIN_DIR` is the directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`. Without it, the Makefile uses the `clang` in `PATH`. Stock clang releases do not support the e200 cores or VLE, so this needs an LLVM build with:
 
-- clang accepting `--target=powerpc-unknown-eabi -mcpu=e200z4 -mvle`
+- clang accepting `--target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mvle` (the MPC5744P core; GCC builds with `-mcpu=e200z4`)
 - compiler-rt builtins for that target, found by `clang -print-libgcc-file-name`
 
 The Makefile checks both and stops with an error if either is missing. The GNU tools are not used at all. The EWL is still needed; its prebuilt libraries are linked from the same multilib directory GCC uses (`lib/e200z4/fp` for the MPC5744P).
