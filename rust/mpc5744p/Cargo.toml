@@ -1,0 +1,30 @@
+[package]
+name = "mpc5744p"
+description = "Peripheral access crate for the NXP MPC5744P (generated with svd2rust from NXP's register header)"
+keywords = ["mpc5744p", "nxp", "pac", "svd2rust", "no-std"]
+categories = ["embedded", "hardware-support", "no-std"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+build = "build.rs"
+include = ["build.rs", "MPC5744P.svd", "device.x", "src/**"]
+
+[dependencies]
+critical-section = { workspace = true, optional = true }
+mpc5744p-rt = { workspace = true, optional = true }
+vcell.workspace = true
+
+[build-dependencies]
+# The PAC is generated from MPC5744P.svd at build time; the version is pinned
+# so every build generates the same API.
+svd2rust = { version = "=0.37.1", default-features = false }
+
+[features]
+# The INTC software vector table (__INTERRUPTS), the default handlers
+# (device.x) and the #[interrupt] attribute of mpc5744p-rt.
+rt = ["dep:mpc5744p-rt"]
+# Peripherals::take(), which needs a critical-section implementation such as
+# e200's critical-section-single-core.
+critical-section = ["dep:critical-section"]
