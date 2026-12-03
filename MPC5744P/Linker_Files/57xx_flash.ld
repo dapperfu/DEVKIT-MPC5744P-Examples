@@ -210,6 +210,12 @@ __LOCAL_DMEM_SIZE = LOCALDMEM_SIZE;
 __LOCAL_DMEM_BASE_ADDR = LOCALDMEM_BASE_ADDR;
 
 __BSS_SIZE    = __BSS_END - __BSS_START;    
+
+/* EABI small data area bases, loaded into r13 and r2 by startup.S. Each
+   points 32 KiB into its area so 16-bit signed offsets reach all 64 KiB.
+   GNU ld defines them itself; lld needs them here. */
+_SDA_BASE_  = ADDR(.sdata)  + 0x8000;
+_SDA2_BASE_ = ADDR(.sdata2) + 0x8000;
       
 }
 
