@@ -330,9 +330,21 @@ SRC_C += ${shell find "${PROJ_DIR}/src" -maxdepth 1 -name "*.c" -type f -print0 
 SRC_S += ${shell find "${PROJ_DIR}/src" -maxdepth 1 -name "*.S" -type f -print0 | xargs -0 -I {} realpath {} 2>/dev/null | tr '\n' ' '}
 
 # Calculate object file names from source files
-OBJ_C := ${patsubst %.c,%.o,${SRC_C}}
-OBJ_S := ${patsubst %.S,%.o,${SRC_S}}
+# Objects of the project's own sources sit next to them. Sources from outside
+# the project directory (the board's startup code in ${MCU}/Startup_Code)
+# compile into the project directory instead, found through vpath: an object
+# shared by all projects would be written by two of them building at once
+# (make -j in Examples/), and reused by a project built with the other
+# TOOLCHAIN.
+OUTSIDE_C := ${filter-out ${PROJ_DIR}/%,${SRC_C}}
+OUTSIDE_S := ${filter-out ${PROJ_DIR}/%,${SRC_S}}
+OBJ_C := ${patsubst %.c,%.o,${filter ${PROJ_DIR}/%,${SRC_C}}}
+OBJ_C += ${patsubst %.c,${PROJ_DIR}/%.o,${notdir ${OUTSIDE_C}}}
+OBJ_S := ${patsubst %.S,%.o,${filter ${PROJ_DIR}/%,${SRC_S}}}
+OBJ_S += ${patsubst %.S,${PROJ_DIR}/%.o,${notdir ${OUTSIDE_S}}}
 OBJS  := ${OBJ_C} ${OBJ_S}
+vpath %.c ${sort ${dir ${OUTSIDE_C}}}
+vpath %.S ${sort ${dir ${OUTSIDE_S}}}
 
 ########################################################################
 # Include Directories
@@ -488,5 +500,15 @@ clean:
 # Compile Assembly source files to object files
 # Same approach as C files for consistency
 %.o: %.S
+	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
+	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+
+# Compile sources from outside the project (found through vpath) into the
+# project directory
+${PROJ_DIR}/%.o: %.c
+	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
+	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+
+${PROJ_DIR}/%.o: %.S
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
 	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
