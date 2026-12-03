@@ -5,6 +5,7 @@ A comprehensive build system for NXP's DEVKIT-MPC57xx development boards, provid
 ## Features
 
 - ✅ **Cross-compilation support**: PowerPC EABIVLE GCC toolchain integration
+- ✅ **LLVM toolchain option**: `TOOLCHAIN=llvm` builds with clang, ld.lld and compiler-rt, no GCC needed
 - ✅ **Multiple output formats**: Generate ELF, HEX, BIN, and S19 files
 - ✅ **Automatic toolchain detection**: Finds installed toolchains automatically
 - ✅ **Complete example projects**: 19+ working examples for MPC5744P
@@ -95,6 +96,29 @@ export VLE_EWL_DIR=/path/to/e200_ewl2
 **Option 3: Use the Toolchain from Eclipse** (Yes, You Still Need It)
 
 Ironically, despite our complaints about Eclipse, you'll still need to install S32 Design Studio to get the toolchain. But here's the thing: you can install it, extract the toolchain, and then immediately uninstall Eclipse. The toolchain is what matters, not the 8GB Java runtime it comes bundled with.
+
+### LLVM Toolchain (Optional)
+
+Instead of GCC, the examples can be built with clang, ld.lld and compiler-rt:
+
+```bash
+cd Examples/MPC5744P/Hello_World
+TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm make
+```
+
+`LLVM_TOOLCHAIN_DIR` is the directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`. Without it, the Makefile uses the `clang` in `PATH`. Stock clang releases do not support the e200 cores or VLE, so this needs an LLVM build with:
+
+- clang accepting `--target=powerpc-unknown-eabi -mcpu=e200z4 -mvle`
+- compiler-rt builtins for that target, found by `clang -print-libgcc-file-name`
+
+The Makefile checks both and stops with an error if either is missing. The GNU tools are not used at all. The EWL is still needed; its prebuilt libraries are linked from the same multilib directory GCC uses (`lib/e200z4/fp` for the MPC5744P).
+
+What differs from the GCC build:
+
+- clang has no specs files, so `include.mk` applies what the `SPECS` file does: `-nostdinc`, `-include lib_c99.prefix` and the EWL libraries. It also defines `__PPC_EABI__`, which GCC predefines and the EWL headers need.
+- `startup.S` provides `_start`, so the GCC start files and libgcc are not linked. GCC's `main` calls `__eabi` from libgcc, which runs C++ static constructors; clang does not, so C++ projects need the startup code to run `.init_array` itself.
+- LLVM's assembler accepts registers as `%r3` or `3`, not as bare `r3` (GNU as accepts bare names only with `-mregnames`). Write `%r3` in `.S` files and inline assembly; GNU as accepts that too.
+- Object files from one toolchain are not rebuilt by the other. Run `make clean` when switching `TOOLCHAIN`.
 
 ### Embedded Wrapper Library (EWL)
 
@@ -204,7 +228,9 @@ The Makefile provides several build targets:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
+| `TOOLCHAIN` | `gcc` or `llvm` (see [LLVM Toolchain](#llvm-toolchain-optional)) | `gcc` |
 | `VLE_TOOLCHAIN_DIR` | Path to PowerPC GCC toolchain | Auto-detected (checks `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9` first) |
+| `LLVM_TOOLCHAIN_DIR` | Path to the LLVM toolchain (directory holding `bin/clang`), used when `TOOLCHAIN=llvm` | Directory of `clang` in `PATH` |
 | `VLE_EWL_DIR` | Path to Embedded Wrapper Library | Auto-detected (checks `/usr/local/s32ds-power-linux/e200_ewl2` first, then `${E200MK_DIR}/e200_ewl2`) |
 | `SYSROOT` | System root directory | `${VLE_EWL_DIR}` |
 | `SPECS` | Specs file for linker | `ewl_c9x_noio.specs` |
@@ -287,8 +313,16 @@ The repository includes 19+ working examples for MPC5744P:
 | `XBIC_DMA_MPC5744P` | Crossbar interconnect DMA |
 | `LP_STOP_MPC5744P` | Low-power stop mode |
 | `SIUL_RegisterProtection_MPC5744P` | System Integration Unit register protection |
+| `SGEN_FlexPWM_MPC5744P` | FlexPWM synchronized with the sine wave generator |
 
 ### Building All Examples
+
+`make` in `Examples/MPC5744P` builds every example; add `TOOLCHAIN=llvm` to build them with LLVM:
+
+```bash
+cd Examples/MPC5744P
+TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm make
+```
 
 To test all examples:
 
