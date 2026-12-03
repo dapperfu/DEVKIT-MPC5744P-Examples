@@ -185,6 +185,15 @@ endif
 # Prefix for cross compiler
 CROSS_PREFIX := powerpc-eabivle-
 
+# clang takes the board config's LLVM_CPU in place of CPU when it models the
+# exact core (e200z4251n3 for the MPC5744P). CPU stays the GCC name, which also
+# names the EWL library directory.
+ifeq (${TOOLCHAIN},llvm)
+	ifdef LLVM_CPU
+		MACH_OPTS := ${patsubst cpu=${CPU},cpu=${LLVM_CPU},${MACH_OPTS}}
+	endif
+endif
+
 # Machine-specific options as compiler flags
 MACH_FLAGS := ${foreach d,${MACH_OPTS},-m${d}}
 

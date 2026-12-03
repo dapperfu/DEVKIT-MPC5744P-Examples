@@ -4,12 +4,16 @@
 # This file configures the build system for the MPC5744P development board.
 # It defines CPU architecture, compiler flags, linker scripts, and startup code.
 #
-# The MPC5744P uses the e200z4 core with Power Architecture e200z4 instruction set.
-# This configuration enables VLE (Variable Length Encoding) mode for compact code.
+# The MPC5744P uses the e200z4251n3 core (MPC5744P Reference Manual ch. 14), an
+# e200z4 that runs VLE (Variable Length Encoding) code only.
 ########################################################################
 
-# CPU core type (e200z4 for MPC5744P)
+# CPU core type for NXP GCC, which has no -mcpu for the e200z4251n3 and builds
+# for it with -mcpu=e200z4 -mvle. It also names the EWL library directory.
 CPU := e200z4
+# CPU core type for clang, which models the core itself: VLE only, scalar
+# single-precision floating point without SPE, and the core MPU instructions
+LLVM_CPU := e200z4251n3
 
 ########################################################################
 # Preprocessor Symbols
@@ -62,7 +66,7 @@ endif
 # Initialize MACH_OPTS if not already defined
 # These options configure the compiler for the specific CPU architecture
 ifndef MACH_OPTS
-	MACH_OPTS := cpu=${CPU}           # Target CPU core (e200z4)
+	MACH_OPTS := cpu=${CPU}           # Target CPU core (LLVM_CPU for clang)
 	MACH_OPTS += big-endian           # Big-endian byte order (clang has no -mbig)
 	MACH_OPTS += vle                  # Variable Length Encoding mode (compact instructions)
 	MACH_OPTS += regnames             # Use register names in assembly output
