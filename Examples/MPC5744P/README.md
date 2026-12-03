@@ -1,7 +1,7 @@
 # MPC5744P examples: building with GCC and with clang
 
-Every project in this directory builds for the DEVKIT-MPC5744P board (e200z4
-core, VLE code) with either toolchain:
+Every project in this directory builds for the DEVKIT-MPC5744P board
+(e200z4251n3 core, VLE code) with either toolchain:
 
 - **GCC**: NXP's `powerpc-eabivle` GCC 4.9 from S32 Design Studio (the default)
 - **clang**: clang, ld.lld and compiler-rt from an LLVM build with e200 and VLE
@@ -42,8 +42,11 @@ plans/tools/build_e200_runtimes.sh build-e200
 
 The last step builds the compiler-rt builtins (in place of libgcc) for the
 e200 cores. `LLVM_TOOLCHAIN_DIR` is then that `build-e200` directory. The
-Makefile and CMake builds check that clang accepts `-mcpu=e200z4 -mvle` and that
-the builtins exist, and stop with an error otherwise.
+Makefile and CMake builds check that clang accepts `-mcpu=e200z4251n3 -mvle`
+and that the builtins exist, and stop with an error otherwise. clang builds for
+the board's e200z4251n3 core (VLE only, no SPE, core MPU); NXP GCC has no
+`-mcpu` for it and uses `-mcpu=e200z4`, as do the EWL libraries
+(`lib/e200z4/fp`).
 
 ## Building one project
 
