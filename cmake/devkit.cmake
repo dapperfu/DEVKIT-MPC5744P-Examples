@@ -94,6 +94,13 @@ list(APPEND INCLUDE_DIRS
 # LLVM Toolchain Checks and Libraries
 ########################################################################
 
+# clang takes the board config's LLVM_CPU in place of CPU when it models the
+# exact core (e200z4251n3 for the MPC5744P). CPU stays the GCC name, which also
+# names the EWL library directory.
+if(TOOLCHAIN STREQUAL "llvm" AND DEFINED LLVM_CPU)
+    list(TRANSFORM MACH_OPTS REPLACE "^cpu=${CPU}$" "cpu=${LLVM_CPU}")
+endif()
+
 # Machine options as compiler flags
 foreach(MACH_OPT ${MACH_OPTS})
     list(APPEND MACH_FLAGS "-m${MACH_OPT}")

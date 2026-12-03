@@ -2,13 +2,17 @@
 # MPC5744P Board Configuration for CMake
 #
 # The CMake counterpart of MPC5744P.mk: CPU, preprocessor symbols, startup
-# code, linker scripts and compiler options for the MPC5744P (e200z4 core,
-# VLE code). Included by devkit.cmake; a project can set SYMBOLS, OPT_FLAGS
+# code, linker scripts and compiler options for the MPC5744P (e200z4251n3
+# core, VLE code). Included by devkit.cmake; a project can set SYMBOLS, OPT_FLAGS
 # or MACH_OPTS before including devkit.cmake to extend or replace them.
 ########################################################################
 
-# CPU core type (e200z4 for MPC5744P)
+# CPU core type for NXP GCC, which has no -mcpu for the e200z4251n3 and builds
+# for it with -mcpu=e200z4 -mvle. It also names the EWL library directory.
 set(CPU "e200z4")
+# CPU core type for clang, which models the core itself: VLE only, scalar
+# single-precision floating point without SPE, and the core MPU instructions
+set(LLVM_CPU "e200z4251n3")
 
 ########################################################################
 # Preprocessor Symbols
@@ -56,7 +60,7 @@ endif()
 
 if(NOT DEFINED MACH_OPTS)
     set(MACH_OPTS
-        "cpu=${CPU}"         # Target CPU core (e200z4)
+        "cpu=${CPU}"         # Target CPU core (LLVM_CPU for clang)
         "big-endian"         # Big-endian byte order (clang has no -mbig)
         "vle"                # Variable Length Encoding mode (compact instructions)
         "regnames"           # Use register names in assembly output
