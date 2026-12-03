@@ -1,0 +1,9 @@
+# The custom target (powerpc-e200z4-none-eabivle.json) needs a nightly
+# compiler: core is built from source (-Z build-std) and JSON target specs are
+# unstable. The nightly's LLVM must not be newer than the e200/VLE LLVM that
+# links the programs, which reads the bitcode rustc emits; nightly-2026-12-03
+# uses LLVM 23.1.6.
+[toolchain]
+channel = "nightly-2026-12-03"
+components = ["rust-src", "rustfmt"]
+profile = "minimal"
