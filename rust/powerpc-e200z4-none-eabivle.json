@@ -1,0 +1,28 @@
+{
+  "arch": "powerpc",
+  "cpu": "e200z4251n3",
+  "features": "+spe,+msync",
+  "data-layout": "E-m:e-p:32:32-Fn32-i64:64-n32",
+  "llvm-target": "powerpc-unknown-eabi",
+  "target-endian": "big",
+  "target-pointer-width": 32,
+  "target-c-int-width": 32,
+  "max-atomic-width": 32,
+  "os": "none",
+  "abi": "spe",
+  "rustc-abi": "powerpc-spe",
+  "panic-strategy": "abort",
+  "relocation-model": "static",
+  "disable-redzone": true,
+  "executables": true,
+  "obj-is-bitcode": true,
+  "linker-flavor": "gnu-lld",
+  "linker": "rust-lld",
+  "emit-debug-gdb-scripts": false,
+  "metadata": {
+    "description": "Bare-metal NXP e200z4251n3 (MPC5744P): VLE only, EFPU2 single-precision float in GPRs. rustc emits LLVM bitcode; an LLVM with e200/VLE support generates the code at link time.",
+    "host_tools": false,
+    "std": false,
+    "tier": 3
+  }
+}
