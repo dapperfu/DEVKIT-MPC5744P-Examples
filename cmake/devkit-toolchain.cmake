@@ -1,0 +1,141 @@
+########################################################################
+# DEVKIT-Makefile CMake toolchain setup
+#
+# Included by each example's CMakeLists.txt BEFORE project(). Selects the
+# toolchain and points CMake at its compilers, as the toolchain part of
+# include.mk does for make.
+#
+# Inputs (environment variable, or CMake variable set before inclusion):
+#   TOOLCHAIN          - gcc (NXP powerpc-eabivle GCC, the default) or llvm
+#                        (clang, ld.lld and compiler-rt with e200 and VLE support)
+#   VLE_TOOLCHAIN_DIR  - Path to the PowerPC EABIVLE GCC toolchain (auto-detected)
+#   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
+#                        bin/clang (defaults to the clang in PATH)
+#   VLE_EWL_DIR        - Path to the Embedded Wrapper Library (auto-detected)
+#
+# Use a separate build directory for each toolchain: CMake caches the
+# compiler on the first configure.
+########################################################################
+
+# The DEVKIT-Makefile root, one level above this file
+get_filename_component(E200MK_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+
+########################################################################
+# Toolchain Selection
+########################################################################
+
+if(DEFINED ENV{TOOLCHAIN})
+    set(TOOLCHAIN "$ENV{TOOLCHAIN}")
+elseif(NOT DEFINED TOOLCHAIN)
+    set(TOOLCHAIN "gcc")
+endif()
+if(NOT TOOLCHAIN STREQUAL "gcc" AND NOT TOOLCHAIN STREQUAL "llvm")
+    message(FATAL_ERROR "TOOLCHAIN must be gcc or llvm, not '${TOOLCHAIN}'")
+endif()
+
+########################################################################
+# Toolchain Detection and Validation
+########################################################################
+
+if(TOOLCHAIN STREQUAL "gcc")
+    if(DEFINED ENV{VLE_TOOLCHAIN_DIR})
+        set(VLE_TOOLCHAIN_DIR "$ENV{VLE_TOOLCHAIN_DIR}")
+    elseif(NOT DEFINED VLE_TOOLCHAIN_DIR)
+        # Check if toolchain is in PATH, then try default locations
+        find_program(GCC_IN_PATH powerpc-eabivle-gcc)
+        set(TOOLCHAIN_DEFAULT1 "/usr/local/s32ds-power-linux/powerpc-eabivle-4_9")
+        set(TOOLCHAIN_DEFAULT2 "${E200MK_DIR}/powerpc-eabivle-4_9")
+        set(TOOLCHAIN_DEFAULT3 "/usr/local/gcc-4.9.4-vle")
+        set(TOOLCHAIN_DEFAULT4 "/home/jed/Downloads/extract_S32DS_Power_Linux/installer/C_/MakingInstalers/Layout/Cross_Tools_zg_ia_sf/powerpc-eabivle-4_9")
+
+        if(GCC_IN_PATH)
+            # Extract directory from full path (remove /bin/powerpc-eabivle-gcc)
+            get_filename_component(VLE_TOOLCHAIN_DIR "${GCC_IN_PATH}" DIRECTORY)
+            get_filename_component(VLE_TOOLCHAIN_DIR "${VLE_TOOLCHAIN_DIR}" DIRECTORY)
+        elseif(EXISTS "${TOOLCHAIN_DEFAULT1}/bin/powerpc-eabivle-gcc")
+            set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT1}")
+        elseif(EXISTS "${TOOLCHAIN_DEFAULT2}/bin/powerpc-eabivle-gcc")
+            set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT2}")
+        elseif(EXISTS "${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc")
+            set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT3}")
+        elseif(EXISTS "${TOOLCHAIN_DEFAULT4}/bin/powerpc-eabivle-gcc")
+            set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT4}")
+        else()
+            message(FATAL_ERROR "Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable or add powerpc-eabivle-gcc to PATH")
+        endif()
+    endif()
+
+    if(NOT EXISTS "${VLE_TOOLCHAIN_DIR}/bin/powerpc-eabivle-gcc")
+        message(FATAL_ERROR "VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}. Please install the toolchain or set VLE_TOOLCHAIN_DIR environment variable")
+    endif()
+    get_filename_component(VLE_TOOLCHAIN_DIR "${VLE_TOOLCHAIN_DIR}" REALPATH)
+else()
+    if(DEFINED ENV{LLVM_TOOLCHAIN_DIR})
+        set(LLVM_TOOLCHAIN_DIR "$ENV{LLVM_TOOLCHAIN_DIR}")
+    elseif(NOT DEFINED LLVM_TOOLCHAIN_DIR)
+        find_program(CLANG_IN_PATH clang)
+        if(NOT CLANG_IN_PATH)
+            message(FATAL_ERROR "LLVM toolchain not found. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH")
+        endif()
+        # Extract directory from full path (remove /bin/clang)
+        get_filename_component(LLVM_TOOLCHAIN_DIR "${CLANG_IN_PATH}" DIRECTORY)
+        get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" DIRECTORY)
+    endif()
+
+    foreach(LLVM_TOOL clang ld.lld llvm-objcopy)
+        if(NOT EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_TOOL}")
+            message(FATAL_ERROR "LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/clang, bin/ld.lld and bin/llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable")
+        endif()
+    endforeach()
+    get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" REALPATH)
+endif()
+
+# Embedded Wrapper Library (EWL), used by both toolchains
+if(DEFINED ENV{VLE_EWL_DIR})
+    set(VLE_EWL_DIR "$ENV{VLE_EWL_DIR}")
+elseif(NOT DEFINED VLE_EWL_DIR)
+    set(EWL_DEFAULT1 "/usr/local/s32ds-power-linux/e200_ewl2")
+    set(EWL_DEFAULT2 "${E200MK_DIR}/e200_ewl2")
+
+    if(EXISTS "${EWL_DEFAULT1}/lib")
+        set(VLE_EWL_DIR "${EWL_DEFAULT1}")
+    elseif(EXISTS "${EWL_DEFAULT2}/lib")
+        set(VLE_EWL_DIR "${EWL_DEFAULT2}")
+    else()
+        message(FATAL_ERROR "VLE_EWL_DIR not found. Please install e200_ewl2 or set VLE_EWL_DIR environment variable")
+    endif()
+endif()
+
+if(NOT EXISTS "${VLE_EWL_DIR}")
+    message(FATAL_ERROR "VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set VLE_EWL_DIR environment variable")
+endif()
+get_filename_component(VLE_EWL_DIR "${VLE_EWL_DIR}" REALPATH)
+
+########################################################################
+# Compiler Setup
+########################################################################
+
+if(TOOLCHAIN STREQUAL "gcc")
+    set(CROSS_PREFIX "powerpc-eabivle-")
+    set(CMAKE_C_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
+    set(CMAKE_CXX_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}g++")
+    set(CMAKE_ASM_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
+    set(OBJCOPY "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy")
+else()
+    set(CMAKE_C_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/clang")
+    set(CMAKE_CXX_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/clang++")
+    set(CMAKE_ASM_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/clang")
+    set(OBJCOPY "${LLVM_TOOLCHAIN_DIR}/bin/llvm-objcopy")
+    # CMake passes --target=<triple> to clang for each language
+    set(LLVM_TARGET "powerpc-unknown-eabi")
+    set(CMAKE_C_COMPILER_TARGET "${LLVM_TARGET}")
+    set(CMAKE_CXX_COMPILER_TARGET "${LLVM_TARGET}")
+    set(CMAKE_ASM_COMPILER_TARGET "${LLVM_TARGET}")
+    # Bare metal: CMake's compiler checks cannot link an executable
+    set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+endif()
+
+# Skip compiler tests for cross-compilation (cross-compiler tests will fail without proper flags)
+set(CMAKE_C_COMPILER_WORKS TRUE CACHE INTERNAL "")
+set(CMAKE_CXX_COMPILER_WORKS TRUE CACHE INTERNAL "")
+set(CMAKE_ASM_COMPILER_WORKS TRUE CACHE INTERNAL "")
