@@ -28,6 +28,7 @@ pub use e200;
 pub use mpc5744p as pac;
 
 pub mod adc;
+pub mod can;
 pub mod clock;
 pub mod dma;
 pub mod etimer;
