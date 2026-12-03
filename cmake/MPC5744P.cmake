@@ -1,0 +1,63 @@
+########################################################################
+# MPC5744P Board Configuration for CMake
+#
+# The CMake counterpart of MPC5744P.mk: CPU, preprocessor symbols, startup
+# code, linker scripts and compiler options for the MPC5744P (e200z4 core,
+# VLE code). Included by devkit.cmake; a project can set SYMBOLS, OPT_FLAGS
+# or MACH_OPTS before including devkit.cmake to extend or replace them.
+########################################################################
+
+# CPU core type (e200z4 for MPC5744P)
+set(CPU "e200z4")
+
+########################################################################
+# Preprocessor Symbols
+########################################################################
+
+# Board identification symbol
+list(APPEND SYMBOLS MPC574xP)
+
+########################################################################
+# Startup Code and Linker Scripts
+########################################################################
+
+# Startup assembly code (boot sequence and interrupt vectors)
+file(GLOB STARTUP_FILES "${E200MK_DIR}/${MCU}/Startup_Code/*.S")
+
+# Common linker script (library linking configuration)
+list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/libs.ld")
+
+# Memory layout: flash by default, RAM if RAM is set (environment or CMake)
+if(DEFINED ENV{RAM} OR DEFINED RAM)
+    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_ram.ld")
+else()
+    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_flash.ld")
+    list(APPEND SYMBOLS START_FROM_FLASH)
+endif()
+
+########################################################################
+# Compiler Optimization Flags (passed as -f<flag>)
+########################################################################
+
+if(NOT DEFINED OPT_FLAGS)
+    set(OPT_FLAGS
+        "message-length=0"   # Suppress warning message length limits
+        "signed-char"        # Treat char as signed
+        "function-sections"  # Place each function in its own section (for --gc-sections)
+        "data-sections"      # Place each data item in its own section (for --gc-sections)
+    )
+endif()
+
+########################################################################
+# Machine-Specific Compiler Options (passed as -m<option>)
+########################################################################
+
+if(NOT DEFINED MACH_OPTS)
+    set(MACH_OPTS
+        "cpu=${CPU}"         # Target CPU core (e200z4)
+        "big-endian"         # Big-endian byte order (clang has no -mbig)
+        "vle"                # Variable Length Encoding mode (compact instructions)
+        "regnames"           # Use register names in assembly output
+        "hard-float"         # Use hardware floating-point unit
+    )
+endif()
