@@ -1,0 +1,27 @@
+[package]
+name = "devkit-mpc5744p"
+description = "Board support for the NXP DEVKIT-MPC5744P, with Rust versions of the board's C examples"
+keywords = ["mpc5744p", "devkit", "bsp", "nxp", "no-std"]
+categories = ["embedded", "hardware-support", "no-std"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+mpc5744p-hal.workspace = true
+mpc5744p-rt.workspace = true
+mpc5744p = { workspace = true, features = ["rt", "critical-section"] }
+e200 = { workspace = true, features = ["critical-section-single-core"] }
+critical-section.workspace = true
+embedded-hal.workspace = true
+embedded-io.workspace = true
+embedded-can.workspace = true
+
+[features]
+default = ["panic-halt"]
+# A panic stops in an endless loop.
+panic-halt = []
+# Link the examples to run from SRAM (the C examples' RAM=1 build).
+ram = ["mpc5744p-rt/ram"]
