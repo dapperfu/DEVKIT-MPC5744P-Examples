@@ -69,8 +69,10 @@ The build writes these files to the project directory:
 Things to know:
 
 - **Switching toolchains**: run `make clean` first. Objects built by one
-  toolchain are not rebuilt by the other, and `make clean` also removes the
-  shared startup object (`MPC5744P/Startup_Code/startup.o`).
+  toolchain are not rebuilt by the other. Each project compiles its own copy
+  of the board's startup code (`<Project>/startup.o`), so building one
+  project never reuses an object another project built with the other
+  toolchain.
 - **One toolchain's outputs at a time**: both toolchains, and both CMake build
   directories, write `<Project>.elf/.hex/.s19/.bin` to the same place, so the
   last build wins. To keep a GCC and a clang build side by side, build them in
@@ -90,11 +92,8 @@ From this directory:
 | `make` | `TOOLCHAIN=llvm make` |
 
 and `make clean` (with the same `TOOLCHAIN`) removes the outputs of all of
-them. Run it without `-j`: the projects share
-`MPC5744P/Startup_Code/startup.o` and its argument file, and building two
-projects at once can corrupt them (a project then fails with `no such file or
-directory: 'lib_c99.prefix'`). This Makefile keeps going when a project fails,
-so check that every project has its `.elf`.
+them. `make -j8` builds several projects at once. This Makefile keeps going
+when a project fails, so check that every project has its `.elf`.
 
 ## The projects
 
