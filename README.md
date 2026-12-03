@@ -120,6 +120,14 @@ What differs from the GCC build:
 - LLVM's assembler accepts registers as `%r3` or `3`, not as bare `r3` (GNU as accepts bare names only with `-mregnames`). Write `%r3` in `.S` files and inline assembly; GNU as accepts that too.
 - Object files from one toolchain are not rebuilt by the other. Run `make clean` when switching `TOOLCHAIN`.
 
+The `ADC_MPC5744P` example also has a `CMakeLists.txt`, which reads the same `TOOLCHAIN` and `LLVM_TOOLCHAIN_DIR` environment variables. Use a separate build directory for each toolchain:
+
+```bash
+cd Examples/MPC5744P/ADC_MPC5744P
+TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm cmake -B build-llvm
+cmake --build build-llvm
+```
+
 ### Embedded Wrapper Library (EWL)
 
 The EWL (e200_ewl2) provides standard library functions. It should be located alongside or specified via `VLE_EWL_DIR`. The EWL is typically included with S32 Design Studio.
