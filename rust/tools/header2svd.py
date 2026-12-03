@@ -304,6 +304,11 @@ class Emitter:
         self.w(depth + 1, "<access>read-write</access>")
         self.w(depth + 1, "<resetValue>0x0</resetValue>")
         self.w(depth + 1, f"<resetMask>0x{(1 << reg.width) - 1:X}</resetMask>")
+        # The header restricts no values (as `.R = x` in C), so every
+        # register takes any value and svd2rust makes W::set() safe.
+        self.w(depth + 1, "<writeConstraint><range>"
+               f"<minimum>0</minimum><maximum>{(1 << reg.width) - 1}</maximum>"
+               "</range></writeConstraint>")
         fields = getattr(reg, "fields", [])
         if fields:
             self.w(depth + 1, "<fields>")
