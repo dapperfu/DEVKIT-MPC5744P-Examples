@@ -1,0 +1,16 @@
+#!/bin/bash
+# rustc wrapper (build.rustc-wrapper) for the powerpc-e200z4-none-eabivle
+# target.
+#
+# rustc's own LLVM has no e200 processors, so for every crate it warns
+# "'e200z4251n3' is not a recognized processor for this target (ignoring
+# processor)". That is expected: rustc only writes bitcode, which keeps
+# target-cpu=e200z4251n3 for the e200/VLE ld.lld that generates the code.
+# This wrapper drops exactly that line from rustc's stderr and passes
+# everything else (cargo reads rustc's diagnostics as JSON) through. rustc
+# keeps every other file descriptor, including cargo's jobserver, and its
+# exit status.
+rustc="$1"
+shift
+exec "$rustc" "$@" 2> >(grep --line-buffered -v -F \
+    "'e200z4251n3' is not a recognized processor for this target (ignoring processor)" >&2)
