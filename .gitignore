@@ -42,3 +42,7 @@
 *.idb
 *.pdb
 *.args
+
+# CMake build directories
+build/
+build-*/
