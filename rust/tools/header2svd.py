@@ -260,6 +260,20 @@ def is_reserved(member):
     return "reserved" in member.name.lower()
 
 
+def flatten_union(member):
+    """Whether a union of register views is emitted as overlapping registers.
+
+    svd2rust cannot name a cluster after one of its own registers, which is
+    the case of ``SPI_n.PUSHR`` (views ``PUSHR`` and ``PUSHR_SLAVE``). Its
+    views become registers of the parent at the union's offset, so
+    ``SPI_1.PUSHR.PUSHR`` in C is ``spi_1.pushr()`` in Rust.
+    """
+    t = member.typ
+    return (isinstance(t, Union) and not member.count
+            and all(isinstance(a.typ, (Register, Raw)) for a in t.members)
+            and any(a.name.upper() == member.name.upper() for a in t.members))
+
+
 def esc(text):
     return su.escape(text, {'"': "&quot;"})
 
@@ -330,6 +344,10 @@ class Emitter:
                 continue
             if isinstance(m.typ, (Register, Raw)):
                 self.register(depth, m, m.typ, base)
+            elif flatten_union(m):
+                for alt in m.typ.members:
+                    self.register(depth, Member(alt.name, alt.typ, alt.count, alt.desc, m.offset + alt.offset),
+                                  alt.typ, base)
             else:
                 self.cluster(depth, m, m.typ, base)
 
