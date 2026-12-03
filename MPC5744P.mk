@@ -63,7 +63,7 @@ endif
 # These options configure the compiler for the specific CPU architecture
 ifndef MACH_OPTS
 	MACH_OPTS := cpu=${CPU}           # Target CPU core (e200z4)
-	MACH_OPTS += big                  # Big-endian byte order
+	MACH_OPTS += big-endian           # Big-endian byte order (clang has no -mbig)
 	MACH_OPTS += vle                  # Variable Length Encoding mode (compact instructions)
 	MACH_OPTS += regnames             # Use register names in assembly output
 	MACH_OPTS += hard-float          # Use hardware floating-point unit
