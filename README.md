@@ -6,6 +6,7 @@ A comprehensive build system for NXP's DEVKIT-MPC57xx development boards, provid
 
 - ✅ **Cross-compilation support**: PowerPC EABIVLE GCC toolchain integration
 - ✅ **LLVM toolchain option**: `TOOLCHAIN=llvm` builds with clang, ld.lld and compiler-rt, no GCC needed
+- ✅ **CMake support**: Every example also has a minimal `CMakeLists.txt` using shared modules in `cmake/`
 - ✅ **Multiple output formats**: Generate ELF, HEX, BIN, and S19 files
 - ✅ **Automatic toolchain detection**: Finds installed toolchains automatically
 - ✅ **Complete example projects**: 19+ working examples for MPC5744P
@@ -120,10 +121,10 @@ What differs from the GCC build:
 - LLVM's assembler accepts registers as `%r3` or `3`, not as bare `r3` (GNU as accepts bare names only with `-mregnames`). Write `%r3` in `.S` files and inline assembly; GNU as accepts that too.
 - Object files from one toolchain are not rebuilt by the other. Run `make clean` when switching `TOOLCHAIN`.
 
-The `ADC_MPC5744P` example also has a `CMakeLists.txt`, which reads the same `TOOLCHAIN` and `LLVM_TOOLCHAIN_DIR` environment variables. Use a separate build directory for each toolchain:
+The CMake builds (see [Building with CMake](#building-with-cmake)) read the same `TOOLCHAIN` and `LLVM_TOOLCHAIN_DIR` environment variables:
 
 ```bash
-cd Examples/MPC5744P/ADC_MPC5744P
+cd Examples/MPC5744P/Hello_World
 TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm cmake -B build-llvm
 cmake --build build-llvm
 ```
@@ -173,6 +174,7 @@ Each project follows a standard structure:
 ```
 ProjectName/
 ├── Makefile          # Minimal project Makefile
+├── CMakeLists.txt    # Minimal project CMakeLists.txt (optional)
 ├── src/              # C source files (.c, .S)
 ├── include/          # Header files (.h)
 └── Project_Settings/ # Optional linker scripts and configs
@@ -192,6 +194,22 @@ include ${E200MK_DIR}/include.mk
 ```
 
 Replace `../../..` with the relative path from your project to the DEVKIT-Makefile root.
+
+### Minimal CMakeLists.txt
+
+To build with CMake as well, copy the `CMakeLists.txt` of any example. Its core is:
+
+```cmake
+cmake_minimum_required(VERSION 3.15)
+set(MCU "MPC5744P")
+get_filename_component(E200MK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+include("${E200MK_DIR}/cmake/devkit-toolchain.cmake")
+get_filename_component(PROJ_NAME "${CMAKE_CURRENT_SOURCE_DIR}" NAME)
+project(${PROJ_NAME} C ASM)
+include("${E200MK_DIR}/cmake/devkit.cmake")
+```
+
+CMake needs `project()` in the project's own file, so the toolchain module comes before it and the build rules after it.
 
 ### Project Directory Structure
 
@@ -229,6 +247,37 @@ The Makefile provides several build targets:
 | `make s19` | Build S19 only | `.s19` |
 | `make flash` | Flash to board | (requires opensda_flasher) |
 | `make clean` | Remove build artifacts | (removes all outputs) |
+
+## Building with CMake
+
+Every example has a `CMakeLists.txt` next to its `Makefile`. It builds the same sources with the same flags, startup code and linker scripts, and writes the `.elf`, `.hex`, `.bin` and `.s19` files to the project directory, as `make` does:
+
+```bash
+cd Examples/MPC5744P/Hello_World
+cmake -B build
+cmake --build build
+```
+
+- The environment variables of the Makefile build apply: `TOOLCHAIN`, `VLE_TOOLCHAIN_DIR`, `LLVM_TOOLCHAIN_DIR`, `VLE_EWL_DIR`, `RAM`, `SYSROOT`, `SPECS`, `WARNINGS` and `DEBUG_LVL`. They can also be given as CMake variables (`cmake -B build -DRAM=1`). As with `make`, `VLE_TOOLCHAIN_DIR` and `SYSROOT` only affect GCC builds and `LLVM_TOOLCHAIN_DIR` only LLVM builds.
+- CMake caches the compiler on the first configure, so use a separate build directory for each toolchain and for flash and RAM builds.
+- Targets: the default target builds the ELF and then the HEX, BIN and S19 files. `extract_hex`, `extract_bin`, `extract_s19` and `extract_all` convert an existing ELF, and `flash` flashes it (requires opensda_flasher).
+
+The shared logic lives in `cmake/`:
+
+| File | Role | Makefile counterpart |
+|------|------|----------------------|
+| `cmake/devkit-toolchain.cmake` | Toolchain selection and compilers, included before `project()` | toolchain part of `include.mk` |
+| `cmake/devkit.cmake` | Flags, sources, ELF target and HEX/BIN/S19 outputs, included after `project()` | build part of `include.mk` |
+| `cmake/MPC5744P.cmake` | Board configuration | `MPC5744P.mk` |
+
+To build every example with CMake:
+
+```bash
+cd Examples/MPC5744P
+for dir in */; do
+    (cmake -S "$dir" -B "$dir/build" && cmake --build "$dir/build" && echo "✓ $dir") || echo "✗ $dir"
+done
+```
 
 ## Configuration
 
