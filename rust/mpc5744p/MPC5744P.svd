@@ -34480,82 +34480,77 @@
             </field>
           </fields>
         </register>
-        <cluster>
+        <register>
           <name>PUSHR</name>
-          <description>PUSHR</description>
+          <description>PUSH TX FIFO Register In Master Mode</description>
           <addressOffset>0x34</addressOffset>
-          <register>
-            <name>PUSHR</name>
-            <description>PUSH TX FIFO Register In Master Mode</description>
-            <addressOffset>0x0</addressOffset>
-            <size>32</size>
-            <access>read-write</access>
-            <resetValue>0x0</resetValue>
-            <resetMask>0xFFFFFFFF</resetMask>
-            <fields>
-              <field>
-                <name>TXDATA</name>
-                <description>Transmit Data</description>
-                <bitOffset>0</bitOffset>
-                <bitWidth>16</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>65535</maximum></range></writeConstraint>
-              </field>
-              <field>
-                <name>PCS</name>
-                <description>PCS</description>
-                <bitOffset>16</bitOffset>
-                <bitWidth>8</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>255</maximum></range></writeConstraint>
-              </field>
-              <field>
-                <name>CTCNT</name>
-                <description>Clear Transfer Counter</description>
-                <bitOffset>26</bitOffset>
-                <bitWidth>1</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>1</maximum></range></writeConstraint>
-              </field>
-              <field>
-                <name>EOQ</name>
-                <description>End Of Queue</description>
-                <bitOffset>27</bitOffset>
-                <bitWidth>1</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>1</maximum></range></writeConstraint>
-              </field>
-              <field>
-                <name>CTAS</name>
-                <description>Clock and Transfer Attributes Select</description>
-                <bitOffset>28</bitOffset>
-                <bitWidth>3</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>7</maximum></range></writeConstraint>
-              </field>
-              <field>
-                <name>CONT</name>
-                <description>Continuous Peripheral Chip Select Enable</description>
-                <bitOffset>31</bitOffset>
-                <bitWidth>1</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>1</maximum></range></writeConstraint>
-              </field>
-            </fields>
-          </register>
-          <register>
-            <name>PUSHR_SLAVE</name>
-            <description>PUSH TX FIFO Register In Slave Mode</description>
-            <addressOffset>0x0</addressOffset>
-            <size>32</size>
-            <access>read-write</access>
-            <resetValue>0x0</resetValue>
-            <resetMask>0xFFFFFFFF</resetMask>
-            <fields>
-              <field>
-                <name>TXDATA</name>
-                <description>Transmit Data</description>
-                <bitOffset>0</bitOffset>
-                <bitWidth>16</bitWidth>
-                <writeConstraint><range><minimum>0</minimum><maximum>65535</maximum></range></writeConstraint>
-              </field>
-            </fields>
-          </register>
-        </cluster>
+          <size>32</size>
+          <access>read-write</access>
+          <resetValue>0x0</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>TXDATA</name>
+              <description>Transmit Data</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>16</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>65535</maximum></range></writeConstraint>
+            </field>
+            <field>
+              <name>PCS</name>
+              <description>PCS</description>
+              <bitOffset>16</bitOffset>
+              <bitWidth>8</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>255</maximum></range></writeConstraint>
+            </field>
+            <field>
+              <name>CTCNT</name>
+              <description>Clear Transfer Counter</description>
+              <bitOffset>26</bitOffset>
+              <bitWidth>1</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>1</maximum></range></writeConstraint>
+            </field>
+            <field>
+              <name>EOQ</name>
+              <description>End Of Queue</description>
+              <bitOffset>27</bitOffset>
+              <bitWidth>1</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>1</maximum></range></writeConstraint>
+            </field>
+            <field>
+              <name>CTAS</name>
+              <description>Clock and Transfer Attributes Select</description>
+              <bitOffset>28</bitOffset>
+              <bitWidth>3</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>7</maximum></range></writeConstraint>
+            </field>
+            <field>
+              <name>CONT</name>
+              <description>Continuous Peripheral Chip Select Enable</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>1</maximum></range></writeConstraint>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>PUSHR_SLAVE</name>
+          <description>PUSH TX FIFO Register In Slave Mode</description>
+          <addressOffset>0x34</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <resetValue>0x0</resetValue>
+          <resetMask>0xFFFFFFFF</resetMask>
+          <fields>
+            <field>
+              <name>TXDATA</name>
+              <description>Transmit Data</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>16</bitWidth>
+              <writeConstraint><range><minimum>0</minimum><maximum>65535</maximum></range></writeConstraint>
+            </field>
+          </fields>
+        </register>
         <register>
           <name>POPR</name>
           <description>POP RX FIFO Register</description>
