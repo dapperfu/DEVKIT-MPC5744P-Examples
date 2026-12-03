@@ -347,6 +347,8 @@ include ${E200MK_DIR}/include.mk
 
 ## Example Projects
 
+[Examples/MPC5744P/README.md](Examples/MPC5744P/README.md) describes each example and how to build it with GCC and with clang, with make or CMake.
+
 The repository includes 19+ working examples for MPC5744P:
 
 | Example | Description |
@@ -374,7 +376,7 @@ The repository includes 19+ working examples for MPC5744P:
 
 ### Building All Examples
 
-`make` in `Examples/MPC5744P` builds every example; add `TOOLCHAIN=llvm` to build them with LLVM:
+`make` in `Examples/MPC5744P` builds every example; add `TOOLCHAIN=llvm` to build them with LLVM. Do not add `-j` there: the examples share `MPC5744P/Startup_Code/startup.o`, and building two at once can corrupt it (`-j` inside one example is fine):
 
 ```bash
 cd Examples/MPC5744P
