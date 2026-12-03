@@ -29,6 +29,8 @@ list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/libs.ld")
 
 # Memory layout: flash by default, RAM if RAM is set (environment or CMake)
 if(DEFINED ENV{RAM} OR DEFINED RAM)
+    # Reading RAM here also keeps CMake from calling -DRAM=1 unused
+    message(STATUS "${MCU}: linking to run from RAM (RAM=${RAM}$ENV{RAM})")
     list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_ram.ld")
 else()
     list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_flash.ld")
