@@ -1,0 +1,25 @@
+[package]
+name = "mpc5744p-hal"
+description = "Hardware abstraction layer for the NXP MPC5744P"
+keywords = ["mpc5744p", "nxp", "hal", "embedded-hal", "no-std"]
+categories = ["embedded", "hardware-support", "no-std"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+e200.workspace = true
+mpc5744p.workspace = true
+mpc5744p-rt = { workspace = true, optional = true }
+critical-section.workspace = true
+embedded-hal.workspace = true
+embedded-hal-nb.workspace = true
+embedded-io.workspace = true
+embedded-can.workspace = true
+nb.workspace = true
+
+[features]
+default = ["rt"]
+rt = ["dep:mpc5744p-rt", "mpc5744p/rt"]
