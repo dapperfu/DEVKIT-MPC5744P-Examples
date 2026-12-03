@@ -7,6 +7,7 @@ A comprehensive build system for NXP's DEVKIT-MPC57xx development boards, provid
 - ✅ **Cross-compilation support**: PowerPC EABIVLE GCC toolchain integration
 - ✅ **LLVM toolchain option**: `TOOLCHAIN=llvm` builds with clang, ld.lld and compiler-rt, no GCC needed
 - ✅ **CMake support**: Every example also has a minimal `CMakeLists.txt` using shared modules in `cmake/`
+- ✅ **Rust versions**: [`rust/`](rust/README.md) has every MPC5744P example in Rust, with a PAC, runtime, HAL and board crate
 - ✅ **Multiple output formats**: Generate ELF, HEX, BIN, and S19 files
 - ✅ **Automatic toolchain detection**: Finds installed toolchains automatically
 - ✅ **Complete example projects**: 19+ working examples for MPC5744P
@@ -393,6 +394,15 @@ for dir in */; do
         (cd "$dir" && make clean && make && echo "✓ $dir") || echo "✗ $dir"
     fi
 done
+```
+
+### Rust Versions
+
+[rust/README.md](rust/README.md) covers Rust versions of all 20 examples, built with the same LLVM toolchain (`LLVM_TOOLCHAIN_DIR`). `make` in `rust/` writes each example's `.elf`, `.hex`, `.s19`, `.bin` and `.map` to `rust/out/`:
+
+```bash
+cd rust
+LLVM_TOOLCHAIN_DIR=/path/to/llvm make
 ```
 
 ## Troubleshooting
