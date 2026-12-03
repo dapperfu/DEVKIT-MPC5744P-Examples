@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = [
+  "e200",
+  "mpc5744p",
+  "mpc5744p-rt",
+  "mpc5744p-rt/macros",
+  "mpc5744p-hal",
+  "devkit-mpc5744p",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "BSD-3-Clause"
+repository = "https://github.com/dapperfu/DEVKIT-Makefile"
+authors = ["DEVKIT-Makefile contributors"]
+
+[workspace.dependencies]
+e200 = { path = "e200", version = "0.1.0" }
+mpc5744p = { path = "mpc5744p", version = "0.1.0" }
+mpc5744p-rt = { path = "mpc5744p-rt", version = "0.1.0" }
+mpc5744p-rt-macros = { path = "mpc5744p-rt/macros", version = "0.1.0" }
+mpc5744p-hal = { path = "mpc5744p-hal", version = "0.1.0" }
+critical-section = "1.2"
+embedded-hal = "1.0"
+embedded-hal-nb = "1.0"
+embedded-io = "0.6"
+embedded-can = "0.4"
+nb = "1.1"
+vcell = "0.1.3"
+
+# Release is the build the examples ship as (as the C examples build without
+# -O, debug info is kept; it does not reach the flash image).
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+debug = true
+panic = "abort"
+
+# Unoptimised Rust needs far more than the 4 KiB stack the board's linker
+# script reserves, so even development builds are optimised.
+[profile.dev]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+debug = true
+panic = "abort"
