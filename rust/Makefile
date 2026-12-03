@@ -1,0 +1,110 @@
+########################################################################
+# Images of the Rust MPC5744P examples
+#
+# The counterpart of the C examples' make targets: cargo builds each
+# example of devkit-mpc5744p, and llvm-objcopy of the e200/VLE LLVM turns
+# the ELF into the same Intel HEX, S-record and raw binary files, with
+# --strip-all as include.mk does. The linker map comes from ld.lld.
+#
+# Targets:
+#   make                     every example into out/ (RAM=1: out-ram/)
+#   make <example>           one example, for example make hello_world
+#   make flash EXAMPLE=<ex>  program out/<ex>.elf with osf (opensda_flasher)
+#   make list                the example names
+#   make clean               remove out/, out-ram/ and cargo's target/
+#
+# Each example produces out/<example>.elf, .hex, .s19, .bin and .map.
+#
+# Variables:
+#   LLVM_TOOLCHAIN_DIR  LLVM build with e200 and VLE support (holds
+#                       bin/clang, bin/ld.lld, bin/llvm-objcopy); found from
+#                       the clang in PATH if unset
+#   RAM                 if set, link for SRAM (cargo feature ram) into
+#                       out-ram/, with its own cargo target directory
+#   CARGO               cargo command (default: cargo)
+########################################################################
+
+CARGO ?= cargo
+TARGET := powerpc-e200z4-none-eabivle
+EXAMPLES := $(sort $(basename $(notdir $(wildcard devkit-mpc5744p/examples/*.rs))))
+
+# The LLVM toolchain, as include.mk finds it for TOOLCHAIN=llvm. Not needed
+# to clean.
+ifeq ($(filter clean list,$(MAKECMDGOALS)),)
+  ifndef LLVM_TOOLCHAIN_DIR
+    CLANG_IN_PATH := $(shell command -v clang 2>/dev/null)
+    ifeq ($(CLANG_IN_PATH),)
+      $(error LLVM toolchain not found. Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
+    endif
+    LLVM_TOOLCHAIN_DIR := $(patsubst %/,%,$(dir $(patsubst %/,%,$(dir $(CLANG_IN_PATH)))))
+  endif
+  OBJCOPY := $(LLVM_TOOLCHAIN_DIR)/bin/llvm-objcopy
+  ifeq ($(wildcard $(OBJCOPY)),)
+    $(error $(OBJCOPY) not found. Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
+  endif
+  # The same check as include.mk: stock LLVM has no e200 or VLE.
+  LLVM_PROBE := $(shell $(LLVM_TOOLCHAIN_DIR)/bin/clang --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mvle -fsyntax-only -x c /dev/null >/dev/null 2>&1 || echo fail)
+  ifneq ($(LLVM_PROBE),)
+    $(error $(LLVM_TOOLCHAIN_DIR)/bin/clang does not accept -mcpu=e200z4251n3 -mvle. Point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support)
+  endif
+endif
+export LLVM_TOOLCHAIN_DIR
+
+# Flash (default) or RAM build. The RAM build has its own cargo target
+# directory, so switching does not rebuild everything.
+ifdef RAM
+  OUT := out-ram
+  FEATURES := --features ram
+  TARGET_DIR := target/ram
+else
+  OUT := out
+  FEATURES :=
+  TARGET_DIR := target
+endif
+
+.PHONY: all list flash clean FORCE $(EXAMPLES)
+
+# One cargo at a time: concurrent runs only wait for each other's lock on
+# the build directory, while each run uses every job slot.
+.NOTPARALLEL:
+
+all: $(EXAMPLES)
+
+list:
+	@printf '%s\n' $(EXAMPLES)
+
+# make <example>: all images of one example.
+$(EXAMPLES): %: $(OUT)/%.elf $(OUT)/%.hex $(OUT)/%.s19 $(OUT)/%.bin
+
+$(OUT):
+	mkdir -p $@
+
+# cargo decides whether the example is up to date, so it always runs; the
+# map file is an extra linker argument of this example only. The leading +
+# hands make's job slots to cargo, which builds in parallel itself.
+$(OUT)/%.elf: FORCE | $(OUT)
+	+$(CARGO) rustc --release -p devkit-mpc5744p --example $* $(FEATURES) --target-dir $(TARGET_DIR) \
+		-- -C link-arg=-Map=$(abspath $(OUT))/$*.map
+	cp -p $(TARGET_DIR)/$(TARGET)/release/examples/$* $@
+
+$(OUT)/%.hex: $(OUT)/%.elf
+	$(OBJCOPY) --strip-all --output-target ihex $< $@
+
+$(OUT)/%.s19: $(OUT)/%.elf
+	$(OBJCOPY) --strip-all --output-target srec $< $@
+
+$(OUT)/%.bin: $(OUT)/%.elf
+	$(OBJCOPY) --strip-all --output-target binary $< $@
+
+# Program one example on the board (the C examples' make flash).
+ifneq ($(filter flash,$(MAKECMDGOALS)),)
+  ifeq ($(filter $(EXAMPLE),$(EXAMPLES)),)
+    $(error Name the example to flash: make flash EXAMPLE=<example> (make list shows them))
+  endif
+endif
+flash: $(OUT)/$(EXAMPLE).elf
+	osf flash $<
+
+clean:
+	rm -rf out out-ram
+	$(CARGO) clean
