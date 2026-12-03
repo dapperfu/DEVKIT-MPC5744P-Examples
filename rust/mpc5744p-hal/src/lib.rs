@@ -1,0 +1,48 @@
+//! Hardware abstraction layer for the NXP MPC5744P.
+//!
+//! Drivers for the MPC5744P peripherals on top of the [`mpc5744p`] PAC, in the
+//! style of the Rust embedded HALs: each driver takes its PAC peripheral by
+//! value, pins are typed ([`gpio`]), and the general purpose ones implement
+//! the [`embedded-hal`](embedded_hal) 1.0, [`embedded-io`](embedded_io) and
+//! [`embedded-can`](embedded_can) traits.
+//!
+//! The drivers perform the register sequences of the NXP DEVKIT-MPC5744P C
+//! examples (the files their names come from are given in each module), and
+//! the configuration types encode the same register values, so a program
+//! built from them behaves as the C examples do. Each driver also offers
+//! `regs()` for register accesses the driver does not cover.
+//!
+//! | Module | Peripheral | C example source |
+//! | --- | --- | --- |
+//! | [`gpio`] | SIUL2 | `gpio.c` |
+//! | [`mode`] | MC_ME | `mode_entry.c`, `peri_clock_gating()` |
+//! | [`clock`] | MC_CGM, PLLDIG | `mode_entry.c` |
+//! | [`intc`] | INTC_0 | `MPC57xx__Interrupt_Init.c` |
+//! | [`pit`] | PIT_0 | `pit.c` |
+//! | [`serial`] | LINFlexD (UART) | `uart.c` |
+//! | [`flash`] | PFLASH, PRAMC, C55FMC | `platform_inits.c` |
+
+#![no_std]
+
+pub use e200;
+pub use mpc5744p as pac;
+
+pub mod adc;
+pub mod clock;
+pub mod dma;
+pub mod etimer;
+pub mod flash;
+pub mod gpio;
+pub mod intc;
+pub mod mode;
+pub mod pit;
+pub mod serial;
+pub mod smpu;
+pub mod spi;
+
+/// The usual imports.
+pub mod prelude {
+    pub use crate::gpio::Siul2Ext as _;
+    pub use embedded_hal::digital::{InputPin as _, OutputPin as _, StatefulOutputPin as _};
+    pub use embedded_io::{Read as _, Write as _};
+}
