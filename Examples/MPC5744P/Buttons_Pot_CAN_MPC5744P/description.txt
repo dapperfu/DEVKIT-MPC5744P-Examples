@@ -1,0 +1,47 @@
+DEVKIT-MPC5744P board: Buttons, Potentiometer, RGB LED and CAN Example
+
+The two user buttons and the potentiometer drive the RGB LED, and all of
+them are sent in one CAN message.
+
+SW1 (PF12)            each press toggles the blue LED (PC13)
+SW2 (PF13)            each press toggles the red LED (PC11)
+Potentiometer (PE12)  sets the brightness of the green LED (PC12)
+
+The buttons are debounced: they are read every 10 ms, and a button changes
+state when two readings in a row agree.
+
+The potentiometer is read by ADC_1 channel 6 with 12 bit (0..4095). The green
+LED is dimmed by a software PWM with an 8 bit duty cycle (0..255, 100 Hz),
+so the ADC value is cast to 8 bit by keeping its top 8 bits:
+duty = (uint8_t)(adc >> 4). The PWM is made by the interrupt of PIT_0
+channel 0, 255 times per 10 ms period.
+
+Connections
+  CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
+         standard (11 bit) identifiers. Another node must be on the bus to
+         acknowledge the frames. Without one the LEDs still work; a frame that
+         was not sent is replaced by the next one.
+
+CAN message, every 10 ms (Buttons_Pot_CAN_MPC5744P.dbc describes it)
+  0x120  DLC 4  DEVKIT_IO
+                byte 0: bit 0 Button1 (SW1 pressed), bit 1 Button2 (SW2 pressed),
+                        bit 2 LED_Blue (on), bit 3 LED_Red (on)
+                bytes 1-2: Potentiometer, ADC raw value 0..4095, most
+                        significant byte first
+                byte 3: LED_Green_Duty, 0 (off) .. 255 (fully on)
+
+  With can-utils and cantools on a Linux PC:
+  candump can0 | cantools decode Buttons_Pot_CAN_MPC5744P.dbc
+
+Build
+  make                    NXP GCC
+  make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-gcc && cmake --build build-gcc
+  cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+  cmake --build build-llvm
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
