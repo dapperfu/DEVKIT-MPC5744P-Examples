@@ -122,11 +122,11 @@ What differs from the GCC build:
 - LLVM's assembler accepts registers as `%r3` or `3`, not as bare `r3` (GNU as accepts bare names only with `-mregnames`). Write `%r3` in `.S` files and inline assembly; GNU as accepts that too.
 - Object files from one toolchain are not rebuilt by the other. Run `make clean` when switching `TOOLCHAIN`.
 
-The CMake builds (see [Building with CMake](#building-with-cmake)) read the same `TOOLCHAIN` and `LLVM_TOOLCHAIN_DIR` environment variables:
+The CMake builds take the same `TOOLCHAIN` and `LLVM_TOOLCHAIN_DIR` settings, best given as `-D` options when configuring (see [Choosing GCC or clang](#choosing-gcc-or-clang)):
 
 ```bash
 cd Examples/MPC5744P/Hello_World
-TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm cmake -B build-llvm
+cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
 cmake --build build-llvm
 ```
 
@@ -251,17 +251,95 @@ The Makefile provides several build targets:
 
 ## Building with CMake
 
-Every example has a `CMakeLists.txt` next to its `Makefile`. It builds the same sources with the same flags, startup code and linker scripts, and writes the `.elf`, `.hex`, `.bin` and `.s19` files to the project directory, as `make` does:
+Every example has a `CMakeLists.txt` next to its `Makefile`. It builds the same sources with the same flags, startup code and linker scripts, and writes the `.elf`, `.hex`, `.bin` and `.s19` files to the project directory, as `make` does. The `.map` file goes in the build directory. CMake 3.15 or later is required.
+
+### Configure and Build
+
+A CMake build has two steps: configure a build directory, then build it.
 
 ```bash
 cd Examples/MPC5744P/Hello_World
-cmake -B build
-cmake --build build
+cmake -B build          # configure: choose the toolchain and write build/
+cmake --build build     # build: compile, link, write the ELF, HEX, BIN and S19
 ```
 
-- The environment variables of the Makefile build apply: `TOOLCHAIN`, `VLE_TOOLCHAIN_DIR`, `LLVM_TOOLCHAIN_DIR`, `VLE_EWL_DIR`, `RAM`, `SYSROOT`, `SPECS`, `WARNINGS` and `DEBUG_LVL`. They can also be given as CMake variables (`cmake -B build -DRAM=1`). As with `make`, `VLE_TOOLCHAIN_DIR` and `SYSROOT` only affect GCC builds and `LLVM_TOOLCHAIN_DIR` only LLVM builds.
-- CMake caches the compiler on the first configure, so use a separate build directory for each toolchain and for flash and RAM builds.
+- `cmake -G Ninja -B build` generates Ninja files instead of Makefiles.
+- `cmake --build build -j8` compiles several files at once.
+- `cmake -S Examples/MPC5744P/Hello_World -B <dir>` configures a project from any directory.
+
+### Choosing GCC or clang
+
+The toolchain is chosen when the build directory is configured, from these variables:
+
+| Variable | GNU (GCC) | LLVM (clang) |
+|----------|-----------|--------------|
+| `TOOLCHAIN` | `gcc`, the default; can be left out | `llvm`, required |
+| `VLE_TOOLCHAIN_DIR` | Directory holding `bin/powerpc-eabivle-gcc`. Only needed when [auto-detection](#cross-compilation-toolchain) fails | Not used |
+| `LLVM_TOOLCHAIN_DIR` | Not used | Directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`. Needed unless an e200-capable clang is first in `PATH`; a stock clang is rejected at configure |
+| `VLE_EWL_DIR` | EWL directory. Only needed when auto-detection fails | Same as GCC: both toolchains link the EWL |
+
+Give them as `-D` options on the configure command.
+
+GNU (GCC):
+
+```bash
+cmake -B build-gcc
+cmake --build build-gcc
+```
+
+GNU (GCC) installed outside the auto-detected locations:
+
+```bash
+cmake -B build-gcc -DVLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9 -DVLE_EWL_DIR=/path/to/e200_ewl2
+cmake --build build-gcc
+```
+
+LLVM (clang):
+
+```bash
+cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+cmake --build build-llvm
+```
+
+CMake stores `-D` values in the build directory's `CMakeCache.txt`. CMake re-runs the configure step on its own during `cmake --build` after a `CMakeLists.txt` or `cmake/*.cmake` file changes, and the stored values keep the build on its toolchain.
+
+#### Environment variables instead of `-D`
+
+The same names work as environment variables, as with `make`. They are not stored in the cache, so they must stay set for every `cmake --build` as well as for the configure:
+
+```bash
+export TOOLCHAIN=llvm
+export LLVM_TOOLCHAIN_DIR=/path/to/llvm
+cmake -B build-llvm
+cmake --build build-llvm
+```
+
+A one-shot `TOOLCHAIN=llvm cmake -B build-llvm` builds once. When CMake later re-runs the configure step without the variables, it falls back to GCC settings with the clang compiler, and the build fails with `clang: error: unsupported option '-mvle' for target 'x86_64-unknown-linux-gnu'`.
+
+A set environment variable overrides the `-D` value. Unset an exported `TOOLCHAIN` (`unset TOOLCHAIN`) before configuring with `-DTOOLCHAIN=...`.
+
+#### Switching Toolchains
+
+CMake fixes the compiler when a build directory is first configured. Re-running `cmake -B build -DTOOLCHAIN=llvm` on a GCC build directory fails. To switch:
+
+- Give each toolchain its own build directory (`build-gcc` and `build-llvm`, as above). Both write the `.elf`, `.hex`, `.bin` and `.s19` to the project directory, so the last build wins.
+- Or reconfigure one build directory from scratch with `--fresh` (CMake 3.24 or later), which discards its cache:
+
+  ```bash
+  cmake --fresh -B build -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+  cmake --fresh -B build -DTOOLCHAIN=gcc
+  ```
+
+- Or delete the build directory (`rm -rf build`) and configure again.
+
+### Other Build Options
+
+The other variables of the Makefile build also apply, as `-D` options or environment variables: `RAM`, `SYSROOT`, `SPECS`, `WARNINGS` and `DEBUG_LVL` (see [Environment Variables](#environment-variables)). `SYSROOT` only affects GCC builds.
+
+- `-DRAM=1` links with `57xx_ram.ld` to run from SRAM. Any value selects RAM, `-DRAM=0` included. Return to flash with `cmake -B build -URAM`, or use a separate build directory.
 - Targets: the default target builds the ELF and then the HEX, BIN and S19 files. `extract_hex`, `extract_bin`, `extract_s19` and `extract_all` convert an existing ELF, and `flash` flashes it (requires opensda_flasher).
+
+### Shared CMake Modules
 
 The shared logic lives in `cmake/`:
 
@@ -271,12 +349,24 @@ The shared logic lives in `cmake/`:
 | `cmake/devkit.cmake` | Flags, sources, ELF target and HEX/BIN/S19 outputs, included after `project()` | build part of `include.mk` |
 | `cmake/MPC5744P.cmake` | Board configuration | `MPC5744P.mk` |
 
-To build every example with CMake:
+### Building Every Example with CMake
+
+With GCC:
 
 ```bash
 cd Examples/MPC5744P
 for dir in */; do
-    (cmake -S "$dir" -B "$dir/build" && cmake --build "$dir/build" && echo "✓ $dir") || echo "✗ $dir"
+    (cmake -S "$dir" -B "$dir/build-gcc" && cmake --build "$dir/build-gcc" && echo "✓ $dir") || echo "✗ $dir"
+done
+```
+
+With clang:
+
+```bash
+cd Examples/MPC5744P
+for dir in */; do
+    (cmake -S "$dir" -B "$dir/build-llvm" -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm \
+        && cmake --build "$dir/build-llvm" && echo "✓ $dir") || echo "✗ $dir"
 done
 ```
 
@@ -295,6 +385,8 @@ done
 | `WARNINGS` | Warning level | `all` |
 | `DEBUG_LVL` | Debug level (1-3) | `3` |
 | `RAM` | Use RAM linker script instead of flash | (not set, uses flash) |
+
+With CMake, give these as `-D` options when configuring (see [Choosing GCC or clang](#choosing-gcc-or-clang)).
 
 ### Board-Specific Configuration
 
