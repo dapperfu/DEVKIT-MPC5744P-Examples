@@ -1,13 +1,8 @@
 ########################################################################
-# Project CMakeLists.txt Template
+# Buttons_Pot_CAN_MPC5744P
 #
-# This is a minimal CMakeLists.txt for projects using the DEVKIT-Makefile
-# system, the CMake counterpart of this directory's Makefile. It configures
-# the target MCU and includes the shared CMake modules in ${E200MK_DIR}/cmake.
-#
-# Required Variables:
-#   MCU         - Target microcontroller (e.g., MPC5744P)
-#   E200MK_DIR  - Path to DEVKIT-Makefile root directory (relative to this file)
+# The CMake counterpart of this directory's Makefile. Besides src/ (found by
+# cmake/devkit.cmake) the project builds the XCP server in xcp/.
 #
 # Build with GCC (default) or LLVM, one build directory per toolchain:
 #   cmake -B build-gcc && cmake --build build-gcc
@@ -17,6 +12,10 @@
 # runs during cmake --build, but not environment variables.
 #
 # The ELF, HEX, BIN and S19 files are written to this directory.
+#
+#   cmake --build <dir> --target a2l
+# also writes the A2L file of the XCP variables. It needs xcp-a2l from
+# xcp-tooling on PATH, or -DXCP_A2L=/path/to/xcp-a2l when configuring.
 ########################################################################
 
 cmake_minimum_required(VERSION 3.15)
@@ -25,7 +24,6 @@ cmake_minimum_required(VERSION 3.15)
 set(MCU "MPC5744P")
 
 # Path to DEVKIT-Makefile root directory
-# Adjust this path based on your project's location relative to DEVKIT-Makefile
 get_filename_component(E200MK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 
 # Select the toolchain and set up its compilers (must come before project())
@@ -37,3 +35,62 @@ project(${PROJ_NAME} C ASM)
 
 # Include the main build rules
 include("${E200MK_DIR}/cmake/devkit.cmake")
+
+########################################################################
+# The XCP server
+########################################################################
+
+set(XCP_DIR "${PROJ_DIR}/xcp")
+
+target_sources(${PROJ_NAME}.elf PRIVATE
+    # XCP server (protocol core and the XCP_MEAS symbol records)
+    "${XCP_DIR}/xcp_core.c"
+    "${XCP_DIR}/xcp_symbols.c"
+)
+
+target_include_directories(${PROJ_NAME}.elf PRIVATE
+    "${XCP_DIR}"
+)
+
+# GCC 4.9 has no __has_include, so name the XCP configuration header
+target_compile_definitions(${PROJ_NAME}.elf PRIVATE XCP_CFG_HEADER="xcp_cfg.h")
+
+# ld.lld would discard the xcp_symbols section (the XCP_MEAS records, only
+# referenced through __start_xcp_symbols) with --gc-sections; GNU ld keeps it
+if(TOOLCHAIN STREQUAL "llvm")
+    target_link_options(${PROJ_NAME}.elf PRIVATE "-Wl,-z,nostart-stop-gc")
+endif()
+
+########################################################################
+# A2L file for the XCP master
+########################################################################
+
+# xcp-a2l reads the addresses and sizes of the variables from the map file
+# (in the build directory), the ELF file (DWARF types, xcp_symbols section)
+# and an nm symbol list.
+if(TOOLCHAIN STREQUAL "gcc")
+    set(NM "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}nm")
+else()
+    set(NM "${LLVM_TOOLCHAIN_DIR}/bin/llvm-nm")
+endif()
+set(A2L_FILE "${PROJ_DIR}/${PROJ_NAME}.a2l")
+set(SYM_FILE "${PROJ_DIR}/${PROJ_NAME}.sym")
+
+find_program(XCP_A2L "xcp-a2l")
+if(XCP_A2L)
+    add_custom_target(a2l
+        # Data symbols: "address size type name"
+        COMMAND sh -c "\"$1\" -S --defined-only \"$2\" | awk 'NF == 4 && $3 ~ /^[bBdDgGsS]$/' > \"$3\""
+                sh "${NM}" $<TARGET_FILE:${PROJ_NAME}.elf> "${SYM_FILE}"
+        COMMAND ${XCP_A2L} --map "${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.map"
+                --elf $<TARGET_FILE:${PROJ_NAME}.elf> --sym "${SYM_FILE}" --out "${A2L_FILE}"
+        DEPENDS ${PROJ_NAME}.elf
+        COMMENT "Generating A2L file"
+        VERBATIM
+    )
+else()
+    add_custom_target(a2l
+        COMMAND ${CMAKE_COMMAND} -E echo "Error: xcp-a2l not found. Configure with -DXCP_A2L=/path/to/xcp-a2l."
+        COMMAND ${CMAKE_COMMAND} -E false
+    )
+endif()

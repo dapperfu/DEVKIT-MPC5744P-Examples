@@ -7,6 +7,9 @@
  *    the 12 bit ADC result is cast to the 8 bit duty cycle of the LED's PWM
  *  - every 10 ms the buttons, the potentiometer and the LEDs are sent in
  *    CAN message DEVKIT_IO (0x120), described in Buttons_Pot_CAN_MPC5744P.dbc
+ *  - an XCP server on CAN (commands 0x7E0, responses and DAQ 0x7E1) lets an
+ *    XCP master read the same values, by polling (SHORT_UPLOAD) or as DAQ
+ *    lists on the event "10ms". "make a2l" writes the A2L file for it.
  *
  * Test HW:   DEVKIT-MPC5744P
  * CAN:       500 kbit/s on the board's CAN connector (FlexCAN_0, PB0/PB1)
@@ -20,13 +23,19 @@
 #include "buttons.h"
 #include "can.h"
 #include "led.h"
+#include "xcp_port.h"
 
 extern void xcptn_xmpl(void);          /* MPC57xx__Interrupt_Init.c */
 
-/* The latest inputs and outputs, as sent on CAN (watch them in a debugger) */
-volatile uint16_t pot_raw;             /* potentiometer, 0..4095 */
-volatile uint8_t  green_duty;          /* green LED, 0..255 */
-volatile uint8_t  io_bits;             /* IO_BIT_SW1 | IO_BIT_SW2 | IO_BIT_LED_* */
+/* The latest inputs and outputs, named as the signals of the DBC file. The
+ * XCP master can read them: XCP_MEAS also records each one in the
+ * xcp_symbols section with the name of its DAQ event, for the A2L file. */
+volatile uint8_t  XCP_MEAS(button1, XCP_EVENT_10MS);        /* SW1: 1 pressed */
+volatile uint8_t  XCP_MEAS(button2, XCP_EVENT_10MS);        /* SW2: 1 pressed */
+volatile uint8_t  XCP_MEAS(led_blue, XCP_EVENT_10MS);       /* 1 on */
+volatile uint8_t  XCP_MEAS(led_red, XCP_EVENT_10MS);        /* 1 on */
+volatile uint16_t XCP_MEAS(potentiometer, XCP_EVENT_10MS);  /* ADC1_AN6, 0..4095 */
+volatile uint8_t  XCP_MEAS(led_green_duty, XCP_EVENT_10MS); /* 0..255 */
 
 /* The potentiometer has more resolution (12 bit) than the PWM of the green
  * LED (8 bit): keep the most significant bits, so that the whole turn of
@@ -73,12 +82,14 @@ int main(void)
 
     buttons_init();
     adc_init();
-    can_init();
     led_init();             /* starts the PWM interrupt and the 10 ms tick */
+    can_init(CAN_ID_XCP_CMD);
+    xcp_port_init();
 
     tick = led_ticks();
     for (;;) {
-        while (led_ticks() == tick) {  /* wait for the next 10 ms tick */
+        while (led_ticks() == tick) {  /* until the next 10 ms tick: */
+            xcp_port_poll();           /* answer the XCP master */
         }
         tick++;
 
@@ -108,12 +119,17 @@ int main(void)
             bits |= IO_BIT_LED_RED;
         }
 
-        pot_raw = raw;
-        green_duty = duty;
-        io_bits = bits;
+        button1 = (uint8_t)((bits & IO_BIT_SW1) != 0U);
+        button2 = (uint8_t)((bits & IO_BIT_SW2) != 0U);
+        led_blue = (uint8_t)((bits & IO_BIT_LED_BLUE) != 0U);
+        led_red = (uint8_t)((bits & IO_BIT_LED_RED) != 0U);
+        potentiometer = raw;
+        led_green_duty = duty;
 
         pack_devkit_io(msg, bits, raw, duty);
-        (void)can_send(CAN_ID_DEVKIT_IO, msg, CAN_DLC_DEVKIT_IO);
+        (void)can_send(CAN_MB_DEVKIT_IO, CAN_ID_DEVKIT_IO, msg,
+                       CAN_DLC_DEVKIT_IO, 0);
+        XCP_EVENT(XCP_EVENT_10MS);     /* DAQ lists of the XCP master */
     }
 
     return 0;

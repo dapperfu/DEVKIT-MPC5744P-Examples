@@ -1,5 +1,5 @@
 /*
- * board.h - DEVKIT-MPC5744P pins and the CAN message of the
+ * board.h - DEVKIT-MPC5744P pins and the CAN messages of the
  * Buttons_Pot_CAN_MPC5744P example.
  */
 #ifndef BOARD_H_
@@ -28,6 +28,15 @@
  */
 #define CAN_ID_DEVKIT_IO  0x120U
 #define CAN_DLC_DEVKIT_IO 4U
+
+/* XCP on CAN */
+#define CAN_ID_XCP_CMD    0x7E0U  /* XCP master to this board */
+#define CAN_ID_XCP_RES    0x7E1U  /* XCP responses and DAQ from this board */
+
+/* FlexCAN_0 message buffers. A transmit buffer belongs to one sender. */
+#define CAN_MB_DEVKIT_IO  0U
+#define CAN_MB_XCP_TX     1U
+#define CAN_MB_XCP_RX     4U
 
 #define IO_BIT_SW1        0x01U
 #define IO_BIT_SW2        0x02U
