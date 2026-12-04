@@ -31,7 +31,12 @@ SYMBOLS += MPC574xP
 ########################################################################
 
 # Add startup assembly code (boot sequence and interrupt vectors)
-SRC_S += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Startup_Code/*.S}}
+# A project sets STARTUP_S before including include.mk to use its own
+# start-up code (Benchmark_MPC5744P does for its Book E build)
+ifndef STARTUP_S
+	STARTUP_S := ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Startup_Code/*.S}}
+endif
+SRC_S += ${STARTUP_S}
 
 # Add common linker script (library linking configuration)
 SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Linker_Files/libs.ld}}
