@@ -19,7 +19,8 @@ channel 0, 255 times per 10 ms period.
 
 Connections
   CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
-         standard (11 bit) identifiers. Another node must be on the bus to
+         standard (11 bit) identifiers. The bus is on connector P5 (CAN_0):
+         P5-01 CANH, P5-02 CANL, P5-03 not connected, P5-04 GND. Another node must be on the bus to
          acknowledge the frames. Without one the LEDs still work; a frame that
          was not sent is replaced by the next one.
 
