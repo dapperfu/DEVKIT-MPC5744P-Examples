@@ -92,8 +92,9 @@ Comparing the toolchains
   are the same in both. The differences to expect:
   hard, native  the compiler's own code
   soft          the library: libgcc with GCC, compiler-rt with clang
-  f32_cmp hard  GCC compares with efscmplt; clang calls __cmpsf2 of
-                compiler-rt, so its "hard" line is a library call too
+  f32_cmp hard  GCC compares with efscmplt alone, which takes a NaN for a
+                number; clang adds an integer NaN test to efscmplt (IEEE
+                754 result), a few instructions more per compare
 
 MISRA C:2012
   The C sources are written to MISRA C:2012. They have not been through a
