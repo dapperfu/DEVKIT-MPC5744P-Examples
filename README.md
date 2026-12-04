@@ -455,7 +455,7 @@ The repository includes 19+ working examples for MPC5744P:
 | `eTimer_Freq_Measurement_MPC5744P` | Timer frequency measurement |
 | `FlexCAN_MPC5744P` | CAN bus communication |
 | `Benchmark_MPC5744P` | Times integer and floating-point operations (hardware and software), built with GCC or LLVM, and prints them on the UART |
-| `Buttons_Pot_CAN_MPC5744P` | User buttons and potentiometer drive the RGB LED and are sent in a CAN message, with a DBC file |
+| `Buttons_Pot_CAN_MPC5744P` | User buttons and potentiometer drive the RGB LED and are sent in a CAN message, with a DBC file, an XCP server on CAN and its A2L file |
 | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
 | `LINFlexD_UART_MPC5744P` | UART communication |
 | `LINFlexD_LIN_Master_MPC5744P` | LIN bus master |
