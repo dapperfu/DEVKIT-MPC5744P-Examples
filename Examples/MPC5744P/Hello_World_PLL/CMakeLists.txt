@@ -10,9 +10,11 @@
 #   E200MK_DIR  - Path to DEVKIT-Makefile root directory (relative to this file)
 #
 # Build with GCC (default) or LLVM, one build directory per toolchain:
-#   cmake -B build && cmake --build build
-#   TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm cmake -B build-llvm
+#   cmake -B build-gcc && cmake --build build-gcc
+#   cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
 #   cmake --build build-llvm
+# Give the toolchain as -D options: CMake keeps them for the re-configure it
+# runs during cmake --build, but not environment variables.
 #
 # The ELF, HEX, BIN and S19 files are written to this directory.
 ########################################################################
