@@ -6,15 +6,13 @@
  * e200z4251n3 of the MPC5744P the bit has no effect (MPC5744P Reference
  * Manual, MSR description) and the efs... instructions always work.
  */
-#include "asm_macros.h"
-
         .text
         .globl  cpu_enable_spe
         .type   cpu_enable_spe, @function
 cpu_enable_spe:
         mfmsr   %r3
-        OR_HIGH(%r3, 0x0200)
+        e_or2is %r3, 0x0200
         mtmsr   %r3
-        ISYNC
-        RETURN
+        se_isync
+        se_blr
         .size   cpu_enable_spe, . - cpu_enable_spe

@@ -1,19 +1,19 @@
 DEVKIT-MPC5744P board: Benchmark of integer and floating-point operations
 
 Times one operation at a time and writes a line for it on the UART as soon as
-it has finished. The same sources build as VLE or as Book E code, so the two
-encodings can be compared, and single-precision arithmetic is timed three
-ways in one program: with the core's instructions, with library calls, and
-(SPE=1) with SPE vector instructions.
+it has finished. Single-precision arithmetic is timed two ways in one
+program: with the core's instructions and with library calls. The program
+builds with NXP GCC and with LLVM (clang, ld.lld, compiler-rt), so the code
+of the two compilers and of their libraries can be compared on the board.
 
 Connections
   UART   LINFlexD_1 on the OpenSDA USB port: 19200 baud, 8N1, no flow control
 
 Output
-  Benchmark_MPC5744P run 1: encoding=VLE spe=off opt=O2 target_ms=1000
+  Benchmark_MPC5744P run 1: toolchain=gcc opt=O2 target_ms=1000
   operation     impl   iterations    time_us  ps_per_op  checksum
-  f32_mul       hard     24999368    1000002      40001  0x4108A2C0
-  f32_mul       soft     24999368   28799821    1152021  0x4108A2C0
+  f32_mul       hard     <count>      <us>       <ps>    0x4108A2C0
+  f32_mul       soft     <count>      <us>       <ps>    0x4108A2C0
   ...
   Benchmark_MPC5744P run 1 complete
 
@@ -21,8 +21,6 @@ Output
   impl        native  integer instructions
               hard    embedded floating-point instructions (efsadd, efsmul ...)
               soft    library calls (__mulsf3, __muldf3, __udivdi3 ...)
-              spe     SPE vector instructions (evfsmul ...), two 32 bit lanes
-                      per iteration
   iterations  how often the operation ran; the same for every implementation
               of one operation
   time_us     time for all iterations, in microseconds
@@ -30,11 +28,11 @@ Output
               is 6250 ps)
   checksum    the last result; equal for every implementation of an operation
 
-  The table repeats for ever, with the run number counting up. The numbers
-  above are from QEMU, where time is an instruction count; see "Test in QEMU".
+  The table repeats for ever, with the run number counting up. The header
+  names the toolchain (gcc or llvm) and the optimisation level of the build.
 
 Operations
-  base_u32, base_u64, base_f32, base_f64, base_spe
+  base_u32, base_u64, base_f32, base_f64
                 the loop without an operation: its time is the overhead that
                 every other line of that operand type includes
   u32_add, u32_mul, u32_div, s32_div, u32_shift
@@ -54,8 +52,7 @@ How long a benchmark takes
   takes target_ms (1000 ms), then runs every implementation that many times.
   The fastest implementation of each operation so takes 1 s (within the
   500..1500 ms asked for) whatever the build and the clock, and a slower one
-  takes as much longer as it is slower: about 30 s for software float
-  multiplication in QEMU. A whole run takes a few minutes.
+  takes as much longer as it is slower. A whole run takes a few minutes.
   Only the operation's loop is timed, in chunks of about 10 ms, with PIT_0
   channel 0 as a free-running counter of the 40 MHz PBRIDGE clock (25 ns).
 
@@ -70,54 +67,33 @@ How the operations are kept from being optimised away
   Subtract the base_ line of the operand type to get the operation alone.
 
 Build
-  make                  VLE code, for the board
-  make VLE=0            Book E code
-  make SPE=1            add the SPE kernels (asm/kern_spe.S)
+  make                  NXP GCC (TOOLCHAIN=gcc, the default)
+  make TOOLCHAIN=llvm   clang, ld.lld and compiler-rt; LLVM_TOOLCHAIN_DIR
+                        names the LLVM installation (see the top README)
+  make toolchains       both: toolchains/gcc.elf and toolchains/llvm.elf
+                        (and .s19)
   make OPT=s            optimisation level: 0, 1, 2 (default), 3, s
   make TARGET_MS=250    time of the fastest implementation, in ms
-  make variants         all of VLE=0/1 x SPE=0/1: variants/vle.elf,
-                        booke.elf, vle_spe.elf, booke_spe.elf (and .s19)
   Changing a variable rebuilds everything; no "make clean" is needed.
-  CMake: cmake -B build-vle && cmake --build build-vle
-         cmake -B build-booke -DVLE=0 && cmake --build build-booke
-         (-DSPE=1, -DOPT=s, -DTARGET_MS=250 as with make)
-  GCC only (TOOLCHAIN=llvm is refused): fp/kern_f32.c is compiled twice, with
-  -mhard-float and with -msoft-float, and the program links NXP GCC's libgcc
-  without a C library (bench.specs).
+  CMake: cmake -B build-gcc && cmake --build build-gcc
+         cmake -B build-llvm -DTOOLCHAIN=llvm && cmake --build build-llvm
+         (-DOPT=s, -DTARGET_MS=250 as with make)
 
-What runs where
-  The MPC5744P core (e200z4251n3) executes VLE code only, and it has the
-  scalar embedded floating-point unit (EFPU2) but no SPE. So:
+  The code is VLE code for the e200z4251n3 core of the MPC5744P, which has
+  the scalar embedded floating-point unit (EFPU2), no SPE vector unit and
+  no Book E instruction encoding.
+  fp/kern_f32.c is compiled twice, with -mhard-float and with -msoft-float.
+  There is no C library: GCC links its libgcc alone (bench.specs), clang
+  links compiler-rt alone (EWL_PREFIX and EWL_LIBS in the Makefile).
 
-  make (VLE=1 SPE=0)    runs on the DEVKIT-MPC5744P
-  VLE=0                 does not run on the MPC5744P. It needs an e200 core
-                        that executes Book E code. Its start-up code is
-                        asm/startup_booke.S, and its boot header has the VLE
-                        flag clear.
-  SPE=1                 the spe lines stop the MPC5744P at the first SPE
-                        instruction. They need an e200 core with SPE.
-                        SPE2 adds integer vector instructions and no
-                        single-precision ones, so there are no separate
-                        SPE2 kernels: an SPE2 core runs the same spe lines.
-
-  A comparison of VLE with Book E, or of SPE with the scalar instructions,
-  in real time therefore needs another e200 MCU (one with a Book E and SPE
-  core, such as an MPC56xx or MPC5674F) and its clock and UART set-up in
-  src/clock.c and src/uart.c. On the MPC5744P the benchmark compares the
-  hardware and software implementations, and optimisation levels.
-
-Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
-  make qemu-test QEMU=/path/to/qemu-system-ppc
-  make VLE=0 qemu-test QEMU=/path/to/qemu-system-ppc
-  make VLE=0 SPE=1 qemu-test QEMU=/path/to/qemu-system-ppc
-  Runs the ELF on the devkit-mpc5744p machine (qemu_test.py) and checks that
-  every line is there, that the checksums of an operation agree and that its
-  fastest implementation took 0.5 to 1.5 times target_ms. VLE=0 and SPE=1
-  builds run on the fork's e200z446n3 core model, a core no MPC5744P has.
-  The fork decodes VLE only on the e200z4251n3, so VLE=1 SPE=1 builds but
-  has not been run.
-  QEMU counts instructions, 8 ns each: its times show how many instructions
-  an operation takes, not how long the board takes. Real times need the board.
+Comparing the toolchains
+  make toolchains, then flash toolchains/gcc.s19 and toolchains/llvm.s19 one
+  after the other and compare the two tables. The checksums of an operation
+  are the same in both. The differences to expect:
+  hard, native  the compiler's own code
+  soft          the library: libgcc with GCC, compiler-rt with clang
+  f32_cmp hard  GCC compares with efscmplt; clang calls __cmpsf2 of
+                compiler-rt, so its "hard" line is a library call too
 
 MISRA C:2012
   The C sources are written to MISRA C:2012. They have not been through a
@@ -128,8 +104,8 @@ MISRA C:2012
   access functions of include/hw_reg.h.
   The NXP register header MPC5744P.h is not used: include/hw_reg.h has the
   few registers needed. What C cannot express is in assembly (asm/): the
-  boot header's sections, MSR[SPE], the SPE kernels, the Book E start-up.
+  boot header's sections and MSR[SPE].
 
-Test HW: DEVKIT-MPC5744P (not run on the board yet; run in QEMU)
+Test HW: DEVKIT-MPC5744P (builds with GCC and LLVM; not run on the board yet)
 Fsys:    160 MHz PLL with 40 MHz crystal reference
 Target:  FLASH

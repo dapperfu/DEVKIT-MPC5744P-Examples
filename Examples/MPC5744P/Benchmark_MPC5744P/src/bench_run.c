@@ -1,7 +1,7 @@
 /*
  * bench_run.c - Runs the benchmarks and writes one line per benchmark.
  *
- * Benchmarks of one operation form a group (hardware, software and SPE
+ * Benchmarks of one operation form a group (hardware and software
  * multiplication of float32_t, for example). For each group:
  *
  *   1. Calibration: each implementation runs for about 10 ms to find its
@@ -25,13 +25,9 @@
 #ifndef BENCH_TARGET_MS
 #define BENCH_TARGET_MS     1000UL
 #endif
-/* SPE kernels are built in (Makefile: SPE=1) */
-#ifndef BENCH_SPE
-#define BENCH_SPE           0
-#endif
-/* The code is VLE (Makefile: VLE=1) */
-#ifndef BENCH_VLE
-#define BENCH_VLE           1
+/* Toolchain that built the program, for the header (Makefile: TOOLCHAIN) */
+#ifndef BENCH_TOOLCHAIN_NAME
+#define BENCH_TOOLCHAIN_NAME "?"
 #endif
 /* Optimisation level, for the header (Makefile: OPT) */
 #ifndef BENCH_OPT_NAME
@@ -56,7 +52,6 @@ typedef enum
     GROUP_BASE_U64,
     GROUP_BASE_F32,
     GROUP_BASE_F64,
-    GROUP_BASE_SPE,
     GROUP_U32_ADD,
     GROUP_U32_MUL,
     GROUP_U32_DIV,
@@ -90,7 +85,6 @@ typedef struct
  *   native  integer instructions of the core
  *   hard    embedded floating-point instructions (efs...)
  *   soft    library calls
- *   spe     SPE vector instructions (ev...), two lanes per iteration
  */
 static const bench_case_t bench_cases[] =
 {
@@ -99,13 +93,7 @@ static const bench_case_t bench_cases[] =
     { GROUP_BASE_F32,     "base_f32",     "hard",   &kern_base_f32_hard },
     { GROUP_BASE_F32,     "base_f32",     "soft",   &kern_base_f32_soft },
     { GROUP_BASE_F64,     "base_f64",     "soft",   &kern_base_f64 },
-#if BENCH_SPE != 0
-    { GROUP_BASE_SPE,     "base_spe",     "spe",    &kern_base_spe },
-#endif
     { GROUP_U32_ADD,      "u32_add",      "native", &kern_u32_add },
-#if BENCH_SPE != 0
-    { GROUP_U32_ADD,      "u32_add",      "spe",    &kern_u32_add_spe },
-#endif
     { GROUP_U32_MUL,      "u32_mul",      "native", &kern_u32_mul },
     { GROUP_U32_DIV,      "u32_div",      "native", &kern_u32_div },
     { GROUP_S32_DIV,      "s32_div",      "native", &kern_s32_div },
@@ -115,24 +103,12 @@ static const bench_case_t bench_cases[] =
     { GROUP_U64_DIV,      "u64_div",      "soft",   &kern_u64_div },
     { GROUP_F32_ADD,      "f32_add",      "hard",   &kern_f32_add_hard },
     { GROUP_F32_ADD,      "f32_add",      "soft",   &kern_f32_add_soft },
-#if BENCH_SPE != 0
-    { GROUP_F32_ADD,      "f32_add",      "spe",    &kern_f32_add_spe },
-#endif
     { GROUP_F32_SUB,      "f32_sub",      "hard",   &kern_f32_sub_hard },
     { GROUP_F32_SUB,      "f32_sub",      "soft",   &kern_f32_sub_soft },
-#if BENCH_SPE != 0
-    { GROUP_F32_SUB,      "f32_sub",      "spe",    &kern_f32_sub_spe },
-#endif
     { GROUP_F32_MUL,      "f32_mul",      "hard",   &kern_f32_mul_hard },
     { GROUP_F32_MUL,      "f32_mul",      "soft",   &kern_f32_mul_soft },
-#if BENCH_SPE != 0
-    { GROUP_F32_MUL,      "f32_mul",      "spe",    &kern_f32_mul_spe },
-#endif
     { GROUP_F32_DIV,      "f32_div",      "hard",   &kern_f32_div_hard },
     { GROUP_F32_DIV,      "f32_div",      "soft",   &kern_f32_div_soft },
-#if BENCH_SPE != 0
-    { GROUP_F32_DIV,      "f32_div",      "spe",    &kern_f32_div_spe },
-#endif
     { GROUP_F32_CMP,      "f32_cmp",      "hard",   &kern_f32_cmp_hard },
     { GROUP_F32_CMP,      "f32_cmp",      "soft",   &kern_f32_cmp_soft },
     { GROUP_F32_FROM_S32, "f32_from_s32", "hard",   &kern_f32_from_s32_hard },
@@ -261,18 +237,8 @@ void bench_run_all(uint32_t run_number)
     fmt_newline();
     fmt_str("Benchmark_MPC5744P run ");
     fmt_dec((uint64_t)run_number, 0U);
-    fmt_str(": encoding=");
-#if BENCH_VLE != 0
-    fmt_str("VLE");
-#else
-    fmt_str("BookE");
-#endif
-    fmt_str(" spe=");
-#if BENCH_SPE != 0
-    fmt_str("on");
-#else
-    fmt_str("off");
-#endif
+    fmt_str(": toolchain=");
+    fmt_str(BENCH_TOOLCHAIN_NAME);
     fmt_str(" opt=");
     fmt_str(BENCH_OPT_NAME);
     fmt_str(" target_ms=");

@@ -80,16 +80,4 @@ uint32_t kern_f32_cmp_soft(uint32_t n);
 uint32_t kern_f32_from_s32_soft(uint32_t n);
 uint32_t kern_f32_to_s32_soft(uint32_t n);
 
-/*
- * SPE kernels (asm/kern_spe.S, only in a build with SPE=1): one vector
- * instruction on two 32-bit lanes per iteration. Lane 0 has the operands of
- * the scalar kernels and gives the checksum.
- */
-uint32_t kern_base_spe(uint32_t n);
-uint32_t kern_u32_add_spe(uint32_t n);
-uint32_t kern_f32_add_spe(uint32_t n);
-uint32_t kern_f32_sub_spe(uint32_t n);
-uint32_t kern_f32_mul_spe(uint32_t n);
-uint32_t kern_f32_div_spe(uint32_t n);
-
 #endif /* BENCH_H_ */
