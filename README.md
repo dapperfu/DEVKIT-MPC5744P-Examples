@@ -454,6 +454,7 @@ The repository includes 19+ working examples for MPC5744P:
 | `eTimer_MPC5744P` | Enhanced Timer functionality |
 | `eTimer_Freq_Measurement_MPC5744P` | Timer frequency measurement |
 | `FlexCAN_MPC5744P` | CAN bus communication |
+| `Benchmark_MPC5744P` | Times integer and floating-point operations (hardware, software, SPE; VLE or Book E) and prints them on the UART |
 | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
 | `LINFlexD_UART_MPC5744P` | UART communication |
 | `LINFlexD_LIN_Master_MPC5744P` | LIN bus master |
