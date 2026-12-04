@@ -31,8 +31,10 @@ XCP
   be polled (SHORT_UPLOAD) or measured with DAQ lists on the events "1s"
   (counter) and "100ms" (adc_raw, led_color). Memory access is limited to
   the RAM (read and write) and the flash (read).
-  "make a2l" writes FreeRTOS_XCP_MPC5744P.a2l with the addresses of the
-  build; it needs the xcp-a2l tool of xcp-tooling (XCP_A2L=/path/to/xcp-a2l).
+  "make a2l" (CMake: "cmake --build <dir> --target a2l") writes
+  FreeRTOS_XCP_MPC5744P.a2l with the addresses of the build; it needs the
+  xcp-a2l tool of xcp-tooling (XCP_A2L=/path/to/xcp-a2l, with CMake
+  -DXCP_A2L=/path/to/xcp-a2l when configuring).
   The addresses differ between the GCC and the clang build.
 
 FreeRTOS
@@ -45,6 +47,10 @@ Build
   make                    NXP GCC
   make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
   Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-gcc && cmake --build build-gcc
+  cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+  cmake --build build-llvm
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference
