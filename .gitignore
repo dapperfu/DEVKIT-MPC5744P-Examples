@@ -43,6 +43,10 @@
 *.pdb
 *.args
 
+# XCP: generated A2L file and its symbol list
+*.a2l
+*.sym
+
 # CMake build directories
 build/
 build-*/
