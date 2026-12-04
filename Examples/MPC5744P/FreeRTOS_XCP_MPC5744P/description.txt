@@ -1,0 +1,51 @@
+DEVKIT-MPC5744P board: FreeRTOS, UART, CAN, ADC and XCP Example
+
+Three FreeRTOS tasks run on the MPC5744P:
+
+counter  Every second, sends an 8 bit counter (0..255, then 0 again) as the
+         text "counter=<n>" on the UART and as CAN message 0x100.
+adc      Every 100 ms, reads the potentiometer (ADC1_AN6, PE12), shows the
+         value as a colour of the RGB LED and sends CAN message 0x101.
+xcp      XCP server (slave) on CAN, so an XCP master can read the variables
+         counter, adc_raw and led_color.
+
+Connections
+  UART   LINFlexD_1 on the OpenSDA USB port: 19200 baud, 8N1, no flow control
+  CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
+         standard (11 bit) identifiers. Another node must be on the bus to
+         acknowledge the frames.
+
+CAN messages
+  0x100  DLC 1  byte 0: counter
+  0x101  DLC 3  byte 0: LED colour (bit 0 red, bit 1 green, bit 2 blue)
+                bytes 1-2: ADC raw value, 0..4095, most significant byte first
+  0x7E0         XCP commands, master to board
+  0x7E1         XCP responses and DAQ packets, board to master
+
+The LED colour is the top three bits of the 12 bit ADC value: off, red, green,
+yellow, blue, magenta, cyan, white as the potentiometer turns.
+
+XCP
+  The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
+  MAX_CTO = MAX_DTO = 8, Motorola (big endian) byte order. The variables can
+  be polled (SHORT_UPLOAD) or measured with DAQ lists on the events "1s"
+  (counter) and "100ms" (adc_raw, led_color). Memory access is limited to
+  the RAM (read and write) and the flash (read).
+  "make a2l" writes FreeRTOS_XCP_MPC5744P.a2l with the addresses of the
+  build; it needs the xcp-a2l tool of xcp-tooling (XCP_A2L=/path/to/xcp-a2l).
+  The addresses differ between the GCC and the clang build.
+
+FreeRTOS
+  Kernel V11.2.0 in FreeRTOS/, with a port for the MPC5744P written for this
+  example in FreeRTOS/portable/GCC/MPC5744P (GCC and clang). The tick is
+  PIT_0 channel 0 (1 kHz), a task yields with INTC software interrupt 0.
+  Interrupt handlers run with interrupts disabled, on the start-up stack.
+
+Build
+  make                    NXP GCC
+  make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  Run "make clean" when switching toolchains.
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
