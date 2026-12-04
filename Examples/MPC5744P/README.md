@@ -126,6 +126,7 @@ peripherals each one programs.
 | `FCCU_MPC5744P` | SW1 injects a fault: the MCU goes to SAFE mode and flashes the red LED; SW2 clears it | FCCU | |
 | `FLASH_ECC_Error_Injection_MPC5744P` | Over-programs flash to cause a single-bit or multi-bit ECC error | C55FMC, MEMU, FCCU, LINFlexD | Pick the error type in the option at the end of `main` |
 | `FlexCAN_MPC5744P` | Sends the CAN message "Hello" | FlexCAN, LINFlexD | `DEVKIT` and `LOOPBACK` in `include/can.h` pick the board and loopback mode |
+| `FreeRTOS_XCP_MPC5744P` | FreeRTOS tasks: an 8 bit counter every second on the UART and CAN 0x100, the ADC value and LED colour on CAN 0x101, and an XCP server on CAN to read them | PIT, INTC, FlexCAN, LINFlexD, ADC | Makefile only (no CMake). `make a2l` writes the A2L file. See its `description.txt` |
 | `LINFlexD_UART_MPC5744P` | Sends a string to a PC terminal over LINFlexD_1 and the USB port | LINFlexD | |
 | `LINFlexD_LIN_Master_MPC5744P` | LIN master: sends "Hello", then asks the slave for "World" | LINFlexD | Needs a second board running the slave |
 | `LINFlexD_LIN_Slave_MPC5744P` | LIN slave: receives "Hello" and answers "World" | LINFlexD | Needs a second board running the master |
