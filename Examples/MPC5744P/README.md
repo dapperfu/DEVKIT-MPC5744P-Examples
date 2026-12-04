@@ -120,7 +120,7 @@ peripherals each one programs.
 | `Hello_World_PLL` | Runs the PLL at 160 MHz and puts PLL/10 (16 MHz) on CLKOUT | | |
 | `Hello_World_PLL_Interrupt` | PLL at 160 MHz, three PIT channels with different periods and a software interrupt, each toggling an LED | PIT | |
 | `ADC_MPC5744P` | Scans ADC1_AN6 continuously and drives the RGB LED from the result | ADC | |
-| `Benchmark_MPC5744P` | Times integer, `float` and `double` operations and prints one line per benchmark on the UART: `float` with the core's instructions and with library calls, the same code as VLE or Book E, optionally SPE vector kernels | PIT, LINFlexD | GCC only. `make VLE=0`, `make SPE=1` and `make variants` build the other variants, which the MPC5744P cannot run. No interrupts. See its `description.txt` |
+| `Benchmark_MPC5744P` | Times integer, `float` and `double` operations and prints one line per benchmark on the UART: `float` with the core's instructions and with library calls, built with GCC or LLVM to compare the two on the board | PIT, LINFlexD | `make toolchains` builds `toolchains/gcc.elf` and `toolchains/llvm.elf`. No interrupts. See its `description.txt` |
 | `eDMA_MPC5744P` | Copies "Hello World" from one buffer to another with eDMA | eDMA, AIPS, SMPU, LINFlexD | Watch `TCD0_SourceData` and `TCD0_Destination` in the debugger |
 | `eTimer_MPC5744P` | PLL1 at the maximum frequency and PLL0 at 50 MHz; an eTimer interrupt blinks an LED | eTimer | |
 | `eTimer_Freq_Measurement_MPC5744P` | Measures an input signal's period with eTimer capture 1 and 2 | eTimer, PIT, LINFlexD | Prints over the UART |
