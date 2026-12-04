@@ -127,15 +127,23 @@ if(TOOLCHAIN STREQUAL "llvm")
     # The ewl_c9x* specs include lib_c99.prefix and link libc99, the ewl_c*
     # specs include lib_ewl.prefix and link libc, and the *_hosted specs add
     # libhosted. The libraries come from the same multilib directory GCC picks.
+    # A project with a specs file of its own sets EWL_PREFIX and EWL_LIBS
+    # (EWL_LIBS may be empty: no C library).
     if(SPECS MATCHES "c9x")
-        set(EWL_PREFIX "lib_c99.prefix")
-        set(EWL_LIBS c99 m rt)
+        set(EWL_PREFIX_DEFAULT "lib_c99.prefix")
+        set(EWL_LIBS_DEFAULT c99 m rt)
     else()
-        set(EWL_PREFIX "lib_ewl.prefix")
-        set(EWL_LIBS c m rt)
+        set(EWL_PREFIX_DEFAULT "lib_ewl.prefix")
+        set(EWL_LIBS_DEFAULT c m rt)
     endif()
     if(SPECS MATCHES "hosted")
-        list(APPEND EWL_LIBS hosted)
+        list(APPEND EWL_LIBS_DEFAULT hosted)
+    endif()
+    if(NOT DEFINED EWL_PREFIX)
+        set(EWL_PREFIX "${EWL_PREFIX_DEFAULT}")
+    endif()
+    if(NOT DEFINED EWL_LIBS)
+        set(EWL_LIBS ${EWL_LIBS_DEFAULT})
     endif()
     set(EWL_LIB_DIR "${VLE_EWL_DIR}/lib/${CPU}")
     if("hard-float" IN_LIST MACH_OPTS)

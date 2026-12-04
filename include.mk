@@ -279,17 +279,19 @@ endif
 # The ewl_c9x* specs include lib_c99.prefix and link libc99, the ewl_c* specs
 # include lib_ewl.prefix and link libc, and the *_hosted specs add libhosted.
 # The libraries come from the same multilib directory GCC picks.
+# A project with a specs file of its own sets EWL_PREFIX and EWL_LIBS
+# (EWL_LIBS may be empty: no C library).
 ifeq (${TOOLCHAIN},llvm)
 	SPECS_C9X := ${findstring c9x,${SPECS}}
 	SPECS_HOSTED := ${findstring hosted,${SPECS}}
-	ifndef EWL_PREFIX
+	ifeq (${origin EWL_PREFIX},undefined)
 		ifneq (${SPECS_C9X},)
 			EWL_PREFIX := lib_c99.prefix
 		else
 			EWL_PREFIX := lib_ewl.prefix
 		endif
 	endif
-	ifndef EWL_LIBS
+	ifeq (${origin EWL_LIBS},undefined)
 		ifneq (${SPECS_C9X},)
 			EWL_LIBS := c99 m rt
 		else
