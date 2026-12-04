@@ -75,6 +75,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = REPO / "Examples" / "MPC5744P"
+# Examples that build with GCC only, and so are not part of the matrix.
+# Benchmark_MPC5744P compiles one source with -mhard-float and -msoft-float
+# and links NXP GCC's libgcc without a C library.
+GCC_ONLY = {"Benchmark_MPC5744P"}
 
 TOOLS = ("gnu", "llvm")
 TOOLCHAIN = {"gnu": "gcc", "llvm": "llvm"}  # include.mk's TOOLCHAIN values
@@ -752,7 +756,8 @@ def main():
                         help="print the full output of each failed command")
     args = parser.parse_args()
 
-    available = sorted(p.parent.name for p in EXAMPLES_DIR.glob("*/Makefile"))
+    available = sorted(p.parent.name for p in EXAMPLES_DIR.glob("*/Makefile")
+                       if p.parent.name not in GCC_ONLY)
     names = args.example or available
     unknown = [n for n in names if n not in available]
     if unknown:
