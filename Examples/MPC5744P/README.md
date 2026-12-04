@@ -121,6 +121,7 @@ peripherals each one programs.
 | `Hello_World_PLL_Interrupt` | PLL at 160 MHz, three PIT channels with different periods and a software interrupt, each toggling an LED | PIT | |
 | `ADC_MPC5744P` | Scans ADC1_AN6 continuously and drives the RGB LED from the result | ADC | |
 | `Benchmark_MPC5744P` | Times integer, `float` and `double` operations and prints one line per benchmark on the UART: `float` with the core's instructions and with library calls, built with GCC or LLVM to compare the two on the board | PIT, LINFlexD | `make toolchains` builds `toolchains/gcc.elf` and `toolchains/llvm.elf`. No interrupts. See its `description.txt` |
+| `Buttons_Pot_CAN_MPC5744P` | SW1 toggles the blue LED, SW2 the red LED, and the potentiometer dims the green LED; buttons, potentiometer and LEDs go out in CAN message 0x120 every 10 ms | ADC, PIT, FlexCAN | `Buttons_Pot_CAN_MPC5744P.dbc` describes the message. Needs another node on the bus. See its `description.txt` |
 | `eDMA_MPC5744P` | Copies "Hello World" from one buffer to another with eDMA | eDMA, AIPS, SMPU, LINFlexD | Watch `TCD0_SourceData` and `TCD0_Destination` in the debugger |
 | `eTimer_MPC5744P` | PLL1 at the maximum frequency and PLL0 at 50 MHz; an eTimer interrupt blinks an LED | eTimer | |
 | `eTimer_Freq_Measurement_MPC5744P` | Measures an input signal's period with eTimer capture 1 and 2 | eTimer, PIT, LINFlexD | Prints over the UART |
