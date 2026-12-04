@@ -27,7 +27,7 @@ list(APPEND SYMBOLS MPC574xP)
 
 # Startup assembly code (boot sequence and interrupt vectors)
 # A project sets STARTUP_FILES before including devkit.cmake to use its own
-# start-up code (Benchmark_MPC5744P does for its Book E build)
+# start-up code
 if(NOT DEFINED STARTUP_FILES)
     file(GLOB STARTUP_FILES "${E200MK_DIR}/${MCU}/Startup_Code/*.S")
 endif()

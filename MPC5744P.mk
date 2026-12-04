@@ -32,7 +32,7 @@ SYMBOLS += MPC574xP
 
 # Add startup assembly code (boot sequence and interrupt vectors)
 # A project sets STARTUP_S before including include.mk to use its own
-# start-up code (Benchmark_MPC5744P does for its Book E build)
+# start-up code
 ifndef STARTUP_S
 	STARTUP_S := ${realpath ${wildcard ${E200MK_DIR}/${MCU}/Startup_Code/*.S}}
 endif
