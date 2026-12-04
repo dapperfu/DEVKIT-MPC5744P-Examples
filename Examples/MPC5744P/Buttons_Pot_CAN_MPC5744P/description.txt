@@ -1,7 +1,8 @@
-DEVKIT-MPC5744P board: Buttons, Potentiometer, RGB LED and CAN Example
+DEVKIT-MPC5744P board: Buttons, Potentiometer, RGB LED, CAN and XCP Example
 
 The two user buttons and the potentiometer drive the RGB LED, and all of
-them are sent in one CAN message.
+them are sent in one CAN message. An XCP server on CAN lets an XCP master
+(the XCP App of xcp-tooling, CANape, ...) read the same values.
 
 SW1 (PF12)            each press toggles the blue LED (PC13)
 SW2 (PF13)            each press toggles the red LED (PC11)
@@ -30,8 +31,32 @@ CAN message, every 10 ms (Buttons_Pot_CAN_MPC5744P.dbc describes it)
                         significant byte first
                 byte 3: LED_Green_Duty, 0 (off) .. 255 (fully on)
 
+  0x7E0         XCP commands, master to board
+  0x7E1         XCP responses and DAQ packets, board to master
+
   With can-utils and cantools on a Linux PC:
   candump can0 | cantools decode Buttons_Pot_CAN_MPC5744P.dbc
+
+XCP
+  The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
+  MAX_CTO = MAX_DTO = 8, Motorola (big endian) byte order. These variables
+  can be polled (SHORT_UPLOAD) or measured with DAQ lists on the event
+  "10ms"; they are named as the signals of the CAN message:
+    button1, button2        1 while SW1, SW2 is pressed
+    led_blue, led_red       1 while the LED is on
+    potentiometer           ADC raw value, 0..4095
+    led_green_duty          0..255
+  Memory access is limited to the RAM (read and write) and the flash (read).
+  The server is polled by the main loop, with no interrupt or lock.
+
+  "make a2l" (CMake: "cmake --build <dir> --target a2l") writes
+  Buttons_Pot_CAN_MPC5744P.a2l with the addresses of the build; it needs the
+  xcp-a2l tool of xcp-tooling (XCP_A2L=/path/to/xcp-a2l, with CMake
+  -DXCP_A2L=/path/to/xcp-a2l when configuring).
+  The addresses differ between the GCC and the clang build, and change when
+  the program changes: write the A2L file of the build that is on the board.
+  The A2L file has no CAN settings. Enter them in the XCP master: 500 kbit/s,
+  standard identifiers, master 0x7E0, board 0x7E1.
 
 Build
   make                    NXP GCC
@@ -41,6 +66,13 @@ Build
   cmake -B build-gcc && cmake --build build-gcc
   cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
   cmake --build build-llvm
+
+Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
+  make qemu-test QEMU=/path/to/qemu-system-ppc
+  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
+  and checks CAN frame 0x120 against the ADC input and the XCP reads
+  (qemu_test.py). The machine has no model of the pins, so the buttons and
+  the LEDs are not checked.
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference
