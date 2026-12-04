@@ -51,6 +51,6 @@
 build/
 build-*/
 
-# Benchmark_MPC5744P: variant of the objects, and the ELFs of make variants
+# Benchmark_MPC5744P: variant of the objects, and the ELFs of make toolchains
 .variant
-variants/
+toolchains/
