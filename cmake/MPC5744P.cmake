@@ -26,7 +26,11 @@ list(APPEND SYMBOLS MPC574xP)
 ########################################################################
 
 # Startup assembly code (boot sequence and interrupt vectors)
-file(GLOB STARTUP_FILES "${E200MK_DIR}/${MCU}/Startup_Code/*.S")
+# A project sets STARTUP_FILES before including devkit.cmake to use its own
+# start-up code (Benchmark_MPC5744P does for its Book E build)
+if(NOT DEFINED STARTUP_FILES)
+    file(GLOB STARTUP_FILES "${E200MK_DIR}/${MCU}/Startup_Code/*.S")
+endif()
 
 # Common linker script (library linking configuration)
 list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/libs.ld")
