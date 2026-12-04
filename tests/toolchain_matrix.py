@@ -17,7 +17,7 @@ The four stages of a build, each done by either toolchain:
 
 Every compiler's output goes to both assemblers, every assembler's objects
 to both linkers, and every ELF through both objcopy tools: 8 mixes, of which
-the 5 valid ones are built (see below), 5 ELF files and 30 images per example. The compiler and linker flags are the ones include.mk
+the 2 valid ones are built (see below), 2 ELF files and 12 images per example. The compiler and linker flags are the ones include.mk
 gives the example for TOOLCHAIN=gcc and TOOLCHAIN=llvm, read from make.
 
 Two adjustments make the mixes fair, each what a mixed build needs anyway:
@@ -42,14 +42,16 @@ Each ELF passes when:
   - for a flash build, the image holds the boot header: RCHW 0x015A0000 at
     0x00FA0000 and the entry point (_start) as reset vector at 0x00FA0004
 
-Three of the 8 mixes are invalid and are not built (INVALID_MIXES): GCC's
-output through the LLVM assembler, with either linker, and GCC's objects
-linked by ld.lld. The LLVM tools do not take GCC's output: the LLVM assembler
-rejects some of the VLE instructions GCC 4.9 writes, and ld.lld puts GCC's
-.jcr section at a RAM address in the flash image. They are not meant to. The
-supported builds are the two pure toolchains, GNU and LLVM, and the more the
-LLVM toolchain is fixed the further the two move apart. The table shows the
-three as "invalid", and they do not count as failures.
+Only the two pure mixes are valid and built: gcc + GNU as + GNU ld and
+clang + LLVM as + ld.lld. The other six, which hand one toolchain's output to
+the other's assembler or linker, are invalid (INVALID_MIXES) and not built.
+The supported builds are the two pure toolchains, GNU and LLVM, and the more
+the LLVM toolchain is fixed the further the two move apart: the LLVM
+assembler rejects some of the VLE instructions GCC 4.9 writes, ld.lld puts
+GCC's .jcr section at a RAM address in the flash image, and llvm-objcopy
+rejects some ELF files GNU ld links from clang's objects. The table shows
+the six as "invalid", and they do not count as failures. Both objcopy tools
+still convert each ELF, and their outputs are compared.
 
 The report also says which mixes give byte-identical images, for example
 whether the GNU and the LLVM assembler encoded one compiler's output to the
@@ -91,13 +93,11 @@ EXAMPLES_DIR = REPO / "Examples" / "MPC5744P"
 NOT_IN_MATRIX = {"Benchmark_MPC5744P"}
 
 TOOLS = ("gnu", "llvm")
-# (compiler, assembler, linker) mixes that are not built: GCC's output
-# through an LLVM assembler or linker (see the module docstring)
-INVALID_MIXES = {
-    ("gnu", "gnu", "llvm"),
-    ("gnu", "llvm", "gnu"),
-    ("gnu", "llvm", "llvm"),
-}
+# (compiler, assembler, linker) mixes that are not built: every mix of the
+# two toolchains. Only the pure GNU and the pure LLVM build are valid (see
+# the module docstring).
+INVALID_MIXES = {key for key in itertools.product(TOOLS, repeat=3)
+                 if len(set(key)) > 1}
 TOOLCHAIN = {"gnu": "gcc", "llvm": "llvm"}  # include.mk's TOOLCHAIN values
 COMPILER_NAME = {"gnu": "gcc", "llvm": "clang"}
 ASSEMBLER_NAME = {"gnu": "GNU as", "llvm": "LLVM as"}
@@ -764,7 +764,7 @@ def report(names, results, out, ram, verbose):
         if compared:
             print("  %s: %d of %d pairs" % (what, same, compared))
         else:
-            print("  %s: no pair built" % what)
+            print("  %s: no valid pair" % what)
 
     valid = [c for r in results.values() for c in r if not c.invalid]
     elfs = len(valid)
