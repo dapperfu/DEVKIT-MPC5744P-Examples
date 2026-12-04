@@ -55,11 +55,19 @@ From the project's directory, for example `Examples/MPC5744P/Hello_World`:
 | | GCC | clang |
 | --- | --- | --- |
 | make | `make` | `TOOLCHAIN=llvm make` |
-| CMake | `cmake -B build`, then `cmake --build build` | `TOOLCHAIN=llvm cmake -B build-llvm`, then `cmake --build build-llvm` |
+| CMake | `cmake -B build-gcc`, then `cmake --build build-gcc` | `cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm`, then `cmake --build build-llvm` |
 
-`make -j8` works inside a project. With CMake, `TOOLCHAIN` and
-`LLVM_TOOLCHAIN_DIR` are read when the build directory is configured, so give
-each toolchain its own build directory.
+`make -j8` works inside a project, as does `cmake --build build-gcc -j8`.
+
+With CMake, give `TOOLCHAIN` and `LLVM_TOOLCHAIN_DIR` as `-D` options when
+configuring. CMake keeps them in the build directory, and the build keeps its
+toolchain when CMake re-runs the configure step during `cmake --build`. As
+environment variables they are not kept: `TOOLCHAIN=llvm cmake -B build-llvm`
+builds once, then fails when a CMake file changes unless `TOOLCHAIN` and
+`LLVM_TOOLCHAIN_DIR` are still set. CMake fixes the compiler on the first
+configure, so give each toolchain its own build directory, or reconfigure with
+`cmake --fresh`. See
+[Building with CMake](../../README.md#building-with-cmake).
 
 The build writes these files to the project directory:
 
@@ -81,8 +89,10 @@ Things to know:
   last build wins. To keep a GCC and a clang build side by side, build them in
   two checkouts (for example `git worktree add ../DEVKIT-llvm`), or use the
   board check below.
-- **RAM builds**: `RAM=1 make` (or `RAM=1` when configuring CMake) links with
-  `57xx_ram.ld` for running from SRAM under a debugger, with either toolchain.
+- **RAM builds**: `RAM=1 make` (or `-DRAM=1` when configuring CMake) links
+  with `57xx_ram.ld` for running from SRAM under a debugger, with either
+  toolchain. With CMake any `RAM` value selects RAM, `-DRAM=0` included;
+  `cmake -B <dir> -URAM` returns to flash.
 - **Flashing**: `make flash` programs the ELF with
   [opensda_flasher](https://github.com/dapperfu/opensda_flasher) (`osf flash`).
 
