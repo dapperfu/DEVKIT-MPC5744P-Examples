@@ -52,6 +52,11 @@ Build
   cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
   cmake --build build-llvm
 
+Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
+  make qemu-test QEMU=/path/to/qemu-system-ppc
+  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
+  and checks the UART lines, both CAN frames and the XCP reads (qemu_test.py).
+
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference
 Target:  FLASH
