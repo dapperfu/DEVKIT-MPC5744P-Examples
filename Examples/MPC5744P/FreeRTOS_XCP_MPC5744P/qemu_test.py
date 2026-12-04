@@ -9,8 +9,9 @@ own, so it needs no root and leaves nothing behind.
   ./qemu_test.py --qemu /path/to/qemu-system-ppc [--nm powerpc-eabivle-nm]
                  [FreeRTOS_XCP_MPC5744P.elf]
 
-Checks: the "counter=<n>" lines on the UART, CAN frame 0x100 once a second,
-CAN frame 0x101 ten times a second and its payload following the ADC input,
+Checks: the "counter=<n>" lines on the UART, CAN frame 0x100 counting up,
+CAN frame 0x101 ten times per 0x100 frame and its payload following the ADC
+input,
 XCP CONNECT and SHORT_UPLOAD of counter, adc_raw and led_color on
 0x7E0/0x7E1. Exit status 0 when every check passes.
 """
@@ -29,6 +30,7 @@ CAN_ID_ADC = 0x101
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
 IFACE = "vcan0"
+TIMEOUT = 60     # seconds, for each thing the test waits for
 
 
 def symbols(nm, elf, names):
@@ -53,11 +55,15 @@ class Test:
         self.ok = self.ok and bool(cond)
         print("%s: %s" % ("PASS" if cond else "FAIL", name))
 
-    def rx(self, seconds):
-        """Collect (id, data) of the frames of the next seconds."""
+    def rx(self, done, timeout=TIMEOUT):
+        """Collect (id, data) frames until done(frames) or the timeout.
+
+        The guest can run far behind wall time on a busy host, so the test
+        waits for what it expects instead of for a fixed time.
+        """
         out = []
-        end = time.time() + seconds
-        while time.time() < end:
+        end = time.time() + timeout
+        while not done(out) and time.time() < end:
             try:
                 raw = self.can.recv(16)
             except socket.timeout:
@@ -70,7 +76,9 @@ class Test:
     def xcp(self, cmd):
         self.can.send(struct.pack("=IB3x8s", CAN_ID_XCP_CMD, len(cmd),
                                   bytes(cmd).ljust(8, b"\0")))
-        res = [d for i, d in self.rx(0.5) if i == CAN_ID_XCP_RES]
+        res = [d for i, d in
+               self.rx(lambda f: f and f[-1][0] == CAN_ID_XCP_RES)
+               if i == CAN_ID_XCP_RES]
         print("  XCP %s -> %s" % (bytes(cmd).hex(), [r.hex() for r in res]))
         return res[0] if res else None
 
@@ -111,33 +119,45 @@ class Test:
                                      socket.CAN_RAW)
             self.can.bind((IFACE,))
             self.can.settimeout(0.2)
-            time.sleep(0.5)
+            for _ in range(int(TIMEOUT * 10)):
+                if os.path.exists(qmp_path):
+                    break
+                time.sleep(0.1)
             qmp_sock = socket.socket(socket.AF_UNIX)
             qmp_sock.connect(qmp_path)
             self.qmp_file = qmp_sock.makefile("rw")
             self.qmp_file.readline()
             self.qmp("qmp_capabilities")
-            self.rx(0.3)
 
-            frames = self.rx(3.3)
+            def counters_seen(n):
+                return lambda f: sum(1 for i, d in f
+                                     if i == CAN_ID_COUNTER) >= n
+
+            frames = self.rx(counters_seen(4))
             counters = [d[0] for i, d in frames if i == CAN_ID_COUNTER]
             adc = [d for i, d in frames if i == CAN_ID_ADC]
-            print("0x100 payloads in 3.3 s: %s, 0x101 frames: %d"
-                  % (counters, len(adc)))
-            self.check("CAN 0x100 once a second, counting up",
-                       3 <= len(counters) <= 4 and
+            marks = [n for n, (i, d) in enumerate(frames)
+                     if i == CAN_ID_COUNTER]
+            between = [sum(1 for i, d in frames[a:b] if i == CAN_ID_ADC)
+                       for a, b in zip(marks, marks[1:])]
+            print("0x100 payloads: %s, 0x101 frames between them: %s"
+                  % (counters, between))
+            self.check("CAN 0x100 counts up by one",
+                       len(counters) == 4 and
                        all(b == (a + 1) & 0xFF
                            for a, b in zip(counters, counters[1:])))
-            self.check("CAN 0x101 ten times a second", 31 <= len(adc) <= 35)
+            self.check("CAN 0x101 ten times per 0x100 frame",
+                       between and all(9 <= n <= 11 for n in between))
             self.check("CAN 0x101 is colour 0, raw 0 for ADC input 0",
                        adc and adc[-1] == bytes([0, 0, 0]))
 
             # ADC_1 channel 6: 3000 is colour 3000 >> 9 = 5
             self.qmp("qom-set", path="/machine/soc/adc_1",
                      property="input[6]", value=3000)
-            adc = [d for i, d in self.rx(0.5) if i == CAN_ID_ADC]
+            want = (CAN_ID_ADC, bytes([5, 0x0B, 0xB8]))
+            frames = self.rx(lambda f: f and f[-1] == want)
             self.check("CAN 0x101 follows the ADC input (colour 5, 0x0BB8)",
-                       adc and adc[-1] == bytes([5, 0x0B, 0xB8]))
+                       frames and frames[-1] == want)
 
             res = self.xcp([0xFF, 0x00])
             self.check("XCP CONNECT", res and res[0] == 0xFF)
@@ -147,7 +167,7 @@ class Test:
             self.check("XCP SHORT_UPLOAD led_color == 5",
                        self.upload(sym["led_color"], 1, msb_first) == 5)
             value = self.upload(sym["counter"], 1, msb_first)
-            self.rx(1.2)
+            self.rx(counters_seen(1))
             counters = [d[0] for i, d in self.frames if i == CAN_ID_COUNTER]
             print("counter over XCP: %s, on CAN: %s" % (value, counters))
             self.check("XCP SHORT_UPLOAD counter is a value seen on CAN",
