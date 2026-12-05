@@ -67,16 +67,18 @@ How the operations are kept from being optimised away
   Subtract the base_ line of the operand type to get the operation alone.
 
 Build
-  make                  NXP GCC (TOOLCHAIN=gcc, the default)
-  make TOOLCHAIN=llvm   clang, ld.lld and compiler-rt; LLVM_TOOLCHAIN_DIR
-                        names the LLVM installation (see the top README)
+  make                  clang, ld.lld and compiler-rt (TOOLCHAIN=llvm, the
+                        default); LLVM_TOOLCHAIN_DIR names an LLVM
+                        installation outside /opt/nxp/powerpc-vle-llvm
+                        (see the top README)
+  make TOOLCHAIN=gcc    NXP GCC
   make toolchains       both: toolchains/gcc.elf and toolchains/llvm.elf
                         (and .s19)
   make OPT=s            optimisation level: 0, 1, 2 (default), 3, s
   make TARGET_MS=250    time of the fastest implementation, in ms
   Changing a variable rebuilds everything; no "make clean" is needed.
-  CMake: cmake -B build-gcc && cmake --build build-gcc
-         cmake -B build-llvm -DTOOLCHAIN=llvm && cmake --build build-llvm
+  CMake: cmake -B build-llvm && cmake --build build-llvm
+         cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
          (-DOPT=s, -DTARGET_MS=250 as with make)
 
   The code is VLE code for the e200z4251n3 core of the MPC5744P, which has

@@ -44,13 +44,13 @@ FreeRTOS
   Interrupt handlers run with interrupts disabled, on the start-up stack.
 
 Build
-  make                    NXP GCC
-  make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  make                    clang (LLVM in /opt/nxp/powerpc-vle-llvm, or
+                          LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  make TOOLCHAIN=gcc      NXP GCC
   Run "make clean" when switching toolchains.
   CMake:
-  cmake -B build-gcc && cmake --build build-gcc
-  cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
-  cmake --build build-llvm
+  cmake -B build-llvm && cmake --build build-llvm
+  cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
 
 Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
   make qemu-test QEMU=/path/to/qemu-system-ppc

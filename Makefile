@@ -10,13 +10,14 @@
 #   make clean        - Remove the build artifacts of every C example
 #   make list         - Print the directory of every C example
 #   make elf          - Build the ELF files only; also hex, bin and s19
-#   make rust         - Build the Rust examples in rust/ (LLVM toolchain,
-#                       needs LLVM_TOOLCHAIN_DIR; see rust/README.md)
+#   make rust         - Build the Rust examples in rust/ (LLVM toolchain;
+#                       see rust/README.md)
 #   make rust-clean   - Remove the build artifacts of the Rust examples
 #
 # Toolchain (command line or environment; see docs/BUILDING.md):
-#   make                                              - NXP GCC, the default
-#   make TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm   - clang and ld.lld
+#   make                  - clang and ld.lld, the default, from
+#                           /opt/nxp/powerpc-vle-llvm or LLVM_TOOLCHAIN_DIR
+#   make TOOLCHAIN=gcc    - NXP GCC
 #
 # make -j8 builds several projects at once, and make -k carries on after a
 # project fails. One project: make -C examples/basics/Hello_World

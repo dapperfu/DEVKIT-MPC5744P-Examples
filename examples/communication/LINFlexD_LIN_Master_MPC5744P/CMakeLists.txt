@@ -9,10 +9,9 @@
 #   MCU         - Target microcontroller (e.g., MPC5744P)
 #   E200MK_DIR  - Path to the repository root directory (relative to this file)
 #
-# Build with GCC (default) or LLVM, one build directory per toolchain:
-#   cmake -B build-gcc && cmake --build build-gcc
-#   cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
-#   cmake --build build-llvm
+# Build with LLVM (default) or GCC, one build directory per toolchain:
+#   cmake -B build-llvm && cmake --build build-llvm
+#   cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
 # Give the toolchain as -D options: CMake keeps them for the re-configure it
 # runs during cmake --build, but not environment variables.
 #

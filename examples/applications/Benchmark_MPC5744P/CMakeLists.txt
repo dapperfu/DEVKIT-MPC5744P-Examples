@@ -3,11 +3,11 @@
 #
 # The CMake counterpart of this directory's Makefile. See description.txt.
 #
-#   cmake -B build-gcc && cmake --build build-gcc
-#   cmake -B build-llvm -DTOOLCHAIN=llvm && cmake --build build-llvm
+#   cmake -B build-llvm && cmake --build build-llvm
+#   cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
 #
 # Options (-D when configuring), as the Makefile variables of the same name:
-#   TOOLCHAIN=gcc   gcc (NXP GCC) or llvm (clang, ld.lld and compiler-rt)
+#   TOOLCHAIN=llvm  llvm (clang, ld.lld and compiler-rt) or gcc (NXP GCC)
 #   OPT=2           optimisation level: 0, 1, 2, 3 or s
 #   TARGET_MS=1000  time of the fastest implementation of each operation
 #
