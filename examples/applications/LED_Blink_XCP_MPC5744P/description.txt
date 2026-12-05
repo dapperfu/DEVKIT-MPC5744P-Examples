@@ -1,0 +1,112 @@
+DEVKIT-MPC5744P board: LED Blink Example with FreeRTOS and XCP on CAN
+
+The three colours of the RGB LED blink, each at its own rate. An XCP master
+sets the rates and switches each LED on or off while the program runs, and
+reads the two buttons and the potentiometer.
+
+Red LED (PC11)        changes every 250 ms
+Green LED (PC12)      changes every 500 ms
+Blue LED (PC13)       changes every 1000 ms
+SW1 (PF12)            read over XCP
+SW2 (PF13)            read over XCP
+Potentiometer (PE12)  read over XCP
+
+Connections
+  CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
+         standard (11 bit) identifiers. The bus is on connector P5 (CAN_0):
+         P5-01 CANH, P5-02 CANL, P5-03 not connected, P5-04 GND.
+         The LEDs blink without a bus.
+
+CAN messages
+  0x7E0         XCP commands, master to board
+  0x7E1         XCP responses and DAQ packets, board to master
+
+XCP
+  The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
+  MAX_CTO = MAX_DTO = 8, Motorola (big endian) byte order. Memory access is
+  limited to the RAM (read and write) and the flash (read).
+
+  Parameters (A2L: CHARACTERISTIC; DOWNLOAD writes them). Each is a volatile
+  variable in the RAM: a reset brings back the values of the program.
+    Name            Type        Value
+    blue_rate       TickType_t  1000
+    blue_enabled    bool        true
+    green_rate      TickType_t  500
+    green_enabled   bool        true
+    red_rate        TickType_t  250
+    red_enabled     bool        true
+
+  A rate is the time from one change of the LED to the next, in ticks: the
+  LED is on for that long, then off for that long. One tick is 1 ms
+  (configTICK_RATE_HZ 1000) and TickType_t has 32 bits. A rate of 0 is
+  taken as 1.
+  A LED that is not enabled is off; it lights as soon as it is enabled.
+  A new value acts within one tick, also on a LED that waits out a long rate.
+
+  Read only objects (A2L: MEASUREMENT), written by the program:
+    Name            Type        Value
+    button1         bool        true while SW1 is pressed
+    button2         bool        true while SW2 is pressed
+    potentiometer   uint16_t    ADC raw value, 0..4095
+    blue_led        bool        true while the LED is on
+    green_led       bool        true while the LED is on
+    red_led         bool        true while the LED is on
+  A bool is one byte, 0 or 1. The server does not stop the master from
+  writing a read only object; the program writes it again on its next run.
+
+  The XCP loop
+    The task "loop" runs at a nominal rate of 10 ms (XCP_LOOP_PERIOD_MS in
+    include/board.h). Each run reads the buttons and the potentiometer and
+    then samples the DAQ lists of the event "10ms", the only event channel.
+    A button changes after three equal readings (30 ms). Every read only
+    object can be measured on that event, or polled (SHORT_UPLOAD).
+    With another period, name the event to match: XCP_EVENT_LOOP.
+    XCP commands are not part of that loop: the task "xcp" answers each one
+    as it arrives.
+
+A2L
+  "make" writes LED_Blink_XCP_MPC5744P.a2l next to the HEX file, with the
+  addresses of that build. It needs the xcp-a2l tool of xcp-tooling on the
+  PATH, or XCP_A2L=/path/to/xcp-a2l (CMake: -DXCP_A2L=/path/to/xcp-a2l when
+  configuring). Without the tool the build warns and writes no A2L file;
+  "make a2l" (CMake: "cmake --build <dir> --target a2l") then is an error.
+  The addresses differ between the GCC and the clang build, and change when
+  the program changes: use the A2L file written with the HEX file that is
+  on the board. The A2L file in this directory belongs to the BIN and S19
+  files next to it (GCC).
+  The A2L file has no CAN settings. Enter them in the XCP master: 500 kbit/s,
+  standard identifiers, master 0x7E0, board 0x7E1.
+
+FreeRTOS
+  Kernel V11.2.0 in FreeRTOS/, with the port for the MPC5744P of the
+  FreeRTOS_XCP_MPC5744P example in FreeRTOS/portable/GCC/MPC5744P (GCC and
+  clang). The tick is PIT_0 channel 0 (1 kHz), a task yields with INTC
+  software interrupt 0.
+
+  Task   Priority  Period   Work
+  xcp    3         -        XCP commands, as they arrive
+  blink  2         1 tick   the three LEDs
+  loop   1         10 ms    the XCP loop: buttons, potentiometer, XCP event
+                            "10ms"
+
+Build
+  make                    NXP GCC
+  make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-gcc && cmake --build build-gcc
+  cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+  cmake --build build-llvm
+
+Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
+  make qemu-test QEMU=/path/to/qemu-system-ppc
+  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
+  (qemu_test.py). The machine has no model of the pins: the test reads the
+  LEDs from red_led, green_led and blue_led, and sees the buttons released
+  only. It checks the six parameters, a DAQ list on the event "10ms", the
+  rate of each LED, a new red_rate, green_enabled cleared and set, and the
+  potentiometer following the ADC input.
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
