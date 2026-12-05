@@ -109,7 +109,8 @@ DEVKIT-MPC5744P-Examples/
 │   ├── communication/      # FlexCAN, LINFlexD LIN master, LIN slave and UART, SPI, SPI_DMA
 │   ├── system/             # eDMA, LP_STOP
 │   ├── safety/             # FCCU, FLASH_ECC_Error_Injection, SIUL_RegisterProtection, XBIC_DMA
-│   └── applications/       # Benchmark, Buttons_Pot_CAN, FreeRTOS_XCP
+│   └── applications/       # Benchmark, Buttons_Pot_CAN, FreeRTOS_XCP,
+│                           # Turn_Signal, Fault_Manager
 ├── make/                   # Shared Makefiles
 │   ├── include.mk          # Build rules, included by every project Makefile
 │   ├── MPC5744P.mk         # Board configuration
@@ -160,6 +161,8 @@ Every directory under `examples/` has a `Makefile` and a `CMakeLists.txt`. Those
 | `applications` | `Benchmark_MPC5744P` | Times integer and floating-point operations, built with GCC or LLVM, and prints them on the UART |
 | `applications` | `Buttons_Pot_CAN_MPC5744P` | Buttons and potentiometer drive the RGB LED and go out in a CAN message, with a DBC file, an XCP server on CAN and its A2L file |
 | `applications` | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
+| `applications` | `Turn_Signal_MPC5744P` | Turn signal and hazard stalk on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
+| `applications` | `Fault_Manager_MPC5744P` | Sensor fault and limp-home manager on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
 
 ## Creating a New Project
 
