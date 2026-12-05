@@ -1,0 +1,145 @@
+DEVKIT-MPC5744P board: Turn Signal and Hazard Stalk Example with FreeRTOS,
+CAN, UART and XCP
+
+The two user buttons are a turn signal stalk, the RGB LED is the lamps and
+the potentiometer sets the flash rate. The state of the buttons, the
+potentiometer and the three LEDs is sent on both buses, CAN and UART, ten
+times per second, and can be read much faster over XCP.
+
+SW1 (PF12)            the stalk to the left
+SW2 (PF13)            the stalk to the right
+Potentiometer (PE12)  flash rate: 60 flashes per minute at one end, 120 at
+                      the other
+Red LED (PC11)        the left lamp
+Blue LED (PC13)       the right lamp
+Green LED (PC12)      ready: on while no signal is on
+
+Press and hold     a button for 300 ms or longer: its signal flashes until
+                   that button is pressed again.
+Tap                a button, shorter than 300 ms: lane change, the signal
+                   flashes three times and stops.
+The other button   while a signal is on: changes to the other side.
+Both buttons       down together: the hazard lights, red and blue flashing
+                   together (magenta). Both buttons again switch them off.
+                   While they are on, a single button does nothing.
+
+A signal starts with the lamp on. The lamp is on for half of each flash.
+
+Connections
+  UART   LINFlexD_1 on the OpenSDA USB port: 19200 baud, 8N1, no flow control
+  CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
+         standard (11 bit) identifiers. The bus is on connector P5 (CAN_0):
+         P5-01 CANH, P5-02 CANL, P5-03 not connected, P5-04 GND. Another
+         node must be on the bus to acknowledge the frames. Without one the
+         program still runs; a frame that was not sent is replaced by the
+         next one.
+
+CAN messages, every 100 ms (Turn_Signal_MPC5744P.dbc describes them)
+  0x140  DLC 3  TURN_IO
+                byte 0: bit 0 Button1 (SW1 pressed), bit 1 Button2 (SW2
+                        pressed), bit 2 LED_Red, bit 3 LED_Green,
+                        bit 4 LED_Blue (on)
+                bytes 1-2: Potentiometer, ADC raw value 0..4095, most
+                        significant byte first
+  0x141  DLC 5  TURN_STATUS
+                byte 0: bits 0-1 Turn_Mode (0 off, 1 left, 2 right,
+                        3 hazard), bit 2 Lane_Change
+                byte 1: Flashes_Left of a lane change
+                bytes 2-3: Flash_Period in ms, most significant byte first
+                byte 4: Flash_Count, flashes since reset (0 after 255)
+
+  0x7E0         XCP commands, master to board
+  0x7E1         XCP responses and DAQ packets, board to master
+
+  With can-utils and cantools on a Linux PC:
+  candump can0 | cantools decode Turn_Signal_MPC5744P.dbc
+
+UART, one line every 100 ms
+  sw1=0 sw2=1 pot=4095 red=0 green=0 blue=1 mode=right lane=1 left=2 period=500 count=7
+  The values are those of the CAN messages; mode is off, left, right or
+  hazard, left is Flashes_Left.
+
+XCP
+  The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
+  MAX_CTO = MAX_DTO = 8, Motorola (big endian) byte order. Memory access is
+  limited to the RAM (read and write) and the flash (read).
+
+  The CAN messages are sent every 100 ms. XCP is much faster: the event
+  "1ms" samples a DAQ list every millisecond, the event "10ms" every run
+  of the app task. Every measurement can be put on either event, or polled
+  (SHORT_UPLOAD). A DAQ list of one frame on "1ms" is 1000 frames per
+  second, about a quarter of the bus at 500 kbit/s.
+
+  Measurements, written every millisecond (A2L default event "1ms"):
+    button1, button2        1 while SW1, SW2 is pressed (debounced)
+    potentiometer           ADC raw value, 0..4095
+
+  Measurements, written every 10 ms (A2L default event "10ms"):
+    led_red, led_green, led_blue   1 while the LED is on
+    turn_mode               0 off, 1 left, 2 right, 3 hazard
+    lane_change             1: the signal stops by itself
+    flashes_left            flashes a lane change still makes
+    flash_count             flashes since reset (0 after 255)
+    flash_period_ms         time of one flash
+    flash_timer_ms          time into the present flash: a sawtooth, which
+                            the CAN messages do not show
+
+  Calibration values (DOWNLOAD). They are in the RAM: a reset brings back
+  the values of the program.
+    cal_period_slow_ms      1000   flash period with the potentiometer at 0
+    cal_period_fast_ms      500    flash period with the potentiometer at 4095
+    cal_on_percent          50     share of the period the lamp is on
+    cal_lane_change_flashes 3      flashes after a tap
+    cal_tap_ms              300    a shorter press is a tap
+    sim_enable              1: sim_buttons replaces the button pins
+    sim_buttons             bit 0 SW1, bit 1 SW2, 1 pressed. Presses the
+                            buttons from the XCP master
+
+A2L
+  "make" writes Turn_Signal_MPC5744P.a2l next to the HEX file, with the
+  addresses of that build. It needs the xcp-a2l tool of xcp-tooling on the
+  PATH, or XCP_A2L=/path/to/xcp-a2l (CMake: -DXCP_A2L=/path/to/xcp-a2l when
+  configuring). Without the tool the build warns and writes no A2L file;
+  "make a2l" (CMake: "cmake --build <dir> --target a2l") then is an error.
+  The addresses differ between the GCC and the clang build, and change when
+  the program changes: use the A2L file written with the HEX file that is
+  on the board.
+  The A2L file has no CAN settings. Enter them in the XCP master: 500 kbit/s,
+  standard identifiers, master 0x7E0, board 0x7E1.
+
+FreeRTOS
+  Kernel V11.2.0 in FreeRTOS/, with the port for the MPC5744P of the
+  FreeRTOS_XCP_MPC5744P example in FreeRTOS/portable/GCC/MPC5744P (GCC and
+  clang). The tick is PIT_0 channel 0 (1 kHz), a task yields with INTC
+  software interrupt 0.
+
+  Task  Priority  Period   Work
+  xcp   4         -        XCP commands, as they arrive
+  io    3         1 ms     buttons (debounced over 10 ms), potentiometer,
+                           XCP event "1ms"
+  app   2         10 ms    turn signal, LEDs, XCP event "10ms"
+  can   2         100 ms   both CAN messages
+  uart  1         100 ms   the UART line
+
+Build
+  make                    NXP GCC
+  make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-gcc && cmake --build build-gcc
+  cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+  cmake --build build-llvm
+
+Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
+  make qemu-test QEMU=/path/to/qemu-system-ppc
+  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
+  (qemu_test.py). The machine has no model of the pins: the test presses
+  the buttons with sim_enable and sim_buttons over XCP, and reads the LEDs
+  from the CAN messages. It checks both CAN messages while idle and
+  following the ADC input, a DAQ list on the event "1ms" (100 packets per
+  CAN message), a lane change, a held signal, the hazard lights, XCP
+  uploads and downloads, and the UART lines.
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
