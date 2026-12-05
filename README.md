@@ -4,7 +4,7 @@ Example projects for NXP's DEVKIT-MPC5744P development board, with a command-lin
 
 ## Features
 
-- **23 example projects** for the MPC5744P, grouped by category in [`examples/`](examples)
+- **27 example projects** for the MPC5744P, grouped by category in [`examples/`](examples)
 - **One command builds everything**: `make` in the repository root, or one CMake build
 - **Make and CMake**: every example has a `Makefile` and a `CMakeLists.txt`, and so does every directory above it
 - **LLVM or GCC**: clang, ld.lld and compiler-rt (the default), or NXP's `powerpc-eabivle` GCC with `TOOLCHAIN=gcc`
@@ -109,7 +109,7 @@ DEVKIT-MPC5744P-Examples/
 │   ├── communication/      # FlexCAN, LINFlexD LIN master, LIN slave and UART, SPI, SPI_DMA
 │   ├── system/             # eDMA, LP_STOP
 │   ├── safety/             # FCCU, FLASH_ECC_Error_Injection, SIUL_RegisterProtection, XBIC_DMA
-│   └── applications/       # Benchmark, Buttons_Pot_CAN, FreeRTOS_XCP,
+│   └── applications/       # Benchmark, Benchmark_EWL, Buttons_Pot_CAN, FreeRTOS_XCP,
 │                           # Turn_Signal, Fault_Manager, LED_Blink_XCP
 ├── make/                   # Shared Makefiles
 │   ├── include.mk          # Build rules, included by every project Makefile
@@ -159,6 +159,7 @@ Every directory under `examples/` has a `Makefile` and a `CMakeLists.txt`. Those
 | `safety` | `SIUL_RegisterProtection_MPC5744P` | SIUL2 register protection |
 | `safety` | `XBIC_DMA_MPC5744P` | Crossbar integrity checker with DMA |
 | `applications` | `Benchmark_MPC5744P` | Times integer and floating-point operations, built with GCC or LLVM, and prints them on the UART |
+| `applications` | `Benchmark_EWL_MPC5744P` | Times the EWL math functions with the `fp` and the `soft` library of the e200z4 in one image, and prints them on the UART |
 | `applications` | `Buttons_Pot_CAN_MPC5744P` | Buttons and potentiometer drive the RGB LED and go out in a CAN message, with a DBC file, an XCP server on CAN and its A2L file |
 | `applications` | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
 | `applications` | `Turn_Signal_MPC5744P` | Turn signal and hazard stalk on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
