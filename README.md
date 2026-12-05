@@ -377,6 +377,10 @@ LLVM_TOOLCHAIN_DIR=/path/to/llvm tests/toolchain_matrix.py
 - **Automatic Detection**: Finds toolchain in common installation locations
 - **Flexible Configuration**: Easy to override defaults per-project
 
+## Contributing
+
+This project has one developer and one DEVKIT-MPC5744P. The most useful contribution is to build your existing GCC, Diab or Green Hills code base with the LLVM toolchain, or to run the examples on your own boards and other e200 parts. [CONTRIBUTE.md](CONTRIBUTE.md) says what to test and what to report.
+
 ## License
 
 See [LICENSE](LICENSE) file for details.
