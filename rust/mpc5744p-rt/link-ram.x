@@ -100,6 +100,15 @@ SECTIONS
         *(.got1)
     } > SRAM
 
+    /* The records of the XCP measurement and calibration variables
+     * (xcp-server's #[measurement] and #[calibration]). Nothing in the
+     * program refers to them: the A2L generator reads the section from the
+     * ELF file. Empty, and so left out, in a program without XCP. */
+    xcp_symbols :
+    {
+        KEEP (*(xcp_symbols))
+    } > SRAM
+
     .sdata2 :
     {
         *(.sdata2)
