@@ -1,0 +1,138 @@
+DEVKIT-MPC5744P board: Benchmark of the EWL math library, fp against soft
+
+The EWL C library (e200_ewl2) comes in two builds for the e200z4 core:
+  lib/e200z4/fp    "fp": float arithmetic with the embedded floating-point
+                   instructions of the core (efsadd, efsmul, efsdiv ...)
+  lib/e200z4       "soft": float arithmetic with calls to the compiler's
+                   library (__addsf3, __mulsf3, __divsf3 ...)
+This program has both in one image. It times each math function with one
+and then with the other, and writes a line for each on the UART as soon as
+it has finished. It builds with LLVM (clang, ld.lld, compiler-rt) and with
+NXP GCC.
+
+Connections
+  UART   LINFlexD_1 on the OpenSDA USB port: 19200 baud, 8N1, no flow control
+
+Output
+  Benchmark_EWL_MPC5744P run 1: toolchain=llvm opt=O2 target_ms=1000
+  operation impl   iterations    time_us  ps_per_op  checksum
+  sqrtf     fp       <count>      <us>       <ps>    <result>
+  sqrtf     soft     <count>      <us>       <ps>    <result>
+  ...
+  Benchmark_EWL_MPC5744P run 1 complete
+
+  operation   the function of <math.h> that is timed (list below)
+  impl        fp    the function of lib/e200z4/fp, called from code
+                    compiled -mhard-float
+              soft  the function of lib/e200z4, called from code compiled
+                    -msoft-float
+  iterations  how often the function ran; the same for fp and soft
+  time_us     time for all iterations, in microseconds
+  ps_per_op   time_us / iterations, in picoseconds (one 160 MHz clock cycle
+              is 6250 ps)
+  checksum    the last result: the bits of a float, the folded bytes of a
+              double. The two libraries are built from the same sources, so
+              fp and soft should give the same checksum; a difference is a
+              difference in rounding between the instructions and the
+              compiler's library.
+
+  The table repeats for ever, with the run number counting up. The header
+  names the toolchain (gcc or llvm) and the optimisation level of the build.
+
+Operations
+  base_f32, base_f64
+                the loop without a call: its time is the overhead that
+                every other line of that operand type includes
+  sqrtf sinf cosf tanf asinf acosf atanf atan2f expf logf log10f powf fmodf
+  hypotf floorf
+                float. The fp library computes these with the core's
+                instructions.
+  sqrt sin cos atan atan2 exp log pow fmod floor
+                double. The core has single-precision instructions only, and
+                the fp library has no double-precision instruction in it:
+                both libraries call the compiler's library, so fp and soft
+                should take about the same time.
+  Operands (src/bench_data.c): a = 0.618..., b = 2.718...
+  One argument: f(b), but asinf(a) and acosf(a). Two arguments: atan2(a, b),
+  pow(b, a), fmod(b, a), hypotf(a, b).
+
+What differs between fp and soft, and what does not
+  The math library (libm.a) differs: its fp build has the efs... instructions
+  (efsmul, efsadd, efssub, efsdiv, efscmp..., efscfsi, efsctsiz), its soft
+  build has none. The C library (libc99.a) has no floating-point instruction
+  in either build, which is why printf() and strtod() are not benchmarked.
+  The compiler's library (libgcc or compiler-rt) is the one of the build in
+  both cases, so a comparison of two toolchains shows it as well: the soft
+  lines and all double lines spend most of their time there.
+
+How the two libraries get into one program
+  ewl/kern_ewl.c, the kernels, is compiled twice: -mhard-float as
+  kern_<op>_fp, -msoft-float as kern_<op>_soft. Each object is linked with
+  its library (ld -r, libm.a and libc99.a) into one relocatable object,
+  ewl/ewl_fp.o and ewl/ewl_soft.o. In it every symbol but the kernels is made
+  local (objcopy --keep-global-symbol), so the program has two sinf(), two
+  __ieee754_powf() ... which do not clash. Only errno is shared.
+  Both float models pass float and double in the general-purpose registers,
+  so the two halves link together and with the rest of the program, which is
+  compiled -mhard-float and links no C library of its own.
+
+How long a benchmark takes
+  For each operation the program first runs fp and soft for about 10 ms.
+  From the faster one it sets the iteration count so that this one takes
+  target_ms (1000 ms), then runs both that many times. The faster one so
+  takes 1 s, the slower one as much longer as it is slower. A whole run
+  takes a few minutes.
+  Only the operation's loop is timed, in chunks of about 10 ms, with PIT_0
+  channel 0 as a free-running counter of the 40 MHz PBRIDGE clock (25 ns).
+
+How the calls are kept from being optimised away
+  Every loop reads its two operands from volatile objects and writes its
+  result to a volatile object, each time round, and the kernels are compiled
+  -fno-builtin: the compiler can neither compute a result at compile time
+  nor replace a call with code of its own.
+  Subtract the base_ line of the operand type to get the function alone.
+
+Build
+  make                  clang, ld.lld and compiler-rt (TOOLCHAIN=llvm, the
+                        default); LLVM_TOOLCHAIN_DIR names an LLVM
+                        installation outside /opt/nxp/powerpc-vle-llvm
+                        (see the top README)
+  make TOOLCHAIN=gcc    NXP GCC
+  make toolchains       both: toolchains/gcc.elf and toolchains/llvm.elf
+                        (and .s19)
+  make OPT=s            optimisation level of the program and the kernels:
+                        0, 1, 2 (default), 3, s. The EWL libraries are as
+                        NXP built them.
+  make TARGET_MS=250    time of the faster implementation, in ms
+  VLE_EWL_DIR           the EWL library (see the top README)
+  Changing a variable rebuilds everything; no "make clean" is needed.
+  CMake: cmake -B build-llvm && cmake --build build-llvm
+         cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
+         (-DOPT=s, -DTARGET_MS=250 as with make)
+
+  The code is VLE code for the e200z4251n3 core of the MPC5744P, which has
+  the scalar embedded floating-point unit (EFPU2), no SPE vector unit and
+  no Book E instruction encoding. The lib/e200z4/spe and lib/e200z4/fp/spe
+  libraries of EWL are for cores with the SPE unit and are not used.
+
+See also
+  Benchmark_MPC5744P times the arithmetic itself (add, multiply, divide,
+  compare, convert) with the core's instructions and with library calls.
+
+MISRA C:2012
+  The C sources are written to MISRA C:2012. They have not been through a
+  MISRA checker; they build without a warning under -Wall -Wextra -pedantic
+  -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
+  -Wmissing-prototypes -Wcast-qual.
+  Deviations: Rule 11.4 (advisory), integer to pointer, in the three register
+  access functions of include/hw_reg.h. Dir 4.9 (advisory), function-like
+  macros: the list of operations in include/ewl_ops.h and the kernels made
+  from it in ewl/kern_ewl.c.
+  The NXP register header MPC5744P.h is not used: include/hw_reg.h has the
+  few registers needed. What C cannot express is in assembly (asm/): the
+  boot header's sections and MSR[SPE].
+
+Test HW: DEVKIT-MPC5744P (builds with LLVM and GCC, make and CMake; not run
+         on the board yet)
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
