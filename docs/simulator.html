@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A free simulator for embedded processors | DEVKIT-MPC5744P-Examples</title>
+  <meta name="description" content="Why embedded processors need a free, available simulator, and how this project uses LLVM and QEMU to teach the SIL and HIL process on a desktop with a $100 MPC5744P board.">
+  <script>
+    // Follow the reader's light or dark preference.
+    (function () {
+      var dark = window.matchMedia("(prefers-color-scheme: dark)");
+      function apply() {
+        document.documentElement.setAttribute("data-bs-theme", dark.matches ? "dark" : "light");
+      }
+      apply();
+      dark.addEventListener("change", apply);
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <style>
+    :root { --ember: #c2410c; --nxp: #1d4ed8; --later: #15803d; }
+    [data-bs-theme="dark"] { --ember: #fb923c; --nxp: #93c5fd; --later: #86efac; }
+    body { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+    .hero { border-bottom: 4px solid var(--ember); }
+    .eyebrow { color: var(--ember); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+    .figure-big { font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--ember); font-variant-numeric: tabular-nums; }
+    section { scroll-margin-top: 4.5rem; }
+    .steps { counter-reset: step; }
+    .steps > li { counter-increment: step; position: relative; padding-left: 3rem; padding-bottom: 1.25rem; }
+    .steps > li:last-child { padding-bottom: 0; }
+    .steps > li::before {
+      content: counter(step); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border-radius: 50%;
+      background: var(--ember); color: var(--bs-body-bg); font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .origin { border-top: 4px solid; }
+    .origin-nxp { border-top-color: var(--nxp); }
+    .origin-later { border-top-color: var(--later); }
+    .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 1rem; border: 1px solid; white-space: nowrap; }
+    .tag-nxp { color: var(--nxp); border-color: var(--nxp); }
+    .tag-later { color: var(--later); border-color: var(--later); }
+    .tag-qemu { color: var(--ember); border-color: var(--ember); }
+    .ex-list code { color: inherit; }
+    .ex-list dt { font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-secondary-color); }
+    .ex-list dd { margin-bottom: .9rem; }
+    .later-item { border-left: 3px solid var(--later); padding-left: 1rem; margin-bottom: 1.25rem; }
+    .later-item:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand sticky-top bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="#top">DEVKIT-MPC5744P-Examples</a>
+    <ul class="navbar-nav d-none d-md-flex">
+      <li class="nav-item"><a class="nav-link" href="#problem">The problem</a></li>
+      <li class="nav-item"><a class="nav-link" href="#options">What exists</a></li>
+      <li class="nav-item"><a class="nav-link" href="#students">Who it is for</a></li>
+      <li class="nav-item"><a class="nav-link" href="#loop">SIL and HIL</a></li>
+      <li class="nav-item"><a class="nav-link" href="#examples">Examples</a></li>
+      <li class="nav-item"><a class="nav-link" href="#scope">Scope</a></li>
+    </ul>
+    <a class="btn btn-sm btn-outline-secondary" href="https://github.com/dapperfu/DEVKIT-Makefile">GitHub</a>
+  </div>
+</nav>
+
+<header id="top" class="hero bg-body-tertiary py-5">
+  <div class="container py-lg-4">
+    <p class="eyebrow mb-2">The burning platform</p>
+    <h1 class="display-5 fw-bold">Embedded processors need a simulator that is free and that anyone can download.</h1>
+    <p class="lead col-lg-9 mt-3">
+      Automotive, industrial and aerospace software is tested in a loop: first against a simulated processor, then against the real one.
+      The simulators and test rigs that industry uses for this are sold to companies. A student cannot get one, so a student cannot
+      practise the process that every job posting asks for.
+    </p>
+    <p class="col-lg-9 mb-4">
+      This project puts that process on a desktop: a free LLVM compiler, a QEMU model of the MPC5744P, and a development board that costs
+      about $100.
+    </p>
+    <a class="btn btn-primary me-2 mb-2" href="#loop">How the loop works here</a>
+    <a class="btn btn-outline-secondary mb-2" href="index.html">The case for a free compiler</a>
+  </div>
+</header>
+
+<main class="container py-5">
+
+  <section id="problem" class="mb-5">
+    <h2 class="mb-3">Why a free simulator matters</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p>
+          Someone learning web or desktop software runs their program on the machine in front of them. Someone learning embedded software
+          needs the target processor, its peripherals, and something on the other end of the CAN bus. In industry a simulator stands in
+          for all three, long before hardware exists. Outside industry there is nothing to stand in.
+        </p>
+        <p>Without a simulator that anyone can install:</p>
+        <ul>
+          <li><strong>Every test needs a board on the desk.</strong> No board means no work, and a test that needs a button pressed cannot run unattended.</li>
+          <li><strong>Nothing runs in CI.</strong> An open-source project cannot check a pull request against a processor that only exists as hardware.</li>
+          <li><strong>Faults are hard to practise.</strong> An open-circuit sensor or a silent bus is one line in a simulator. On hardware it is a soldering iron.</li>
+          <li><strong>The process stays behind a paywall.</strong> Software-in-the-loop and hardware-in-the-loop testing are learned on the job, on tools the employer licenses, by people who already have the job.</li>
+        </ul>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="figure-big">0</div>
+            <p class="mb-0 mt-2">MPC57xx machines in upstream QEMU. It has no VLE decoder either, and the MPC5744P's core executes nothing but VLE.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="figure-big">$100</div>
+            <p class="mb-0 mt-2">Roughly what the DEVKIT-MPC5744P costs. It is the only purchase this project asks for, and the simulator works without it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="options" class="mb-5">
+    <h2 class="mb-3">What exists today</h2>
+    <p class="col-lg-9">
+      The commercial tools are good, and a production programme should use them. None of them is something a student can download tonight.
+    </p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">What it is</th>
+            <th scope="col">Free to download</th>
+            <th scope="col">Runs MPC5744P code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Virtual prototypes (Synopsys Virtualizer, Wind River Simics)</td>
+            <td>Full models of the processor and its peripherals</td>
+            <td><span class="badge text-bg-danger">No</span></td>
+            <td>With a vendor model</td>
+          </tr>
+          <tr>
+            <td>Debugger instruction-set simulators (Lauterbach TRACE32)</td>
+            <td>The core, without the peripherals</td>
+            <td><span class="badge text-bg-danger">No</span></td>
+            <td>Core only</td>
+          </tr>
+          <tr>
+            <td>HIL test rigs (dSPACE, Vector, NI)</td>
+            <td>Hardware that simulates the vehicle around a real ECU</td>
+            <td><span class="badge text-bg-danger">No</span></td>
+            <td>On the real chip</td>
+          </tr>
+          <tr>
+            <td>Upstream QEMU</td>
+            <td>Open-source emulator</td>
+            <td><span class="badge text-bg-success">Yes</span></td>
+            <td>No: no VLE, no MPC57xx machine</td>
+          </tr>
+          <tr class="table-active">
+            <td><strong>QEMU with the <code>devkit-mpc5744p</code> machine</strong></td>
+            <td>This project's <a href="https://github.com/dapperfu/qemu/tree/e200-vle-mpc5744p">QEMU branch</a></td>
+            <td><span class="badge text-bg-success">Yes</span></td>
+            <td>Yes, in development</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="students" class="mb-5">
+    <h2 class="mb-3">Who this is for</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p>
+          The project is aimed at <strong>students who want to break into automotive, industrial or aerospace software</strong>. Those
+          fields hire people who can show they have built firmware, put it on a bus, calibrated it and tested it. The usual way to get
+          that experience is to already work there.
+        </p>
+        <p>
+          Here the same experience costs one development board. The MPC5744P is a real safety microcontroller of the kind used in
+          production vehicles: dual cores in lockstep, a fault collection unit, CAN, LIN and ECC on its memories. The tools around it in
+          this repository are the ones the industry uses under other names:
+        </p>
+        <ul class="mb-0">
+          <li><strong>CAN with a DBC file</strong>, so any bus tool can decode the messages.</li>
+          <li><strong>XCP with a generated A2L file</strong>, for measurement and calibration.</li>
+          <li><strong>FreeRTOS</strong> tasks in place of a bare loop.</li>
+          <li><strong>Automated tests</strong> that run the unmodified firmware image and check what it puts on the bus.</li>
+        </ul>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 bg-body-tertiary">
+          <div class="card-body">
+            <h3 class="h5">What a student needs</h3>
+            <table class="table table-sm mb-0">
+              <tbody>
+                <tr><th scope="row" class="bg-transparent">A Linux desktop</th><td class="bg-transparent">Already have</td></tr>
+                <tr><th scope="row" class="bg-transparent">LLVM with e200 support</th><td class="bg-transparent">Free</td></tr>
+                <tr><th scope="row" class="bg-transparent">QEMU with the board model</th><td class="bg-transparent">Free</td></tr>
+                <tr><th scope="row" class="bg-transparent">This repository</th><td class="bg-transparent">Free</td></tr>
+                <tr><th scope="row" class="bg-transparent">DEVKIT-MPC5744P</th><td class="bg-transparent">About $100, for the hardware step</td></tr>
+                <tr><th scope="row" class="bg-transparent">Licence server</th><td class="bg-transparent">None</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="loop" class="mb-5">
+    <h2 class="mb-3">SIL and HIL on your desktop</h2>
+    <p class="col-lg-9">
+      <strong>Software in the loop (SIL)</strong> runs the firmware against a simulated processor. <strong>Hardware in the loop (HIL)</strong>
+      runs it on the real processor while a test drives its inputs. With LLVM and QEMU, both steps fit on a desk.
+    </p>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <ol class="list-unstyled steps mt-2 mb-0">
+          <li>
+            <strong>Build with LLVM.</strong> clang and ld.lld produce the ELF. It is the image that would be flashed, with nothing compiled
+            differently for the simulator.
+          </li>
+          <li>
+            <strong>Run it in QEMU.</strong> The <code>devkit-mpc5744p</code> machine boots that ELF. Its FlexCAN is joined to a virtual CAN
+            interface on the host and its UART is written to a file.
+          </li>
+          <li>
+            <strong>Test it in the loop.</strong> A Python script sets the ADC input, presses the buttons through XCP calibration values, and
+            checks the CAN messages, the XCP measurements and the UART lines that come back.
+          </li>
+          <li>
+            <strong>Flash the board.</strong> <code>make flash</code> programs the DEVKIT over its OpenSDA USB port. The same DBC and A2L files
+            now describe a real bus.
+          </li>
+        </ol>
+      </div>
+      <div class="col-lg-5">
+        <pre class="bg-body-tertiary border rounded p-3 mb-2"><code>cd examples/applications/FreeRTOS_XCP_MPC5744P
+make TOOLCHAIN=llvm
+make qemu-test QEMU=/path/to/qemu-system-ppc
+make flash</code></pre>
+        <p class="text-body-secondary small mb-0">
+          The test makes its virtual CAN interface in a user and network namespace of its own, so it needs no root and leaves nothing
+          behind. It exits with status 0 when every check passes.
+        </p>
+      </div>
+    </div>
+    <p class="text-body-secondary small col-lg-9 mt-4 mb-0">
+      What is not there yet: the QEMU machine has no model of the pins, so the tests reach the buttons and LEDs through XCP and CAN in
+      place of GPIO. The automated tests run against QEMU; on the board the checks are still made by hand.
+    </p>
+  </section>
+
+  <section id="examples" class="mb-5">
+    <h2 class="mb-3">The examples: NXP's, and the ones created later</h2>
+    <p class="col-lg-9">
+      The repository holds two kinds of example. Twenty came from NXP and each shows one peripheral. Five were written later for this
+      project, and they are the ones that make the simulator worth having: they combine peripherals into small applications that can be
+      tested from the outside.
+    </p>
+    <p class="mb-4">
+      <span class="tag tag-nxp">From NXP</span>
+      <span class="tag tag-later ms-1">Created later</span>
+      <span class="tag tag-qemu ms-1">Tested in QEMU</span>
+    </p>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card h-100 origin origin-nxp">
+          <div class="card-body">
+            <p class="mb-1"><span class="tag tag-nxp">From NXP</span></p>
+            <h3 class="h5">20 peripheral examples</h3>
+            <p class="small text-body-secondary">
+              NXP's S32 Design Studio examples for the DEVKIT-MPC5744P, given a command-line build. One peripheral each, checked by
+              watching an LED or a terminal.
+            </p>
+            <dl class="ex-list mb-0">
+              <dt>Basics</dt>
+              <dd><code>Hello_World</code>, <code>Hello_World_PLL</code>, <code>Hello_World_PLL_Interrupt</code></dd>
+              <dt>Analog</dt>
+              <dd><code>ADC</code>, <code>TSENS</code>, <code>SGEN_FlexPWM</code></dd>
+              <dt>Timers</dt>
+              <dd><code>eTimer</code>, <code>eTimer_Freq_Measurement</code></dd>
+              <dt>Communication</dt>
+              <dd><code>FlexCAN</code>, <code>LINFlexD_UART</code>, <code>LINFlexD_LIN_Master</code>, <code>LINFlexD_LIN_Slave</code>, <code>SPI</code>, <code>SPI_DMA</code></dd>
+              <dt>System</dt>
+              <dd><code>eDMA</code>, <code>LP_STOP</code></dd>
+              <dt>Safety</dt>
+              <dd class="mb-0"><code>FCCU</code>, <code>FLASH_ECC_Error_Injection</code>, <code>SIUL_RegisterProtection</code>, <code>XBIC_DMA</code></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card h-100 origin origin-later">
+          <div class="card-body">
+            <p class="mb-1"><span class="tag tag-later">Created later</span></p>
+            <h3 class="h5">5 applications</h3>
+            <p class="small text-body-secondary">
+              Written for this project, in <code>examples/applications/</code>. Four of them carry a <code>qemu_test.py</code> and a
+              <code>make qemu-test</code> target.
+            </p>
+            <div class="later-item">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <strong><code>Buttons_Pot_CAN</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+              </div>
+              The two buttons and the potentiometer drive the RGB LED and go out in one CAN message. An XCP server on CAN reads the same values.
+            </div>
+            <div class="later-item">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <strong><code>FreeRTOS_XCP</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+              </div>
+              Three FreeRTOS tasks: a counter on UART and CAN, an ADC reading shown on the LED, and an XCP server.
+            </div>
+            <div class="later-item">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <strong><code>Turn_Signal</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+              </div>
+              A turn signal and hazard stalk. The buttons are the stalk, the LEDs are the lamps, and a tap gives a three-flash lane change.
+            </div>
+            <div class="later-item">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <strong><code>Fault_Manager</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+              </div>
+              A sensor with a valid range. An out-of-range value is confirmed as a fault after a time, and the program limps home on a
+              substitute value until the sensor has recovered.
+            </div>
+            <div class="later-item">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <strong><code>Benchmark</code></strong>
+              </div>
+              Times integer and floating-point operations and reports them on the UART, so the code from NXP's GCC and from LLVM can be
+              compared on the board.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope" class="mb-5">
+    <h2 class="mb-3">Current scope: the MPC5744P and its DEVKIT, and nothing else</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p>
+          The project targets one microcontroller, the <strong>MPC5744P</strong>, on one board, the <strong>DEVKIT-MPC5744P</strong>. That is
+          not a judgement about which processors deserve a simulator. It is all the hardware the developer has access to.
+        </p>
+        <p>
+          A simulator is only worth trusting where it has been compared with silicon. Each peripheral model in QEMU has to behave the way
+          the chip does, and the only way to know is to run the same program on both. So the scope is held to what can be compared:
+        </p>
+        <ul>
+          <li>One core: e200z4251n3, VLE only.</li>
+          <li>One board: DEVKIT-MPC5744P, programmed over its on-board OpenSDA interface.</li>
+          <li>One QEMU machine: <code>devkit-mpc5744p</code>.</li>
+        </ul>
+        <p class="mb-0">
+          Other embedded processors, including the rest of the MPC57xx family, are not simulated and not claimed. The case made on this
+          page applies to all of them. The work so far covers one.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 bg-body-tertiary">
+          <div class="card-body">
+            <h3 class="h5">Supported today</h3>
+            <table class="table table-sm mb-0">
+              <tbody>
+                <tr><th scope="row" class="bg-transparent">MCU</th><td class="bg-transparent">MPC5744P</td></tr>
+                <tr><th scope="row" class="bg-transparent">Board</th><td class="bg-transparent">DEVKIT-MPC5744P</td></tr>
+                <tr><th scope="row" class="bg-transparent">Simulator</th><td class="bg-transparent">QEMU, <code>devkit-mpc5744p</code></td></tr>
+                <tr><th scope="row" class="bg-transparent">Driven by the tests</th><td class="bg-transparent">CAN, UART, ADC input</td></tr>
+                <tr><th scope="row" class="bg-transparent">Not modelled</th><td class="bg-transparent">The pins</td></tr>
+                <tr><th scope="row" class="bg-transparent">Other processors</th><td class="bg-transparent">None</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-top py-4">
+  <div class="container small text-body-secondary d-flex flex-wrap justify-content-between gap-2">
+    <span>DEVKIT-MPC5744P-Examples. BSD 3-Clause License.</span>
+    <span>
+      <a class="link-secondary" href="index.html">Free compiler</a> ·
+      <a class="link-secondary" href="https://github.com/dapperfu/DEVKIT-Makefile">Repository</a> ·
+      <a class="link-secondary" href="https://github.com/dapperfu/qemu/tree/e200-vle-mpc5744p">QEMU branch</a> ·
+      <a class="link-secondary" href="https://github.com/dapperfu/llvm-project/tree/ppc-e200-vle-claude">LLVM branch</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
