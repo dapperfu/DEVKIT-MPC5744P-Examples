@@ -6,11 +6,12 @@
 # make/include.mk does for make.
 #
 # Inputs (environment variable, or CMake variable set before inclusion):
-#   TOOLCHAIN          - gcc (NXP powerpc-eabivle GCC, the default) or llvm
-#                        (clang, ld.lld and compiler-rt with e200 and VLE support)
+#   TOOLCHAIN          - llvm (clang, ld.lld and compiler-rt with e200 and VLE
+#                        support, the default) or gcc (NXP powerpc-eabivle GCC)
 #   VLE_TOOLCHAIN_DIR  - Path to the PowerPC EABIVLE GCC toolchain (auto-detected)
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
-#                        bin/clang (defaults to the clang in PATH)
+#                        bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
+#                        the clang in PATH)
 #   VLE_EWL_DIR        - Path to the Embedded Wrapper Library (auto-detected)
 #
 # Use a separate build directory for each toolchain: CMake caches the
@@ -27,7 +28,7 @@ get_filename_component(E200MK_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 if(DEFINED ENV{TOOLCHAIN})
     set(TOOLCHAIN "$ENV{TOOLCHAIN}")
 elseif(NOT DEFINED TOOLCHAIN)
-    set(TOOLCHAIN "gcc")
+    set(TOOLCHAIN "llvm")
 endif()
 if(NOT TOOLCHAIN STREQUAL "gcc" AND NOT TOOLCHAIN STREQUAL "llvm")
     message(FATAL_ERROR "TOOLCHAIN must be gcc or llvm, not '${TOOLCHAIN}'")
@@ -70,13 +71,19 @@ else()
     if(DEFINED ENV{LLVM_TOOLCHAIN_DIR})
         set(LLVM_TOOLCHAIN_DIR "$ENV{LLVM_TOOLCHAIN_DIR}")
     elseif(NOT DEFINED LLVM_TOOLCHAIN_DIR)
-        find_program(CLANG_IN_PATH clang)
-        if(NOT CLANG_IN_PATH)
-            message(FATAL_ERROR "LLVM toolchain not found. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH")
+        # The default location, then the clang in PATH
+        set(LLVM_DEFAULT "/opt/nxp/powerpc-vle-llvm")
+        if(EXISTS "${LLVM_DEFAULT}/bin/clang")
+            set(LLVM_TOOLCHAIN_DIR "${LLVM_DEFAULT}")
+        else()
+            find_program(CLANG_IN_PATH clang)
+            if(NOT CLANG_IN_PATH)
+                message(FATAL_ERROR "LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH")
+            endif()
+            # Extract directory from full path (remove /bin/clang)
+            get_filename_component(LLVM_TOOLCHAIN_DIR "${CLANG_IN_PATH}" DIRECTORY)
+            get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" DIRECTORY)
         endif()
-        # Extract directory from full path (remove /bin/clang)
-        get_filename_component(LLVM_TOOLCHAIN_DIR "${CLANG_IN_PATH}" DIRECTORY)
-        get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" DIRECTORY)
     endif()
 
     foreach(LLVM_TOOL clang ld.lld llvm-objcopy)

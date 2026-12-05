@@ -4,8 +4,9 @@
 # Times integer and floating-point operations on the DEVKIT-MPC5744P and
 # writes the results to the serial port. See description.txt.
 #
-#   make                  - build with NXP GCC (TOOLCHAIN=gcc, the default)
-#   make TOOLCHAIN=llvm   - build with clang, ld.lld and compiler-rt
+#   make                  - build with clang, ld.lld and compiler-rt
+#                           (TOOLCHAIN=llvm, the default)
+#   make TOOLCHAIN=gcc    - build with NXP GCC
 #   make toolchains       - build with both, into toolchains/gcc.elf and
 #                           toolchains/llvm.elf (and .s19)
 #   make OPT=s            - optimisation level: 0, 1, 2 (default), 3 or s
@@ -31,7 +32,7 @@ PROJ_DIR := ${realpath ${dir ${realpath ${firstword ${MAKEFILE_LIST}}}}}
 # Build variant
 ########################################################################
 
-TOOLCHAIN ?= gcc
+TOOLCHAIN ?= llvm
 OPT       ?= 2
 TARGET_MS ?= 1000
 

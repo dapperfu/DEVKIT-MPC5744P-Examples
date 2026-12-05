@@ -7,12 +7,12 @@
 # Besides src/ (found by include.mk) the project builds the FreeRTOS kernel
 # in FreeRTOS/ with its MPC5744P port, and the XCP server in xcp/.
 #
-#   make                  - Build with NXP GCC (ELF, HEX, BIN, S19), and the
+#   make                  - Build with clang (ELF, HEX, BIN, S19), and the
 #                           A2L file of the XCP variables that belongs to
 #                           them (needs xcp-a2l from xcp-tooling on PATH, or
 #                           XCP_A2L=/path/to/xcp-a2l; without it make warns
 #                           and builds the rest)
-#   make TOOLCHAIN=llvm   - Build with clang (run make clean when switching)
+#   make TOOLCHAIN=gcc    - Build with NXP GCC (run make clean when switching)
 #   make a2l              - Write the A2L file; an error without xcp-a2l
 #   make qemu-test        - Run the program in QEMU and check it
 #   make clean            - Remove build artifacts
@@ -50,6 +50,9 @@ INCLUDE += ${XCP_DIR}
 
 # GCC 4.9 has no __has_include, so name the XCP configuration header
 SYMBOLS := XCP_CFG_HEADER='"xcp_cfg.h"'
+
+# The toolchain, as include.mk defaults it
+TOOLCHAIN ?= llvm
 
 # ld.lld would discard the xcp_symbols section (the XCP_MEAS records, only
 # referenced through __start_xcp_symbols) with --gc-sections; GNU ld keeps it

@@ -7,8 +7,8 @@
 # Besides src/ (found by include.mk) the project builds the XCP server in
 # xcp/.
 #
-#   make                  - Build with NXP GCC (ELF, HEX, BIN, S19)
-#   make TOOLCHAIN=llvm   - Build with clang (run make clean when switching)
+#   make                  - Build with clang (ELF, HEX, BIN, S19)
+#   make TOOLCHAIN=gcc    - Build with NXP GCC (run make clean when switching)
 #   make a2l              - Also write the A2L file of the XCP variables
 #                           (needs xcp-a2l from xcp-tooling on PATH, or
 #                           XCP_A2L=/path/to/xcp-a2l)
@@ -35,6 +35,9 @@ INCLUDE := ${XCP_DIR}
 
 # GCC 4.9 has no __has_include, so name the XCP configuration header
 SYMBOLS := XCP_CFG_HEADER='"xcp_cfg.h"'
+
+# The toolchain, as include.mk defaults it
+TOOLCHAIN ?= llvm
 
 # ld.lld would discard the xcp_symbols section (the XCP_MEAS records, only
 # referenced through __start_xcp_symbols) with --gc-sections; GNU ld keeps it

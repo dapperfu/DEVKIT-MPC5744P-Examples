@@ -17,8 +17,8 @@
 #
 # Variables:
 #   LLVM_TOOLCHAIN_DIR  LLVM build with e200 and VLE support (holds
-#                       bin/clang, bin/ld.lld, bin/llvm-objcopy); found from
-#                       the clang in PATH if unset
+#                       bin/clang, bin/ld.lld, bin/llvm-objcopy); if unset,
+#                       /opt/nxp/powerpc-vle-llvm, then the clang in PATH
 #   RAM                 if set, link for SRAM (cargo feature ram) into
 #                       out-ram/, with its own cargo target directory
 #   CARGO               cargo command (default: cargo)
@@ -32,11 +32,16 @@ EXAMPLES := $(sort $(basename $(notdir $(wildcard devkit-mpc5744p/examples/*.rs)
 # to clean.
 ifeq ($(filter clean list,$(MAKECMDGOALS)),)
   ifndef LLVM_TOOLCHAIN_DIR
-    CLANG_IN_PATH := $(shell command -v clang 2>/dev/null)
-    ifeq ($(CLANG_IN_PATH),)
-      $(error LLVM toolchain not found. Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
+    LLVM_DEFAULT := /opt/nxp/powerpc-vle-llvm
+    ifneq ($(wildcard $(LLVM_DEFAULT)/bin/clang),)
+      LLVM_TOOLCHAIN_DIR := $(LLVM_DEFAULT)
+    else
+      CLANG_IN_PATH := $(shell command -v clang 2>/dev/null)
+      ifeq ($(CLANG_IN_PATH),)
+        $(error LLVM toolchain not found in $(LLVM_DEFAULT). Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
+      endif
+      LLVM_TOOLCHAIN_DIR := $(patsubst %/,%,$(dir $(patsubst %/,%,$(dir $(CLANG_IN_PATH)))))
     endif
-    LLVM_TOOLCHAIN_DIR := $(patsubst %/,%,$(dir $(patsubst %/,%,$(dir $(CLANG_IN_PATH)))))
   endif
   OBJCOPY := $(LLVM_TOOLCHAIN_DIR)/bin/llvm-objcopy
   ifeq ($(wildcard $(OBJCOPY)),)

@@ -17,11 +17,12 @@
 #     include ${E200MK_DIR}/make/include.mk
 #
 # Environment Variables:
-#   TOOLCHAIN         - gcc (NXP powerpc-eabivle GCC, the default) or llvm
-#                       (clang, ld.lld and compiler-rt with e200 and VLE support)
+#   TOOLCHAIN         - llvm (clang, ld.lld and compiler-rt with e200 and VLE
+#                       support, the default) or gcc (NXP powerpc-eabivle GCC)
 #   VLE_TOOLCHAIN_DIR - Path to PowerPC EABIVLE GCC toolchain (auto-detected if not set)
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
-#                       bin/clang (auto-detected from clang in PATH if not set)
+#                       bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
+#                       the clang in PATH)
 #   VLE_EWL_DIR       - Path to Embedded Wrapper Library (defaults to ${E200MK_DIR}/third_party/e200_ewl2)
 #   RAM               - If set, use RAM linker script instead of flash
 #   SYSROOT           - System root directory (defaults to ${VLE_EWL_DIR})
@@ -73,10 +74,10 @@ include ${E200MK_DIR}/make/common.mk
 # Toolchain Selection
 ########################################################################
 
-# gcc: NXP powerpc-eabivle GCC 4.9 (default)
-# llvm: clang, ld.lld and compiler-rt built with e200 and VLE support
+# llvm: clang, ld.lld and compiler-rt built with e200 and VLE support (default)
+# gcc: NXP powerpc-eabivle GCC 4.9
 ifndef TOOLCHAIN
-	TOOLCHAIN := gcc
+	TOOLCHAIN := llvm
 endif
 TOOLCHAIN_VALID := ${filter ${TOOLCHAIN},gcc llvm}
 ifeq (${TOOLCHAIN_VALID},)
@@ -137,14 +138,20 @@ ${error VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}. Please install the to
 	# Export so it's available to recipes
 	export PATH := ${TOOLCHAIN_PATH}
 	else
-	# Determine the LLVM toolchain directory from clang in PATH
+	# Determine the LLVM toolchain directory: the default location, then
+	# the clang in PATH
 	ifndef LLVM_TOOLCHAIN_DIR
-		CLANG_IN_PATH := ${shell which clang 2>/dev/null}
-		ifeq (${CLANG_IN_PATH},)
-${error LLVM toolchain not found. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH}
+		LLVM_DEFAULT := /opt/nxp/powerpc-vle-llvm
+		ifneq (${wildcard ${LLVM_DEFAULT}/bin/clang},)
+			LLVM_TOOLCHAIN_DIR := ${LLVM_DEFAULT}
+		else
+			CLANG_IN_PATH := ${shell which clang 2>/dev/null}
+			ifeq (${CLANG_IN_PATH},)
+${error LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH}
+			endif
+			# Extract directory from full path (remove /bin/clang)
+			LLVM_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${CLANG_IN_PATH}")" 2>/dev/null}
 		endif
-		# Extract directory from full path (remove /bin/clang)
-		LLVM_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${CLANG_IN_PATH}")" 2>/dev/null}
 	endif
 
 	# Validate the LLVM tools exist before resolving path
