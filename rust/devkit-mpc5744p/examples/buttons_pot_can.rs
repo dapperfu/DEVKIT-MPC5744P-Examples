@@ -3,9 +3,9 @@
 //!
 //! Rust version of `examples/applications/Buttons_Pot_CAN_MPC5744P`
 //! (`main.c`, `buttons.c`, `adc.c`, `led.c`, `can.c`, `xcp_port.c`,
-//! `mode_entry.c` and the XCP server in `xcp/`, which is
-//! [`devkit_mpc5744p::xcp`] here). No C code and no RTOS: one main loop and
-//! one interrupt.
+//! `mode_entry.c` and the XCP server in `xcp/`, which is the `xcp-server`
+//! crate here, as [`devkit_mpc5744p::xcp`]). No C code and no RTOS: one main
+//! loop and one interrupt.
 //!
 //! - SW1 (PF12) toggles the blue LED (PC13), SW2 (PF13) the red LED (PC11),
 //!   once per press. The buttons are read every 10 ms and change state when
@@ -24,8 +24,9 @@
 //!   XCP master read the same values, by polling (SHORT_UPLOAD) or as DAQ
 //!   lists on the event "10ms". The variables keep the C names (`button1`,
 //!   `button2`, `led_blue`, `led_red`, `potentiometer`, `led_green_duty`) as
-//!   symbols of the ELF file. The master may read and write the RAM and read
-//!   the flash.
+//!   symbols of the ELF file, each with a record in its `xcp_symbols`
+//!   section, from which `xcp-a2l` writes the A2L file. The master may read
+//!   and write the RAM and read the flash.
 //!
 //! CAN is FlexCAN_0 (PB0 TX, PB1 RX) on the board's transceiver, 500 kbit/s
 //! from the 40 MHz oscillator, standard identifiers, polled. Another node
@@ -52,6 +53,7 @@ use hal::intc::{psr_core0, Intc};
 use hal::mode::{ModeEntry, Modes, Peripheral};
 use hal::pit::Pit;
 use pac::{interrupt, Interrupt};
+use xcp::{measurement, Region, Regions, Transmit, Unit};
 
 // ---- CAN messages (board.h) -------------------------------------------------
 
@@ -75,40 +77,32 @@ const IO_BIT_LED_RED: u8 = 0x08;
 
 // ---- The values the XCP master reads (main.c) -------------------------------
 
-// The latest inputs and outputs, named as the signals of the DBC file and
-// as in the C example, so that tools find them by name in the ELF file.
-// Plain integers, written by the main loop only; the XCP server reads them
-// from the main loop too.
-#[allow(non_upper_case_globals)]
-mod meas {
-    /// SW1: 1 pressed
-    #[unsafe(no_mangle)]
-    pub static mut button1: u8 = 0;
-    /// SW2: 1 pressed
-    #[unsafe(no_mangle)]
-    pub static mut button2: u8 = 0;
-    /// 1 on
-    #[unsafe(no_mangle)]
-    pub static mut led_blue: u8 = 0;
-    /// 1 on
-    #[unsafe(no_mangle)]
-    pub static mut led_red: u8 = 0;
-    /// ADC1_AN6, 0..4095
-    #[unsafe(no_mangle)]
-    pub static mut potentiometer: u16 = 0;
-    /// 0..255
-    #[unsafe(no_mangle)]
-    pub static mut led_green_duty: u8 = 0;
-}
+/// The event channel of the main loop: every 10 ms.
+static XCP_EVENT_10MS: xcp::Event = xcp::Event::new(c"10ms", 10, Unit::Ms1);
 
-/// Stores a measurement value where the XCP master reads it.
-macro_rules! publish {
-    ($name:ident = $value:expr) => {
-        // SAFETY: only the main loop writes the variable, and the XCP server
-        // reads it byte by byte from the main loop.
-        unsafe { (&raw mut meas::$name).write_volatile($value) }
-    };
-}
+// The latest inputs and outputs, named as the signals of the DBC file and
+// as in the C example (`XCP_MEAS(button1, "10ms")`), so that tools find them
+// by name in the ELF file. Written by the main loop only; the XCP server
+// reads them from the main loop too.
+
+/// SW1: 1 pressed
+#[measurement(event = XCP_EVENT_10MS)]
+static button1: u8 = 0;
+/// SW2: 1 pressed
+#[measurement(event = XCP_EVENT_10MS)]
+static button2: u8 = 0;
+/// 1 on
+#[measurement(event = XCP_EVENT_10MS)]
+static led_blue: u8 = 0;
+/// 1 on
+#[measurement(event = XCP_EVENT_10MS)]
+static led_red: u8 = 0;
+/// ADC1_AN6, 0..4095
+#[measurement(event = XCP_EVENT_10MS)]
+static potentiometer: u16 = 0;
+/// 0..255
+#[measurement(event = XCP_EVENT_10MS)]
+static led_green_duty: u8 = 0;
 
 // ---- Buttons (buttons.c) ----------------------------------------------------
 
@@ -469,13 +463,8 @@ fn pack_devkit_io(bits: u8, raw: u16, duty: u8) -> [u8; CAN_DLC_DEVKIT_IO] {
 
 /// What GET_ID returns: the C example's station identifier.
 const XCP_STATION_ID: &str = "Buttons_Pot_CAN_MPC5744P";
-/// The event channel of the main loop.
-const XCP_EVENT_10MS: &str = "10ms";
-/// The event channels: cycle time 10 in ASAM unit 6 (1 ms).
-static XCP_EVENTS: [xcp::Event; 1] = [xcp::Event { name: XCP_EVENT_10MS, cycle: 10, unit: 6 }];
-
-/// The DAQ pool of `xcp_cfg.h`: 2 DAQ lists, 16 ODTs, 64 ODT entries.
-type XcpServer = xcp::Server<2, 16, 64>;
+/// The event channels, in the order of their numbers.
+static XCP_EVENTS: [&xcp::Event; 1] = [&XCP_EVENT_10MS];
 
 /// A response or DAQ packet waits this many 10 ms ticks for the one before
 /// it to leave the message buffer. Only reached when no node acknowledges.
@@ -489,19 +478,27 @@ const LOCAL_DMEM_SIZE: u32 = 64 * 1024;
 const FLASH_BASE: u32 = 0x0100_0000;
 const FLASH_SIZE: u32 = 2048 * 1024;
 
-/// Whether `len` bytes at `addr` are inside the memory at `base`.
-const fn in_range(addr: u32, len: u32, base: u32, size: u32) -> bool {
-    addr >= base && len <= size && addr - base <= size - len
-}
-
 /// `xcp_mem_ok()`: the memory the master may access is the RAM (read and
 /// write) and the flash (read). An address outside gets an error response in
 /// place of a machine check exception.
-const fn mem_ok(addr: u32, len: u32, write: bool) -> bool {
-    in_range(addr, len, SRAM_BASE, SRAM_SIZE)
-        || in_range(addr, len, LOCAL_DMEM_BASE, LOCAL_DMEM_SIZE)
-        || (!write && in_range(addr, len, FLASH_BASE, FLASH_SIZE))
+static XCP_MEMORY: [Region; 3] = [
+    Region::read_write(SRAM_BASE, SRAM_SIZE),
+    Region::read_write(LOCAL_DMEM_BASE, LOCAL_DMEM_SIZE),
+    Region::read_only(FLASH_BASE, FLASH_SIZE),
+];
+
+/// `xcp_port_timestamp()`: microseconds, from the 10 ms tick.
+struct TickClock;
+
+impl xcp::Clock for TickClock {
+    fn timestamp(&mut self) -> u32 {
+        ticks().wrapping_mul(10_000)
+    }
 }
+
+/// Classic CAN packets and the DAQ pool of `xcp_cfg.h`: 2 DAQ lists, 16
+/// ODTs, 64 ODT entries.
+type XcpServer = xcp::Server<Regions<'static>, TickClock, 8, 8, 2, 16, 64>;
 
 /// The XCP server's side of the CAN bus. The main loop sends DEVKIT_IO
 /// through `can` as well.
@@ -511,26 +508,13 @@ struct XcpPort {
     tx_failed: bool,
 }
 
-impl xcp::Port for XcpPort {
+impl Transmit for XcpPort {
     /// `xcp_can_tx()`: responses and DAQ packets share one message buffer and
     /// must all arrive, so each waits for the one before it.
     fn send(&mut self, packet: &[u8]) {
         if self.can.send(CAN_MB_XCP_TX, CAN_ID_XCP_RES, packet, XCP_TX_WAIT_TICKS).is_err() {
             self.tx_failed = true;
         }
-    }
-
-    /// `xcp_port_timestamp()`: microseconds, from the 10 ms tick.
-    fn timestamp(&mut self) -> u32 {
-        ticks().wrapping_mul(10_000)
-    }
-
-    fn read_allowed(&self, addr: u32, len: u32) -> bool {
-        mem_ok(addr, len, false)
-    }
-
-    fn write_allowed(&self, addr: u32, len: u32) -> bool {
-        mem_ok(addr, len, true)
     }
 }
 
@@ -545,7 +529,7 @@ fn xcp_poll(server: &mut XcpServer, port: &mut XcpPort) {
     }
 
     if let Some((data, dlc)) = port.can.receive() {
-        server.command(port, &data[..dlc]);
+        server.command(&data[..dlc], port);
     }
 }
 
@@ -554,7 +538,13 @@ fn xcp_poll(server: &mut XcpServer, port: &mut XcpPort) {
 #[entry]
 fn main() -> ! {
     // In RAM, not on the 4 KiB stack: the DAQ pool is 0.6 KiB.
-    static mut XCP: XcpServer = XcpServer::new(XCP_STATION_ID, &XCP_EVENTS);
+    static mut XCP: XcpServer = XcpServer::new(
+        xcp::Config::new(XCP_STATION_ID).events(&XCP_EVENTS),
+        // SAFETY: the regions are the RAM and the flash of the MPC5744P. In
+        // the RAM the master can change anything, as with the C example.
+        unsafe { Regions::new(&XCP_MEMORY) },
+        TickClock,
+    );
 
     let dp = pac::Peripherals::take().unwrap();
 
@@ -584,7 +574,7 @@ fn main() -> ! {
     let mut leds = Leds::new(pins.pc11, pins.pc12, pins.pc13, dp.pit_0, &mut intc);
     let can = CanBus::new(dp.can_0, pins.pb0, pins.pb1, CAN_ID_XCP_CMD);
     let mut port = XcpPort { can, tx_failed: false };
-    let event_10ms = XCP.event_by_name(XCP_EVENT_10MS);
+    let event_10ms = XCP.event_id(&XCP_EVENT_10MS);
 
     let mut tick = ticks();
     loop {
@@ -624,15 +614,15 @@ fn main() -> ! {
             bits |= IO_BIT_LED_RED;
         }
 
-        publish!(button1 = sw1 as u8);
-        publish!(button2 = sw2 as u8);
-        publish!(led_blue = blue as u8);
-        publish!(led_red = red as u8);
-        publish!(potentiometer = raw);
-        publish!(led_green_duty = duty);
+        button1.set(sw1 as u8);
+        button2.set(sw2 as u8);
+        led_blue.set(blue as u8);
+        led_red.set(red as u8);
+        potentiometer.set(raw);
+        led_green_duty.set(duty);
 
         // A frame that is still waiting is replaced at once.
         let _ = port.can.send(CAN_MB_DEVKIT_IO, CAN_ID_DEVKIT_IO, &pack_devkit_io(bits, raw, duty), 0);
-        XCP.event(&mut port, event_10ms); // DAQ lists of the XCP master
+        XCP.event(event_10ms, &mut port); // DAQ lists of the XCP master
     }
 }

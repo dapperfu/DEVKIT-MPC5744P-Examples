@@ -35,6 +35,7 @@ dependencies = [
  "mpc5744p",
  "mpc5744p-hal",
  "mpc5744p-rt",
+ "xcp-server",
 ]
 
 [[package]]
@@ -557,6 +558,30 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "xcp-server"
+version = "0.1.0"
+source = "git+https://github.com/dapperfu/xcp-tooling?rev=7c22eea8e080eb7cbee6ca86a93221c1212d129a#7c22eea8e080eb7cbee6ca86a93221c1212d129a"
+dependencies = [
+ "xcp-server-macros",
+ "xcp-wire",
+]
+
+[[package]]
+name = "xcp-server-macros"
+version = "0.1.0"
+source = "git+https://github.com/dapperfu/xcp-tooling?rev=7c22eea8e080eb7cbee6ca86a93221c1212d129a#7c22eea8e080eb7cbee6ca86a93221c1212d129a"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "xcp-wire"
+version = "0.1.0"
+source = "git+https://github.com/dapperfu/xcp-tooling?rev=7c22eea8e080eb7cbee6ca86a93221c1212d129a#7c22eea8e080eb7cbee6ca86a93221c1212d129a"
 
 [[package]]
 name = "yoke"

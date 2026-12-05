@@ -24,7 +24,9 @@ pub mod ascii;
 pub mod clocks;
 pub mod smpu;
 pub mod spi;
-pub mod xcp;
+/// The XCP server of the applications: the `xcp-server` crate of the
+/// xcp-tooling repository.
+pub use xcp_server as xcp;
 
 use hal::gpio::{Output, PC11, PC12, PC13};
 
