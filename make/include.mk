@@ -23,7 +23,9 @@
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
 #                       bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
 #                       the clang in PATH)
-#   VLE_EWL_DIR       - Path to Embedded Wrapper Library (defaults to ${E200MK_DIR}/third_party/e200_ewl2)
+#   VLE_EWL_DIR       - Path to a built Embedded Wrapper Library. When not set,
+#                       the EWL is built from the e200_ewl2 submodule
+#                       (third_party/e200_ewl2) into build/e200_ewl2
 #   RAM               - If set, use RAM linker script instead of flash
 #   SYSROOT           - System root directory (defaults to ${VLE_EWL_DIR})
 #   SPECS             - Specs file for linker (defaults to ewl_c9x_noio.specs)
@@ -162,25 +164,20 @@ ${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/clang, bin/ld.lld and
 	LLVM_TOOLCHAIN_DIR := ${realpath ${LLVM_TOOLCHAIN_DIR}}
 	endif
 
+	# The EWL: the built one VLE_EWL_DIR names, or else the sources in the
+	# e200_ewl2 submodule, whose libraries make/ewl.mk builds (see EWL
+	# Libraries below). Nowhere else is searched.
 	ifndef VLE_EWL_DIR
-		EWL_DEFAULT1 := /usr/local/s32ds-power-linux/e200_ewl2
-		EWL_DEFAULT2 := ${E200MK_DIR}/third_party/e200_ewl2
-		EWL_CHECK1 := ${wildcard ${EWL_DEFAULT1}/lib}
-		EWL_CHECK2 := ${wildcard ${EWL_DEFAULT2}/lib}
-		ifeq (${EWL_CHECK1},)
-			ifeq (${EWL_CHECK2},)
-${error VLE_EWL_DIR not found. Please install e200_ewl2 or set VLE_EWL_DIR environment variable}
-			else
-				VLE_EWL_DIR := ${EWL_DEFAULT2}
-			endif
-		else
-			VLE_EWL_DIR := ${EWL_DEFAULT1}
+		VLE_EWL_DIR := ${E200MK_DIR}/third_party/e200_ewl2
+		EWL_FROM_SUBMODULE := 1
+		ifeq (${wildcard ${VLE_EWL_DIR}/EWL_C/include},)
+${error The e200_ewl2 submodule is not checked out. Run 'git submodule update --init third_party/e200_ewl2' in ${E200MK_DIR}, or set VLE_EWL_DIR to a built EWL}
 		endif
 	endif
 
 	EWL_CHECK := ${wildcard ${VLE_EWL_DIR}}
 	ifeq (${EWL_CHECK},)
-${error VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set VLE_EWL_DIR environment variable}
+${error VLE_EWL_DIR not found: ${VLE_EWL_DIR}}
 	endif
 
 	# Resolve paths
@@ -284,35 +281,43 @@ ifndef SPECS
 	SPECS := ewl_c9x_noio.specs
 endif
 
-# clang has no specs files: apply what the selected EWL specs file does.
+# What the selected EWL specs file does. clang has no specs files, and a build
+# of the EWL from the submodule has to know the libraries either way.
 # The ewl_c9x* specs include lib_c99.prefix and link libc99, the ewl_c* specs
 # include lib_ewl.prefix and link libc, and the *_hosted specs add libhosted.
-# The libraries come from the same multilib directory GCC picks.
 # A project with a specs file of its own sets EWL_PREFIX and EWL_LIBS
 # (EWL_LIBS may be empty: no C library).
-ifeq (${TOOLCHAIN},llvm)
-	SPECS_C9X := ${findstring c9x,${SPECS}}
-	SPECS_HOSTED := ${findstring hosted,${SPECS}}
-	ifeq (${origin EWL_PREFIX},undefined)
-		ifneq (${SPECS_C9X},)
-			EWL_PREFIX := lib_c99.prefix
-		else
-			EWL_PREFIX := lib_ewl.prefix
-		endif
+SPECS_C9X := ${findstring c9x,${SPECS}}
+SPECS_HOSTED := ${findstring hosted,${SPECS}}
+ifeq (${origin EWL_PREFIX},undefined)
+	ifneq (${SPECS_C9X},)
+		EWL_PREFIX := lib_c99.prefix
+	else
+		EWL_PREFIX := lib_ewl.prefix
 	endif
-	ifeq (${origin EWL_LIBS},undefined)
-		ifneq (${SPECS_C9X},)
-			EWL_LIBS := c99 m rt
-		else
-			EWL_LIBS := c m rt
-		endif
-		ifneq (${SPECS_HOSTED},)
-			EWL_LIBS += hosted
-		endif
+endif
+ifeq (${origin EWL_LIBS},undefined)
+	ifneq (${SPECS_C9X},)
+		EWL_LIBS := c99 m rt
+	else
+		EWL_LIBS := c m rt
 	endif
-	ifndef EWL_LIB_DIR
-		EWL_LIB_DIR := ${VLE_EWL_DIR}/lib/${CPU}${if ${filter hard-float,${MACH_OPTS}},/fp}
+	ifneq (${SPECS_HOSTED},)
+		EWL_LIBS += hosted
 	endif
+endif
+
+# The EWL libraries, in the multilib directories GCC names: lib/<cpu> for
+# soft-float and lib/<cpu>/fp for hard-float. A built EWL has them; for the
+# submodule they are built per toolchain in build/e200_ewl2.
+ifdef EWL_FROM_SUBMODULE
+	EWL_BUILD_DIR := ${abspath ${E200MK_DIR}}/build/e200_ewl2/${TOOLCHAIN}
+	EWL_LIB_ROOT  := ${EWL_BUILD_DIR}/lib
+else
+	EWL_LIB_ROOT  := ${VLE_EWL_DIR}/lib
+endif
+ifndef EWL_LIB_DIR
+	EWL_LIB_DIR := ${EWL_LIB_ROOT}/${CPU}${if ${filter hard-float,${MACH_OPTS}},/fp}
 endif
 
 ########################################################################
@@ -442,6 +447,9 @@ ifeq (${TOOLCHAIN},gcc)
 LD_FLAGS += -fno-use-linker-plugin                            # Disable LTO plugin (avoids 32/64-bit mismatch)
 LD_FLAGS += -specs=${SPECS}                                   # Specs file for system calls
 LD_FLAGS += --sysroot="${SYSROOT}"                           # System root directory
+ifdef EWL_FROM_SUBMODULE
+LD_FLAGS += -L"${EWL_LIB_DIR}"                                # EWL libraries built from the submodule
+endif
 else
 LD_FLAGS += -nostartfiles -nostdlib                          # startup.S provides _start; libraries below
 endif
@@ -466,7 +474,7 @@ endif
 .DEFAULT_GOAL := all
 
 # Phony targets (not file-based)
-.PHONY: all flash elf hex bin s19 clean list
+.PHONY: all flash elf hex bin s19 clean list ewl
 
 # Build all output formats
 all: ${ELF} ${HEX} ${BIN} ${S19}
@@ -480,6 +488,47 @@ elf: ${ELF}
 hex: ${HEX}
 bin: ${BIN}
 s19: ${S19}
+
+# EWL libraries: built from the submodule when VLE_EWL_DIR is not set.
+# make/ewl.mk decides what is out of date, so it runs on every build; the ELF
+# is linked again only when a library changed. Several projects building at
+# once take turns (flock, where there is one).
+ifdef EWL_FROM_SUBMODULE
+ifeq (${TOOLCHAIN},gcc)
+EWL_AR := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}ar
+EWL_PATH := ${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin
+else
+EWL_AR := ${LLVM_TOOLCHAIN_DIR}/bin/llvm-ar
+EWL_PATH :=
+endif
+EWL_FLOCK := ${shell command -v flock 2>/dev/null}
+EWL_MACH_FLAGS := ${filter-out -mhard-float -msoft-float,${MACH_FLAGS}}
+
+# ewl_make: build one EWL library
+#   ${1} multilib directory (<cpu> or <cpu>/fp)   ${2} float option
+#   ${3} library file (libc99.a)
+define ewl_make
+@mkdir -p "${EWL_BUILD_DIR}"
++@${if ${EWL_FLOCK},${EWL_FLOCK} "${EWL_BUILD_DIR}/lock"} ${MAKE} --no-print-directory -f "${E200MK_DIR}/make/ewl.mk" \
+	EWL_SRC="${VLE_EWL_DIR}" EWL_OUT="${EWL_LIB_ROOT}/${1}" EWL_OBJ="${EWL_BUILD_DIR}/obj/${1}" \
+	CC="${CC}" AR="${EWL_AR}" EWL_PATH="${EWL_PATH}" \
+	EWL_FLAGS="${TOOLCHAIN_FLAGS} ${EWL_MACH_FLAGS} ${2}" ${3}
+endef
+
+.PHONY: EWL_FORCE
+${EWL_LIB_ROOT}/${CPU}/fp/lib%.a: EWL_FORCE
+	${call ewl_make,${CPU}/fp,-mhard-float,lib$*.a}
+
+${EWL_LIB_ROOT}/${CPU}/lib%.a: EWL_FORCE
+	${call ewl_make,${CPU},-msoft-float,lib$*.a}
+
+EWL_BUILT_LIBS := ${foreach l,${EWL_LIBS},${EWL_LIB_DIR}/lib${l}.a}
+${ELF}: ${EWL_BUILT_LIBS}
+endif
+
+# The EWL libraries this project links, without the project (nothing to do
+# for a built EWL)
+ewl: ${EWL_BUILT_LIBS}
 
 # ELF linking: combine all object files with linker flags
 ${ELF}: ${OBJS}

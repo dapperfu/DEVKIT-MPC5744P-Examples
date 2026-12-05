@@ -41,7 +41,7 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 | `TOOLCHAIN` | both | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC | Directory holding `bin/powerpc-eabivle-gcc` | Found in `PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`, `third_party/powerpc-eabivle-4_9`, `/usr/local/gcc-4.9.4-vle` |
 | `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
-| `VLE_EWL_DIR` | both | The EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | `/usr/local/s32ds-power-linux/e200_ewl2`, then `third_party/e200_ewl2` |
+| `VLE_EWL_DIR` | both | A built EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | not set: the EWL is built from the `third_party/e200_ewl2` submodule (see [EWL](#ewl)) |
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
 | `SYSROOT` | GCC | System root | `VLE_EWL_DIR` |
@@ -52,24 +52,41 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 
 ### GCC
 
-Copy or link `powerpc-eabivle-4_9` and `e200_ewl2` from the `build_tools`
-directory of an S32 Design Studio for Power installation:
+Copy or link `powerpc-eabivle-4_9` from the `build_tools` directory of an S32
+Design Studio for Power installation:
 
 ```bash
 sudo mkdir -p /usr/local/s32ds-power-linux
 ```
 
 ```bash
-sudo cp -r /path/to/S32DS_Power/S32DS/build_tools/powerpc-eabivle-4_9 /path/to/S32DS_Power/S32DS/build_tools/e200_ewl2 /usr/local/s32ds-power-linux/
+sudo cp -r /path/to/S32DS_Power/S32DS/build_tools/powerpc-eabivle-4_9 /usr/local/s32ds-power-linux/
 ```
 
-The build finds them there. Installed anywhere else, name the directories with
-`VLE_TOOLCHAIN_DIR` and `VLE_EWL_DIR`. The EWL is also a submodule of this
+The build finds it there. Installed anywhere else, name the directory with
+`VLE_TOOLCHAIN_DIR`.
+
+### EWL
+
+Both toolchains use NXP's EWL C library. Its sources are a submodule of this
 repository, in `third_party/e200_ewl2`:
 
 ```bash
 git submodule update --init third_party/e200_ewl2
 ```
+
+The build compiles the libraries it links (`libc99.a`, `libm.a` and `librt.a`
+for the default specs file) from those sources with the selected toolchain and
+the machine options of the examples. `make/ewl.mk` does that, the first time a
+project is built and again when the compiler, its options or the submodule
+commit change. The libraries go to `build/e200_ewl2/<toolchain>/lib` for make
+and to `e200_ewl2/lib` in the build directory for CMake; nothing is written to
+the submodule. In a project directory, `make ewl` builds the libraries alone.
+
+The build looks for the EWL nowhere else. To link a built EWL in place of the
+submodule's, such as the one in the `build_tools` directory of S32 Design
+Studio, name it with `VLE_EWL_DIR`. The submodule has no sources for
+`libhosted.a` (semihosting), so the `*_hosted` specs files need a built EWL.
 
 ### LLVM
 
@@ -97,8 +114,8 @@ Makefile and CMake builds check that clang accepts `-mcpu=e200z4251n3 -mvle`
 and that the builtins exist, and stop with an error otherwise. clang builds for
 the board's e200z4251n3 core (VLE only, no SPE, core MPU); NXP GCC has no
 `-mcpu` for it and uses `-mcpu=e200z4`, as do the EWL libraries
-(`lib/e200z4/fp`). The LLVM build still needs the EWL (`VLE_EWL_DIR`), but
-nothing of GCC.
+(`lib/e200z4/fp`). The LLVM build compiles the [EWL](#ewl) with clang and
+needs nothing of GCC.
 
 ## Building with make
 
@@ -151,7 +168,7 @@ make
 ```
 
 With the toolchain outside the places the build looks in, add
-`VLE_TOOLCHAIN_DIR` and `VLE_EWL_DIR` in the same way:
+`VLE_TOOLCHAIN_DIR` in the same way, and `VLE_EWL_DIR` to link a built EWL:
 
 ```bash
 make TOOLCHAIN=gcc VLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9 VLE_EWL_DIR=/path/to/e200_ewl2
@@ -178,6 +195,7 @@ variables given at any level reach every project below.
 | `elf`, `hex`, `bin`, `s19` | that output only |
 | `clean` | remove the build outputs |
 | `list` | print the project directories |
+| `ewl` | in a project directory: build the [EWL](#ewl) libraries the project links |
 | `flash` | in a project directory: program the ELF with [opensda_flasher](https://github.com/dapperfu/opensda_flasher) (`osf flash`) |
 | `rust` | in the repository root: build the Rust examples (see [`examples/rust/README.md`](../examples/rust/README.md)) |
 

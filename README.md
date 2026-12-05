@@ -30,7 +30,7 @@ So we built this Makefile system. Because sometimes, the best solution is the on
 ## Quick Start
 
 ```bash
-git clone https://github.com/dapperfu/DEVKIT-MPC5744P-Examples.git
+git clone --recurse-submodules https://github.com/dapperfu/DEVKIT-MPC5744P-Examples.git
 ```
 
 ```bash
@@ -74,7 +74,7 @@ Each works as a make command-line variable, an environment variable, or a CMake 
 | `TOOLCHAIN` | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC: directory holding `bin/powerpc-eabivle-gcc` | Auto-detected (`PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`) |
 | `LLVM_TOOLCHAIN_DIR` | LLVM: directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
-| `VLE_EWL_DIR` | EWL C library (`e200_ewl2`), used by both toolchains | Auto-detected (`/usr/local/s32ds-power-linux/e200_ewl2`, then `third_party/e200_ewl2`) |
+| `VLE_EWL_DIR` | A built EWL C library (`e200_ewl2`), used by both toolchains | Not set: the build compiles the EWL from the `third_party/e200_ewl2` submodule |
 | `RAM` | When set, link to run from RAM instead of flash | Not set |
 | `SPECS` | EWL specs file | `ewl_c9x_noio.specs` |
 | `SYSROOT` | System root (GCC) | `${VLE_EWL_DIR}` |
@@ -124,7 +124,7 @@ DEVKIT-MPC5744P-Examples/
 ├── platform/MPC5744P/      # Board files
 │   ├── Linker_Files/       # Linker scripts (flash and RAM)
 │   └── Startup_Code/       # startup.S
-├── third_party/e200_ewl2/  # EWL C library (git submodule)
+├── third_party/e200_ewl2/  # EWL C library sources (git submodule), built by make/ewl.mk
 ├── tests/                  # toolchain_matrix.py: builds and checks every example with both toolchains
 └── docs/                   # BUILDING.md and images
 ```
@@ -235,14 +235,16 @@ include ${E200MK_DIR}/make/include.mk
 
 ### EWL Not Found
 
+**Error**: `The e200_ewl2 submodule is not checked out`
+
+**Solution**: the build compiles the EWL from the submodule and looks nowhere else. Check it out:
+```bash
+git submodule update --init third_party/e200_ewl2
+```
+
 **Error**: `VLE_EWL_DIR not found`
 
-**Solution**: 
-1. Verify EWL is installed or set `VLE_EWL_DIR`:
-   ```bash
-   export VLE_EWL_DIR=/path/to/e200_ewl2
-   ```
-2. Ensure the directory exists and contains `EWL_C/include/`
+**Solution**: `VLE_EWL_DIR` is set and names a directory that does not exist. Point it at a built EWL (it holds `EWL_C/include/` and `lib/e200z4/fp/*.a`), or unset it to build the EWL from the submodule.
 
 ### Permission Denied
 

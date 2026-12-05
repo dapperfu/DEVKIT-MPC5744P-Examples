@@ -171,6 +171,15 @@ class Toolchain:
         if missing:
             raise SetupError("make did not print %s for %s" % (missing, example))
 
+        # The EWL libraries the link names. make builds them from the
+        # e200_ewl2 submodule unless VLE_EWL_DIR names a built EWL.
+        result = subprocess.run(
+            ["make", "-s", "--no-print-directory", "-C", str(example),
+             "TOOLCHAIN=" + toolchain, "ewl"], text=True, capture_output=True)
+        if result.returncode != 0:
+            raise SetupError("make TOOLCHAIN=%s ewl in %s failed:\n%s" % (
+                toolchain, example, result.stderr.strip()))
+
         self.toolchain = toolchain
         self.c_flags = shlex.split(values["C_FLAGS"])
         self.ld_flags = shlex.split(values["LD_FLAGS"])

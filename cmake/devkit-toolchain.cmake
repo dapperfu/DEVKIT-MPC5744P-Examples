@@ -12,7 +12,9 @@
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
 #                        bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
 #                        the clang in PATH)
-#   VLE_EWL_DIR        - Path to the Embedded Wrapper Library (auto-detected)
+#   VLE_EWL_DIR        - Path to a built Embedded Wrapper Library. When not
+#                        set, the EWL is built from the e200_ewl2 submodule
+#                        (third_party/e200_ewl2) in the build directory
 #
 # Use a separate build directory for each toolchain: CMake caches the
 # compiler on the first configure.
@@ -94,24 +96,28 @@ else()
     get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" REALPATH)
 endif()
 
-# Embedded Wrapper Library (EWL), used by both toolchains
+# Embedded Wrapper Library (EWL), used by both toolchains: the built one
+# VLE_EWL_DIR names, or else the sources in the e200_ewl2 submodule, whose
+# libraries make/ewl.mk builds (see devkit.cmake). Nowhere else is searched.
 if(DEFINED ENV{VLE_EWL_DIR})
     set(VLE_EWL_DIR "$ENV{VLE_EWL_DIR}")
-elseif(NOT DEFINED VLE_EWL_DIR)
-    set(EWL_DEFAULT1 "/usr/local/s32ds-power-linux/e200_ewl2")
-    set(EWL_DEFAULT2 "${E200MK_DIR}/third_party/e200_ewl2")
-
-    if(EXISTS "${EWL_DEFAULT1}/lib")
-        set(VLE_EWL_DIR "${EWL_DEFAULT1}")
-    elseif(EXISTS "${EWL_DEFAULT2}/lib")
-        set(VLE_EWL_DIR "${EWL_DEFAULT2}")
+endif()
+if(NOT DEFINED EWL_FROM_SUBMODULE)
+    if(DEFINED VLE_EWL_DIR)
+        set(EWL_FROM_SUBMODULE FALSE)
     else()
-        message(FATAL_ERROR "VLE_EWL_DIR not found. Please install e200_ewl2 or set VLE_EWL_DIR environment variable")
+        set(EWL_FROM_SUBMODULE TRUE)
+    endif()
+endif()
+if(EWL_FROM_SUBMODULE)
+    set(VLE_EWL_DIR "${E200MK_DIR}/third_party/e200_ewl2")
+    if(NOT EXISTS "${VLE_EWL_DIR}/EWL_C/include")
+        message(FATAL_ERROR "The e200_ewl2 submodule is not checked out. Run 'git submodule update --init third_party/e200_ewl2' in ${E200MK_DIR}, or set VLE_EWL_DIR to a built EWL")
     endif()
 endif()
 
 if(NOT EXISTS "${VLE_EWL_DIR}")
-    message(FATAL_ERROR "VLE_EWL_DIR not found: ${VLE_EWL_DIR}. Please install e200_ewl2 or set VLE_EWL_DIR environment variable")
+    message(FATAL_ERROR "VLE_EWL_DIR not found: ${VLE_EWL_DIR}")
 endif()
 get_filename_component(VLE_EWL_DIR "${VLE_EWL_DIR}" REALPATH)
 

@@ -101,10 +101,12 @@ Build
   make toolchains       both: toolchains/gcc.elf and toolchains/llvm.elf
                         (and .s19)
   make OPT=s            optimisation level of the program and the kernels:
-                        0, 1, 2 (default), 3, s. The EWL libraries are as
-                        NXP built them.
+                        0, 1, 2 (default), 3, s. The EWL libraries are
+                        built -Os from the e200_ewl2 submodule, or are
+                        the ones of VLE_EWL_DIR.
   make TARGET_MS=250    time of the faster implementation, in ms
-  VLE_EWL_DIR           the EWL library (see the top README)
+  VLE_EWL_DIR           a built EWL library in place of the submodule's
+                        (see docs/BUILDING.md)
   Changing a variable rebuilds everything; no "make clean" is needed.
   CMake: cmake -B build-llvm && cmake --build build-llvm
          cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc

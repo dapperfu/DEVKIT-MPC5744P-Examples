@@ -74,15 +74,17 @@ include ${E200MK_DIR}/make/include.mk
 # ewl/kern_ewl.c is compiled hard-float and soft-float. Each object is then
 # linked (ld -r) with the EWL library of that float model into one
 # relocatable object, ewl/ewl_fp.o and ewl/ewl_soft.o:
-#   fp    ${VLE_EWL_DIR}/lib/${CPU}/fp
-#   soft  ${VLE_EWL_DIR}/lib/${CPU}
+#   fp    ${EWL_LIB_ROOT}/${CPU}/fp
+#   soft  ${EWL_LIB_ROOT}/${CPU}
+# make/include.mk sets EWL_LIB_ROOT, and builds the libraries there when the
+# EWL is the submodule's.
 # In it every symbol but the kernels (kern_*) is made local, so the two
 # copies of sinf(), __kernel_sinf() ... do not clash in the program. What stays
 # undefined is the compiler's library (__mulsf3, _savegpr_14 ...) and the
 # operands of src/bench_data.c, which the link of the program resolves.
 EWL_SRC      := ${PROJ_DIR}/ewl/kern_ewl.c
-EWL_DIR_fp   := ${VLE_EWL_DIR}/lib/${CPU}/fp
-EWL_DIR_soft := ${VLE_EWL_DIR}/lib/${CPU}
+EWL_DIR_fp   := ${EWL_LIB_ROOT}/${CPU}/fp
+EWL_DIR_soft := ${EWL_LIB_ROOT}/${CPU}
 # The libraries of ewl_c9x_noio.specs: C99 library and math library
 EWL_BENCH_LIBS := libm.a libc99.a
 
@@ -108,6 +110,8 @@ ${KERN_OBJS}: ${EWL_SRC}
 # linked. The program so has one errno, which both libraries write.
 EWL_COMMONS = $$(${NM} "${@:%.o=%.partial.o}" | awk '$$2 == "C" { print "--keep-global-symbol=" $$3 }')
 
+${PROJ_DIR}/ewl/ewl_fp.o:   ${addprefix ${EWL_DIR_fp}/,${EWL_BENCH_LIBS}}
+${PROJ_DIR}/ewl/ewl_soft.o: ${addprefix ${EWL_DIR_soft}/,${EWL_BENCH_LIBS}}
 ${PROJ_DIR}/ewl/ewl_%.o: ${PROJ_DIR}/ewl/kern_ewl_%.o
 	${LD} -r -o "${@:%.o=%.partial.o}" "$<" --start-group ${addprefix ${EWL_DIR_$*}/,${EWL_BENCH_LIBS}} --end-group
 	${OBJCOPY} --wildcard --keep-global-symbol='kern_*' ${EWL_COMMONS} "${@:%.o=%.partial.o}" "$@"

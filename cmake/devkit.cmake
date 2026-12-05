@@ -136,33 +136,100 @@ if(TOOLCHAIN STREQUAL "llvm")
         message(FATAL_ERROR "compiler-rt builtins not found for --target=${LLVM_TARGET} ${MACH_FLAGS} (clang reports '${LLVM_RTLIB}'). Build compiler-rt for this target")
     endif()
 
-    # clang has no specs files: apply what the selected EWL specs file does.
-    # The ewl_c9x* specs include lib_c99.prefix and link libc99, the ewl_c*
-    # specs include lib_ewl.prefix and link libc, and the *_hosted specs add
-    # libhosted. The libraries come from the same multilib directory GCC picks.
-    # A project with a specs file of its own sets EWL_PREFIX and EWL_LIBS
-    # (EWL_LIBS may be empty: no C library).
-    if(SPECS MATCHES "c9x")
-        set(EWL_PREFIX_DEFAULT "lib_c99.prefix")
-        set(EWL_LIBS_DEFAULT c99 m rt)
-    else()
-        set(EWL_PREFIX_DEFAULT "lib_ewl.prefix")
-        set(EWL_LIBS_DEFAULT c m rt)
-    endif()
-    if(SPECS MATCHES "hosted")
-        list(APPEND EWL_LIBS_DEFAULT hosted)
-    endif()
-    if(NOT DEFINED EWL_PREFIX)
-        set(EWL_PREFIX "${EWL_PREFIX_DEFAULT}")
-    endif()
-    if(NOT DEFINED EWL_LIBS)
-        set(EWL_LIBS ${EWL_LIBS_DEFAULT})
-    endif()
-    set(EWL_LIB_DIR "${VLE_EWL_DIR}/lib/${CPU}")
-    if("hard-float" IN_LIST MACH_OPTS)
-        set(EWL_LIB_DIR "${EWL_LIB_DIR}/fp")
-    endif()
 endif()
+
+# What the selected EWL specs file does. clang has no specs files, and a build
+# of the EWL from the submodule has to know the libraries either way.
+# The ewl_c9x* specs include lib_c99.prefix and link libc99, the ewl_c* specs
+# include lib_ewl.prefix and link libc, and the *_hosted specs add libhosted.
+# A project with a specs file of its own sets EWL_PREFIX and EWL_LIBS
+# (EWL_LIBS may be empty: no C library).
+if(SPECS MATCHES "c9x")
+    set(EWL_PREFIX_DEFAULT "lib_c99.prefix")
+    set(EWL_LIBS_DEFAULT c99 m rt)
+else()
+    set(EWL_PREFIX_DEFAULT "lib_ewl.prefix")
+    set(EWL_LIBS_DEFAULT c m rt)
+endif()
+if(SPECS MATCHES "hosted")
+    list(APPEND EWL_LIBS_DEFAULT hosted)
+endif()
+if(NOT DEFINED EWL_PREFIX)
+    set(EWL_PREFIX "${EWL_PREFIX_DEFAULT}")
+endif()
+if(NOT DEFINED EWL_LIBS)
+    set(EWL_LIBS ${EWL_LIBS_DEFAULT})
+endif()
+
+# The EWL libraries, in the multilib directories GCC names: lib/<cpu> for
+# soft-float and lib/<cpu>/fp for hard-float. A built EWL has them; for the
+# submodule they are built in the build directory.
+if(EWL_FROM_SUBMODULE)
+    set(EWL_BUILD_DIR "${CMAKE_BINARY_DIR}/e200_ewl2")
+    set(EWL_LIB_ROOT "${EWL_BUILD_DIR}/lib")
+else()
+    set(EWL_LIB_ROOT "${VLE_EWL_DIR}/lib")
+endif()
+set(EWL_LIB_DIR "${EWL_LIB_ROOT}/${CPU}")
+set(EWL_VARIANT "soft")
+if("hard-float" IN_LIST MACH_OPTS)
+    set(EWL_LIB_DIR "${EWL_LIB_DIR}/fp")
+    set(EWL_VARIANT "fp")
+endif()
+
+# devkit_ewl_libraries(<target> <fp|soft> <library>...)
+# Makes <target> wait for the EWL libraries (c99, m ...) of that float model.
+# When the EWL is the submodule's, make/ewl.mk builds them: it decides what
+# is out of date, so it runs on every build. One target per float model
+# builds every library, whichever project asks first.
+function(devkit_ewl_libraries TARGET VARIANT)
+    if(NOT EWL_FROM_SUBMODULE OR NOT ARGN)
+        return()
+    endif()
+    if(NOT TARGET e200_ewl2_${VARIANT})
+        if(VARIANT STREQUAL "fp")
+            set(EWL_SUBDIR "${CPU}/fp")
+            set(EWL_FLOAT "-mhard-float")
+        else()
+            set(EWL_SUBDIR "${CPU}")
+            set(EWL_FLOAT "-msoft-float")
+        endif()
+        set(EWL_MACH_FLAGS ${MACH_FLAGS})
+        list(REMOVE_ITEM EWL_MACH_FLAGS "-mhard-float" "-msoft-float")
+        if(TOOLCHAIN STREQUAL "gcc")
+            set(EWL_TOOL_FLAGS "-B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin")
+            set(EWL_AR "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}ar")
+            set(EWL_PATH "${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin")
+        else()
+            set(EWL_TOOL_FLAGS "--target=${LLVM_TARGET}")
+            set(EWL_AR "${LLVM_TOOLCHAIN_DIR}/bin/llvm-ar")
+            set(EWL_PATH "")
+        endif()
+        string(REPLACE ";" " " EWL_FLAGS "${EWL_TOOL_FLAGS};${EWL_MACH_FLAGS};${EWL_FLOAT}")
+        # A Makefile generator passes its job server on through $(MAKE)
+        if(CMAKE_GENERATOR MATCHES "Makefiles")
+            set(EWL_MAKE "$(MAKE)")
+        else()
+            find_program(DEVKIT_MAKE NAMES gmake make REQUIRED)
+            set(EWL_MAKE "${DEVKIT_MAKE}")
+        endif()
+        set(EWL_BYPRODUCTS "")
+        foreach(EWL_LIB c99 c m rt)
+            list(APPEND EWL_BYPRODUCTS "${EWL_LIB_ROOT}/${EWL_SUBDIR}/lib${EWL_LIB}.a")
+        endforeach()
+        add_custom_target(e200_ewl2_${VARIANT}
+            COMMAND ${EWL_MAKE} --no-print-directory -f "${E200MK_DIR}/make/ewl.mk"
+                    "EWL_SRC=${VLE_EWL_DIR}"
+                    "EWL_OUT=${EWL_LIB_ROOT}/${EWL_SUBDIR}"
+                    "EWL_OBJ=${EWL_BUILD_DIR}/obj/${EWL_SUBDIR}"
+                    "CC=${CMAKE_C_COMPILER}" "AR=${EWL_AR}" "EWL_PATH=${EWL_PATH}"
+                    "EWL_FLAGS=${EWL_FLAGS}" all
+            BYPRODUCTS ${EWL_BYPRODUCTS}
+            COMMENT "Building the EWL libraries (${EWL_SUBDIR})"
+            VERBATIM)
+    endif()
+    add_dependencies(${TARGET} e200_ewl2_${VARIANT})
+endfunction()
 
 ########################################################################
 # Compiler Flags
@@ -260,8 +327,16 @@ set_target_properties(${PROJ_NAME}.elf PROPERTIES
 # Add include directories using CMake target command
 target_include_directories(${PROJ_NAME}.elf PRIVATE ${INCLUDE_DIRS})
 
-# Libraries after the objects. GCC takes them from the specs file; for clang,
+# The EWL libraries this program links, built first when they are the
+# submodule's
+devkit_ewl_libraries(${PROJ_NAME}.elf ${EWL_VARIANT} ${EWL_LIBS})
+
+# Libraries after the objects. GCC takes them from the specs file (and, for
+# the submodule's EWL, from the directory they were built in); for clang,
 # link the EWL C library and compiler-rt (in place of libgcc).
+if(TOOLCHAIN STREQUAL "gcc" AND EWL_FROM_SUBMODULE)
+    target_link_directories(${PROJ_NAME}.elf PRIVATE "${EWL_LIB_DIR}")
+endif()
 if(TOOLCHAIN STREQUAL "llvm")
     set(LLVM_LINK_LIBS "-Wl,--start-group")
     foreach(EWL_LIB ${EWL_LIBS})
