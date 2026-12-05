@@ -147,7 +147,7 @@ void SysClk_Init(void)
     MC_CGM.AC6_DC0.R = 0x80500000;		//CLKOUT0 : Enable aux clk 6 div by 80 (2 MHz)
 
     MC_CGM.AC0_SC.R = 0x02000000;    // Select PLL0 for auxiliary clock 0
-    MC_CGM.AC0_DC0.R = 0x80010000;    // MOTC_CLK : Enable aux clk 0 div by 2 … (100 MHz)
+    MC_CGM.AC0_DC0.R = 0x80010000;    // MOTC_CLK : Enable aux clk 0 div by 2 â€¦ (100 MHz)
 
 
 }
