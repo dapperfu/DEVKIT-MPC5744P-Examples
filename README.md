@@ -1,13 +1,13 @@
 # DEVKIT-MPC5744P-Examples
 
-Example projects for NXP's DEVKIT-MPC5744P development board, with a command-line build system in place of S32 Design Studio. Every example builds with GNU Make or CMake, and with NXP's GCC or an LLVM toolchain. Modeled after the [Arduino Makefile](https://github.com/sudar/Arduino-Makefile) project.
+Example projects for NXP's DEVKIT-MPC5744P development board, with a command-line build system in place of S32 Design Studio. Every example builds with GNU Make or CMake, and with an LLVM toolchain or NXP's GCC. Modeled after the [Arduino Makefile](https://github.com/sudar/Arduino-Makefile) project.
 
 ## Features
 
 - **23 example projects** for the MPC5744P, grouped by category in [`examples/`](examples)
 - **One command builds everything**: `make` in the repository root, or one CMake build
 - **Make and CMake**: every example has a `Makefile` and a `CMakeLists.txt`, and so does every directory above it
-- **GCC or LLVM**: NXP's `powerpc-eabivle` GCC (the default), or clang, ld.lld and compiler-rt with `TOOLCHAIN=llvm`
+- **LLVM or GCC**: clang, ld.lld and compiler-rt (the default), or NXP's `powerpc-eabivle` GCC with `TOOLCHAIN=gcc`
 - **Rust versions**: [`rust/`](rust/README.md) has the MPC5744P examples in Rust, with a PAC, runtime, HAL and board crate
 - **ELF, HEX, BIN and S19** outputs, and `make flash` through [opensda_flasher](https://github.com/dapperfu/opensda_flasher)
 
@@ -59,11 +59,11 @@ make -C examples/basics/Hello_World flash
 
 [docs/BUILDING.md](docs/BUILDING.md) is the full guide. In short, run one of these in the repository root to build every example, or in `examples/<category>` or `examples/<category>/<project>` to build part of them:
 
-| | GCC | LLVM |
+| | LLVM | GCC |
 |---|---|---|
-| make, variables on the command line | `make` | `make TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm` |
-| make, environment variables | `make` | `TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm make` |
-| CMake, `-D` options | `cmake -B build-gcc`, then `cmake --build build-gcc` | `cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm`, then `cmake --build build-llvm` |
+| make, variables on the command line | `make` | `make TOOLCHAIN=gcc` |
+| make, environment variables | `make` | `TOOLCHAIN=gcc make` |
+| CMake, `-D` options | `cmake -B build-llvm`, then `cmake --build build-llvm` | `cmake -B build-gcc -DTOOLCHAIN=gcc`, then `cmake --build build-gcc` |
 
 ### Variables
 
@@ -71,9 +71,9 @@ Each works as a make command-line variable, an environment variable, or a CMake 
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `TOOLCHAIN` | `gcc` or `llvm` | `gcc` |
+| `TOOLCHAIN` | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC: directory holding `bin/powerpc-eabivle-gcc` | Auto-detected (`PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`) |
-| `LLVM_TOOLCHAIN_DIR` | LLVM: directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | Directory of `clang` in `PATH` |
+| `LLVM_TOOLCHAIN_DIR` | LLVM: directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
 | `VLE_EWL_DIR` | EWL C library (`e200_ewl2`), used by both toolchains | Auto-detected (`/usr/local/s32ds-power-linux/e200_ewl2`, then `third_party/e200_ewl2`) |
 | `RAM` | When set, link to run from RAM instead of flash | Not set |
 | `SPECS` | EWL specs file | `ewl_c9x_noio.specs` |
@@ -81,7 +81,7 @@ Each works as a make command-line variable, an environment variable, or a CMake 
 | `WARNINGS` | Warning level | `all` |
 | `DEBUG_LVL` | Debug level (1-3) | `3` |
 
-Stock clang has no e200 or VLE support. `LLVM_TOOLCHAIN_DIR` must point at an LLVM build that has it; [docs/BUILDING.md](docs/BUILDING.md#llvm) says how to build one.
+Stock clang has no e200 or VLE support. The build looks for one in `/opt/nxp/powerpc-vle-llvm`; anywhere else, `LLVM_TOOLCHAIN_DIR` must point at an LLVM build that has it. [docs/BUILDING.md](docs/BUILDING.md#llvm) says how to build one.
 
 ### Make targets
 
