@@ -8,9 +8,10 @@
 //!
 //! The crate re-exports the HAL, PAC and runtime and adds what the board's
 //! examples share: the clock setups of their `mode_entry.c` files
-//! ([`clocks`]) and the number formatting of their `main.c` files
-//! ([`ascii`]). The examples are in `examples/`, one per C example of
-//! `examples/`, with the same behaviour.
+//! ([`clocks`]), the number formatting of their `main.c` files ([`ascii`])
+//! and the XCP server of the applications ([`xcp`]). The examples are in
+//! `examples/`, one per ported C example of `examples/`, with the same
+//! behaviour.
 
 #![no_std]
 
@@ -23,6 +24,7 @@ pub mod ascii;
 pub mod clocks;
 pub mod smpu;
 pub mod spi;
+pub mod xcp;
 
 use hal::gpio::{Output, PC11, PC12, PC13};
 
