@@ -183,11 +183,11 @@ void SysClk_Init(void)
     while(MC_ME.GS.B.S_CURRENT_MODE != 4) {};	    // Verify RUN0 is the current mode
 
     MC_CGM.AC0_SC.R = 0x02000000;    // Select PLL0 for auxiliary clock 0
-    MC_CGM.AC0_DC0.R = 0x80000000;    // MOTC_CLK : Enable aux clk 0 div by 1 … (160 MHz)
-    MC_CGM.AC0_DC2.R = 0x80010000;    // ADC_CLK : Enable aux clk 0 div by 2 … (80 MHz)
+    MC_CGM.AC0_DC0.R = 0x80000000;    // MOTC_CLK : Enable aux clk 0 div by 1 â€¦ (160 MHz)
+    MC_CGM.AC0_DC2.R = 0x80010000;    // ADC_CLK : Enable aux clk 0 div by 2 â€¦ (80 MHz)
 
     MC_CGM.AC6_SC.R = 0x02000000;    // Select PLL0 for auxiliary clock 6
-    MC_CGM.AC6_DC0.R = 0x80090000;    // CLKOUT0 : Enable aux clk 6 div by 10 … (16 MHz)
+    MC_CGM.AC6_DC0.R = 0x80090000;    // CLKOUT0 : Enable aux clk 6 div by 10 â€¦ (16 MHz)
 
 }
 
