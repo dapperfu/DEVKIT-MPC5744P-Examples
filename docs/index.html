@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A free compiler for the e200 | DEVKIT-MPC5744P-Examples</title>
+  <meta name="description" content="Why the Power Architecture e200 cores need a free, maintained compiler, and what this project does about it on the MPC5744P.">
+  <script>
+    // Follow the reader's light or dark preference.
+    (function () {
+      var dark = window.matchMedia("(prefers-color-scheme: dark)");
+      function apply() {
+        document.documentElement.setAttribute("data-bs-theme", dark.matches ? "dark" : "light");
+      }
+      apply();
+      dark.addEventListener("change", apply);
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <style>
+    :root { --ember: #c2410c; }
+    [data-bs-theme="dark"] { --ember: #fb923c; }
+    body { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+    .hero { border-bottom: 4px solid var(--ember); }
+    .eyebrow { color: var(--ember); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+    .figure-big { font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--ember); font-variant-numeric: tabular-nums; }
+    section { scroll-margin-top: 4.5rem; }
+    .timeline { border-left: 3px solid var(--bs-border-color); }
+    .timeline > li { position: relative; padding-left: 1.5rem; padding-bottom: 1.25rem; }
+    .timeline > li::before { content: ""; position: absolute; left: -.5rem; top: .35rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--ember); }
+    .timeline > li:last-child { padding-bottom: 0; }
+    .year { font-weight: 700; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand sticky-top bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="#top">DEVKIT-MPC5744P-Examples</a>
+    <ul class="navbar-nav d-none d-md-flex">
+      <li class="nav-item"><a class="nav-link" href="#problem">The problem</a></li>
+      <li class="nav-item"><a class="nav-link" href="#nxp">NXP's GCC</a></li>
+      <li class="nav-item"><a class="nav-link" href="#licences">Licences</a></li>
+      <li class="nav-item"><a class="nav-link" href="#project">This project</a></li>
+      <li class="nav-item"><a class="nav-link" href="#scope">Scope</a></li>
+    </ul>
+    <a class="btn btn-sm btn-outline-secondary" href="https://github.com/dapperfu/DEVKIT-Makefile">GitHub</a>
+  </div>
+</nav>
+
+<header id="top" class="hero bg-body-tertiary py-5">
+  <div class="container py-lg-4">
+    <p class="eyebrow mb-2">The burning platform</p>
+    <h1 class="display-5 fw-bold">The e200 has no free, maintained compiler. That is the problem this project exists to fix.</h1>
+    <p class="lead col-lg-9 mt-3">
+      Power Architecture e200 microcontrollers run engine controllers, inverters, braking and steering systems. The only compiler you can
+      download for them without paying is a GCC 4.9 fork that NXP stopped moving forward years ago. Everything else needs a licence.
+    </p>
+    <p class="col-lg-9 mb-4">
+      This repository builds every example for the DEVKIT-MPC5744P with a modern LLVM toolchain: clang, ld.lld and compiler-rt, with no
+      licence server and no IDE.
+    </p>
+    <a class="btn btn-primary me-2 mb-2" href="#project">What the project does</a>
+    <a class="btn btn-outline-secondary mb-2" href="https://github.com/dapperfu/DEVKIT-Makefile/blob/rust/docs/BUILDING.md">Build instructions</a>
+  </div>
+</header>
+
+<main class="container py-5">
+
+  <section id="problem" class="mb-5">
+    <h2 class="mb-3">Why a free compiler matters</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p>
+          On Arm Cortex-M, RISC-V or AVR, a developer installs an up-to-date GCC or clang from a package manager and starts work. The compiler
+          is the same one used in CI, on a colleague's laptop, and by the open-source projects they depend on. Nobody asks who holds the licence.
+        </p>
+        <p>
+          On the e200, that baseline does not exist. Without it:
+        </p>
+        <ul>
+          <li><strong>Nobody learns the platform on their own.</strong> Students, hobbyists and engineers evaluating a part cannot get a current compiler, so they pick a different part.</li>
+          <li><strong>Open-source projects cannot support it.</strong> An RTOS, a Rust HAL or a bootloader cannot run CI against a compiler that contributors are not allowed to install.</li>
+          <li><strong>Builds are tied to a seat count.</strong> Every build machine and every container needs a licence, and a build from ten years ago needs that licence to still be valid.</li>
+          <li><strong>Modern tooling is out of reach.</strong> Sanitizers, static analysis, link-time optimisation, current C and C++ standards and Rust all arrive through GCC and LLVM mainline, and the e200 is in neither.</li>
+        </ul>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="figure-big">2016</div>
+            <p class="mb-0 mt-2">The year GCC 4.9.4 was released, the last release of the 4.9 series and the version NXP's e200 toolchain is built on.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="figure-big">0</div>
+            <p class="mb-0 mt-2">Mainline GCC releases that can generate VLE code. The MPC5744P's core executes nothing else.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nxp" class="mb-5">
+    <h2 class="mb-3">How NXP fumbled GCC</h2>
+    <p class="col-lg-9">
+      NXP did ship a free compiler. <code>powerpc-eabivle-gcc</code> comes inside S32 Design Studio for Power Architecture, and it is what this
+      repository uses as its default toolchain. The failure is in what happened to it afterwards.
+    </p>
+    <ul class="list-unstyled timeline ms-2 mt-4 col-lg-9">
+      <li>
+        <span class="year">VLE never went upstream.</span>
+        The e200z4 core in the MPC5744P executes only VLE, the variable-length encoding. The assembler side of VLE is in mainline binutils, but
+        the code generator (<code>-mvle</code>) lived only in the vendor's GCC patches. Mainline GCC cannot compile a single function for this chip.
+      </li>
+      <li>
+        <span class="year">The fork stopped at 4.9.</span>
+        The GCC 4.9 series began in 2014 and upstream closed it in 2016. The toolchain in S32 Design Studio is still
+        <code>powerpc-eabivle-4_9</code>. GCC itself is about a dozen major versions further on.
+      </li>
+      <li>
+        <span class="year">It ships inside an IDE.</span>
+        There is no toolchain download. The compiler is extracted from a multi-gigabyte Eclipse installation that needs an NXP account and an
+        activation code, then copied to where a build can find it.
+      </li>
+      <li>
+        <span class="year">It does not know the chip.</span>
+        NXP's GCC has no <code>-mcpu</code> for the MPC5744P's e200z4251n3 core. Builds use the generic <code>-mcpu=e200z4</code>.
+      </li>
+      <li>
+        <span class="year">Nobody else can pick it up.</span>
+        A patch set carried privately against a ten-year-old base is not something the GCC community can review, merge or maintain. A fork kept
+        current, or the VLE work submitted upstream, would have let the rest of the world carry it. Neither happened.
+      </li>
+    </ul>
+    <p class="col-lg-9 mt-4">
+      The result is a compiler frozen before C++17, without a decade of optimiser and diagnostic work, for a family of parts that is still
+      designed into safety-critical products with fifteen-year lifetimes.
+    </p>
+  </section>
+
+  <section id="licences" class="mb-5">
+    <h2 class="mb-3">Every other e200 compiler needs a licence</h2>
+    <p class="col-lg-9">
+      The compilers that are kept current for the e200 are commercial products. They are good compilers, and for a certified production
+      programme they may be the right choice. They are not something a developer can install to try an idea.
+    </p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Compiler</th>
+            <th scope="col">Vendor</th>
+            <th scope="col">Licence needed</th>
+            <th scope="col">Maintained</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>MULTI / Green Hills Compiler</td>
+            <td>Green Hills Software</td>
+            <td><span class="badge text-bg-danger">Yes</span></td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>Diab Compiler</td>
+            <td>Wind River</td>
+            <td><span class="badge text-bg-danger">Yes</span></td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>HighTec PowerPC toolchain</td>
+            <td>HighTec EDV-Systeme</td>
+            <td><span class="badge text-bg-danger">Yes</span></td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>CodeWarrior for MPC55xx/MPC56xx</td>
+            <td>NXP</td>
+            <td><span class="badge text-bg-danger">Yes</span></td>
+            <td>Legacy</td>
+          </tr>
+          <tr>
+            <td><code>powerpc-eabivle-gcc</code> 4.9 (S32 Design Studio)</td>
+            <td>NXP</td>
+            <td><span class="badge text-bg-secondary">No, but account and activation</span></td>
+            <td>No</td>
+          </tr>
+          <tr class="table-active">
+            <td><strong>clang / LLVM with e200 and VLE support</strong></td>
+            <td>This project's toolchain</td>
+            <td><span class="badge text-bg-success">No</span></td>
+            <td>In development</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="project" class="mb-5">
+    <h2 class="mb-3">What this project does about it</h2>
+    <p class="col-lg-9">
+      The repository is a set of example projects for the DEVKIT-MPC5744P with a command-line build in place of S32 Design Studio. Its purpose
+      is to prove a free toolchain on real code for a real board.
+    </p>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+          <h3 class="h5">LLVM toolchain</h3>
+          <p class="mb-0">clang, ld.lld and compiler-rt from an
+            <a href="https://github.com/dapperfu/llvm-project/tree/ppc-e200-vle-claude">LLVM branch with e200 and VLE support</a>.
+            No GCC component is used. It targets the e200z4251n3 core by name.</p>
+        </div></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+          <h3 class="h5">23 examples, two compilers</h3>
+          <p class="mb-0">Every example builds with NXP's GCC or with LLVM, from GPIO and PLL setup to CAN, LIN, SPI with DMA, the FCCU and FreeRTOS with XCP.</p>
+        </div></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+          <h3 class="h5">make or CMake</h3>
+          <p class="mb-0">One <code>make</code> or one CMake build at the repository root builds everything. No IDE, no project wizard, and it runs in CI.</p>
+        </div></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+          <h3 class="h5">Rust</h3>
+          <p class="mb-0">With an LLVM backend, Rust becomes possible. The repository has a PAC, runtime, HAL and board crate, and the examples in Rust.</p>
+        </div></div>
+      </div>
+    </div>
+    <pre class="bg-body-tertiary border rounded p-3 mt-4 mb-2"><code>make TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm</code></pre>
+    <p class="text-body-secondary small col-lg-9">
+      Not everything is free yet. The LLVM build still links NXP's EWL C library, and uses the board's startup code and linker scripts. A test
+      script builds every example with both toolchains and checks each image.
+    </p>
+  </section>
+
+  <section id="scope" class="mb-5">
+    <h2 class="mb-3">Current scope: the MPC5744P and its DEVKIT, and nothing else</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p>
+          The project targets one microcontroller, the <strong>MPC5744P</strong>, on one board, the <strong>DEVKIT-MPC5744P</strong>. That is
+          not a judgement about which e200 parts matter. It is the only hardware the developer has.
+        </p>
+        <p>
+          A compiler backend that has not run on silicon is a guess. Startup code, the boot header, linker scripts, interrupt handling and
+          every peripheral example are specific to this chip, and each can only be checked on a board. So the scope is held to what can be tested:
+        </p>
+        <ul>
+          <li>One core: e200z4251n3, VLE only, no SPE, core MPU.</li>
+          <li>One board: DEVKIT-MPC5744P, programmed over its on-board OpenSDA interface.</li>
+          <li>One set of platform files: <code>platform/MPC5744P/</code>.</li>
+        </ul>
+        <p class="mb-0">
+          Other e200 parts, such as the rest of the MPC57xx family and the MPC56xx parts before it, are not supported and not claimed. The
+          build system is organised per MCU so that another part can be added once there is a board to test it on.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="card border-0 bg-body-tertiary">
+          <div class="card-body">
+            <h3 class="h5">Supported today</h3>
+            <table class="table table-sm mb-0 bg-transparent">
+              <tbody>
+                <tr><th scope="row" class="bg-transparent">MCU</th><td class="bg-transparent">MPC5744P</td></tr>
+                <tr><th scope="row" class="bg-transparent">Core</th><td class="bg-transparent">e200z4251n3</td></tr>
+                <tr><th scope="row" class="bg-transparent">Board</th><td class="bg-transparent">DEVKIT-MPC5744P</td></tr>
+                <tr><th scope="row" class="bg-transparent">Compilers</th><td class="bg-transparent">LLVM (clang), NXP GCC 4.9</td></tr>
+                <tr><th scope="row" class="bg-transparent">Languages</th><td class="bg-transparent">C, assembly, Rust</td></tr>
+                <tr><th scope="row" class="bg-transparent">Other e200 parts</th><td class="bg-transparent">None</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-top py-4">
+  <div class="container small text-body-secondary d-flex flex-wrap justify-content-between gap-2">
+    <span>DEVKIT-MPC5744P-Examples. BSD 3-Clause License.</span>
+    <span>
+      <a class="link-secondary" href="https://github.com/dapperfu/DEVKIT-Makefile">Repository</a> ·
+      <a class="link-secondary" href="https://github.com/dapperfu/llvm-project/tree/ppc-e200-vle-claude">LLVM branch</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
