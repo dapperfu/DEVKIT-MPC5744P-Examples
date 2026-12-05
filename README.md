@@ -110,7 +110,7 @@ DEVKIT-MPC5744P-Examples/
 │   ├── system/             # eDMA, LP_STOP
 │   ├── safety/             # FCCU, FLASH_ECC_Error_Injection, SIUL_RegisterProtection, XBIC_DMA
 │   └── applications/       # Benchmark, Buttons_Pot_CAN, FreeRTOS_XCP,
-│                           # Turn_Signal, Fault_Manager
+│                           # Turn_Signal, Fault_Manager, LED_Blink_XCP
 ├── make/                   # Shared Makefiles
 │   ├── include.mk          # Build rules, included by every project Makefile
 │   ├── MPC5744P.mk         # Board configuration
@@ -163,6 +163,7 @@ Every directory under `examples/` has a `Makefile` and a `CMakeLists.txt`. Those
 | `applications` | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
 | `applications` | `Turn_Signal_MPC5744P` | Turn signal and hazard stalk on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
 | `applications` | `Fault_Manager_MPC5744P` | Sensor fault and limp-home manager on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
+| `applications` | `LED_Blink_XCP_MPC5744P` | The three LEDs blink on FreeRTOS at rates set over XCP on CAN, each with an enable; the buttons and the potentiometer are read over XCP, with the A2L file |
 
 ## Creating a New Project
 
