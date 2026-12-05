@@ -1,0 +1,166 @@
+DEVKIT-MPC5744P board: Sensor Fault and Limp-Home Manager Example with
+FreeRTOS, CAN, UART and XCP
+
+The potentiometer is a sensor with a valid range. The program finds a
+sensor value outside the range, confirms the fault after a time, and then
+works with a substitute value (limp home) until the sensor has been good
+again for a time. The state of the buttons, the potentiometer and the three
+LEDs is sent on both buses, CAN and UART, ten times per second, and can be
+read much faster over XCP.
+
+Potentiometer (PE12)  the sensor, 0..4095. In range from 200 to 3900
+SW1 (PF12)            a press clears the fault memory
+SW2 (PF13)            each press switches a simulated open circuit on or
+                      off: the sensor then reads 4095
+
+State      LED              Sensor value that is used
+ok         green            the sensor
+           yellow (red and  the sensor; a fault is in the fault memory
+           green)
+pending    blue             the latest good value. The sensor is out of
+                            range and the fault not yet confirmed, or it is
+                            back in range and the fault not yet forgotten
+limp home  red              the substitute, 1000. The fault is confirmed:
+                            the sensor was out of range for 500 ms
+healing    magenta (red     the substitute. The sensor is in range again;
+           and blue)        after 2000 ms in range the state is ok
+
+There are two faults, "low" (below the range) and "high" (above the range,
+which is also what an open circuit gives). Each has a timer, which runs up
+every 10 ms the sensor is out of range and down when it is in range, and
+four status bits:
+  1  test failed  the sensor is out of range now
+  2  pending      the timer is running
+  4  confirmed    the fault is in the fault memory, until SW1 clears it
+  8  active       the fault is a cause of the present limp home
+SW1 also ends a limp home. A fault that is still there is confirmed again
+500 ms later.
+
+With the potentiometer below 200 at reset the program is in limp home half
+a second later: turn it into the range.
+
+Connections
+  UART   LINFlexD_1 on the OpenSDA USB port: 19200 baud, 8N1, no flow control
+  CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
+         standard (11 bit) identifiers. The bus is on connector P5 (CAN_0):
+         P5-01 CANH, P5-02 CANL, P5-03 not connected, P5-04 GND. Another
+         node must be on the bus to acknowledge the frames. Without one the
+         program still runs; a frame that was not sent is replaced by the
+         next one.
+
+CAN messages, every 100 ms (Fault_Manager_MPC5744P.dbc describes them)
+  0x150  DLC 3  FAULT_IO
+                byte 0: bit 0 Button1 (SW1 pressed), bit 1 Button2 (SW2
+                        pressed), bit 2 LED_Red, bit 3 LED_Green,
+                        bit 4 LED_Blue (on)
+                bytes 1-2: Potentiometer, ADC raw value 0..4095, most
+                        significant byte first
+  0x151  DLC 7  FAULT_STATUS
+                byte 0: bits 0-1 Fault_State (0 ok, 1 pending, 2 limp home,
+                        3 healing), bit 2 Inject_Open
+                byte 1: bits 0-3 status bits of the low fault, bits 4-7
+                        status bits of the high fault
+                bytes 2-3: Sensor_Raw, the sensor as it is read
+                bytes 4-5: Sensor_Value, the value that is used
+                        (both most significant byte first)
+                byte 6: Fault_Count, limp homes since the fault memory was
+                        cleared
+
+  0x7E0         XCP commands, master to board
+  0x7E1         XCP responses and DAQ packets, board to master
+
+  With can-utils and cantools on a Linux PC:
+  candump can0 | cantools decode Fault_Manager_MPC5744P.dbc
+
+UART, one line every 100 ms
+  sw1=0 sw2=0 pot=2000 red=1 green=0 blue=0 state=limp inject=1 raw=4095 value=1000 low=0 high=13 count=1
+  The values are those of the CAN messages; state is ok, pending, limp or
+  healing, low and high are the status bits of the two faults as a number.
+
+XCP
+  The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
+  MAX_CTO = MAX_DTO = 8, Motorola (big endian) byte order. Memory access is
+  limited to the RAM (read and write) and the flash (read).
+
+  The CAN messages are sent every 100 ms. XCP is much faster: the event
+  "1ms" samples a DAQ list every millisecond, the event "10ms" every run
+  of the app task. Every measurement can be put on either event, or polled
+  (SHORT_UPLOAD). A DAQ list of one frame on "1ms" is 1000 frames per
+  second, about a quarter of the bus at 500 kbit/s.
+
+  Measurements, written every millisecond (A2L default event "1ms"):
+    button1, button2        1 while SW1, SW2 is pressed (debounced)
+    potentiometer           ADC raw value, 0..4095
+
+  Measurements, written every 10 ms (A2L default event "10ms"):
+    led_red, led_green, led_blue   1 while the LED is on
+    fault_state             0 ok, 1 pending, 2 limp home, 3 healing
+    inject_open             1: simulated open circuit
+    sensor_raw              the sensor as it is read
+    sensor_value            the value that is used
+    dtc_low_status, dtc_high_status       status bits of the two faults
+    dtc_low_timer_ms, dtc_high_timer_ms   their timers, which the CAN
+                            messages do not show: 0 to cal_confirm_ms
+    heal_timer_ms           time in range during healing: 0 to cal_heal_ms
+    fault_count             limp homes since the fault memory was cleared
+
+  Calibration values (DOWNLOAD). They are in the RAM: a reset brings back
+  the values of the program.
+    cal_limit_low           200    a lower sensor value is a fault
+    cal_limit_high          3900   a higher sensor value is a fault
+    cal_confirm_ms          500    out of range this long: confirmed
+    cal_heal_ms             2000   in range this long: healed
+    cal_substitute          1000   sensor value in limp home and healing
+    sim_enable              1: sim_buttons replaces the button pins
+    sim_buttons             bit 0 SW1, bit 1 SW2, 1 pressed. Presses the
+                            buttons from the XCP master
+
+A2L
+  "make" writes Fault_Manager_MPC5744P.a2l next to the HEX file, with the
+  addresses of that build. It needs the xcp-a2l tool of xcp-tooling on the
+  PATH, or XCP_A2L=/path/to/xcp-a2l (CMake: -DXCP_A2L=/path/to/xcp-a2l when
+  configuring). Without the tool the build warns and writes no A2L file;
+  "make a2l" (CMake: "cmake --build <dir> --target a2l") then is an error.
+  The addresses differ between the GCC and the clang build, and change when
+  the program changes: use the A2L file written with the HEX file that is
+  on the board.
+  The A2L file has no CAN settings. Enter them in the XCP master: 500 kbit/s,
+  standard identifiers, master 0x7E0, board 0x7E1.
+
+FreeRTOS
+  Kernel V11.2.0 in FreeRTOS/, with the port for the MPC5744P of the
+  FreeRTOS_XCP_MPC5744P example in FreeRTOS/portable/GCC/MPC5744P (GCC and
+  clang). The tick is PIT_0 channel 0 (1 kHz), a task yields with INTC
+  software interrupt 0.
+
+  Task  Priority  Period   Work
+  xcp   4         -        XCP commands, as they arrive
+  io    3         1 ms     buttons (debounced over 10 ms), potentiometer,
+                           XCP event "1ms"
+  app   2         10 ms    fault manager, LEDs, XCP event "10ms"
+  can   2         100 ms   both CAN messages
+  uart  1         100 ms   the UART line
+
+Build
+  make                    NXP GCC
+  make TOOLCHAIN=llvm     clang (LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-gcc && cmake --build build-gcc
+  cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+  cmake --build build-llvm
+
+Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
+  make qemu-test QEMU=/path/to/qemu-system-ppc
+  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
+  (qemu_test.py). The machine has no model of the pins: the test presses
+  the buttons with sim_enable and sim_buttons over XCP, and reads the LEDs
+  from the CAN messages. It checks both CAN messages, the low fault of
+  ADC input 0 from pending to healed, a DAQ list on the event "1ms" (100
+  packets per CAN message), SW1, the open circuit of SW2, a fault made by
+  calibrating cal_limit_high, XCP uploads and downloads, and the UART
+  lines.
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
