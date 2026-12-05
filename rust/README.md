@@ -20,13 +20,13 @@ the images, not by running them.
 | What | Why |
 | --- | --- |
 | [rustup](https://rustup.rs) | `rust-toolchain.toml` pins `nightly-2026-12-03` (LLVM 23.1.6) with `rust-src`; rustup installs it on first use |
-| LLVM with e200 and VLE support | generates the VLE code at link time and assembles the startup code; the same build the C examples use with `TOOLCHAIN=llvm` (see [`docs/BUILDING.md`](../docs/BUILDING.md#toolchains)) |
+| LLVM with e200 and VLE support | generates the VLE code at link time and assembles the startup code; the same build the C examples use by default (see [`docs/BUILDING.md`](../docs/BUILDING.md#toolchains)) |
 | `osf` (opensda_flasher) | only for `make flash`, as for the C examples |
 | Python 3 and clang | only to regenerate the SVD (see [Regenerating the PAC](#regenerating-the-pac)) |
 
 `LLVM_TOOLCHAIN_DIR` names the LLVM build directory (the one holding
-`bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`). Without it, the clang in
-`PATH` is used, and the build stops with an error if it does not accept
+`bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`). Without it, the build uses `/opt/nxp/powerpc-vle-llvm`, then the clang in
+`PATH`, and stops with an error if that clang does not accept
 `-mcpu=e200z4251n3 -mvle`.
 
 The nightly's LLVM must not be newer than the e200 LLVM, because the e200
@@ -35,11 +35,14 @@ in `rust-toolchain.toml`.
 
 ## Building
 
-From this directory:
+From this directory, with the LLVM build outside
+`/opt/nxp/powerpc-vle-llvm`, name it first:
 
 ```bash
 export LLVM_TOOLCHAIN_DIR=/path/to/llvm-project/build-e200
 ```
+
+Then:
 
 ```bash
 make
