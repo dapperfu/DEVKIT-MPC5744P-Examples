@@ -23,7 +23,7 @@
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
 #                       bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
 #                       the clang in PATH)
-#   VLE_EWL_DIR       - Path to Embedded Wrapper Library (defaults to ${E200MK_DIR}/e200_ewl2)
+#   VLE_EWL_DIR       - Path to Embedded Wrapper Library (defaults to ${E200MK_DIR}/third_party/e200_ewl2)
 #   RAM               - If set, use RAM linker script instead of flash
 #   SYSROOT           - System root directory (defaults to ${VLE_EWL_DIR})
 #   SPECS             - Specs file for linker (defaults to ewl_c9x_noio.specs)
@@ -164,7 +164,7 @@ ${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/clang, bin/ld.lld and
 
 	ifndef VLE_EWL_DIR
 		EWL_DEFAULT1 := /usr/local/s32ds-power-linux/e200_ewl2
-		EWL_DEFAULT2 := ${E200MK_DIR}/e200_ewl2
+		EWL_DEFAULT2 := ${E200MK_DIR}/third_party/e200_ewl2
 		EWL_CHECK1 := ${wildcard ${EWL_DEFAULT1}/lib}
 		EWL_CHECK2 := ${wildcard ${EWL_DEFAULT2}/lib}
 		ifeq (${EWL_CHECK1},)
