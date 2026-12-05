@@ -87,11 +87,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 # examples/<category>/<example>
 EXAMPLES_DIR = REPO / "examples"
-# Examples that are not part of the matrix. Benchmark_MPC5744P builds with
-# both toolchains (make toolchains in its directory), but its Makefile
-# compiles one source twice, with -mhard-float and with -msoft-float, which
-# the per-source stages of the matrix do not do.
-NOT_IN_MATRIX = {"Benchmark_MPC5744P"}
+# Examples that are not part of the matrix. The two benchmarks build with
+# both toolchains (make toolchains in their directories), but their Makefiles
+# compile one source twice, with -mhard-float and with -msoft-float, which
+# the per-source stages of the matrix do not do. Benchmark_EWL_MPC5744P also
+# links each of the two objects with an EWL library before the program's link.
+NOT_IN_MATRIX = {"Benchmark_MPC5744P", "Benchmark_EWL_MPC5744P"}
 
 TOOLS = ("gnu", "llvm")
 # (compiler, assembler, linker) mixes that are not built: every mix of the
