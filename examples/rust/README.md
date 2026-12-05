@@ -1,6 +1,6 @@
 # MPC5744P examples in Rust
 
-Rust versions of the 20 C examples in [`examples/`](../examples) outside
+Rust versions of the 20 C examples in [`examples/`](..) outside
 `applications/`, and of the `Buttons_Pot_CAN_MPC5744P` application,
 for the NXP DEVKIT-MPC5744P (e200z4251n3 core, VLE code only), with the
 same behaviour. They are built on a set of crates laid out the way the Rust
@@ -173,7 +173,7 @@ is the `xcp-server` crate of the
 counterpart of the C version's `xcp/xcp_core.c`; cargo fetches it at the
 revision in [`Cargo.toml`](Cargo.toml), and the board crate re-exports it as
 `devkit_mpc5744p::xcp`. Its CAN message is the one of the C example's
-[`Buttons_Pot_CAN_MPC5744P.dbc`](../examples/applications/Buttons_Pot_CAN_MPC5744P/Buttons_Pot_CAN_MPC5744P.dbc).
+[`Buttons_Pot_CAN_MPC5744P.dbc`](../applications/Buttons_Pot_CAN_MPC5744P/Buttons_Pot_CAN_MPC5744P.dbc).
 The XCP variables are declared with `#[measurement]` and have the C names in
 the ELF file (`button1`, `potentiometer`, ...), each with a record in the
 `xcp_symbols` section, so `xcp-a2l` of the same repository writes the A2L
@@ -186,7 +186,7 @@ make out/buttons_pot_can.a2l
 The C example's QEMU test runs on the Rust image too:
 
 ```bash
-python3 ../examples/applications/Buttons_Pot_CAN_MPC5744P/qemu_test.py --qemu /path/to/qemu-system-ppc --nm /opt/nxp/powerpc-vle-llvm/bin/llvm-nm out/buttons_pot_can.elf
+python3 ../applications/Buttons_Pot_CAN_MPC5744P/qemu_test.py --qemu /path/to/qemu-system-ppc --nm /opt/nxp/powerpc-vle-llvm/bin/llvm-nm out/buttons_pot_can.elf
 ```
 
 ## Matching the C examples
@@ -241,11 +241,11 @@ table (the `--check` option compiles a static assertion of every register
 offset with clang for big-endian PowerPC):
 
 ```bash
-python3 tools/header2svd.py ../examples/basics/Hello_World/include/MPC5744P.h tools/mpc5744p_reg_prot.h -o mpc5744p/MPC5744P.svd --check
+python3 tools/header2svd.py ../basics/Hello_World/include/MPC5744P.h tools/mpc5744p_reg_prot.h -o mpc5744p/MPC5744P.svd --check
 ```
 
 ```bash
-python3 tools/gen_interrupts.py ../examples/analog/ADC_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c -o mpc5744p/src/interrupts.rs -x mpc5744p/device.x
+python3 tools/gen_interrupts.py ../analog/ADC_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c -o mpc5744p/src/interrupts.rs -x mpc5744p/device.x
 ```
 
 svd2rust (pinned to 0.37.1 in `mpc5744p/Cargo.toml`) turns the SVD into the

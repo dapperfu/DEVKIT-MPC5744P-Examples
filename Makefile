@@ -10,8 +10,8 @@
 #   make clean        - Remove the build artifacts of every C example
 #   make list         - Print the directory of every C example
 #   make elf          - Build the ELF files only; also hex, bin and s19
-#   make rust         - Build the Rust examples in rust/ (LLVM toolchain;
-#                       see rust/README.md)
+#   make rust         - Build the Rust examples in examples/rust/ (LLVM toolchain;
+#                       see examples/rust/README.md)
 #   make rust-clean   - Remove the build artifacts of the Rust examples
 #
 # Toolchain (command line or environment; see docs/BUILDING.md):
@@ -26,7 +26,7 @@
 # Path to the repository root directory
 E200MK_DIR := .
 
-# The C examples. rust/ has its own toolchain and its own targets below.
+# The C examples. examples/rust/ has its own toolchain and its own targets below.
 SUBDIRS := examples
 
 # Run make in each subdirectory
@@ -39,7 +39,7 @@ include ${E200MK_DIR}/make/subdirs.mk
 .PHONY: rust rust-clean
 
 rust:
-	+@${MAKE} --no-print-directory -C rust
+	+@${MAKE} --no-print-directory -C examples/rust
 
 rust-clean:
-	+@${MAKE} --no-print-directory -C rust clean
+	+@${MAKE} --no-print-directory -C examples/rust clean

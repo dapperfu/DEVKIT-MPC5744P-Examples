@@ -25,7 +25,7 @@ include("${E200MK_DIR}/cmake/devkit-toolchain.cmake")
 
 project(DEVKIT-MPC5744P-Examples C ASM)
 
-# The C examples. rust/ builds with cargo (see rust/README.md).
+# The C examples. examples/rust/ builds with cargo (see examples/rust/README.md).
 set(DEVKIT_SUBDIRS examples)
 
 # Add each subdirectory

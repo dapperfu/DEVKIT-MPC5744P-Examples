@@ -2,7 +2,8 @@
 # Examples
 #
 # Every example project for the DEVKIT-MPC5744P, grouped by category.
-# Runs make in every subdirectory that has a Makefile.
+# Runs make in every subdirectory that has a Makefile, except rust/, which
+# builds with cargo: make rust in the repository root.
 #
 # Targets:
 #   make        - Build every project below this directory
@@ -15,6 +16,9 @@
 
 # Path to the repository root directory
 E200MK_DIR := ..
+
+# The C categories. rust/ has its own toolchain and its own targets.
+SUBDIRS := ${filter-out rust,${sort ${patsubst %/Makefile,%,${wildcard */Makefile}}}}
 
 # Run make in each subdirectory
 include ${E200MK_DIR}/make/subdirs.mk

@@ -179,7 +179,7 @@ variables given at any level reach every project below.
 | `clean` | remove the build outputs |
 | `list` | print the project directories |
 | `flash` | in a project directory: program the ELF with [opensda_flasher](https://github.com/dapperfu/opensda_flasher) (`osf flash`) |
-| `rust` | in the repository root: build the Rust examples (see [`rust/README.md`](../rust/README.md)) |
+| `rust` | in the repository root: build the Rust examples (see [`examples/rust/README.md`](../examples/rust/README.md)) |
 
 `make -j8` builds several projects at once. The build stops at the first
 project that fails; `make -k` carries on and builds the rest.
