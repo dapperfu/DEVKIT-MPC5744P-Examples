@@ -1,6 +1,6 @@
 //! LINFlexD_UART: prints a test message on the USB virtual COM port.
 //!
-//! Rust version of `Examples/MPC5744P/LINFlexD_UART_MPC5744P` (`main.c`,
+//! Rust version of `examples/communication/LINFlexD_UART_MPC5744P` (`main.c`,
 //! `linflexd_uart.c`, `gpio.c`, `mode_entry.c`). With the system clock at
 //! 160 MHz, LINFlexD_1 (PD9/PD12, the OpenSDA COM port) is set up as a
 //! 19200 Bd UART for an 80 MHz clock and sends `message_1`, including its

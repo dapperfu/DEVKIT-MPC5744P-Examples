@@ -13,8 +13,8 @@ members = [
 edition = "2024"
 version = "0.1.0"
 license = "BSD-3-Clause"
-repository = "https://github.com/dapperfu/DEVKIT-Makefile"
-authors = ["DEVKIT-Makefile contributors"]
+repository = "https://github.com/dapperfu/DEVKIT-MPC5744P-Examples"
+authors = ["DEVKIT-MPC5744P-Examples contributors"]
 
 [workspace.dependencies]
 e200 = { path = "e200", version = "0.1.0" }

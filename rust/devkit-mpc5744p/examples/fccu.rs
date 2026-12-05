@@ -1,7 +1,7 @@
 //! FCCU: a software-faked fault takes the fault collection unit to ALARM,
 //! then FAULT, and the program into SAFE mode; SW2 clears it.
 //!
-//! Rust version of `Examples/MPC5744P/FCCU_MPC5744P` (`main.c`). The system
+//! Rust version of `examples/safety/FCCU_MPC5744P` (`main.c`). The system
 //! runs RUN0 on PLL0 at 160 MHz. Non-critical fault NCF[7] is enabled as a
 //! software recoverable fault with an ALARM timeout and the ALARM interrupt.
 //!

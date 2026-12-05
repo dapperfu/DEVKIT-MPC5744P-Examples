@@ -1,6 +1,6 @@
 //! LP_STOP: enters STOP0 and wakes up on the PIT, alternating red and green.
 //!
-//! Rust version of `Examples/MPC5744P/LP_STOP_MPC5744P` (`main.c`,
+//! Rust version of `examples/system/LP_STOP_MPC5744P` (`main.c`,
 //! `mode_entry.c`). After setting the system clock to 160 MHz (peripheral
 //! bridge / 16, so the PIT runs at 10 MHz), the program enables RUN3 and
 //! STOP0 and moves to RUN3 on the IRC. Then, forever: turn the red LED on,

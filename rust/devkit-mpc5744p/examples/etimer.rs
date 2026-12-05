@@ -1,7 +1,7 @@
 //! eTimer: eTimer_0 channel 0 interrupts every second and blinks the red
 //! LED.
 //!
-//! Rust version of `Examples/MPC5744P/eTimer_MPC5744P` (`main.c`). The
+//! Rust version of `examples/timers/eTimer_MPC5744P` (`main.c`). The
 //! program enters RUN0 with the system clock on PLL1 (200 MHz), sets up the
 //! auxiliary clocks (MC_CLK = PLL0 50 MHz / 10 = 5 MHz), and lets eTimer_0
 //! channel 0 count MC_CLK / 128 up to 0x9896 (1 s) repeatedly; the COMP1

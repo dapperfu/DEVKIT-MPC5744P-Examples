@@ -1,9 +1,9 @@
 ########################################################################
-# DEVKIT-Makefile CMake toolchain setup
+# DEVKIT-MPC5744P-Examples CMake toolchain setup
 #
-# Included by each example's CMakeLists.txt BEFORE project(). Selects the
+# Included by every CMakeLists.txt BEFORE project(). Selects the
 # toolchain and points CMake at its compilers, as the toolchain part of
-# include.mk does for make.
+# make/include.mk does for make.
 #
 # Inputs (environment variable, or CMake variable set before inclusion):
 #   TOOLCHAIN          - gcc (NXP powerpc-eabivle GCC, the default) or llvm
@@ -17,7 +17,7 @@
 # compiler on the first configure.
 ########################################################################
 
-# The DEVKIT-Makefile root, one level above this file
+# The repository root, one level above this file
 get_filename_component(E200MK_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
 ########################################################################
@@ -44,9 +44,8 @@ if(TOOLCHAIN STREQUAL "gcc")
         # Check if toolchain is in PATH, then try default locations
         find_program(GCC_IN_PATH powerpc-eabivle-gcc)
         set(TOOLCHAIN_DEFAULT1 "/usr/local/s32ds-power-linux/powerpc-eabivle-4_9")
-        set(TOOLCHAIN_DEFAULT2 "${E200MK_DIR}/powerpc-eabivle-4_9")
+        set(TOOLCHAIN_DEFAULT2 "${E200MK_DIR}/third_party/powerpc-eabivle-4_9")
         set(TOOLCHAIN_DEFAULT3 "/usr/local/gcc-4.9.4-vle")
-        set(TOOLCHAIN_DEFAULT4 "/home/jed/Downloads/extract_S32DS_Power_Linux/installer/C_/MakingInstalers/Layout/Cross_Tools_zg_ia_sf/powerpc-eabivle-4_9")
 
         if(GCC_IN_PATH)
             # Extract directory from full path (remove /bin/powerpc-eabivle-gcc)
@@ -58,8 +57,6 @@ if(TOOLCHAIN STREQUAL "gcc")
             set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT2}")
         elseif(EXISTS "${TOOLCHAIN_DEFAULT3}/bin/powerpc-eabivle-gcc")
             set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT3}")
-        elseif(EXISTS "${TOOLCHAIN_DEFAULT4}/bin/powerpc-eabivle-gcc")
-            set(VLE_TOOLCHAIN_DIR "${TOOLCHAIN_DEFAULT4}")
         else()
             message(FATAL_ERROR "Toolchain not found. Please set VLE_TOOLCHAIN_DIR environment variable or add powerpc-eabivle-gcc to PATH")
         endif()
@@ -95,7 +92,7 @@ if(DEFINED ENV{VLE_EWL_DIR})
     set(VLE_EWL_DIR "$ENV{VLE_EWL_DIR}")
 elseif(NOT DEFINED VLE_EWL_DIR)
     set(EWL_DEFAULT1 "/usr/local/s32ds-power-linux/e200_ewl2")
-    set(EWL_DEFAULT2 "${E200MK_DIR}/e200_ewl2")
+    set(EWL_DEFAULT2 "${E200MK_DIR}/third_party/e200_ewl2")
 
     if(EXISTS "${EWL_DEFAULT1}/lib")
         set(VLE_EWL_DIR "${EWL_DEFAULT1}")

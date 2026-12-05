@@ -1,7 +1,7 @@
 //! Hello_World_PLL_Interrupt: three PIT channels and a software interrupt
 //! blink four LEDs.
 //!
-//! Rust version of `Examples/MPC5744P/Hello_World_PLL_Interrupt`
+//! Rust version of `examples/basics/Hello_World_PLL_Interrupt`
 //! (`HelloWorldPLLInterrupt.c`, `pit.c`, `gpio.c`, `mode_entry.c`). With the
 //! system clock at 160 MHz and the PIT clocked at 40 MHz:
 //!

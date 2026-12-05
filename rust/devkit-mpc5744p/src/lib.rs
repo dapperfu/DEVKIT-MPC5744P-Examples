@@ -10,7 +10,7 @@
 //! examples share: the clock setups of their `mode_entry.c` files
 //! ([`clocks`]) and the number formatting of their `main.c` files
 //! ([`ascii`]). The examples are in `examples/`, one per C example of
-//! `Examples/MPC5744P`, with the same behaviour.
+//! `examples/`, with the same behaviour.
 
 #![no_std]
 

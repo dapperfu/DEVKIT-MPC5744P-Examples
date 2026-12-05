@@ -1,6 +1,6 @@
 //! Hello_World_PLL: system clock 160 MHz from PLL0, CLKOUT0 = PLL0 / 10.
 //!
-//! Rust version of `Examples/MPC5744P/Hello_World_PLL` (`HelloWorldPLL.c`).
+//! Rust version of `examples/basics/Hello_World_PLL` (`HelloWorldPLL.c`).
 //! The program sets the flash wait states for 160 MHz, runs PLL0 at 160 MHz
 //! from the 40 MHz crystal as system clock (peripheral bridge clock
 //! undivided), turns the red LED (PC11) output on and routes PLL0 PHI / 10

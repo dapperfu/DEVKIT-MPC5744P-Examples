@@ -1,6 +1,6 @@
 //! ADC: the potentiometer on ADC_1 channel 6 drives the RGB LED.
 //!
-//! Rust version of `Examples/MPC5744P/ADC_MPC5744P` (`main.c`, `adc.c`,
+//! Rust version of `examples/analog/ADC_MPC5744P` (`main.c`, `adc.c`,
 //! `mode_entry.c`). With the system clock at 160 MHz, ADC_1 scans channel 6
 //! (PE12, the DEVKIT potentiometer) continuously from an 32 MHz ADC clock
 //! (PLL0 PHI / 5). After every scan the three most significant bits of the

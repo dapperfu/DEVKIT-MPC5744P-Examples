@@ -1,6 +1,6 @@
 //! FLASH_ECC_Error_Injection: provokes a flash ECC error and reports it.
 //!
-//! Rust version of `Examples/MPC5744P/FLASH_ECC_Error_Injection_MPC5744P`
+//! Rust version of `examples/safety/FLASH_ECC_Error_Injection_MPC5744P`
 //! (`main.c`, `custom_handlers.S`, `uart.c`). With the system clock on PLL0
 //! (200 MHz), the FCCU is set up to raise an alarm interrupt for the MEMU's
 //! non-critical faults NCF[15..23]. On the USB COM port (19200 8N1):

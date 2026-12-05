@@ -1,7 +1,7 @@
 //! SGEN_FlexPWM: a sine wave on PD7 and a PWM pair whose duty cycle sweeps
 //! up and down.
 //!
-//! Rust version of `Examples/MPC5744P/SGEN_FlexPWM_MPC5744P` (`main.c`). In
+//! Rust version of `examples/analog/SGEN_FlexPWM_MPC5744P` (`main.c`). In
 //! RUN0 with the system clock on PLL1 (200 MHz), MOTC_CLK is PLL0 (160 MHz)
 //! and SGEN_CLK is PLL0 / 8. The sine wave generator drives PD7 at full
 //! amplitude (IOFREQ 128). FlexPWM_0 submodule 0 runs PWM A0 (PA11) and B0

@@ -1,7 +1,7 @@
 //! LINFlexD_LIN_Master: LINFlexD_0 as LIN master sends "Hello" to ID 0x35
 //! and requests a frame from ID 0x15.
 //!
-//! Rust version of `Examples/MPC5744P/LINFlexD_LIN_Master_MPC5744P`
+//! Rust version of `examples/communication/LINFlexD_LIN_Master_MPC5744P`
 //! (`main.c`, `linflexd_lin.c`, `uart.c`, `mode_entry.c`). LINFlexD_0
 //! (PB2/PB3, the LIN transceiver) runs as LIN master at about 10.4 kBd from
 //! an 80 MHz LIN clock; LINFlexD_1 is the USB COM port (19200 8N1). Each key

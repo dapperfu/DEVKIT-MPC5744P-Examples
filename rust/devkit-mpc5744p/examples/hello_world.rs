@@ -1,6 +1,6 @@
 //! Hello_World: CLKOUT0 = IRC / 10 (1.6 MHz) on PB6.
 //!
-//! Rust version of `Examples/MPC5744P/Hello_World` (`HelloWorld.c`). The
+//! Rust version of `examples/basics/Hello_World` (`HelloWorld.c`). The
 //! MPC5744P runs from its 16 MHz IRC; the program sets the flash wait states
 //! for 16 MHz, turns the red LED (PC11) output on, routes IRC / 10 to CLKOUT0
 //! on PB6 (J1_16) and then idles.

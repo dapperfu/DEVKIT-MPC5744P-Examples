@@ -1,7 +1,7 @@
 ########################################################################
 # MPC5744P Board Configuration for CMake
 #
-# The CMake counterpart of MPC5744P.mk: CPU, preprocessor symbols, startup
+# The CMake counterpart of make/MPC5744P.mk: CPU, preprocessor symbols, startup
 # code, linker scripts and compiler options for the MPC5744P (e200z4251n3
 # core, VLE code). Included by devkit.cmake; a project can set SYMBOLS, OPT_FLAGS
 # or MACH_OPTS before including devkit.cmake to extend or replace them.
@@ -29,19 +29,19 @@ list(APPEND SYMBOLS MPC574xP)
 # A project sets STARTUP_FILES before including devkit.cmake to use its own
 # start-up code
 if(NOT DEFINED STARTUP_FILES)
-    file(GLOB STARTUP_FILES "${E200MK_DIR}/${MCU}/Startup_Code/*.S")
+    file(GLOB STARTUP_FILES "${E200MK_DIR}/platform/${MCU}/Startup_Code/*.S")
 endif()
 
 # Common linker script (library linking configuration)
-list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/libs.ld")
+list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/platform/${MCU}/Linker_Files/libs.ld")
 
 # Memory layout: flash by default, RAM if RAM is set (environment or CMake)
 if(DEFINED ENV{RAM} OR DEFINED RAM)
     # Reading RAM here also keeps CMake from calling -DRAM=1 unused
     message(STATUS "${MCU}: linking to run from RAM (RAM=${RAM}$ENV{RAM})")
-    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_ram.ld")
+    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_ram.ld")
 else()
-    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/${MCU}/Linker_Files/57xx_flash.ld")
+    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_flash.ld")
     list(APPEND SYMBOLS START_FROM_FLASH)
 endif()
 

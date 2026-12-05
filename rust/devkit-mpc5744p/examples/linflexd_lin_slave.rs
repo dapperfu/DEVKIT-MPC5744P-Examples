@@ -1,7 +1,7 @@
 //! LINFlexD_LIN_Slave: LINFlexD_0 as LIN slave receives ID 0x35 and answers
 //! ID 0x15 with "World".
 //!
-//! Rust version of `Examples/MPC5744P/LINFlexD_LIN_Slave_MPC5744P`
+//! Rust version of `examples/communication/LINFlexD_LIN_Slave_MPC5744P`
 //! (`main.c`, `linflexd_lin.c`, `uart.c`, `mode_entry.c`). LINFlexD_0
 //! (PB2/PB3, the LIN transceiver) runs as LIN slave at about 10.4 kBd from
 //! an 80 MHz LIN clock, with no identifier filters (bypass filter set);

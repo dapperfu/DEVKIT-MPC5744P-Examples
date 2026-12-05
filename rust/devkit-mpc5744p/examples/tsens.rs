@@ -1,6 +1,6 @@
 //! TSENS: the two on-chip temperature sensors, read through ADC_0 and ADC_1.
 //!
-//! Rust version of `Examples/MPC5744P/TSENS_MPC5744P` (`main.c`, `uart.c`).
+//! Rust version of `examples/analog/TSENS_MPC5744P` (`main.c`, `uart.c`).
 //! The program runs RUN0 on PLL1 (200 MHz) with the ADC clock at 80 MHz,
 //! reads the TSENS calibration constants K1..K4 of both sensors from the test
 //! flash (UTEST, 0x004000C0) and prints them and the conversion formula on

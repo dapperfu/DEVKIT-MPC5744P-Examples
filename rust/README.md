@@ -1,6 +1,6 @@
 # MPC5744P examples in Rust
 
-Rust versions of all 20 C examples in [`Examples/MPC5744P`](../Examples/MPC5744P),
+Rust versions of all 20 C examples in [`examples/`](../examples),
 for the NXP DEVKIT-MPC5744P (e200z4251n3 core, VLE code only), with the
 same behaviour. They are built on a set of crates laid out the way the Rust
 embedded ecosystem does it for other microcontrollers: a peripheral access
@@ -20,7 +20,7 @@ the images, not by running them.
 | What | Why |
 | --- | --- |
 | [rustup](https://rustup.rs) | `rust-toolchain.toml` pins `nightly-2026-12-03` (LLVM 23.1.6) with `rust-src`; rustup installs it on first use |
-| LLVM with e200 and VLE support | generates the VLE code at link time and assembles the startup code; the same build the C examples use with `TOOLCHAIN=llvm` (see [`Examples/MPC5744P/README.md`](../Examples/MPC5744P/README.md#toolchains)) |
+| LLVM with e200 and VLE support | generates the VLE code at link time and assembles the startup code; the same build the C examples use with `TOOLCHAIN=llvm` (see [`docs/BUILDING.md`](../docs/BUILDING.md#toolchains)) |
 | `osf` (opensda_flasher) | only for `make flash`, as for the C examples |
 | Python 3 and clang | only to regenerate the SVD (see [Regenerating the PAC](#regenerating-the-pac)) |
 
@@ -58,7 +58,7 @@ Each example gives the same files as a C project:
 | File | What it is |
 | --- | --- |
 | `out/<example>.elf` | the linked program; `make flash` programs this |
-| `out/<example>.hex`, `.s19`, `.bin` | Intel HEX, S-record and raw binary, from `llvm-objcopy --strip-all` as in `include.mk` |
+| `out/<example>.hex`, `.s19`, `.bin` | Intel HEX, S-record and raw binary, from `llvm-objcopy --strip-all` as in `make/include.mk` |
 | `out/<example>.map` | the linker map |
 
 cargo works directly as well; `.cargo/config.toml` makes the e200 target
@@ -214,11 +214,11 @@ table (the `--check` option compiles a static assertion of every register
 offset with clang for big-endian PowerPC):
 
 ```bash
-python3 tools/header2svd.py ../Examples/MPC5744P/Hello_World/include/MPC5744P.h tools/mpc5744p_reg_prot.h -o mpc5744p/MPC5744P.svd --check
+python3 tools/header2svd.py ../examples/basics/Hello_World/include/MPC5744P.h tools/mpc5744p_reg_prot.h -o mpc5744p/MPC5744P.svd --check
 ```
 
 ```bash
-python3 tools/gen_interrupts.py ../Examples/MPC5744P/ADC_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c -o mpc5744p/src/interrupts.rs -x mpc5744p/device.x
+python3 tools/gen_interrupts.py ../examples/analog/ADC_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c -o mpc5744p/src/interrupts.rs -x mpc5744p/device.x
 ```
 
 svd2rust (pinned to 0.37.1 in `mpc5744p/Cargo.toml`) turns the SVD into the

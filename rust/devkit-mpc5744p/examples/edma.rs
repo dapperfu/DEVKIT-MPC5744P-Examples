@@ -1,6 +1,6 @@
 //! eDMA: software-started DMA copies a string and blinks the red LED.
 //!
-//! Rust version of `Examples/MPC5744P/eDMA_MPC5744P` (`main.c`, `edma.c`,
+//! Rust version of `examples/system/eDMA_MPC5744P` (`main.c`, `edma.c`,
 //! `smpu.c`, `uart.c`, `mode_entry.c`). DMA channel 0 copies the 13 bytes
 //! of "Hello World\n" from `TCD0_SourceData` to `TCD0_Destination`, one byte
 //! per software-started minor loop; channel 1 then writes 12 alternating

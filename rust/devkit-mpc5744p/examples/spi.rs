@@ -1,6 +1,6 @@
 //! SPI: DSPI_1 (master) and DSPI_2 (slave) exchange a word.
 //!
-//! Rust version of `Examples/MPC5744P/SPI_MPC5744P` (`main.c`, `spi.c`,
+//! Rust version of `examples/communication/SPI_MPC5744P` (`main.c`, `spi.c`,
 //! `smpu.c`, `uart.c`, `mode_entry.c`). Needs the DSPI_1-to-DSPI_2 jumpers
 //! of [`devkit_mpc5744p::spi`]. Every key press on the USB COM port (19200
 //! 8N1) makes the slave answer 0x1234 while the master sends 0x5678 (16-bit

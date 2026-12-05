@@ -1,9 +1,9 @@
 ########################################################################
-# DEVKIT-Makefile CMake build rules
+# DEVKIT-MPC5744P-Examples CMake build rules
 #
 # Included by each example's CMakeLists.txt AFTER project(), with MCU set
 # and cmake/devkit-toolchain.cmake already included. The CMake counterpart
-# of the build part of include.mk: board configuration, compiler and linker
+# of the build part of make/include.mk: board configuration, compiler and linker
 # flags, source discovery, the ELF target and the HEX, BIN and S19 outputs.
 #
 # Inputs (environment variable, or CMake variable set before inclusion):
@@ -19,6 +19,11 @@
 #   extract_hex, extract_bin, extract_s19, extract_all
 #                 - Convert an existing ELF without rebuilding it
 #   flash         - Flash the ELF to the board (requires opensda_flasher)
+#
+# In a build of several projects (configured in the repository root,
+# examples/ or a category) every target but <project>.elf has the project
+# name in front: <project>-hex, <project>-flash, ... The prefix is in
+# DEVKIT_TARGET_PREFIX for targets a project adds itself.
 ########################################################################
 
 if(NOT DEFINED TOOLCHAIN)
@@ -28,6 +33,14 @@ endif()
 # Project directory and name; output files are named after the project
 get_filename_component(PROJ_DIR "${CMAKE_CURRENT_SOURCE_DIR}" ABSOLUTE)
 set(PROJ_NAME "${PROJECT_NAME}")
+
+# Target names are global to a CMake build. A project configured on its own
+# has plain target names; as one of several it puts its name in front.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(DEVKIT_TARGET_PREFIX "")
+else()
+    set(DEVKIT_TARGET_PREFIX "${PROJ_NAME}-")
+endif()
 
 ########################################################################
 # Board Configuration
@@ -281,33 +294,33 @@ add_custom_command(TARGET ${PROJ_NAME}.elf POST_BUILD
 # Convenience targets matching Makefile behavior
 # Note: hex, bin, s19 are automatically generated as POST_BUILD when building the elf
 # These targets allow building them explicitly if needed
-add_custom_target(hex DEPENDS ${PROJ_NAME}.elf)
-add_custom_target(bin DEPENDS ${PROJ_NAME}.elf)
-add_custom_target(s19 DEPENDS ${PROJ_NAME}.elf)
+add_custom_target(${DEVKIT_TARGET_PREFIX}hex DEPENDS ${PROJ_NAME}.elf)
+add_custom_target(${DEVKIT_TARGET_PREFIX}bin DEPENDS ${PROJ_NAME}.elf)
+add_custom_target(${DEVKIT_TARGET_PREFIX}s19 DEPENDS ${PROJ_NAME}.elf)
 
 # Explicit extraction targets from existing .elf file
 # These can be used to extract formats from an already-built .elf without rebuilding
-add_custom_target(extract_hex
+add_custom_target(${DEVKIT_TARGET_PREFIX}extract_hex
     COMMAND ${OBJCOPY} --strip-all --output-target ihex "${PROJ_DIR}/${PROJ_NAME}.elf" "${PROJ_DIR}/${PROJ_NAME}.hex"
     DEPENDS "${PROJ_DIR}/${PROJ_NAME}.elf"
     COMMENT "Extracting HEX from ${PROJ_NAME}.elf"
 )
 
-add_custom_target(extract_bin
+add_custom_target(${DEVKIT_TARGET_PREFIX}extract_bin
     COMMAND ${OBJCOPY} --strip-all --output-target binary "${PROJ_DIR}/${PROJ_NAME}.elf" "${PROJ_DIR}/${PROJ_NAME}.bin"
     DEPENDS "${PROJ_DIR}/${PROJ_NAME}.elf"
     COMMENT "Extracting BIN from ${PROJ_NAME}.elf"
 )
 
-add_custom_target(extract_s19
+add_custom_target(${DEVKIT_TARGET_PREFIX}extract_s19
     COMMAND ${OBJCOPY} --strip-all --output-target srec "${PROJ_DIR}/${PROJ_NAME}.elf" "${PROJ_DIR}/${PROJ_NAME}.s19"
     DEPENDS "${PROJ_DIR}/${PROJ_NAME}.elf"
     COMMENT "Extracting S19 from ${PROJ_NAME}.elf"
 )
 
 # Combined target to extract all formats
-add_custom_target(extract_all
-    DEPENDS extract_hex extract_bin extract_s19
+add_custom_target(${DEVKIT_TARGET_PREFIX}extract_all
+    DEPENDS ${DEVKIT_TARGET_PREFIX}extract_hex ${DEVKIT_TARGET_PREFIX}extract_bin ${DEVKIT_TARGET_PREFIX}extract_s19
     COMMENT "Extracting all formats (HEX, BIN, S19) from ${PROJ_NAME}.elf"
 )
 
@@ -321,13 +334,13 @@ add_custom_target(extract_all
 # Flash target (if osf is available)
 find_program(OSF_TOOL "osf")
 if(OSF_TOOL)
-    add_custom_target(flash
+    add_custom_target(${DEVKIT_TARGET_PREFIX}flash
         COMMAND ${OSF_TOOL} flash $<TARGET_FILE:${PROJ_NAME}.elf>
         DEPENDS ${PROJ_NAME}.elf
         COMMENT "Flashing to board"
     )
 else()
-    add_custom_target(flash
+    add_custom_target(${DEVKIT_TARGET_PREFIX}flash
         COMMAND ${CMAKE_COMMAND} -E echo "Error: osf tool not found. Cannot flash to board."
         DEPENDS ${PROJ_NAME}.elf
     )

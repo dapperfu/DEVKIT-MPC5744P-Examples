@@ -1,7 +1,7 @@
 //! XBIC_DMA: an error injected by the crossbar integrity checker on a DMA
 //! transfer to SRAM.
 //!
-//! Rust version of `Examples/MPC5744P/XBIC_DMA_MPC5744P` (`main.c`,
+//! Rust version of `examples/safety/XBIC_DMA_MPC5744P` (`main.c`,
 //! `uart.c`). The system runs from PLL0 in DRUN. The XBIC checks the
 //! crossbar's master and slave sides against each other; here it is told to
 //! XOR syndrome 0x0F into transfers between master 2 (DMA) and slave port 2

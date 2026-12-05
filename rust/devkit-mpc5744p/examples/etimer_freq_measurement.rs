@@ -1,7 +1,7 @@
 //! eTimer_Freq_Measurement: measures period, frequency, pulse widths and
 //! duty cycle of a signal on PA1.
 //!
-//! Rust version of `Examples/MPC5744P/eTimer_Freq_Measurement_MPC5744P`
+//! Rust version of `examples/timers/eTimer_Freq_Measurement_MPC5744P`
 //! (`main.c`, `uart.c`). eTimer_0 channel 0 counts MC_CLK (100 MHz) and
 //! cascades into channel 1, making a 32-bit timer; both capture on the
 //! rising (CAPT1) and falling (CAPT2) edges of the input on PA1 (J5_3), two

@@ -8,16 +8,16 @@ The four stages of a build, each done by either toolchain:
   assemble  gnu:  GNU as of the NXP binutils, run through gcc -c -x assembler
             llvm: the clang integrated assembler, clang -c -x assembler
   link      gnu:  GNU ld through gcc, with the EWL specs file and libgcc,
-                  as include.mk links for TOOLCHAIN=gcc
+                  as make/include.mk links for TOOLCHAIN=gcc
             llvm: ld.lld through clang, with the EWL libraries and
-                  compiler-rt, as include.mk links for TOOLCHAIN=llvm
+                  compiler-rt, as make/include.mk links for TOOLCHAIN=llvm
   convert   gnu:  powerpc-eabivle-objcopy
             llvm: llvm-objcopy
             each to Intel HEX, S-records and raw binary, with --strip-all
 
 Every compiler's output goes to both assemblers, every assembler's objects
 to both linkers, and every ELF through both objcopy tools: 8 mixes, of which
-the 2 valid ones are built (see below), 2 ELF files and 12 images per example. The compiler and linker flags are the ones include.mk
+the 2 valid ones are built (see below), 2 ELF files and 12 images per example. The compiler and linker flags are the ones make/include.mk
 gives the example for TOOLCHAIN=gcc and TOOLCHAIN=llvm, read from make.
 
 Two adjustments make the mixes fair, each what a mixed build needs anyway:
@@ -85,7 +85,8 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-EXAMPLES_DIR = REPO / "Examples" / "MPC5744P"
+# examples/<category>/<example>
+EXAMPLES_DIR = REPO / "examples"
 # Examples that are not part of the matrix. Benchmark_MPC5744P builds with
 # both toolchains (make toolchains in its directory), but its Makefile
 # compiles one source twice, with -mhard-float and with -msoft-float, which
@@ -98,7 +99,7 @@ TOOLS = ("gnu", "llvm")
 # the module docstring).
 INVALID_MIXES = {key for key in itertools.product(TOOLS, repeat=3)
                  if len(set(key)) > 1}
-TOOLCHAIN = {"gnu": "gcc", "llvm": "llvm"}  # include.mk's TOOLCHAIN values
+TOOLCHAIN = {"gnu": "gcc", "llvm": "llvm"}  # make/include.mk's TOOLCHAIN values
 COMPILER_NAME = {"gnu": "gcc", "llvm": "clang"}
 ASSEMBLER_NAME = {"gnu": "GNU as", "llvm": "LLVM as"}
 LINKER_NAME = {"gnu": "GNU ld", "llvm": "ld.lld"}
@@ -120,7 +121,7 @@ SHF_ALLOC = 0x2
 SHF_EXECINSTR = 0x4
 SHF_PPC_VLE = 0x10000000
 
-# What include.mk computes for an example, printed by make
+# What make/include.mk computes for an example, printed by make
 MAKE_VARS = (
     "C_FLAGS", "LD_FLAGS", "LD_LIBS", "SRC_C", "SRC_S", "MACH_FLAGS",
     "TOOLCHAIN_FLAGS", "CC", "OBJCOPY", "BIN_ROOT", "VLE_TOOLCHAIN_DIR",
@@ -147,7 +148,7 @@ class StageError(Exception):
 
 
 class Toolchain:
-    """include.mk's settings of one example for one TOOLCHAIN."""
+    """make/include.mk's settings of one example for one TOOLCHAIN."""
 
     def __init__(self, example, toolchain, ram):
         cmd = ["make", "-s", "--no-print-directory", "-C", str(example),
@@ -182,7 +183,7 @@ class Toolchain:
         self.env = dict(os.environ)
         self.runtime = None
         if toolchain == "gcc":
-            # include.mk's CC_ENV: GCC finds cc1, as and ld through PATH
+            # make/include.mk's CC_ENV: GCC finds cc1, as and ld through PATH
             vle = values["VLE_TOOLCHAIN_DIR"]
             self.env["PATH"] = "%s/powerpc-eabivle/bin:%s/bin:%s" % (
                 vle, vle, self.env.get("PATH", ""))
@@ -266,7 +267,7 @@ def assemble(tc, asm_files, out):
 
 
 def link(tc, objects, out, compiler_tc):
-    """Links as include.mk does for this toolchain; the map lands in out."""
+    """Links as make/include.mk does for this toolchain; the map lands in out."""
     out.mkdir(parents=True, exist_ok=True)
     log = out / "link.log"
     log.write_text("")
@@ -790,8 +791,11 @@ def main():
                         help="print the full output of each failed command")
     args = parser.parse_args()
 
-    available = sorted(p.parent.name for p in EXAMPLES_DIR.glob("*/Makefile")
-                       if p.parent.name not in NOT_IN_MATRIX)
+    # Example name -> directory; the names are unique across the categories
+    example_dirs = {p.parent.name: p.parent
+                    for p in EXAMPLES_DIR.glob("*/*/Makefile")
+                    if p.parent.name not in NOT_IN_MATRIX}
+    available = sorted(example_dirs)
     names = args.example or available
     unknown = [n for n in names if n not in available]
     if unknown:
@@ -802,7 +806,7 @@ def main():
 
     results = {}
     with concurrent.futures.ThreadPoolExecutor(max(1, args.jobs)) as pool:
-        futures = {pool.submit(build_example, EXAMPLES_DIR / n, out / n,
+        futures = {pool.submit(build_example, example_dirs[n], out / n,
                                args.ram): n for n in names}
         try:
             for future in concurrent.futures.as_completed(futures):

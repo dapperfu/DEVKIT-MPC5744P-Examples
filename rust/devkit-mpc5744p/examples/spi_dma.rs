@@ -1,6 +1,6 @@
 //! SPI_DMA: DMA feeds 256 words to DSPI_1 and collects DSPI_2's bytes.
 //!
-//! Rust version of `Examples/MPC5744P/SPI_DMA_MPC5744P` (`main.c`,
+//! Rust version of `examples/communication/SPI_DMA_MPC5744P` (`main.c`,
 //! `spi_dma.c`, `edma.c`, `smpu.c`, `uart.c`, `mode_entry.c`). Needs the
 //! DSPI_1-to-DSPI_2 jumpers of [`devkit_mpc5744p::spi`]. DMA channel 16 (DSPI_1
 //! transmit request through DMAMUX_1) pushes `TransmitBuffer`'s 256 command

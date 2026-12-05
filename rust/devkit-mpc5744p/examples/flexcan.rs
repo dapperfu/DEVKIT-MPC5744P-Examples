@@ -1,6 +1,6 @@
 //! FlexCAN: sends "Hello" with ID 0x555 in loop-back and receives it.
 //!
-//! Rust version of `Examples/MPC5744P/FlexCAN_MPC5744P` (`main.c`, `can.c`,
+//! Rust version of `examples/communication/FlexCAN_MPC5744P` (`main.c`, `can.c`,
 //! `uart.c`, `mode_entry.c`). With the board's default configuration
 //! (`DEVKIT` and `LOOPBACK`), FlexCAN 2 transmits a 5-byte standard frame
 //! from MB0 and receives it in MB4 through its internal loop back, at 500

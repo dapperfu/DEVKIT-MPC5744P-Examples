@@ -1,6 +1,6 @@
 //! SIUL_RegisterProtection: soft lock and hard lock of a SIUL2 register.
 //!
-//! Rust version of `Examples/MPC5744P/SIUL_RegisterProtection_MPC5744P`
+//! Rust version of `examples/safety/SIUL_RegisterProtection_MPC5744P`
 //! (`main.c`, `uart.c`, `mode_entry.c`). With the system clock at 160 MHz it
 //! walks through the SIUL2 register protection on `SIUL2_IFER0`, printing
 //! each step on the USB COM port (19200 8N1) and waiting for a key between
