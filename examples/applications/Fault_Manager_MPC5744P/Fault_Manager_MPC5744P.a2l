@@ -13,104 +13,104 @@ ASAP2_VERSION 1 71
     /begin RECORD_LAYOUT RL_UWORD FNC_VALUES 1 UWORD ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin RECORD_LAYOUT RL_UBYTE FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin MEASUREMENT button1 "button1" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008400
+      ECU_ADDRESS 0x40008404
       SYMBOL_LINK "button1" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT button2 "button2" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008401
+      ECU_ADDRESS 0x40008405
       SYMBOL_LINK "button2" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT potentiometer "potentiometer" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x40008402
+      ECU_ADDRESS 0x40008406
       SYMBOL_LINK "potentiometer" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_red "led_red" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008404
+      ECU_ADDRESS 0x40008408
       SYMBOL_LINK "led_red" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_green "led_green" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008405
+      ECU_ADDRESS 0x40008409
       SYMBOL_LINK "led_green" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_blue "led_blue" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008406
+      ECU_ADDRESS 0x4000840A
       SYMBOL_LINK "led_blue" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT inject_open "inject_open" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008407
+      ECU_ADDRESS 0x4000840B
       SYMBOL_LINK "inject_open" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT sensor_raw "sensor_raw" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x40008408
+      ECU_ADDRESS 0x4000840C
       SYMBOL_LINK "sensor_raw" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT sensor_value "sensor_value" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x4000840A
+      ECU_ADDRESS 0x4000840E
       SYMBOL_LINK "sensor_value" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT fault_state "fault_state" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x4000840C
+      ECU_ADDRESS 0x40008410
       SYMBOL_LINK "fault_state" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT dtc_low_status "dtc_low_status" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x4000840D
+      ECU_ADDRESS 0x40008411
       SYMBOL_LINK "dtc_low_status" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT dtc_high_status "dtc_high_status" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x4000840E
+      ECU_ADDRESS 0x40008412
       SYMBOL_LINK "dtc_high_status" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT dtc_low_timer_ms "dtc_low_timer_ms" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x40008410
+      ECU_ADDRESS 0x40008414
       SYMBOL_LINK "dtc_low_timer_ms" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT dtc_high_timer_ms "dtc_high_timer_ms" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x40008412
+      ECU_ADDRESS 0x40008416
       SYMBOL_LINK "dtc_high_timer_ms" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT heal_timer_ms "heal_timer_ms" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x40008414
+      ECU_ADDRESS 0x40008418
       SYMBOL_LINK "heal_timer_ms" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT fault_count "fault_count" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008416
+      ECU_ADDRESS 0x4000841A
       SYMBOL_LINK "fault_count" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
-    /begin CHARACTERISTIC cal_limit_low "cal_limit_low" VALUE 0x40000004 RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_limit_low "cal_limit_low" VALUE 0x40000014 RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_limit_low" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_limit_high "cal_limit_high" VALUE 0x40000006 RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_limit_high "cal_limit_high" VALUE 0x40000016 RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_limit_high" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_confirm_ms "cal_confirm_ms" VALUE 0x40000008 RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_confirm_ms "cal_confirm_ms" VALUE 0x40000018 RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_confirm_ms" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_heal_ms "cal_heal_ms" VALUE 0x4000000A RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_heal_ms "cal_heal_ms" VALUE 0x4000001A RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_heal_ms" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_substitute "cal_substitute" VALUE 0x4000000C RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_substitute "cal_substitute" VALUE 0x4000001C RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_substitute" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC sim_enable "sim_enable" VALUE 0x40008417 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+    /begin CHARACTERISTIC sim_enable "sim_enable" VALUE 0x4000841B RL_UBYTE 0 NO_COMPU_METHOD 0 255
       SYMBOL_LINK "sim_enable" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC sim_buttons "sim_buttons" VALUE 0x40008418 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+    /begin CHARACTERISTIC sim_buttons "sim_buttons" VALUE 0x4000841C RL_UBYTE 0 NO_COMPU_METHOD 0 255
       SYMBOL_LINK "sim_buttons" 0
     /end CHARACTERISTIC
   /end MODULE
