@@ -360,6 +360,22 @@ all: pre-build ${ELF} ${HEX} ${BIN} ${S19} post-build
 LLVM_TOOLCHAIN_DIR=/path/to/llvm tests/toolchain_matrix.py
 ```
 
+## MISRA Check
+
+`misra-tidy.sh` runs the `.c` files of every example through [misra-tidy](https://github.com/dapperfu/clang-tidy-misra), as an example of a MISRA check in CI or a pre-commit hook. It prints the number of findings per example and the totals by guideline, and writes the findings to `build/misra-tidy/<category>/<project>.txt`:
+
+```bash
+./misra-tidy.sh
+```
+
+One example, against MISRA C:2023:
+
+```bash
+./misra-tidy.sh -s c2023 examples/basics/Hello_World
+```
+
+The exit status is 0 for no findings, 1 for findings, and 2 when misra-tidy is missing or cannot check a file. The bundled FreeRTOS kernel is skipped unless `-a` is given. `./misra-tidy.sh -h` lists the options.
+
 ## How It Works
 
 ### Build Process
