@@ -1,11 +1,12 @@
-# Building with GCC or LLVM, with make or CMake
+# Building with LLVM or GCC, with make or CMake
 
 Every project in `examples/` builds for the DEVKIT-MPC5744P board
 (e200z4251n3 core, VLE code) with either toolchain and either build tool:
 
-- **GCC**: NXP's `powerpc-eabivle` GCC 4.9 from S32 Design Studio (the default)
 - **LLVM**: clang, ld.lld and compiler-rt from an LLVM build with e200 and VLE
-  support (`TOOLCHAIN=llvm`), with no GCC component
+  support, with no GCC component (the default)
+- **GCC**: NXP's `powerpc-eabivle` GCC 4.9 from S32 Design Studio
+  (`TOOLCHAIN=gcc`)
 
 Both use NXP's EWL C library, the board's `startup.S` and the linker scripts in
 `platform/MPC5744P/`. The commands are the same in every directory: the
@@ -17,15 +18,17 @@ projects of that category, and `examples/<category>/<project>` builds one.
 Run these in the repository root to build everything, or in any directory
 below it.
 
-| | GCC | LLVM |
+| | LLVM | GCC |
 | --- | --- | --- |
-| make, variables on the command line | `make` | `make TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm` |
-| make, environment variables | `make` | `export TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm`, then `make` |
-| CMake, `-D` options | `cmake -B build-gcc`, then `cmake --build build-gcc` | `cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm`, then `cmake --build build-llvm` |
-| CMake, environment variables | `cmake -B build-gcc`, then `cmake --build build-gcc` | `export TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm`, then `cmake -B build-llvm` and `cmake --build build-llvm` |
+| make, variables on the command line | `make` | `make TOOLCHAIN=gcc` |
+| make, environment variables | `make` | `export TOOLCHAIN=gcc`, then `make` |
+| CMake, `-D` options | `cmake -B build-llvm`, then `cmake --build build-llvm` | `cmake -B build-gcc -DTOOLCHAIN=gcc`, then `cmake --build build-gcc` |
+| CMake, environment variables | `cmake -B build-llvm`, then `cmake --build build-llvm` | `export TOOLCHAIN=gcc`, then `cmake -B build-gcc` and `cmake --build build-gcc` |
 
-GCC is the default, so it needs no variable when the toolchain is installed
-where the build looks for it (see [Toolchains](#toolchains)).
+LLVM is the default, and the build looks for it in
+`/opt/nxp/powerpc-vle-llvm`, so it needs no variable when the toolchain is
+installed there. Installed anywhere else, add
+`LLVM_TOOLCHAIN_DIR=/path/to/llvm` (see [Toolchains](#toolchains)).
 
 ## Variables
 
@@ -35,9 +38,9 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 
 | Variable | Toolchain | Meaning | Default |
 | --- | --- | --- | --- |
-| `TOOLCHAIN` | both | `gcc` or `llvm` | `gcc` |
+| `TOOLCHAIN` | both | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC | Directory holding `bin/powerpc-eabivle-gcc` | Found in `PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`, `third_party/powerpc-eabivle-4_9`, `/usr/local/gcc-4.9.4-vle` |
-| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | The directory of the `clang` in `PATH` |
+| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
 | `VLE_EWL_DIR` | both | The EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | `/usr/local/s32ds-power-linux/e200_ewl2`, then `third_party/e200_ewl2` |
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
@@ -87,7 +90,9 @@ plans/tools/build_e200_runtimes.sh build-e200
 ```
 
 The last step builds the compiler-rt builtins (in place of libgcc) for the
-e200 cores. `LLVM_TOOLCHAIN_DIR` is then that `build-e200` directory. The
+e200 cores. Install or link that `build-e200` directory as
+`/opt/nxp/powerpc-vle-llvm`, where the build looks first, or name it with
+`LLVM_TOOLCHAIN_DIR`. The
 Makefile and CMake builds check that clang accepts `-mcpu=e200z4251n3 -mvle`
 and that the builtins exist, and stop with an error otherwise. clang builds for
 the board's e200z4251n3 core (VLE only, no SPE, core MPU); NXP GCC has no
@@ -99,51 +104,19 @@ nothing of GCC.
 
 GNU Make 4.0 or later is required.
 
-### GCC
+### LLVM
 
 ```bash
 make
 ```
 
-With the toolchain outside the places the build looks in, on the command line:
+With the toolchain outside `/opt/nxp/powerpc-vle-llvm`, on the command line:
 
 ```bash
-make VLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9 VLE_EWL_DIR=/path/to/e200_ewl2
+make LLVM_TOOLCHAIN_DIR=/path/to/llvm
 ```
 
 or in the environment:
-
-```bash
-export VLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9
-```
-
-```bash
-export VLE_EWL_DIR=/path/to/e200_ewl2
-```
-
-```bash
-make
-```
-
-### LLVM
-
-On the command line:
-
-```bash
-make TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm
-```
-
-or in the environment, for one command:
-
-```bash
-TOOLCHAIN=llvm LLVM_TOOLCHAIN_DIR=/path/to/llvm make
-```
-
-or for the whole shell session:
-
-```bash
-export TOOLCHAIN=llvm
-```
 
 ```bash
 export LLVM_TOOLCHAIN_DIR=/path/to/llvm
@@ -151,6 +124,37 @@ export LLVM_TOOLCHAIN_DIR=/path/to/llvm
 
 ```bash
 make
+```
+
+### GCC
+
+On the command line:
+
+```bash
+make TOOLCHAIN=gcc
+```
+
+or in the environment, for one command:
+
+```bash
+TOOLCHAIN=gcc make
+```
+
+or for the whole shell session:
+
+```bash
+export TOOLCHAIN=gcc
+```
+
+```bash
+make
+```
+
+With the toolchain outside the places the build looks in, add
+`VLE_TOOLCHAIN_DIR` and `VLE_EWL_DIR` in the same way:
+
+```bash
+make TOOLCHAIN=gcc VLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9 VLE_EWL_DIR=/path/to/e200_ewl2
 ```
 
 A variable on the make command line wins over the environment variable of the
@@ -188,10 +192,26 @@ toolchain are not rebuilt by the other.
 CMake 3.15 or later is required. A CMake build has two steps: configure a
 build directory, which chooses the toolchain, then build it.
 
+### LLVM
+
+```bash
+cmake -B build-llvm
+```
+
+```bash
+cmake --build build-llvm
+```
+
+With the toolchain outside `/opt/nxp/powerpc-vle-llvm`:
+
+```bash
+cmake -B build-llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
+```
+
 ### GCC
 
 ```bash
-cmake -B build-gcc
+cmake -B build-gcc -DTOOLCHAIN=gcc
 ```
 
 ```bash
@@ -201,17 +221,7 @@ cmake --build build-gcc
 With the toolchain outside the places the build looks in:
 
 ```bash
-cmake -B build-gcc -DVLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9 -DVLE_EWL_DIR=/path/to/e200_ewl2
-```
-
-### LLVM
-
-```bash
-cmake -B build-llvm -DTOOLCHAIN=llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
-```
-
-```bash
-cmake --build build-llvm
+cmake -B build-gcc -DTOOLCHAIN=gcc -DVLE_TOOLCHAIN_DIR=/path/to/powerpc-eabivle-4_9 -DVLE_EWL_DIR=/path/to/e200_ewl2
 ```
 
 ### Environment variables instead of `-D`
@@ -219,19 +229,15 @@ cmake --build build-llvm
 The same names work as environment variables:
 
 ```bash
-export TOOLCHAIN=llvm
+export TOOLCHAIN=gcc
 ```
 
 ```bash
-export LLVM_TOOLCHAIN_DIR=/path/to/llvm
+cmake -B build-gcc
 ```
 
 ```bash
-cmake -B build-llvm
-```
-
-```bash
-cmake --build build-llvm
+cmake --build build-gcc
 ```
 
 Prefer `-D`. CMake stores `-D` values in the build directory and keeps them
@@ -252,9 +258,9 @@ TOOLCHAIN` before configuring with `-DTOOLCHAIN=...`.
 
 Other things to know:
 
-- `cmake -G Ninja -B build-gcc` generates Ninja files instead of Makefiles, and
-  `cmake --build build-gcc -j8` compiles several files at once.
-- **One project of a larger build**: `cmake --build build-gcc --target
+- `cmake -G Ninja -B build-llvm` generates Ninja files instead of Makefiles, and
+  `cmake --build build-llvm -j8` compiles several files at once.
+- **One project of a larger build**: `cmake --build build-llvm --target
   Hello_World.elf`.
 - **Targets**: `<project>.elf` builds the ELF and then the HEX, BIN and S19
   files. In a build of one project the other targets are `hex`, `bin`, `s19`,
@@ -263,7 +269,7 @@ Other things to know:
   project name: `Hello_World-flash`, `FreeRTOS_XCP_MPC5744P-a2l`.
 - **Switching toolchains**: CMake fixes the compiler when a build directory is
   first configured. Give each toolchain its own build directory, as above, or
-  reconfigure from scratch with `cmake --fresh -B build -DTOOLCHAIN=llvm ...`
+  reconfigure from scratch with `cmake --fresh -B build -DTOOLCHAIN=gcc ...`
   (CMake 3.24 or later).
 - **RAM**: `-DRAM=1` selects the RAM linker script. Any value does, `-DRAM=0`
   included; `cmake -B <dir> -URAM` returns to flash.
