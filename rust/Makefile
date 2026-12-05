@@ -22,6 +22,8 @@
 #   RAM                 if set, link for SRAM (cargo feature ram) into
 #                       out-ram/, with its own cargo target directory
 #   CARGO               cargo command (default: cargo)
+#   XCP_A2L             the A2L generator of the xcp-tooling repository
+#                       (default: xcp-a2l), for make out/<example>.a2l
 ########################################################################
 
 CARGO ?= cargo
@@ -100,6 +102,19 @@ $(OUT)/%.s19: $(OUT)/%.elf
 
 $(OUT)/%.bin: $(OUT)/%.elf
 	$(OBJCOPY) --strip-all --output-target binary $< $@
+
+# A2L file for the XCP master, of an example with XCP variables
+# (buttons_pot_can): make out/<example>.a2l. xcp-a2l reads the map file, the
+# ELF file (DWARF types, xcp_symbols section) and an nm symbol list, as for
+# the C example.
+XCP_A2L ?= xcp-a2l
+
+# Data symbols: "address size type name"
+$(OUT)/%.sym: $(OUT)/%.elf
+	$(LLVM_TOOLCHAIN_DIR)/bin/llvm-nm -S --defined-only $< | awk 'NF == 4 && $$3 ~ /^[bBdDgGsS]$$/' > $@
+
+$(OUT)/%.a2l: $(OUT)/%.elf $(OUT)/%.sym
+	$(XCP_A2L) --map $(OUT)/$*.map --elf $< --sym $(OUT)/$*.sym --out $@
 
 # Program one example on the board (the C examples' make flash).
 ifneq ($(filter flash,$(MAKECMDGOALS)),)

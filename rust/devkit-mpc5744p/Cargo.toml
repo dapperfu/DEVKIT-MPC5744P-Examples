@@ -18,6 +18,7 @@ critical-section.workspace = true
 embedded-hal.workspace = true
 embedded-io.workspace = true
 embedded-can.workspace = true
+xcp-server.workspace = true
 
 [features]
 default = ["panic-halt"]

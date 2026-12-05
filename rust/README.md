@@ -1,6 +1,7 @@
 # MPC5744P examples in Rust
 
-Rust versions of all 20 C examples in [`examples/`](../examples),
+Rust versions of the 20 C examples in [`examples/`](../examples) outside
+`applications/`, and of the `Buttons_Pot_CAN_MPC5744P` application,
 for the NXP DEVKIT-MPC5744P (e200z4251n3 core, VLE code only), with the
 same behaviour. They are built on a set of crates laid out the way the Rust
 embedded ecosystem does it for other microcontrollers: a peripheral access
@@ -164,6 +165,29 @@ port at 19200 8N1.
 | `SPI_MPC5744P` | `spi` | DSPI_1 and DSPI_2 exchange a word (needs jumpers) |
 | `TSENS_MPC5744P` | `tsens` | the two temperature sensors, with the test flash calibration |
 | `XBIC_DMA_MPC5744P` | `xbic_dma` | crossbar integrity checker error injection on a DMA transfer |
+| `Buttons_Pot_CAN_MPC5744P` | `buttons_pot_can` | buttons, potentiometer and RGB LED in CAN message 0x120 every 10 ms, and an XCP server on CAN (needs another CAN node) |
+
+`buttons_pot_can` is an application: no RTOS and no C code. Its XCP server
+is the `xcp-server` crate of the
+[xcp-tooling](https://github.com/dapperfu/xcp-tooling) repository, the Rust
+counterpart of the C version's `xcp/xcp_core.c`; cargo fetches it at the
+revision in [`Cargo.toml`](Cargo.toml), and the board crate re-exports it as
+`devkit_mpc5744p::xcp`. Its CAN message is the one of the C example's
+[`Buttons_Pot_CAN_MPC5744P.dbc`](../examples/applications/Buttons_Pot_CAN_MPC5744P/Buttons_Pot_CAN_MPC5744P.dbc).
+The XCP variables are declared with `#[measurement]` and have the C names in
+the ELF file (`button1`, `potentiometer`, ...), each with a record in the
+`xcp_symbols` section, so `xcp-a2l` of the same repository writes the A2L
+file as for the C example:
+
+```bash
+make out/buttons_pot_can.a2l
+```
+
+The C example's QEMU test runs on the Rust image too:
+
+```bash
+python3 ../examples/applications/Buttons_Pot_CAN_MPC5744P/qemu_test.py --qemu /path/to/qemu-system-ppc --nm /opt/nxp/powerpc-vle-llvm/bin/llvm-nm out/buttons_pot_can.elf
+```
 
 ## Matching the C examples
 
