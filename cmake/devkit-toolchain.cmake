@@ -99,7 +99,7 @@ if(DEFINED ENV{VLE_EWL_DIR})
     set(VLE_EWL_DIR "$ENV{VLE_EWL_DIR}")
 elseif(NOT DEFINED VLE_EWL_DIR)
     set(EWL_DEFAULT1 "/usr/local/s32ds-power-linux/e200_ewl2")
-    set(EWL_DEFAULT2 "${E200MK_DIR}/third_party/e200_ewl2")
+    set(EWL_DEFAULT2 "${E200MK_DIR}/e200_ewl2")
 
     if(EXISTS "${EWL_DEFAULT1}/lib")
         set(VLE_EWL_DIR "${EWL_DEFAULT1}")

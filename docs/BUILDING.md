@@ -41,7 +41,7 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 | `TOOLCHAIN` | both | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC | Directory holding `bin/powerpc-eabivle-gcc` | Found in `PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`, `third_party/powerpc-eabivle-4_9`, `/usr/local/gcc-4.9.4-vle` |
 | `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
-| `VLE_EWL_DIR` | both | The EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | `/usr/local/s32ds-power-linux/e200_ewl2`, then `third_party/e200_ewl2` |
+| `VLE_EWL_DIR` | both | The EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | `/usr/local/s32ds-power-linux/e200_ewl2`, then `e200_ewl2` |
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
 | `SYSROOT` | GCC | System root | `VLE_EWL_DIR` |
@@ -65,10 +65,10 @@ sudo cp -r /path/to/S32DS_Power/S32DS/build_tools/powerpc-eabivle-4_9 /path/to/S
 
 The build finds them there. Installed anywhere else, name the directories with
 `VLE_TOOLCHAIN_DIR` and `VLE_EWL_DIR`. The EWL is also a submodule of this
-repository, in `third_party/e200_ewl2`:
+repository, in `e200_ewl2`:
 
 ```bash
-git submodule update --init third_party/e200_ewl2
+git submodule update --init e200_ewl2
 ```
 
 ### LLVM

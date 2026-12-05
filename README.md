@@ -74,7 +74,7 @@ Each works as a make command-line variable, an environment variable, or a CMake 
 | `TOOLCHAIN` | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC: directory holding `bin/powerpc-eabivle-gcc` | Auto-detected (`PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`) |
 | `LLVM_TOOLCHAIN_DIR` | LLVM: directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
-| `VLE_EWL_DIR` | EWL C library (`e200_ewl2`), used by both toolchains | Auto-detected (`/usr/local/s32ds-power-linux/e200_ewl2`, then `third_party/e200_ewl2`) |
+| `VLE_EWL_DIR` | EWL C library (`e200_ewl2`), used by both toolchains | Auto-detected (`/usr/local/s32ds-power-linux/e200_ewl2`, then `e200_ewl2`) |
 | `RAM` | When set, link to run from RAM instead of flash | Not set |
 | `SPECS` | EWL specs file | `ewl_c9x_noio.specs` |
 | `SYSROOT` | System root (GCC) | `${VLE_EWL_DIR}` |
@@ -124,7 +124,7 @@ DEVKIT-MPC5744P-Examples/
 ├── platform/MPC5744P/      # Board files
 │   ├── Linker_Files/       # Linker scripts (flash and RAM)
 │   └── Startup_Code/       # startup.S
-├── third_party/e200_ewl2/  # EWL C library (git submodule)
+├── e200_ewl2/              # EWL C library (git submodule)
 ├── tests/                  # toolchain_matrix.py: builds and checks every example with both toolchains
 └── docs/                   # BUILDING.md and images
 ```
