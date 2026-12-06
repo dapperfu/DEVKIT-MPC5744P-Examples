@@ -10,8 +10,10 @@
 #                        support, the default) or gcc (NXP powerpc-eabivle GCC)
 #   VLE_TOOLCHAIN_DIR  - Path to the PowerPC EABIVLE GCC toolchain (auto-detected)
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
-#                        bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
-#                        the clang in PATH)
+#                        bin/powerpc-unknown-eabi-clang, or else bin/clang
+#                        (defaults to /opt/nxp/powerpc-vle-llvm, then the
+#                        powerpc-unknown-eabi-clang in PATH, then the clang
+#                        in PATH)
 #   VLE_EWL_DIR        - Path to a built Embedded Wrapper Library. When not
 #                        set, the EWL is built from the e200_ewl2 submodule
 #                        (third_party/e200_ewl2) in the build directory
@@ -70,27 +72,41 @@ if(TOOLCHAIN STREQUAL "gcc")
     endif()
     get_filename_component(VLE_TOOLCHAIN_DIR "${VLE_TOOLCHAIN_DIR}" REALPATH)
 else()
+    # The compiler is looked for under its target triplet name,
+    # ${LLVM_TARGET}-clang, and then as plain clang
+    set(LLVM_TARGET "powerpc-unknown-eabi")
+    set(LLVM_CLANG_NAMES "${LLVM_TARGET}-clang" clang)
+
     if(DEFINED ENV{LLVM_TOOLCHAIN_DIR})
         set(LLVM_TOOLCHAIN_DIR "$ENV{LLVM_TOOLCHAIN_DIR}")
     elseif(NOT DEFINED LLVM_TOOLCHAIN_DIR)
-        # The default location, then the clang in PATH
+        # The default location, then the ${LLVM_TARGET}-clang in PATH, then
+        # the clang in PATH
         set(LLVM_DEFAULT "/opt/nxp/powerpc-vle-llvm")
-        if(EXISTS "${LLVM_DEFAULT}/bin/clang")
+        if(EXISTS "${LLVM_DEFAULT}/bin/${LLVM_TARGET}-clang" OR EXISTS "${LLVM_DEFAULT}/bin/clang")
             set(LLVM_TOOLCHAIN_DIR "${LLVM_DEFAULT}")
         else()
-            find_program(CLANG_IN_PATH clang)
+            # NAMES_PER_DIR is not given: the triplet name wins over a
+            # clang earlier in PATH
+            find_program(CLANG_IN_PATH NAMES ${LLVM_CLANG_NAMES})
             if(NOT CLANG_IN_PATH)
-                message(FATAL_ERROR "LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH")
+                message(FATAL_ERROR "LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_DIR environment variable or add ${LLVM_TARGET}-clang to PATH")
             endif()
-            # Extract directory from full path (remove /bin/clang)
+            # Extract directory from full path (remove /bin/<compiler>)
             get_filename_component(LLVM_TOOLCHAIN_DIR "${CLANG_IN_PATH}" DIRECTORY)
             get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" DIRECTORY)
         endif()
     endif()
 
-    foreach(LLVM_TOOL clang ld.lld llvm-objcopy)
-        if(NOT EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_TOOL}")
-            message(FATAL_ERROR "LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/clang, bin/ld.lld and bin/llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable")
+    set(LLVM_CLANG "")
+    foreach(LLVM_CLANG_NAME ${LLVM_CLANG_NAMES})
+        if(NOT LLVM_CLANG AND EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG_NAME}")
+            set(LLVM_CLANG "${LLVM_CLANG_NAME}")
+        endif()
+    endforeach()
+    foreach(LLVM_TOOL ld.lld llvm-objcopy)
+        if(NOT LLVM_CLANG OR NOT EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_TOOL}")
+            message(FATAL_ERROR "LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_TARGET}-clang (or bin/clang), bin/ld.lld and bin/llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable")
         endif()
     endforeach()
     get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" REALPATH)
@@ -132,12 +148,11 @@ if(TOOLCHAIN STREQUAL "gcc")
     set(CMAKE_ASM_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
     set(OBJCOPY "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy")
 else()
-    set(CMAKE_C_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/clang")
-    set(CMAKE_CXX_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/clang++")
-    set(CMAKE_ASM_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/clang")
+    set(CMAKE_C_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}")
+    set(CMAKE_CXX_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}++")
+    set(CMAKE_ASM_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}")
     set(OBJCOPY "${LLVM_TOOLCHAIN_DIR}/bin/llvm-objcopy")
     # CMake passes --target=<triple> to clang for each language
-    set(LLVM_TARGET "powerpc-unknown-eabi")
     set(CMAKE_C_COMPILER_TARGET "${LLVM_TARGET}")
     set(CMAKE_CXX_COMPILER_TARGET "${LLVM_TARGET}")
     set(CMAKE_ASM_COMPILER_TARGET "${LLVM_TARGET}")
