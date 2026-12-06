@@ -255,7 +255,7 @@ breakpoint set -f main.c -l 61 -H
 ```
 
 ```
-Breakpoint 1: where = Hello_World_FreeRTOS.elf`red_task + 12 at main.c:61:35, address = 0x010041e0
+Breakpoint 1: where = Hello_World_FreeRTOS.elf`red_task + 14 at main.c:61:35, address = 0x010041e2
 ```
 
 - `-f main.c -l 61`: file and line.
@@ -263,7 +263,7 @@ Breakpoint 1: where = Hello_World_FreeRTOS.elf`red_task + 12 at main.c:61:35, ad
   debugger cannot quickly rewrite, so instead of patching the code it loads
   the address into a comparator inside the core (the e200 has a few). Always
   use `-H` on this board.
-- LLDB looked up which instruction line 61 starts at, `0x010041e0`, 12
+- LLDB looked up which instruction line 61 starts at, `0x010041e2`, 14
   bytes into the function `red_task`, and put the breakpoint there.
 
 ### D.1 Check where a breakpoint really landed
@@ -289,8 +289,8 @@ cd examples/basics/Hello_World_FreeRTOS
  10041da: d3 f1        	se_stw 31, 12(1)
  10041dc: d5 01        	se_stw 0, 20(1)
  10041de: 01 1f        	se_mr 31, 1
-; main.c:61
  10041e0: d2 3f        	se_stw 3, 8(31)
+; main.c:61
  10041e2: 70 9f e7 fc  	e_lis 4, 65532
  10041e6: 30 64 13 2b  	e_lbz 3, 4907(4)
  10041ea: 18 63 e0 01  	e_xori 3, 3, 1
@@ -298,44 +298,31 @@ cd examples/basics/Hello_World_FreeRTOS
 ; main.c:62
  10041f2: 70 60 03 e8  	e_li 3, 1000
  10041f6: 79 ff ef 47  	e_bl 0x100313c <vTaskDelay>
+; main.c:60
  10041fa: e8 f4        	se_b 0x10041e2 <red_task+0xe>
 ```
 
 How to read it: each line is one machine instruction, with its address,
 its bytes, and its name (`e_lbz` loads a byte, `e_xori` flips a bit,
 `e_stb` stores a byte, `e_bl` calls a function, `se_b` jumps). The first
-five instructions are the function's **prologue**, which sets up its stack
-frame once. The last instruction, `se_b 0x10041e2`, jumps back to the top
-of the `for (;;)` loop.
+six instructions are the function's **prologue**, which sets up its stack
+frame once. The last instruction, `se_b 0x10041e2`, is the `for (;;)` of
+line 60: it jumps back to the top of the loop.
 
-The loop starts at **`0x010041e2`**, not at `0x010041e0`. The instruction
-at `0x010041e0` (`se_stw 3, 8(31)`, which saves the argument `arg`) runs
-only once, before the loop. A breakpoint there stops the program once and
-never again.
+The breakpoint is right: `0x010041e2` is the first instruction of line 61
+and the place `se_b` jumps back to, so it is hit on every pass of the loop.
+A breakpoint one instruction earlier, at `0x010041e0` in the prologue,
+would stop the program once and never again.
 
-The cause is the compiler, not you: this e200 LLVM toolchain writes every
-line's address **2 bytes too early**. For line 62 it is worse: LLDB puts
-`-l 62` at `0x010041f0`, the middle of the 4-byte `e_stb`, where no
-instruction starts, so that breakpoint never fires at all.
-
-So break on the **address** of the first instruction of the loop instead.
-Remove the line breakpoint and set the address one:
-
-```lldb
-breakpoint delete 1
-```
-
-```lldb
-breakpoint set -a 0x010041e2 -H
-```
-
-```
-Breakpoint 2: where = Hello_World_FreeRTOS.elf`red_task + 14 at main.c:61:35, address = 0x010041e2
-```
-
-LLDB confirms the address belongs to line 61. The addresses change when
-the code or the compiler changes: after every rebuild, look them up again
-with `llvm-objdump`.
+This is worth checking because it has gone wrong before. An earlier build
+of this toolchain wrote every line's address **2 bytes too early**: line 61
+landed on the prologue's `se_stw` at `0x010041e0`, and line 62 landed in the
+middle of the 4-byte `e_stb`, where no instruction starts, so that
+breakpoint never fired. The fix is LLVM commit `0708574d9669` in the
+toolchain in `/opt/e200-toolchain`. If your listing shows `; main.c:61`
+above `0x010041e0`, your toolchain predates the fix: break on the address
+instead, with `breakpoint set -a 0x010041e2 -H`. The addresses change when
+the code or the compiler changes, so look them up again after a rebuild.
 
 Two lessons for any debugger and any compiler:
 
@@ -354,12 +341,11 @@ breakpoint set -n vTaskDelay -H
 ```
 
 ```
-Breakpoint 3: where = Hello_World_FreeRTOS.elf`vTaskDelay + 16 at tasks.c:2465:27, address = 0x0100314c
+Breakpoint 2: where = Hello_World_FreeRTOS.elf`vTaskDelay + 16 at tasks.c:2460:20, address = 0x0100314c
 ```
 
-(Breaking on a function by name is safe from the 2-byte problem: LLDB puts
-the breakpoint after the prologue, inside the function body, which runs on
-every call.) Part H uses it. For now, list the breakpoints and delete this
+(For a function name, LLDB puts the breakpoint after the prologue, inside
+the function body, which runs on every call.) Part H uses it. For now, list the breakpoints and delete this
 one:
 
 ```lldb
@@ -367,7 +353,7 @@ breakpoint list
 ```
 
 ```lldb
-breakpoint delete 3
+breakpoint delete 2
 ```
 
 ### D.3 Run to the breakpoint
@@ -381,7 +367,7 @@ process continue
 ```
 Process 1 resuming
 Process 1 stopped
-* thread #1, stop reason = breakpoint 2.1
+* thread #1, stop reason = breakpoint 1.1
     frame #0: 0x010041e2 Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) at main.c:61:35
    58  	    (void)arg;    /* not used */
    59
@@ -407,7 +393,7 @@ bt
 ```
 
 ```
-* thread #1, stop reason = breakpoint 2.1
+* thread #1, stop reason = breakpoint 1.1
   * frame #0: 0x010041e2 Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) at main.c:61:35
 ```
 
@@ -548,7 +534,7 @@ thread step-inst
 ```
 
 ```
-* thread #1, stop reason = breakpoint 2.1
+* thread #1, stop reason = breakpoint 1.1
     frame #0: 0x010041e2 Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) at main.c:61:35
 ```
 
@@ -657,7 +643,7 @@ Switch the loop breakpoint off, so only the new one stops the program,
 and put a breakpoint on `vTaskDelay`, which every task calls to wait:
 
 ```lldb
-breakpoint disable 2
+breakpoint disable 1
 ```
 
 ```lldb
@@ -699,11 +685,11 @@ a real-time operating system, seen from the inside.
 ### H.3 Run freely, stop with Ctrl+C
 
 Now let the program run freely and stop it from the keyboard. First switch
-the `vTaskDelay` breakpoint off too (it is number 4: `breakpoint list`
+the `vTaskDelay` breakpoint off too (it is number 3: `breakpoint list`
 shows the numbers), so nothing stops the program:
 
 ```lldb
-breakpoint disable 4
+breakpoint disable 3
 ```
 
 ```lldb
@@ -1024,9 +1010,9 @@ process detach
 4. Fill in the predicted LED states for stops 2 and 3 of Part H.3 and
    compare them with the table.
 5. Why must breakpoints on this board be hardware breakpoints (`-H`)?
-6. A breakpoint on `main.c:61` at `0x010041e0` stops the program once and
-   never again, although the red LED keeps blinking. Explain why, using
-   the `llvm-objdump` listing of Part D.1.
+6. A breakpoint at `0x010041e0`, one instruction before line 61, would stop
+   the program once and never again, although the red LED keeps blinking.
+   Explain why, using the `llvm-objdump` listing of Part D.1.
 7. The red LED's PIT channel has `LDVAL` = 39 999 999. What would the red
    LED's blink frequency be if the PIT clock were 20 MHz instead of 40 MHz?
    Which measurement of Part K would have shown that?
@@ -1120,7 +1106,7 @@ variables: use it for this lab.
 | `gdb-remote 7224` says the connection was refused | The server is not running, or it exited after the last session (`-singlesession`). Start it again (Part B) |
 | `Breakpoint 1: no locations (pending)` | No instruction starts at that line: optimised code (Part J), a blank or comment line, or the wrong file name. Try the next line, a function name or an address |
 | `error: Process is running` | The program is running: press Ctrl+C first |
-| A breakpoint stops once and never again, or never | It landed on an instruction outside the loop, or in the middle of one: the line table of this toolchain is 2 bytes early (Part D.1). Find the loop's first instruction with `llvm-objdump` and break on its address |
+| A breakpoint stops once and never again, or never | It landed on an instruction outside the loop, or in the middle of one: a toolchain older than the line-table fix puts lines 2 bytes early (Part D.1). Find the loop's first instruction with `llvm-objdump` and break on its address, or update `/opt/e200-toolchain` |
 | `error: use of undeclared identifier 'SIUL2'` | A C macro, not a variable: use the register's address (Part E) |
 | LLDB's `disassemble` shows nonsense instructions | It does not decode VLE: use `llvm-objdump --mattr=+vle` (Part F) |
 | The LEDs do not blink after the session | The program is halted: `process detach`, or reset the board with its reset button |
