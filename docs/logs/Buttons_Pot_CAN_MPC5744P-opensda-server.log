@@ -1,0 +1,46 @@
+
+P&E GDB Server for Power devices, Version 6.51.00.00
+Copyright 2014, P&E Microcomputer Systems Inc, All rights reserved
+
+Loading library /opt/e200-toolchain/bin/gdi/unit_ngs_ppcnexus_internal.so ... Done.
+
+Command line arguments: -startserver -singlesession -device=MPC5744P -interface=OPENSDA -port=USB1 -serverport=7224 
+Device selected is mpc5744p
+User Specified Hardware Selection : Interface=OPENSDA and Port=USB1
+Connecting to target.
+OpenSDA detected - Flash Version 1.10 
+ 
+Starting reset script (/opt/e200-toolchain/bin/gdi/P&E/s32e200_mpc574xp.mac) ...  
+REM This script is compatible with MPC574xP devices.                                                                                                                                                     
+REM Clean GPRs to remove residual data after using algorithm                                                                                                                                             
+REM Initialize all of the Main SRAM - 384KB                                                                                                                                                              
+Initializing RAM from $40000000 to $4005FFFF. 
+ 
+Reset script (/opt/e200-toolchain/bin/gdi/P&E/s32e200_mpc574xp.mac) completed. 
+ 
+MPC5744P Device detected. 
+Device is mpc5744p. 
+Mode is In-Circuit Debug. 
+
+(C)opyright 2012, P&E Microcomputer Systems, Inc. (www.pemicro.com)
+API version is 101
+
+Server 1 running on 127.0.0.1:7224
+Server 2 running on 127.0.0.1:7226
+Server 3 running on 127.0.0.1:7228
+Server 4 running on 127.0.0.1:7230
+Server 5 running on 127.0.0.1:7232
+Server 6 running on 127.0.0.1:7234
+Server 7 running on 127.0.0.1:7236
+Server 8 running on 127.0.0.1:7238
+Server 9 running on 127.0.0.1:7240
+Server 10 running on 127.0.0.1:7242
+All Servers Running
+Connection from "127.0.0.1" via 127.0.0.1
+Interrupt command received. Halting execution.
+Interrupt command received. Halting execution.
+Interrupt command received. Halting execution.
+Interrupt command received. Halting execution.
+No breakpoints currently set. 
+Disconnected from "127.0.0.1" via 127.0.0.1
+Target Disconnected.
