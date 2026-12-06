@@ -16,7 +16,7 @@
 #
 # Toolchain (command line or environment; see docs/BUILDING.md):
 #   make                  - clang and ld.lld, the default, from
-#                           /opt/nxp/powerpc-vle-llvm or LLVM_TOOLCHAIN_DIR
+#                           /opt/e200-toolchain or LLVM_TOOLCHAIN_DIR
 #   make TOOLCHAIN=gcc    - NXP GCC
 #
 # make -j8 builds several projects at once, and make -k carries on after a
