@@ -35,6 +35,7 @@
 //! | [`wkpu`] | WKPU (NMI) | no C example |
 //! | [`crc`] | CRC_0 | (none) |
 //! | [`cmu`] | CMU_0 to CMU_4 | (none) |
+//! | [`pmc`] | PMC | (none) |
 
 #![no_std]
 
@@ -58,6 +59,7 @@ pub mod intc;
 pub mod mode;
 pub mod osc;
 pub mod pit;
+pub mod pmc;
 pub mod serial;
 pub mod sgen;
 pub mod siul2_lock;
