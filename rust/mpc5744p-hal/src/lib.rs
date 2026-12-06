@@ -50,6 +50,7 @@
 //! | [`eim`] | EIM | no C example (header only) |
 //! | [`memu`] | MEMU | `FLASH_ECC_Error_Injection_MPC5744P` `main.c`, `MPC5744P_MEMU_macros.h` |
 //! | [`dcl`] | DCL | no C example (header only) |
+//! | [`ctu`] | CTU_0, CTU_1 | no C example |
 
 #![no_std]
 
@@ -63,6 +64,7 @@ pub mod can;
 pub mod clock;
 pub mod cmu;
 pub mod crc;
+pub mod ctu;
 pub mod dcl;
 pub mod dma;
 pub mod eim;
