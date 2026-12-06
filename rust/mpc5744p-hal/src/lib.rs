@@ -25,6 +25,7 @@
 //! | [`fccu`] | FCCU | `FCCU_MPC5744P` `main.c` |
 //! | [`osc`] | IRCOSC, XOSC | `mode_entry.c` (XOSCON) |
 //! | [`siul2_lock`] | SIUL2_REGLOCK, SIUL2_LOCKBITS, SIUL2_GLOBALLOCK | `SIUL_RegisterProtection_MPC5744P` `main.c` |
+//! | [`xbic`] | XBIC | `XBIC_DMA_MPC5744P` `main.c` |
 
 #![no_std]
 
@@ -48,6 +49,7 @@ pub mod serial;
 pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
+pub mod xbic;
 
 /// The usual imports.
 pub mod prelude {
