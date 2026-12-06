@@ -43,6 +43,7 @@
 //! | [`stcu`] | STCU | (none: header only) |
 //! | [`eim`] | EIM | (none: header only) |
 //! | [`memu`] | MEMU | `FLASH_ECC_Error_Injection_MPC5744P` `main.c`, `MPC5744P_MEMU_macros.h` |
+//! | [`dcl`] | DCL | (none: header only) |
 
 #![no_std]
 
@@ -56,6 +57,7 @@ pub mod can;
 pub mod clock;
 pub mod cmu;
 pub mod crc;
+pub mod dcl;
 pub mod dma;
 pub mod eim;
 pub mod etimer;
