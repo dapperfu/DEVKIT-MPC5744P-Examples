@@ -40,7 +40,7 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 | --- | --- | --- | --- |
 | `TOOLCHAIN` | both | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC | Directory holding `bin/powerpc-eabivle-gcc` | Found in `PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`, `third_party/powerpc-eabivle-4_9`, `/usr/local/gcc-4.9.4-vle` |
-| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `clang` in `PATH` |
+| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/powerpc-unknown-eabi-clang` (or else `bin/clang`), `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `powerpc-unknown-eabi-clang` in `PATH`, then that of the `clang` in `PATH` |
 | `VLE_EWL_DIR` | both | A built EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | not set: the EWL is built from the `third_party/e200_ewl2` submodule (see [EWL](#ewl)) |
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
@@ -109,7 +109,9 @@ plans/tools/build_e200_runtimes.sh build-e200
 The last step builds the compiler-rt builtins (in place of libgcc) for the
 e200 cores. Install or link that `build-e200` directory as
 `/opt/nxp/powerpc-vle-llvm`, where the build looks first, or name it with
-`LLVM_TOOLCHAIN_DIR`. The
+`LLVM_TOOLCHAIN_DIR`. In that directory the builds use the compiler under
+its target triplet name, `bin/powerpc-unknown-eabi-clang`, and `bin/clang`
+when there is none. The
 Makefile and CMake builds check that clang accepts `-mcpu=e200z4251n3 -mvle`
 and that the builtins exist, and stop with an error otherwise. clang builds for
 the board's e200z4251n3 core (VLE only, no SPE, core MPU); NXP GCC has no
