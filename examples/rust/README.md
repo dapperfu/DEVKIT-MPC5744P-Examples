@@ -26,8 +26,8 @@ the images, not by running them.
 | Python 3 and clang | only to regenerate the SVD (see [Regenerating the PAC](#regenerating-the-pac)) |
 
 `LLVM_TOOLCHAIN_DIR` names the LLVM build directory (the one holding
-`bin/powerpc-unknown-eabi-clang` or else `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`). Without it, the build uses `/opt/nxp/powerpc-vle-llvm`, then the `powerpc-unknown-eabi-clang` in
-`PATH`, then the clang in `PATH`, and stops with an error if that clang does not accept
+`bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld` and the other `powerpc-unknown-eabi-` tools). Without it, the build uses `/opt/e200-toolchain`, then the `powerpc-unknown-eabi-clang` in
+`PATH`, and stops with an error if that clang does not accept
 `-mcpu=e200z4251n3 -mvle`.
 
 The nightly's LLVM must not be newer than the e200 LLVM, because the e200
@@ -37,7 +37,7 @@ in `rust-toolchain.toml`.
 ## Building
 
 From this directory, with the LLVM build outside
-`/opt/nxp/powerpc-vle-llvm`, name it first:
+`/opt/e200-toolchain`, name it first:
 
 ```bash
 export LLVM_TOOLCHAIN_DIR=/path/to/llvm-project/build-e200
@@ -186,7 +186,7 @@ make out/buttons_pot_can.a2l
 The C example's QEMU test runs on the Rust image too:
 
 ```bash
-python3 ../applications/Buttons_Pot_CAN_MPC5744P/qemu_test.py --qemu /path/to/qemu-system-ppc --nm /opt/nxp/powerpc-vle-llvm/bin/llvm-nm out/buttons_pot_can.elf
+python3 ../applications/Buttons_Pot_CAN_MPC5744P/qemu_test.py --qemu /path/to/qemu-system-ppc --nm /opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-nm out/buttons_pot_can.elf
 ```
 
 ## Matching the C examples
