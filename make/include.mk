@@ -21,8 +21,10 @@
 #                       support, the default) or gcc (NXP powerpc-eabivle GCC)
 #   VLE_TOOLCHAIN_DIR - Path to PowerPC EABIVLE GCC toolchain (auto-detected if not set)
 #   LLVM_TOOLCHAIN_DIR - Path to the LLVM toolchain, the directory holding
-#                       bin/clang (defaults to /opt/nxp/powerpc-vle-llvm, then
-#                       the clang in PATH)
+#                       bin/powerpc-unknown-eabi-clang, or else bin/clang
+#                       (defaults to /opt/nxp/powerpc-vle-llvm, then the
+#                       powerpc-unknown-eabi-clang in PATH, then the clang
+#                       in PATH)
 #   VLE_EWL_DIR       - Path to a built Embedded Wrapper Library. When not set,
 #                       the EWL is built from the e200_ewl2 submodule
 #                       (third_party/e200_ewl2) into build/e200_ewl2
@@ -86,6 +88,10 @@ ifeq (${TOOLCHAIN_VALID},)
 ${error TOOLCHAIN must be gcc or llvm, not '${TOOLCHAIN}'}
 endif
 
+# The target triplet of the LLVM toolchain: clang's --target, and the prefix
+# of the compiler's triplet name (${LLVM_TRIPLE}-clang)
+LLVM_TRIPLE := powerpc-unknown-eabi
+
 ########################################################################
 # Toolchain Detection and Validation
 ########################################################################
@@ -140,27 +146,37 @@ ${error VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}. Please install the to
 	# Export so it's available to recipes
 	export PATH := ${TOOLCHAIN_PATH}
 	else
+	# The compiler is looked for under its target triplet name,
+	# ${LLVM_TRIPLE}-clang, and then as plain clang
+	LLVM_CLANG_NAMES := ${LLVM_TRIPLE}-clang clang
+
 	# Determine the LLVM toolchain directory: the default location, then
-	# the clang in PATH
+	# the ${LLVM_TRIPLE}-clang in PATH, then the clang in PATH
 	ifndef LLVM_TOOLCHAIN_DIR
 		LLVM_DEFAULT := /opt/nxp/powerpc-vle-llvm
-		ifneq (${wildcard ${LLVM_DEFAULT}/bin/clang},)
+		LLVM_DEFAULT_CLANG := ${wildcard ${addprefix ${LLVM_DEFAULT}/bin/,${LLVM_CLANG_NAMES}}}
+		ifneq (${LLVM_DEFAULT_CLANG},)
 			LLVM_TOOLCHAIN_DIR := ${LLVM_DEFAULT}
 		else
-			CLANG_IN_PATH := ${shell which clang 2>/dev/null}
+			CLANG_IN_PATH := ${firstword ${foreach name,${LLVM_CLANG_NAMES},${shell which ${name} 2>/dev/null}}}
 			ifeq (${CLANG_IN_PATH},)
-${error LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_DIR environment variable or add clang to PATH}
+${error LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_DIR environment variable or add ${LLVM_TRIPLE}-clang to PATH}
 			endif
-			# Extract directory from full path (remove /bin/clang)
+			# Extract directory from full path (remove /bin/<compiler>)
 			LLVM_TOOLCHAIN_DIR := ${shell dirname "$$(dirname "${CLANG_IN_PATH}")" 2>/dev/null}
 		endif
 	endif
 
 	# Validate the LLVM tools exist before resolving path
-	LLVM_TOOLS_CHECK := ${wildcard ${addprefix ${LLVM_TOOLCHAIN_DIR}/bin/,clang ld.lld llvm-objcopy}}
-	ifneq (${words ${LLVM_TOOLS_CHECK}},3)
-${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/clang, bin/ld.lld and bin/llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable}
+	LLVM_CLANG := ${firstword ${wildcard ${addprefix ${LLVM_TOOLCHAIN_DIR}/bin/,${LLVM_CLANG_NAMES}}}}
+	LLVM_TOOLS_CHECK := ${wildcard ${addprefix ${LLVM_TOOLCHAIN_DIR}/bin/,ld.lld llvm-objcopy}}
+	ifeq (${LLVM_CLANG},)
+${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_TRIPLE}-clang (or bin/clang), bin/ld.lld and bin/llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable}
 	endif
+	ifneq (${words ${LLVM_TOOLS_CHECK}},2)
+${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_TRIPLE}-clang (or bin/clang), bin/ld.lld and bin/llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable}
+	endif
+	LLVM_CLANG := ${notdir ${LLVM_CLANG}}
 	LLVM_TOOLCHAIN_DIR := ${realpath ${LLVM_TOOLCHAIN_DIR}}
 	endif
 
@@ -232,15 +248,15 @@ else ifeq (${TOOLCHAIN},gcc)
 	TOOLCHAIN_FLAGS := -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin
 else
 	# Full paths to the LLVM tools (clang assembles; ld.lld links)
-	CC      := ${LLVM_TOOLCHAIN_DIR}/bin/clang
-	CXX     := ${LLVM_TOOLCHAIN_DIR}/bin/clang++
+	CC      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}
+	CXX     := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}++
 	LD      := ${LLVM_TOOLCHAIN_DIR}/bin/ld.lld
 	OBJCOPY := ${LLVM_TOOLCHAIN_DIR}/bin/llvm-objcopy
 	OBJDUMP := ${LLVM_TOOLCHAIN_DIR}/bin/llvm-objdump
 	SIZE    := ${LLVM_TOOLCHAIN_DIR}/bin/llvm-size
 	NM      := ${LLVM_TOOLCHAIN_DIR}/bin/llvm-nm
 	CC_ENV  :=
-	TOOLCHAIN_FLAGS := --target=powerpc-unknown-eabi
+	TOOLCHAIN_FLAGS := --target=${LLVM_TRIPLE}
 
 	# Check that this clang supports the CPU and machine options
 	LLVM_PROBE := ${shell ${CC} ${TOOLCHAIN_FLAGS} ${MACH_FLAGS} -fsyntax-only -x c /dev/null >/dev/null 2>&1 || echo fail}
