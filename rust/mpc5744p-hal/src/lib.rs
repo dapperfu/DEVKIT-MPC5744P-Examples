@@ -26,6 +26,7 @@
 //! | [`osc`] | IRCOSC, XOSC | `mode_entry.c` (XOSCON) |
 //! | [`siul2_lock`] | SIUL2_REGLOCK, SIUL2_LOCKBITS, SIUL2_GLOBALLOCK | `SIUL_RegisterProtection_MPC5744P` `main.c` |
 //! | [`xbic`] | XBIC | `XBIC_DMA_MPC5744P` `main.c` |
+//! | [`xbar`] | XBAR_0 | `SPI_DMA_MPC5744P`, `XBIC_DMA_MPC5744P` |
 
 #![no_std]
 
@@ -49,6 +50,7 @@ pub mod serial;
 pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
+pub mod xbar;
 pub mod xbic;
 
 /// The usual imports.
