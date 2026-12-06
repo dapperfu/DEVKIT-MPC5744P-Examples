@@ -60,7 +60,7 @@ XCP
   standard identifiers, master 0x7E0, board 0x7E1.
 
 Build
-  make                    clang (LLVM in /opt/nxp/powerpc-vle-llvm, or
+  make                    clang (LLVM in /opt/e200-toolchain, or
                           LLVM_TOOLCHAIN_DIR=/path/to/llvm)
   make TOOLCHAIN=gcc      NXP GCC
   Run "make clean" when switching toolchains.
