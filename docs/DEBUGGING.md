@@ -484,23 +484,20 @@ expression *(volatile unsigned char *)0xFFFC132B
 
 There are four ways to step. Do them in this order.
 
-**1. Step in** runs to the next line, and if that line calls a function,
-stops on the first line **inside** it:
+**1. Step over** runs the rest of the current line, and any function it
+calls, without stopping inside them, and stops at the next line:
 
 ```lldb
-thread step-in
+thread step-over
 ```
 
 ```
-* thread #1, stop reason = step in
-    frame #0: 0x0100314c Hello_World_FreeRTOS.elf`vTaskDelay(xTicksToDelay=1000) at tasks.c:2465:27
--> 2465	        if( xTicksToDelay > ( TickType_t ) 0U )
+* thread #1, stop reason = step over
+    frame #0: 0x010041f2 Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) at main.c:62:9
+-> 62  	        vTaskDelay(pdMS_TO_TICKS(RED_DELAY_MS));    /* wait */
 ```
 
-Line 61 ran, and line 62 called `vTaskDelay`: you are now inside FreeRTOS
-itself, and the debugger shows the argument, `xTicksToDelay=1000`, the
-1000 ms of `RED_DELAY_MS`. Line 61 flipped the red LED, so read the
-latches again:
+Line 61 ran and flipped the red LED, so read the latches again:
 
 ```lldb
 memory read -s1 -fx -c3 0xFFFC132B
@@ -512,7 +509,23 @@ memory read -s1 -fx -c3 0xFFFC132B
 
 Red is now 0: **on**. Look at the board.
 
-**2. Step out** finishes the current function and stops in its caller:
+**2. Step in** runs to the next line, and if the current line calls a
+function, stops on the first line **inside** it. Line 62 calls `vTaskDelay`:
+
+```lldb
+thread step-in
+```
+
+```
+* thread #1, stop reason = step in
+    frame #0: 0x0100314c Hello_World_FreeRTOS.elf`vTaskDelay(xTicksToDelay=1000) at tasks.c:2460:20
+-> 2460	        BaseType_t xAlreadyYielded = pdFALSE;
+```
+
+You are now inside FreeRTOS itself, and the debugger shows the argument,
+`xTicksToDelay=1000`, the 1000 ms of `RED_DELAY_MS`.
+
+**3. Step out** finishes the current function and stops in its caller:
 
 ```lldb
 thread step-out
@@ -520,14 +533,15 @@ thread step-out
 
 ```
 * thread #1, stop reason = step out
-    frame #0: 0x010041fa Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) + 38
+    frame #0: 0x010041fa Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) at main.c:60:5
+-> 60  	    for (;;) {
 ```
 
 `vTaskDelay(1000)` let the other tasks run for one second, then returned.
-LLDB stops just after the call, at an address that belongs to no source
-line of its own (`red_task + 38`).
+LLDB stops just after the call, on the `se_b` that the listing of D.1 gives
+to line 60, the `for (;;)`.
 
-**3. Step one machine instruction:**
+**4. Step one machine instruction:**
 
 ```lldb
 thread step-inst
@@ -538,8 +552,8 @@ thread step-inst
     frame #0: 0x010041e2 Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) at main.c:61:35
 ```
 
-The `se_b` at `red_task + 38` jumped back to the top of the loop, onto your
-breakpoint, so LLDB names that as the reason. Do it once more:
+The `se_b` jumped back to the top of the loop, onto your breakpoint, so
+LLDB names that as the reason. Do it once more:
 
 ```lldb
 thread step-inst
@@ -555,21 +569,6 @@ D.1, `e_lis` then `e_lbz`. One C
 line is usually several instructions, and `pc` moves by 2 or 4 bytes per
 step: the MPC5744P runs **VLE** code, a mix of 16-bit and 32-bit
 instructions.
-
-**4. Step over** runs the rest of the current line, and any function it
-calls, without stopping inside them:
-
-```lldb
-thread step-over
-```
-
-```
-* thread #1, stop reason = step over
-    frame #0: 0x010041fa Hello_World_FreeRTOS.elf`red_task(arg=0x00000000) + 38
-```
-
-That ran the rest of line 61 (red flips back off) and all of line 62,
-another one-second `vTaskDelay`, and stopped after the call again.
 
 Keep the `llvm-objdump` listing of D.1 open while you step: it shows the
 instruction at every `pc`. Do not use LLDB's own `disassemble` command on
@@ -589,10 +588,10 @@ memory read -s1 -fx -c3 0xFFFC132B
 ```
 
 ```
-0xfffc132b: 0x01 0x00 0x01
+0xfffc132b: 0x00 0x00 0x01
 ```
 
-(Red and blue are off at this moment; they have flipped since Part E.)
+(Red is still on from Part F, and blue has flipped off since Part E.)
 The green LED lights at once, with the program still halted: you drove a
 pin from your keyboard. This is how you check wiring and hardware before
 the software that drives it is finished. Write 1 to turn it off again:
@@ -623,15 +622,16 @@ target variable xTickCount
 memory read -s1 -fx -c3 0xFFFC132B
 ```
 
-Repeat these three commands five times. A run from a fresh connection:
+Repeat these three commands five times. One run, after Parts D to G (the
+step-out of Part F used up the first second):
 
 | Stop | `xTickCount` | Red latch |
 | --- | --- | --- |
-| 1 | 0 | `0x01` off |
-| 2 | 1000 | `0x00` on |
-| 3 | 2000 | `0x01` off |
-| 4 | 3000 | `0x00` on |
-| 5 | 4000 | `0x01` off |
+| 1 | 2000 | `0x01` off |
+| 2 | 3000 | `0x00` on |
+| 3 | 4000 | `0x01` off |
+| 4 | 5000 | `0x00` on |
+| 5 | 6000 | `0x01` off |
 
 The red task comes round exactly every 1000 ticks, and the LED alternates:
 the program does what the design says. (The stop is before line 61 runs,
