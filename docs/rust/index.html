@@ -225,6 +225,19 @@
     <p class="mb-0">None of these is a surprise to a certifier, and each one is a line item, not an unknown. That is the reason to start now.</p>
   </section>
 
+  <section id="ai" class="mb-5">
+    <p class="eyebrow mb-2">A test case for AI-assisted development</p>
+    <h2 class="h3 mb-3">The same evidence, a different author: a bounded experiment under a standard</h2>
+    <p>Much of this repository was written with an AI assistant, and every commit records the prompt, the model and the token estimate, with one file or one prompt per commit (<a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/CLAUDE.md">CLAUDE.md</a>). No standard certifies an AI-assisted toolchain or AI-written code today. This repository can be the place to test how the existing evidence model handles that:</p>
+    <ul>
+      <li><strong>Same bar for every author.</strong> A generated driver faces the same review, host tests, compile-time checks and board runs as a hand-written one. The certifier judges the evidence, not the author.</li>
+      <li><strong>A recorded trail.</strong> The prompt and model for each change are in the commit history, so an assessor can trace which output came from which input.</li>
+      <li><strong>Open questions to answer.</strong> How a tool qualification argument treats a model whose output varies between runs, how model versions are pinned, and whether review by people catches what an assessor needs caught.</li>
+      <li><strong>A controlled comparison.</strong> Write one driver from its requirements with an AI assistant, and a second by hand against the same tests. Count the defects each one ships, and the defects found in review and on the board.</li>
+    </ul>
+    <p class="mb-0">This does not claim the code is certified or that the AI-assisted process is qualified. It asks whether the experiment can be designed and assessed as one.</p>
+  </section>
+
   <section id="ask" class="mb-5">
     <p class="eyebrow mb-2">The ask</p>
     <h2 class="h3 mb-3">Three ways to start, smallest first</h2>
