@@ -362,19 +362,33 @@ LLVM_TOOLCHAIN_DIR=/path/to/llvm tests/toolchain_matrix.py
 
 ## MISRA Check
 
-`misra-tidy.sh` runs the `.c` files of every example through [misra-tidy](https://github.com/dapperfu/clang-tidy-misra), as an example of a MISRA check in CI or a pre-commit hook. It prints the number of findings per example and the totals by guideline, and writes the findings to `build/misra-tidy/<category>/<project>.txt`:
+`misra-tidy.sh` checks the `.c` files of every example, and the headers they include, against MISRA C:2012 with the MISRA addon of [cppcheck](https://cppcheck.sourceforge.io), as an example of a MISRA check in CI or a pre-commit hook. It prints the number of findings per example and the totals by guideline, and writes the findings to `build/misra-tidy/<category>/<project>.txt` as `path:line: rule`:
 
 ```bash
 ./misra-tidy.sh
 ```
 
-One example, against MISRA C:2023:
+One example:
 
 ```bash
-./misra-tidy.sh -s c2023 examples/basics/Hello_World
+./misra-tidy.sh examples/applications/Benchmark_MPC5744P
 ```
 
-The exit status is 0 for no findings, 1 for findings, and 2 when misra-tidy is missing or cannot check a file. The bundled FreeRTOS kernel is skipped unless `-a` is given. `./misra-tidy.sh -h` lists the options.
+The script needs `cppcheck` in `PATH`, or its command in `CPPCHECK`:
+
+```bash
+pipx install cppcheck
+```
+
+The exit status is 0 for no findings, 1 for findings, and 2 when cppcheck is missing or cannot check a file. The bundled FreeRTOS kernel is skipped unless `-a` is given. `./misra-tidy.sh -h` lists the options.
+
+The addon covers most rules of MISRA C:2012 but few of its directives, and it reports the rule number without the rule text, which is not public. A deviation is recorded in the source with a comment on the line before the code, as in `include/hw_reg.h` of Benchmark_MPC5744P:
+
+```c
+/* cppcheck-suppress misra-c2012-11.4 ; reason */
+```
+
+All examples take several minutes: most of the time goes to the NXP register header of each example.
 
 ## How It Works
 
