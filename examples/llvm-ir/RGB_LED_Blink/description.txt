@@ -1,0 +1,11 @@
+DEVKIT-MPC5744P board: RGB LED blink in LLVM IR
+*The three colours of the RGB LED blink, written in LLVM IR (src/rgb_led_blink.ll)
+*Red (PC11) changes every 1000 ms: blinks at 0.5 Hz
+*Green (PC12) changes every 500 ms: blinks at 1 Hz
+*Blue (PC13) changes every 250 ms: blinks at 2 Hz
+*System clock 160 MHz from PLL0 (40 MHz crystal); PIT clock 40 MHz
+*One PIT_0 channel for each LED, polled in main(): no RTOS, no interrupts
+*The program is IR: peripheral registers are reached with volatile loads and stores
+*Startup code, the vector setup and the linker script are the shared ones of the other examples
+*Same timings as Hello_World_FreeRTOS; the same blink as examples/rust/basics/rgb_led_blink.rs
+*Built with the LLVM toolchain only (TOOLCHAIN=llvm)
