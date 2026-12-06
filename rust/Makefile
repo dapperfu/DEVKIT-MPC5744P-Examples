@@ -31,7 +31,9 @@
 
 CARGO ?= cargo
 TARGET := powerpc-e200z4-none-eabivle
-EXAMPLES := $(sort $(basename $(notdir $(wildcard devkit-mpc5744p/examples/*.rs))))
+# The examples are in ../examples/rust/<category>/, as the C examples are in
+# ../examples/<category>/. Each is an example of devkit-mpc5744p (Cargo.toml).
+EXAMPLES := $(sort $(basename $(notdir $(wildcard ../examples/rust/*/*.rs))))
 
 # The LLVM toolchain, as include.mk finds it for TOOLCHAIN=llvm. Not needed
 # to clean.

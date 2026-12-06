@@ -8,7 +8,7 @@ That sets the limits of what has been tested:
 
 - **One board.** Everything that has run on hardware has run on a DEVKIT-MPC5744P.
 - **One reference compiler.** The LLVM toolchain is compared against NXP's free `powerpc-eabivle` GCC 4.9. There is no Wind River Diab licence and no Green Hills licence here.
-- **Only this repository's code.** The examples in [`examples/`](examples) and [`examples/rust/`](examples/rust/README.md) are small. No production code base has been built with the toolchain.
+- **Only this repository's code.** The examples in [`examples/`](examples), in C and in Rust ([`examples/rust/`](examples/rust/README.md), built on the crates in [`rust/`](rust/README.md)), are small. No production code base has been built with the toolchain.
 
 You very likely have what this project lacks: a real code base, a commercial compiler, or a different board. That is where help counts most.
 

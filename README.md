@@ -8,7 +8,7 @@ Example projects for NXP's DEVKIT-MPC5744P development board, with a command-lin
 - **One command builds everything**: `make` in the repository root, or one CMake build
 - **Make and CMake**: every example has a `Makefile` and a `CMakeLists.txt`, and so does every directory above it
 - **LLVM or GCC**: clang, ld.lld and compiler-rt (the default), or NXP's `powerpc-eabivle` GCC with `TOOLCHAIN=gcc`
-- **Rust versions**: [`examples/rust/`](examples/rust/README.md) has the MPC5744P examples in Rust, with a PAC, runtime, HAL and board crate
+- **Rust versions**: [`examples/rust/`](examples/rust/README.md) has the MPC5744P examples in Rust, sorted by category, and [`rust/`](rust/README.md) has the PAC, runtime, HAL and board crates they are built on
 - **ELF, HEX, BIN and S19** outputs, and `make flash` through [opensda](https://github.com/dapperfu/opensda)
 - **Debugging lab**: [docs/DEBUGGING.md](docs/DEBUGGING.md) walks through breakpoints, stepping, registers and timing measurements on the board with LLDB and OpenSDA
 
@@ -96,7 +96,7 @@ Stock clang has no e200 or VLE support. The build looks for one in `/opt/e200-to
 | `make clean` | Remove build outputs |
 | `make list` | Print the project directories |
 | `make flash` | In a project directory: flash to the board (requires [opensda](https://github.com/dapperfu/opensda)) |
-| `make rust` | In the repository root: build the Rust examples (LLVM toolchain; see [examples/rust/README.md](examples/rust/README.md)) |
+| `make rust` | In the repository root: build the Rust examples (LLVM toolchain; see [rust/README.md](rust/README.md)) |
 
 `make -j8` builds several projects at once, and `make -k` carries on after a project fails. `make all` builds the C examples; the Rust examples need the LLVM toolchain and cargo, so they have their own target.
 
@@ -134,7 +134,7 @@ DEVKIT-MPC5744P-Examples/
 └── docs/                   # BUILDING.md and images
 ```
 
-Every directory under `examples/` except `examples/rust/`, the Rust versions of the examples, has a `Makefile` and a `CMakeLists.txt`. Those of the categories and of `examples/` build whatever is below them, so a new project or category is picked up without editing a list.
+Every directory under `examples/` except `examples/rust/`, the Rust versions of the examples, has a `Makefile` and a `CMakeLists.txt`. The Rust examples build with cargo from `rust/`, with `make rust`. Those of the categories and of `examples/` build whatever is below them, so a new project or category is picked up without editing a list.
 
 ## Example Projects
 

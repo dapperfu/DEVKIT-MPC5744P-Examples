@@ -1,0 +1,119 @@
+[package]
+name = "devkit-mpc5744p"
+description = "Board support for the NXP DEVKIT-MPC5744P, with Rust versions of the board's C examples"
+keywords = ["mpc5744p", "devkit", "bsp", "nxp", "no-std"]
+categories = ["embedded", "hardware-support", "no-std"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+mpc5744p-hal.workspace = true
+mpc5744p-rt.workspace = true
+mpc5744p = { workspace = true, features = ["rt", "critical-section"] }
+e200 = { workspace = true, features = ["critical-section-single-core"] }
+critical-section.workspace = true
+embedded-hal.workspace = true
+embedded-io.workspace = true
+embedded-can.workspace = true
+xcp-server.workspace = true
+
+[features]
+default = ["panic-halt"]
+# A panic stops in an endless loop.
+panic-halt = []
+# Link the examples to run from SRAM (the C examples' RAM=1 build).
+ram = ["mpc5744p-rt/ram"]
+
+# The examples are in examples/rust/, sorted by category as the C examples
+# are in examples/. Each is an example of this package: `make list` in rust/
+# prints the names, and cargo builds one with `cargo build --example <name>`.
+[[example]]
+name = "hello_world"
+path = "../../examples/rust/basics/hello_world.rs"
+
+[[example]]
+name = "hello_world_pll"
+path = "../../examples/rust/basics/hello_world_pll.rs"
+
+[[example]]
+name = "hello_world_pll_interrupt"
+path = "../../examples/rust/basics/hello_world_pll_interrupt.rs"
+
+[[example]]
+name = "rgb_led_blink"
+path = "../../examples/rust/basics/rgb_led_blink.rs"
+
+[[example]]
+name = "adc"
+path = "../../examples/rust/analog/adc.rs"
+
+[[example]]
+name = "sgen_flexpwm"
+path = "../../examples/rust/analog/sgen_flexpwm.rs"
+
+[[example]]
+name = "tsens"
+path = "../../examples/rust/analog/tsens.rs"
+
+[[example]]
+name = "edma"
+path = "../../examples/rust/system/edma.rs"
+
+[[example]]
+name = "lp_stop"
+path = "../../examples/rust/system/lp_stop.rs"
+
+[[example]]
+name = "etimer"
+path = "../../examples/rust/timers/etimer.rs"
+
+[[example]]
+name = "etimer_freq_measurement"
+path = "../../examples/rust/timers/etimer_freq_measurement.rs"
+
+[[example]]
+name = "fccu"
+path = "../../examples/rust/safety/fccu.rs"
+
+[[example]]
+name = "flash_ecc_error_injection"
+path = "../../examples/rust/safety/flash_ecc_error_injection.rs"
+
+[[example]]
+name = "siul_register_protection"
+path = "../../examples/rust/safety/siul_register_protection.rs"
+
+[[example]]
+name = "xbic_dma"
+path = "../../examples/rust/safety/xbic_dma.rs"
+
+[[example]]
+name = "flexcan"
+path = "../../examples/rust/communication/flexcan.rs"
+
+[[example]]
+name = "linflexd_lin_master"
+path = "../../examples/rust/communication/linflexd_lin_master.rs"
+
+[[example]]
+name = "linflexd_lin_slave"
+path = "../../examples/rust/communication/linflexd_lin_slave.rs"
+
+[[example]]
+name = "linflexd_uart"
+path = "../../examples/rust/communication/linflexd_uart.rs"
+
+[[example]]
+name = "spi"
+path = "../../examples/rust/communication/spi.rs"
+
+[[example]]
+name = "spi_dma"
+path = "../../examples/rust/communication/spi_dma.rs"
+
+[[example]]
+name = "buttons_pot_can"
+path = "../../examples/rust/applications/buttons_pot_can.rs"
