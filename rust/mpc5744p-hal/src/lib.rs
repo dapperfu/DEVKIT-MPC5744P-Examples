@@ -39,6 +39,7 @@
 //! | [`mc_rgm`] | MC_RGM | (none: header only) |
 //! | [`mc_pcu`] | MC_PCU | (none: header only) |
 //! | [`pcm`] | PCM | (none: header only) |
+//! | [`sscm`] | SSCM | (none: header only) |
 
 #![no_std]
 
@@ -71,6 +72,7 @@ pub mod sgen;
 pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
+pub mod sscm;
 pub mod stm;
 pub mod swt;
 pub mod wkpu;
