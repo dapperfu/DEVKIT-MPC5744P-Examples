@@ -40,6 +40,7 @@
 //! | [`mc_pcu`] | MC_PCU | (none: header only) |
 //! | [`pcm`] | PCM | (none: header only) |
 //! | [`sscm`] | SSCM | (none: header only) |
+//! | [`stcu`] | STCU | (none: header only) |
 
 #![no_std]
 
@@ -73,6 +74,7 @@ pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
 pub mod sscm;
+pub mod stcu;
 pub mod stm;
 pub mod swt;
 pub mod wkpu;
