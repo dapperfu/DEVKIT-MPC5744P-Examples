@@ -69,7 +69,7 @@ How the operations are kept from being optimised away
 Build
   make                  clang, ld.lld and compiler-rt (TOOLCHAIN=llvm, the
                         default); LLVM_TOOLCHAIN_DIR names an LLVM
-                        installation outside /opt/nxp/powerpc-vle-llvm
+                        installation outside /opt/e200-toolchain
                         (see the top README)
   make TOOLCHAIN=gcc    NXP GCC
   make toolchains       both: toolchains/gcc.elf and toolchains/llvm.elf
