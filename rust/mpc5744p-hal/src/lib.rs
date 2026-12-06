@@ -28,6 +28,7 @@
 //! | [`xbic`] | XBIC | `XBIC_DMA_MPC5744P` `main.c` |
 //! | [`xbar`] | XBAR_0 | `SPI_DMA_MPC5744P`, `XBIC_DMA_MPC5744P` |
 //! | [`sgen`] | SGEN_0 | `SGEN_FlexPWM_MPC5744P` `main.c` |
+//! | [`flexpwm`] | FlexPWM_0, FlexPWM_1 | `SGEN_FlexPWM_MPC5744P` `main.c` |
 
 #![no_std]
 
@@ -42,6 +43,7 @@ pub mod dma;
 pub mod etimer;
 pub mod fccu;
 pub mod flash;
+pub mod flexpwm;
 pub mod gpio;
 pub mod intc;
 pub mod mode;
