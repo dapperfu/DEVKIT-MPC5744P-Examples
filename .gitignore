@@ -36,6 +36,10 @@
 *.x86_64
 *.hex
 
+# Flash images, made from the ELF by objcopy
+*.bin
+*.s19
+
 # Debug files
 *.dSYM/
 *.su
@@ -43,7 +47,8 @@
 *.pdb
 *.args
 
-# XCP: generated A2L file and its symbol list
+# XCP: generated A2L file and its symbol list. An XCP-enabled project has its
+# ELF, MAP, HEX and A2L files committed (git add -f, see examples/CLAUDE.md)
 *.a2l
 *.sym
 
