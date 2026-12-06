@@ -29,6 +29,7 @@
 //! | [`xbar`] | XBAR_0 | `SPI_DMA_MPC5744P`, `XBIC_DMA_MPC5744P` |
 //! | [`sgen`] | SGEN_0 | `SGEN_FlexPWM_MPC5744P` `main.c` |
 //! | [`flexpwm`] | FlexPWM_0, FlexPWM_1 | `SGEN_FlexPWM_MPC5744P` `main.c` |
+//! | [`aips`] | AIPS_0, AIPS_1 | `eDMA_MPC5744P`, `XBIC_DMA_MPC5744P` (AIPS access) |
 
 #![no_std]
 
@@ -36,6 +37,7 @@ pub use e200;
 pub use mpc5744p as pac;
 
 pub mod adc;
+pub mod aips;
 pub mod bits;
 pub mod can;
 pub mod clock;
