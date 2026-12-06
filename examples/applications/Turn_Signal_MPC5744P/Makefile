@@ -16,7 +16,7 @@
 #   make a2l              - Write the A2L file; an error without xcp-a2l
 #   make qemu-test        - Run the program in QEMU and check it
 #   make clean            - Remove build artifacts
-#   make flash            - Flash to board (requires opensda_flasher)
+#   make flash            - Flash to board (requires opensda)
 ########################################################################
 
 # Target microcontroller model
