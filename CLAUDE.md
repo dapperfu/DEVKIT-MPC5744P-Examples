@@ -296,3 +296,13 @@ Technical details:
 ALL git commits SHALL be followed by a `git push` if and only if a remote exists.
 
 When the current branch has no upstream and a remote such as `origin` exists, push it with `git push -u origin HEAD` so the required push is completed.
+
+## Branch completion
+
+When the work on a branch is complete and its commits are pushed, the work SHALL be merged back into `main` explicitly, not left on the branch:
+
+1. Merge into `main` with `git merge --ff-only <branch>` when `main` has not diverged, otherwise with a merge commit.
+2. Push `main` to `origin`.
+3. Remove the branch's worktree, then delete the branch locally (`git branch -d`) and on `origin` (`git push origin --delete`).
+
+Orphaned branches SHALL NOT remain. A branch that cannot be merged yet, because it awaits review or depends on other work, SHALL be named to the user together with the reason it is kept.
