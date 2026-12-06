@@ -55,6 +55,7 @@
 //! | [`fr`] | FR_0 | no C example |
 //! | [`lfast`] | LFAST_0 | no C example (clock only in eTimer example) |
 //! | [`sipi`] | SIPI_0 | no C example |
+//! | [`srx`] | SRX_0, SRX_1 | no C example |
 
 #![no_std]
 
@@ -95,6 +96,7 @@ pub mod sipi;
 pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
+pub mod srx;
 pub mod sscm;
 pub mod stcu;
 pub mod stm;
