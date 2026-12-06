@@ -21,6 +21,7 @@
 //! | [`pit`] | PIT_0 | `pit.c` |
 //! | [`serial`] | LINFlexD (UART) | `uart.c` |
 //! | [`flash`] | PFLASH, PRAMC, C55FMC | `platform_inits.c` |
+//! | [`fccu`] | FCCU | `FCCU_MPC5744P` `main.c` |
 
 #![no_std]
 
@@ -32,6 +33,7 @@ pub mod can;
 pub mod clock;
 pub mod dma;
 pub mod etimer;
+pub mod fccu;
 pub mod flash;
 pub mod gpio;
 pub mod intc;
