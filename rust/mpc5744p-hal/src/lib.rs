@@ -21,6 +21,7 @@
 //! | [`pit`] | PIT_0 | `pit.c` |
 //! | [`serial`] | LINFlexD (UART) | `uart.c` |
 //! | [`flash`] | PFLASH, PRAMC, C55FMC | `platform_inits.c` |
+//! | [`bits`] | (none) | register field helpers of the drivers |
 //! | [`fccu`] | FCCU | `FCCU_MPC5744P` `main.c` |
 //! | [`osc`] | IRCOSC, XOSC | `mode_entry.c` (XOSCON) |
 //! | [`siul2_lock`] | SIUL2_REGLOCK, SIUL2_LOCKBITS, SIUL2_GLOBALLOCK | `SIUL_RegisterProtection_MPC5744P` `main.c` |
@@ -31,6 +32,7 @@ pub use e200;
 pub use mpc5744p as pac;
 
 pub mod adc;
+pub mod bits;
 pub mod can;
 pub mod clock;
 pub mod dma;
