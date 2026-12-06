@@ -114,6 +114,7 @@ DEVKIT-MPC5744P-Examples/
 │   ├── communication/      # FlexCAN, LINFlexD LIN master, LIN slave and UART, SPI, SPI_DMA
 │   ├── system/             # eDMA, LP_STOP
 │   ├── safety/             # FCCU, FLASH_ECC_Error_Injection, SIUL_RegisterProtection, XBIC_DMA
+│   ├── llvm-ir/            # RGB_LED_Blink: the programs are LLVM IR (.ll), not C
 │   └── applications/       # Benchmark, Benchmark_EWL, Buttons_Pot_CAN, FreeRTOS_XCP,
 │                           # Turn_Signal, Fault_Manager, LED_Blink_XCP
 ├── make/                   # Shared Makefiles
@@ -146,6 +147,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `basics` | `Hello_World_PLL` | PLL configuration |
 | `basics` | `Hello_World_PLL_Interrupt` | PIT and software interrupts |
 | `basics` | `Hello_World_FreeRTOS` | First steps with FreeRTOS: three tasks blink the red, green and blue LED at 0.5, 1 and 2 Hz |
+| `llvm-ir` | `RGB_LED_Blink` | The same RGB LED blink as `Hello_World_FreeRTOS`, written in LLVM IR (`.ll`) with PIT polling; LLVM toolchain only |
 | `analog` | `ADC_MPC5744P` | Analog-to-Digital Converter |
 | `analog` | `TSENS_MPC5744P` | Temperature sensor |
 | `analog` | `SGEN_FlexPWM_MPC5744P` | FlexPWM synchronized with the sine wave generator |
