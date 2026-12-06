@@ -1,6 +1,6 @@
 # MPC5744P examples in Rust
 
-Rust versions of the 20 C examples in [`examples/`](..) outside
+Rust versions of the 21 C examples in [`examples/`](..) outside
 `applications/`, and of the `Buttons_Pot_CAN_MPC5744P` application,
 for the NXP DEVKIT-MPC5744P (e200z4251n3 core, VLE code only), with the
 same behaviour. They are built on a set of crates laid out the way the Rust
@@ -11,7 +11,8 @@ and a board support crate that holds the examples.
 
 **Status:** every example builds, and the images have the C examples'
 memory layout (boot header at 0x00FA0000, code from 0x01000000, stack in the
-local data memory). None has been run on a board yet, and the QEMU fork
+local data memory). Only `rgb_led_blink` has been run on a board (checked
+with GDB, see [Checking an example on the board](#checking-an-example-on-the-board)), and the QEMU fork
 cannot execute VLE code yet, so behaviour has been checked by construction
 (see [Matching the C examples](#matching-the-c-examples)) and by inspecting
 the images, not by running them.
@@ -148,6 +149,7 @@ port at 19200 8N1.
 | `Hello_World` | `hello_world` | CLKOUT0 = IRC / 10 on PB6 |
 | `Hello_World_PLL` | `hello_world_pll` | PLL0 at 160 MHz as system clock, CLKOUT0 = PLL0 / 10 |
 | `Hello_World_PLL_Interrupt` | `hello_world_pll_interrupt` | three PIT channels and a software interrupt blink four LEDs |
+| `Hello_World_FreeRTOS` | `rgb_led_blink` | the red, green and blue LED blink at 0.5, 1 and 2 Hz, with the C example's timings; one PIT channel per LED in place of a FreeRTOS task, polled, no interrupts |
 | `ADC_MPC5744P` | `adc` | the potentiometer (ADC_1 channel 6) drives the RGB LED |
 | `eDMA_MPC5744P` | `edma` | software-started DMA copies a string and blinks the red LED |
 | `eTimer_MPC5744P` | `etimer` | eTimer_0 interrupts every second and toggles the red LED |
@@ -232,6 +234,41 @@ Where the Rust versions differ:
   `PDO`. The pad behaves the same.
 - **Unused code.** Functions and data the C examples define but never use
   (and which the C build's `--gc-sections` drops) are mostly not ported.
+
+## Checking an example on the board
+
+`rgb_led_blink` was flashed with `make flash EXAMPLE=rgb_led_blink` and
+checked with GDB through `opensda-server`. The server resets the core when
+GDB connects, so the check first runs to a hardware breakpoint in the main
+loop, then reads the registers:
+
+| What | Read | Means |
+| --- | --- | --- |
+| `MC_ME.GS` | `0x30130072` | DRUN, system clock PLL0 (160 MHz) |
+| `PIT_0.MCR` | `0x00000000` | PIT on, not frozen in debug |
+| `LDVAL` of channels 0, 1, 2 | 39 999 999, 19 999 999, 9 999 999 | 1000, 500 and 250 ms at 40 MHz |
+| `TCTRL` of channels 0, 1, 2 | `0x00000001` | running, no interrupt |
+
+It then started PIT channel 3 free-running as a reference, put a hardware
+breakpoint on the store of each LED's toggle and let the program run for
+about 10 s:
+
+| LED | Toggles | Mean time between toggles | Wanted |
+| --- | --- | --- | --- |
+| red | 10 | 999 ms | 1000 ms |
+| green | 20 | 504 ms | 500 ms |
+| blue | 40 | 254 ms | 250 ms |
+
+The PIT reference and the host clock agreed within 0.01 % over the run, so
+the PIT runs at 40 MHz. Single intervals vary by up to about 160 ms,
+because the program is halted while GDB handles another LED's breakpoint;
+the PIT keeps counting, so the next toggle catches up and none is lost.
+
+The GDB of S32 Design Studio (`powerpc-eabivle-gdb`) is a 32-bit program that
+wants `libncurses.so.5` and `libtinfo.so.5`; link those names to the i386
+`.so.6` libraries in a directory of your own and put it on
+`LD_LIBRARY_PATH`. It cannot read the DWARF 5 of the Rust ELF and says so;
+symbols and breakpoints by address work.
 
 ## Regenerating the PAC
 
