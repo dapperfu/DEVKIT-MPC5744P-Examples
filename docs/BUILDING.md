@@ -45,6 +45,7 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
 | `SYSROOT` | GCC | System root | `VLE_EWL_DIR` |
+| `OPENSDA` | both | The `opensda` client that the `flash` target runs | `opensda` in `PATH`, then `/opt/e200-toolchain/bin/opensda` |
 | `WARNINGS` | both | Warning level, passed as `-W<value>` | `all` |
 | `DEBUG_LVL` | both | Debug level 1 to 3, passed as `-g<value>` | `3` |
 
@@ -206,7 +207,7 @@ variables given at any level reach every project below.
 | `clean` | remove the build outputs |
 | `list` | print the project directories |
 | `ewl` | in a project directory: build the [EWL](#ewl) libraries the project links |
-| `flash` | in a project directory: program the ELF with [opensda_flasher](https://github.com/dapperfu/opensda_flasher) (`osf flash`) |
+| `flash` | in a project directory: program and verify the HEX file with [opensda](https://github.com/dapperfu/opensda) (`opensda flash --verify`); this erases the whole code flash |
 | `rust` | in the repository root: build the Rust examples (see [`examples/rust/README.md`](../examples/rust/README.md)) |
 
 `make -j8` builds several projects at once. The build stops at the first
@@ -308,8 +309,8 @@ Both build tools write the outputs to the project's own directory:
 
 | File | What it is |
 | --- | --- |
-| `<Project>.elf` | the linked program; `make flash` programs this |
-| `<Project>.hex`, `.s19`, `.bin` | Intel HEX, S-record and raw binary, made from the ELF by `objcopy` (`llvm-objcopy` for LLVM) |
+| `<Project>.elf` | the linked program |
+| `<Project>.hex`, `.s19`, `.bin` | Intel HEX, S-record and raw binary, made from the ELF by `objcopy` (`llvm-objcopy` for LLVM); `make flash` programs the HEX file |
 | `<Project>.map` | the linker map (in the build directory with CMake) |
 
 Both toolchains, make and every CMake build directory write
