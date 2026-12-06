@@ -9,6 +9,8 @@
  * and reg32_write() convert an integer to a pointer. A memory-mapped register
  * has no other access in C. The conversions are confined to these three
  * functions, and every address passed to them is a constant of this file.
+ * Each conversion carries a suppression for cppcheck's MISRA addon
+ * (cppcheck --addon=misra --inline-suppr).
  */
 #ifndef HW_REG_H_
 #define HW_REG_H_
@@ -57,16 +59,19 @@
 
 static inline void reg8_write(uint32_t address, uint8_t value)
 {
+    /* cppcheck-suppress misra-c2012-11.4 ; deviation, see the top of this file */
     *((volatile uint8_t *)address) = value;
 }
 
 static inline uint32_t reg32_read(uint32_t address)
 {
+    /* cppcheck-suppress misra-c2012-11.4 ; deviation, see the top of this file */
     return *((volatile const uint32_t *)address);
 }
 
 static inline void reg32_write(uint32_t address, uint32_t value)
 {
+    /* cppcheck-suppress misra-c2012-11.4 ; deviation, see the top of this file */
     *((volatile uint32_t *)address) = value;
 }
 
