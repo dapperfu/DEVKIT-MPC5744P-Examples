@@ -13,6 +13,7 @@
 #                            (OPENSDA=/path/to/opensda)
 #   make list                the example names
 #   make clean               remove out/, out-ram/ and cargo's target/
+#   make test                the HAL's host-side unit tests
 #
 # Each example produces out/<example>.elf, .hex, .s19, .bin and .map.
 #
@@ -36,8 +37,8 @@ TARGET := powerpc-e200z4-none-eabivle
 EXAMPLES := $(sort $(basename $(notdir $(wildcard ../examples/rust/*/*.rs))))
 
 # The LLVM toolchain, as include.mk finds it for TOOLCHAIN=llvm. Not needed
-# to clean.
-ifeq ($(filter clean list,$(MAKECMDGOALS)),)
+# to clean, list or test.
+ifeq ($(filter clean list test,$(MAKECMDGOALS)),)
   # The tools go by their target triplet names; a plain clang is not
   # looked for
   LLVM_TRIPLE := powerpc-unknown-eabi
@@ -81,7 +82,7 @@ else
   TARGET_DIR := target
 endif
 
-.PHONY: all list flash clean FORCE $(EXAMPLES)
+.PHONY: all list flash clean test FORCE $(EXAMPLES)
 
 # One cargo at a time: concurrent runs only wait for each other's lock on
 # the build directory, while each run uses every job slot.
@@ -142,3 +143,15 @@ flash: $(OUT)/$(EXAMPLE).hex
 clean:
 	rm -rf out out-ram
 	$(CARGO) clean
+
+# Host-side unit tests of the HAL's logic (the register encoders and the
+# driver arithmetic). The e200 target's configuration in this directory
+# (build-std, the e200 linker) cannot build for the host, and cargo reads the
+# configuration of every parent directory, so the tests run in a copy of the
+# sources under $(HOME)/.cache, outside this tree, with its own target
+# directory (kept between runs).
+HOST_TEST := $(HOME)/.cache/mpc5744p-host-test
+test:
+	mkdir -p $(HOST_TEST)
+	tar --exclude=./target --exclude=./out --exclude=./out-ram --exclude=./.cargo -cf - . | tar -C $(HOST_TEST) -xf -
+	cd $(HOST_TEST) && $(CARGO) test -p mpc5744p-hal --no-default-features
