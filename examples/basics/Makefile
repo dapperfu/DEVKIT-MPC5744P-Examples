@@ -1,7 +1,7 @@
 ########################################################################
 # Examples: basics
 #
-# First steps: GPIO, the PLL and interrupts.
+# First steps: GPIO, the PLL, interrupts and FreeRTOS.
 # Runs make in every subdirectory that has a Makefile.
 #
 # Targets:
