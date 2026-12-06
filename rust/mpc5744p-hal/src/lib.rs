@@ -22,6 +22,7 @@
 //! | [`serial`] | LINFlexD (UART) | `uart.c` |
 //! | [`flash`] | PFLASH, PRAMC, C55FMC | `platform_inits.c` |
 //! | [`fccu`] | FCCU | `FCCU_MPC5744P` `main.c` |
+//! | [`osc`] | IRCOSC, XOSC | `mode_entry.c` (XOSCON) |
 
 #![no_std]
 
@@ -38,6 +39,7 @@ pub mod flash;
 pub mod gpio;
 pub mod intc;
 pub mod mode;
+pub mod osc;
 pub mod pit;
 pub mod serial;
 pub mod smpu;
