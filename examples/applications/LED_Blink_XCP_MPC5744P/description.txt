@@ -90,7 +90,7 @@ FreeRTOS
                             "10ms"
 
 Build
-  make                    clang (LLVM in /opt/nxp/powerpc-vle-llvm, or
+  make                    clang (LLVM in /opt/e200-toolchain, or
                           LLVM_TOOLCHAIN_DIR=/path/to/llvm)
   make TOOLCHAIN=gcc      NXP GCC
   Run "make clean" when switching toolchains.
