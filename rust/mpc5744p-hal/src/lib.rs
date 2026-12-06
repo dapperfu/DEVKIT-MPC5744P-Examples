@@ -56,6 +56,7 @@
 //! | [`lfast`] | LFAST_0 | no C example (clock only in eTimer example) |
 //! | [`sipi`] | SIPI_0 | no C example |
 //! | [`srx`] | SRX_0, SRX_1 | no C example |
+//! | [`siul2_ports`] | SIUL2 parallel pads and input filters | no C example |
 
 #![no_std]
 
@@ -94,6 +95,7 @@ pub mod serial;
 pub mod sgen;
 pub mod sipi;
 pub mod siul2_lock;
+pub mod siul2_ports;
 pub mod smpu;
 pub mod spi;
 pub mod srx;
