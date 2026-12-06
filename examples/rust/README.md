@@ -22,7 +22,7 @@ the images, not by running them.
 | --- | --- |
 | [rustup](https://rustup.rs) | `rust-toolchain.toml` pins `nightly-2026-12-03` (LLVM 23.1.6) with `rust-src`; rustup installs it on first use |
 | LLVM with e200 and VLE support | generates the VLE code at link time and assembles the startup code; the same build the C examples use by default (see [`docs/BUILDING.md`](../docs/BUILDING.md#toolchains)) |
-| `osf` (opensda_flasher) | only for `make flash`, as for the C examples |
+| `opensda` ([opensda](https://github.com/dapperfu/opensda)) | only for `make flash`, as for the C examples |
 | Python 3 and clang | only to regenerate the SVD (see [Regenerating the PAC](#regenerating-the-pac)) |
 
 `LLVM_TOOLCHAIN_DIR` names the LLVM build directory (the one holding
@@ -54,7 +54,7 @@ make
 | `make` | every example, into `out/` |
 | `make hello_world` | one example (`make list` prints the names) |
 | `RAM=1 make` | every example linked to run from SRAM, into `out-ram/` (the C examples' `RAM=1`) |
-| `make flash EXAMPLE=adc` | programs `out/adc.elf` with `osf flash` (the C examples' `make flash`) |
+| `make flash EXAMPLE=adc` | programs `out/adc.hex` with `opensda flash` (the C examples' `make flash`) |
 | `make clean` | removes `out/`, `out-ram/` and cargo's `target/` |
 
 Each example gives the same files as a C project:
