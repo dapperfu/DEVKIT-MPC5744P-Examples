@@ -17,11 +17,10 @@
 //! uncorrectable error with `STS = 0x80000000`; this driver does the same
 //! for the bits it is given.
 //!
-//! Partial coverage: the correctable-error records (`SYS_RAM_CERR`,
-//! `PERIPH_RAM_CERR`, `FLASH_CERR`) and the `DEBUG` register are not
-//! wrapped here. They are reachable through [`Memu::regs`]. The software
-//! reset `CTRL.SWR` is not exposed: it resets the MEMU, and the application
-//! decides when.
+//! The correctable-error records (`SYS_RAM_CERR`, `PERIPH_RAM_CERR`,
+//! `FLASH_CERR`), the `DEBUG` register that forces the flags for a test, and
+//! the software reset `CTRL.SWR` are wrapped too. The reset resets the MEMU,
+//! so [`Memu::software_reset`] is a separate call the application makes.
 //!
 //! # Safety assumptions
 //!
@@ -113,6 +112,23 @@ pub struct UncorrectableRecord {
     pub address: u32,
 }
 
+/// `CTRL.SWR`: software reset of the MEMU (bit 15).
+pub const CTRL_SWR: u32 = 1 << 15;
+
+/// The number of correctable-error records of the system RAM.
+pub const SYS_RAM_CERR_COUNT: usize = 10;
+/// The number of peripheral RAM correctable-error records.
+pub const PERIPH_RAM_CERR_COUNT: usize = 2;
+/// The number of flash correctable-error records.
+pub const FLASH_CERR_COUNT: usize = 20;
+
+/// Errors of the MEMU driver.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// The record index is above the region's record count.
+    IndexOutOfRange,
+}
+
 /// The MEMU driver.
 pub struct Memu {
     memu: pac::Memu,
@@ -174,6 +190,71 @@ impl Memu {
             Region::PeripheralRam => self.memu.periph_ram_uncerr_sts().write(|w| w.set(STS_VLD)),
             Region::Flash => self.memu.flash_uncerr_sts().write(|w| w.set(STS_VLD)),
         };
+    }
+
+    /// The correctable-error record `index` of `region` (`SYS_RAM_CERR[i]`,
+    /// `PERIPH_RAM_CERR[i]` or `FLASH_CERR[i]`).
+    pub fn correctable(&self, region: Region, index: usize) -> Result<UncorrectableRecord, Error> {
+        let (sts, addr) = match region {
+            Region::SystemRam => {
+                let c = self.memu.sys_ram_cerr(Self::checked(index, SYS_RAM_CERR_COUNT)?);
+                (c.sts().read().bits(), c.addr().read().bits())
+            }
+            Region::PeripheralRam => {
+                let c = self.memu.periph_ram_cerr(Self::checked(index, PERIPH_RAM_CERR_COUNT)?);
+                (c.sts().read().bits(), c.addr().read().bits())
+            }
+            Region::Flash => {
+                let c = self.memu.flash_cerr(Self::checked(index, FLASH_CERR_COUNT)?);
+                (c.sts().read().bits(), c.addr().read().bits())
+            }
+        };
+        Ok(UncorrectableRecord {
+            valid: sts & STS_VLD != 0,
+            bad_bits: get_field(sts, 0, 8) as u8,
+            address: addr,
+        })
+    }
+
+    /// Clears the correctable-error record `index` of `region` (writes `VLD`).
+    pub fn clear_correctable(&mut self, region: Region, index: usize) -> Result<(), Error> {
+        match region {
+            Region::SystemRam => {
+                let i = Self::checked(index, SYS_RAM_CERR_COUNT)?;
+                self.memu.sys_ram_cerr(i).sts().write(|w| w.set(STS_VLD));
+            }
+            Region::PeripheralRam => {
+                let i = Self::checked(index, PERIPH_RAM_CERR_COUNT)?;
+                self.memu.periph_ram_cerr(i).sts().write(|w| w.set(STS_VLD));
+            }
+            Region::Flash => {
+                let i = Self::checked(index, FLASH_CERR_COUNT)?;
+                self.memu.flash_cerr(i).sts().write(|w| w.set(STS_VLD));
+            }
+        }
+        Ok(())
+    }
+
+    fn checked(index: usize, count: usize) -> Result<usize, Error> {
+        if index < count { Ok(index) } else { Err(Error::IndexOutOfRange) }
+    }
+
+    /// The flags that the `DEBUG` register forces (masked with
+    /// [`ERR_FLAG_ALL`]).
+    pub fn debug_flags(&self) -> u32 {
+        self.memu.debug().read().bits() & ERR_FLAG_ALL
+    }
+
+    /// Writes the `DEBUG` register with the flags in `mask`. This forces the
+    /// flags; it is a test facility and is not for production code.
+    pub fn set_debug_flags(&mut self, mask: u32) {
+        self.memu.debug().write(|w| w.set(mask & ERR_FLAG_ALL));
+    }
+
+    /// Sets the software reset of the MEMU (`CTRL.SWR`). The reference manual
+    /// says whether the bit clears itself; the application decides when.
+    pub fn software_reset(&mut self) {
+        self.memu.ctrl().modify(|r, w| w.set(r.bits() | CTRL_SWR));
     }
 
     /// The number of errors of `region` that were not recorded (`OFLW`, the

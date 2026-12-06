@@ -40,31 +40,31 @@ section at the end says what the repository cannot show.
 | CMU_3 | `cmu` | - | wrapped | yes |  |
 | CMU_4 | `cmu` | - | wrapped | yes |  |
 | CRC_0 | `crc` | - | wrapped | yes |  |
-| CTU_0 | — | - | not wrapped | — | Cross triggering unit: no C example; trigger routing is a use-case design (ADC triggers, timers) that the repo does not contain. |
-| CTU_1 | — | - | not wrapped | — | Cross triggering unit: as CTU_0. |
+| CTU_0 | `ctu` | - | partial | yes | Trigger routing (TGSCR, THCR1/2), interrupt flags and the enable/clear of the trigger events are wrapped; the FIFO, channel configuration (A/B/C), CLCR, EFR/DFR/EXPAR/EXPBR and LISTCSR are reached through `regs()`. No C example. |
+| CTU_1 | `ctu` | - | partial | yes | As CTU_0. |
 | DCL | `dcl` | - | partial | no | Raw: IPS0 bits are not named in the SVD; the value is the caller's. |
 | DMA_0 | `dma` | ADC_MPC5744P, Buttons_Pot_CAN_MPC5744P, FCCU_MPC5744P, Fault_Manager_MPC5744P | wrapped | no |  |
 | DMAMUX_0 | `dma` | SPI_DMA_MPC5744P, XBIC_DMA_MPC5744P, eTimer_Freq_Measurement_MPC5744P | wrapped | no |  |
 | DMAMUX_1 | `dma` | SPI_DMA_MPC5744P, XBIC_DMA_MPC5744P, eTimer_Freq_Measurement_MPC5744P | wrapped | no |  |
 | EIM | `eim` | - | wrapped | yes |  |
-| ENET_0 | — | eTimer_MPC5744P | not wrapped | — | Ethernet MAC: 96 registers, DMA buffer descriptors and an MII management interface; needs a network stack and buffer ownership design. Only its clock is enabled (eTimer example, MC_CGM AC10/AC11). |
+| ENET_0 | `enet` | eTimer_MPC5744P (clock only) | partial | yes | Control, MII management (bounded wait), MAC address, ring pointers and MSCR are wrapped. Buffer descriptors, RMON, time stamp, hash, accelerators and flow control are reached through `regs()`. The eTimer example enables only its clock (MC_CGM AC10/AC11). |
 | ETIMER_0 | `etimer` | eTimer_Freq_Measurement_MPC5744P, eTimer_MPC5744P | wrapped | no |  |
 | ETIMER_1 | `etimer` | eTimer_Freq_Measurement_MPC5744P, eTimer_MPC5744P | wrapped | no |  |
 | ETIMER_2 | `etimer` | eTimer_Freq_Measurement_MPC5744P, eTimer_MPC5744P | wrapped | no |  |
 | FCCU | `fccu` | FCCU_MPC5744P, FLASH_ECC_Error_Injection_MPC5744P | wrapped | yes |  |
-| FR_0 | — | - | not wrapped | — | FlexRay: 112 registers; the protocol configuration is the application's cluster design and is not in the repo. No C example. |
+| FR_0 | `fr` | - | partial | yes | Module control, POCR commands (bounded wait), protocol state, interrupts and status are wrapped. Message buffers, timing, sync filters and node memory are reached through `regs()`. No C example. |
 | FlexPWM_0 | `flexpwm` | SGEN_FlexPWM_MPC5744P | wrapped | yes |  |
 | FlexPWM_1 | `flexpwm` | SGEN_FlexPWM_MPC5744P | wrapped | yes |  |
 | INTC_0 | `intc` | ADC_MPC5744P, Buttons_Pot_CAN_MPC5744P, FCCU_MPC5744P, FLASH_ECC_Error_Injection_MPC5744P | wrapped | no |  |
 | IRCOSC | `osc` | Hello_World | wrapped | yes |  |
-| LFAST_0 | — | eTimer_MPC5744P | not wrapped | — | LFAST: 24 registers; no C example. Only its clock is enabled (eTimer example, MC_CGM AC5); the link protocol is application-defined. |
+| LFAST_0 | `lfast` | eTimer_MPC5744P (clock only) | partial | yes | MCR, PLLCR (PLL only with the link disabled), interrupt enables and flags, and GSR are wrapped. Data, counters, low-power, wake-up, coding and sideband registers are reached through `regs()`. The eTimer example enables only its clock (MC_CGM AC5). |
 | LINFlexD_0 | `serial` | Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, FLASH_ECC_Error_Injection_MPC5744P, Fault_Manager_MPC5744P | wrapped | no |  |
 | LINFlexD_1 | `serial` | Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, FLASH_ECC_Error_Injection_MPC5744P, Fault_Manager_MPC5744P | wrapped | no |  |
 | MC_CGM | `clock` | ADC_MPC5744P, Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, Buttons_Pot_CAN_MPC5744P | wrapped | no |  |
 | MC_ME | `mode` | ADC_MPC5744P, Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, Buttons_Pot_CAN_MPC5744P | wrapped | no |  |
 | MC_PCU | `mc_pcu` | - | wrapped | yes |  |
 | MC_RGM | `mc_rgm` | - | wrapped | yes |  |
-| MEMU | `memu` | FLASH_ECC_Error_Injection_MPC5744P | partial | yes | Partial: correctable records, DEBUG and CTRL.SWR are not wrapped. |
+| MEMU | `memu` | FLASH_ECC_Error_Injection_MPC5744P | wrapped | yes | Correctable records, DEBUG and CTRL.SWR are wrapped. The raw cluster registers are reached through `regs()`. |
 | PCM | `pcm` | - | wrapped | yes |  |
 | PFLASH | `flash` | Hello_World, Hello_World_PLL, SPI_DMA_MPC5744P | wrapped | no |  |
 | PIT_0 | `pit` | Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, Buttons_Pot_CAN_MPC5744P, Fault_Manager_MPC5744P | wrapped | no |  |
@@ -72,34 +72,37 @@ section at the end says what the repository cannot show.
 | PMC | `pmc` | - | wrapped | yes |  |
 | PRAMC | `flash` | Hello_World, Hello_World_PLL | wrapped | no |  |
 | SGEN_0 | `sgen` | SGEN_FlexPWM_MPC5744P, eTimer_MPC5744P | wrapped | yes |  |
-| SIPI_0 | — | - | not wrapped | — | SIPI: 33 registers; no C example and no use case in the repo. |
-| SIUL2 | `gpio` | ADC_MPC5744P, Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, Buttons_Pot_CAN_MPC5744P | partial | no | Pad and GPIO driver; the lock registers are in siul2_lock. |
+| SIPI_0 | `sipi` | - | partial | yes | MCR, per-channel CCRn configuration (checked when disabled), CIRn, CSRn, and ERR are wrapped. The software reset, frame limits (MAXCR, ARR, ACR), CTORn and CCRCn are reached through `regs()`. No C example. |
+| SIUL2 | `gpio`, `siul2_ports` | ADC_MPC5744P, Benchmark_EWL_MPC5744P, Benchmark_MPC5744P, Buttons_Pot_CAN_MPC5744P | wrapped | yes | Pad and GPIO driver in `gpio`; parallel pad groups (PGPDO, PGPDI, MPGPDO), input filters (IFMCR, IFCPR) and MIDR1/2 in `siul2_ports`. The lock registers are in `siul2_lock`. |
 | SMPU_0 | `smpu` | Hello_World, Hello_World_PLL, SPI_DMA_MPC5744P, SPI_MPC5744P | wrapped | no |  |
 | SPI_0 | `spi` | SPI_DMA_MPC5744P, SPI_MPC5744P | wrapped | no |  |
 | SPI_1 | `spi` | SPI_DMA_MPC5744P, SPI_MPC5744P | wrapped | no |  |
 | SPI_2 | `spi` | SPI_DMA_MPC5744P, SPI_MPC5744P | wrapped | no |  |
 | SPI_3 | `spi` | SPI_DMA_MPC5744P, SPI_MPC5744P | wrapped | no |  |
-| SRX_0 | — | - | not wrapped | — | SRX: 25 registers; no C example and no use case in the repo. |
-| SRX_1 | — | - | not wrapped | — | SRX: as SRX_0. |
+| SRX_0 | `srx` | - | partial | yes | Global control, per-channel clock control and status, the FIFO watermark and the fast-message decode are wrapped. Slow messages and the DMA request registers are reached through `regs()`. No C example. |
+| SRX_1 | `srx` | - | partial | yes | As SRX_0. |
 | SSCM | `sscm` | - | wrapped | yes |  |
-| STCU | `stcu` | FCCU_MPC5744P | partial | yes | Partial: CTRL, PCS, MB_CTRL, MISR and the software copies are not encoded. |
+| STCU | `stcu` | FCCU_MPC5744P | wrapped | yes | LB[0..3] CTRL, PCS, pattern count, MISR, the MB_CTRL[0..26] MBIST controls and the software status are wrapped. The key values (SKC) are the application's and come from the reference manual. |
 | STM_0 | `stm` | - | wrapped | yes |  |
 | SWT_0 | `swt` | - | wrapped | yes |  |
 | WKPU | `wkpu` | LP_STOP_MPC5744P | wrapped | yes |  |
-| XBAR_0 | `xbar` | SPI_DMA_MPC5744P, XBIC_DMA_MPC5744P | partial | yes | Priority per slave port; the SPI_DMA example writes PRS the same way. |
+| XBAR_0 | `xbar` | SPI_DMA_MPC5744P, XBIC_DMA_MPC5744P | wrapped | yes | Priority per slave port and the high-level priority bit; the SPI_DMA example writes PRS the same way. |
 | XBIC | `xbic` | XBIC_DMA_MPC5744P | wrapped | yes |  |
 | XOSC | `osc` | ADC_MPC5744P, Buttons_Pot_CAN_MPC5744P, FCCU_MPC5744P, FLASH_ECC_Error_Injection_MPC5744P | wrapped | yes |  |
 | SIUL2_REGLOCK | `siul2_lock` | SIUL_RegisterProtection_MPC5744P | wrapped | yes |  |
 | SIUL2_LOCKBITS | `siul2_lock` | SIUL_RegisterProtection_MPC5744P | wrapped | yes |  |
 | SIUL2_GLOBALLOCK | `siul2_lock` | SIUL_RegisterProtection_MPC5744P | wrapped | yes |  |
 
-## Blocks without a driver
+## Partial drivers
 
-Eight blocks have no driver. Each is reachable through `regs()` of the PAC
-(`mpc5744p::Peripherals`), and none has a C example that needs more than its
-clock. Writing a driver for them needs a use case that the repository does
-not contain, so the driver would be written against an assumed application.
-This is a scope decision, and the user can ask for any of them to be added.
+Eight blocks (CTU_0, CTU_1, ENET_0, FR_0, LFAST_0, SIPI_0, SRX_0, SRX_1) now
+have a driver for their control, configuration and status registers. Their
+data-path registers (buffer descriptors, message buffers, FIFOs, counters and
+similar) are left to `regs()` of the PAC (`mpc5744p::Peripherals`). None has
+a C example that uses more than its clock, so the wrapped values come from the
+SVD and the reference manual, and the data paths depend on the application.
+`DCL` stays partial: the SVD gives its IPS0 field with no named bits, so the
+driver writes the raw value the caller supplies.
 
 ## Verification the repository shows
 
@@ -153,3 +156,6 @@ the rest comes from people, tools and records outside it.
    `clock`, `dma`, `etimer`, `flash`, `gpio`, `intc`, `mode`, `pit`, `serial`,
    `smpu`, `spi`) have no host tests in their modules. The "Host tests" column
    shows which ones.
+8. **Partial drivers.** The partial drivers above (`ctu`, `enet`, `fr`,
+   `lfast`, `sipi`, `srx`, `dcl`) leave some registers to `regs()`; those
+   registers have no host check and no board run.

@@ -38,6 +38,9 @@ use crate::pac;
 /// The number of slave ports (`PORT[0]` to `PORT[7]`).
 pub const PORTS: usize = 8;
 
+/// `CRS.HLP`: the high-level priority bit (bit 30).
+pub const HLP_BIT: u32 = 1 << 30;
+
 /// The masters with a priority field in `PRS`.
 pub const PRIORITY_MASTERS: [u8; 4] = [0, 1, 5, 6];
 
@@ -78,6 +81,7 @@ pub const fn prs_priority(prs: u32, master: u8) -> Option<u8> {
 }
 
 // The SVD positions, checked at compile time: M1@4+3, M5@20+3, HPE5@21.
+const _: () = assert!(HLP_BIT == 0x4000_0000);
 const _: () = assert!(matches!(priority_shift(1), Some(4)));
 const _: () = assert!(matches!(priority_shift(2), None));
 const _: () = assert!(matches!(hpe_bit(5), Some(21)));
@@ -162,6 +166,14 @@ impl Xbar {
         Self::check_port(port)?;
         let bit = hpe_bit(master).ok_or(Error::NoHighPriorityEnable)?;
         self.xbar.port(port).crs().modify(|r, w| w.set(with_bit(r.bits(), bit, on)));
+        Ok(())
+    }
+
+    /// Sets or clears the high-level priority of slave port `port`
+    /// (`CRS.HLP`, bit 30). The reference manual defines its effect.
+    pub fn set_high_level_priority(&mut self, port: usize, on: bool) -> Result<(), Error> {
+        Self::check_port(port)?;
+        self.xbar.port(port).crs().modify(|r, w| w.set(with_bit(r.bits(), HLP_BIT, on)));
         Ok(())
     }
 

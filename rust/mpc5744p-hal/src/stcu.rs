@@ -9,11 +9,11 @@
 //! reference manual. The C examples do not use this block (it is only in the
 //! device header), so there is no C reference.
 //!
-//! Partial coverage: this driver does not write `CTRL`, `PCS`, `MB_CTRL[n]`,
-//! `MISRELSW`, `MISREHSW`, `LBRMSW` or the software copies `LBSSW`, `LBESW`,
-//! `MBSLSW`, `MBELSW`. Their fields are the reference manual's, and the
-//! self-test sequence that uses them is the application's to define, so the
-//! registers are reachable through [`Stcu::regs`] and not encoded here.
+//! Every SVD register of the block has an accessor here. The LBIST groups
+//! `LB[0]` to `LB[3]` each have `CTRL`, `PCS` and the MISR registers, which
+//! are written from the values the application gives, with the bit positions
+//! checked; `MB_CTRL[n]` is written the same way, and the software copies and
+//! `LBRMSW` are read. The meaning of the values is the reference manual's.
 //!
 //! The self-test key (`SKC`) is a value the reference manual defines and that
 //! is not in the repository. The driver writes the key the application
@@ -35,7 +35,7 @@
 //! The field positions are checked against the SVD and at compile time. The
 //! self-test has not been run on a board from this crate.
 
-use crate::bits::{get_field, set_field, with_mask};
+use crate::bits::{get_field, set_field, with_bit, with_mask};
 use crate::pac;
 
 /// `RUNSW.RUNSW`: start the self-test from software.
@@ -57,6 +57,49 @@ pub const ERR_CFSF: u32 = 1 << 9;
 /// The error flags of `ERR_STAT` (the software-visible copies `*SW` are
 /// separate bits, and are not cleared by this driver).
 pub const ERR_FLAGS: u32 = ERR_INVP | ERR_ENGE | ERR_WDTO | ERR_LOCKE | ERR_NCFSF | ERR_CFSF;
+
+/// The number of LBIST groups, each with its own `CTRL`, `PCS` and MISR
+/// registers (`LB[0]` to `LB[3]`).
+pub const LB_COUNT: usize = 4;
+/// The number of MBIST controls (`MB_CTRL[0]` to `MB_CTRL[26]`).
+pub const MB_CTRL_COUNT: usize = 27;
+/// The width of `PCS` (26 bits).
+pub const PCS_MASK: u32 = 0x03FF_FFFF;
+
+/// The `CTRL` value: `CWS` 5:0, `SCEN_ON` 11:8, `SCEN_OFF` 15:12, `SHS` 18:16,
+/// `PRPGEN` 19, `PTR` 30:24, `CSM` 31. `None` if a field does not fit.
+pub const fn ctrl_value(cws: u8, scen_on: u8, scen_off: u8, shs: u8, prpgen: bool, ptr: u8, csm: bool) -> Option<u32> {
+    let w = match set_field(0, 0, 6, cws as u32) {
+        Some(w) => w,
+        None => return None,
+    };
+    let w = match set_field(w, 8, 4, scen_on as u32) {
+        Some(w) => w,
+        None => return None,
+    };
+    let w = match set_field(w, 12, 4, scen_off as u32) {
+        Some(w) => w,
+        None => return None,
+    };
+    let w = match set_field(w, 16, 3, shs as u32) {
+        Some(w) => w,
+        None => return None,
+    };
+    let w = with_bit(w, 19, prpgen);
+    let w = match set_field(w, 24, 7, ptr as u32) {
+        Some(w) => w,
+        None => return None,
+    };
+    Some(with_bit(w, 31, csm))
+}
+
+/// The `MB_CTRL[n]` value: `PTR` 30:24 and `CSM` 31, as for `CTRL`.
+pub const fn mb_ctrl_value(ptr: u8, csm: bool) -> Option<u32> {
+    match set_field(0, 24, 7, ptr as u32) {
+        Some(w) => Some(with_bit(w, 31, csm)),
+        None => None,
+    }
+}
 
 /// The width of `CFG.CLK_CFG`.
 const CLK_CFG_WIDTH: u32 = 3;
@@ -119,6 +162,10 @@ pub enum Error {
     FieldOutOfRange,
     /// The mask names an error flag that `ERR_STAT` does not have.
     UnknownFlag,
+    /// The MBIST control index is above [`MB_CTRL_COUNT`].
+    MbControlOutOfRange,
+    /// The LBIST group is above [`LB_COUNT`].
+    LbOutOfRange,
 }
 
 /// The self-test control unit driver.
@@ -194,6 +241,94 @@ impl Stcu {
     pub fn mbist_end(&self) -> u32 {
         get_field(self.stcu.mbel().read().bits(), 0, 27)
     }
+
+    fn lb_checked(group: usize) -> Result<usize, Error> {
+        if group < LB_COUNT { Ok(group) } else { Err(Error::LbOutOfRange) }
+    }
+
+    /// Writes `CTRL` of LBIST group `group` with the fields of [`ctrl_value`].
+    /// Call [`Stcu::write_key`] first, as for `CFG`.
+    pub fn set_control(&mut self, group: usize, cws: u8, scen_on: u8, scen_off: u8, shs: u8, prpgen: bool, ptr: u8, csm: bool) -> Result<(), Error> {
+        let g = Self::lb_checked(group)?;
+        let v = ctrl_value(cws, scen_on, scen_off, shs, prpgen, ptr, csm).ok_or(Error::FieldOutOfRange)?;
+        self.stcu.lb(g).ctrl().write(|w| w.set(v));
+        Ok(())
+    }
+
+    /// The `CTRL` register of LBIST group `group`, as read.
+    pub fn control(&self, group: usize) -> Result<u32, Error> {
+        let g = Self::lb_checked(group)?;
+        Ok(self.stcu.lb(g).ctrl().read().bits())
+    }
+
+    /// Writes the pattern count control (`PCS`, 26 bits) of LBIST group
+    /// `group`. Values above [`PCS_MASK`] are refused.
+    pub fn set_pattern_count(&mut self, group: usize, value: u32) -> Result<(), Error> {
+        let g = Self::lb_checked(group)?;
+        if value > PCS_MASK {
+            return Err(Error::FieldOutOfRange);
+        }
+        self.stcu.lb(g).pcs().write(|w| w.set(value));
+        Ok(())
+    }
+
+    /// The pattern count control (`PCS`) of LBIST group `group`, as read.
+    pub fn pattern_count(&self, group: usize) -> Result<u32, Error> {
+        let g = Self::lb_checked(group)?;
+        Ok(self.stcu.lb(g).pcs().read().bits() & PCS_MASK)
+    }
+
+    /// Writes MBIST control `index` (`MB_CTRL[index]`) with `PTR` and `CSM`.
+    pub fn set_mbist_control(&mut self, index: usize, ptr: u8, csm: bool) -> Result<(), Error> {
+        if index >= MB_CTRL_COUNT {
+            return Err(Error::MbControlOutOfRange);
+        }
+        let v = mb_ctrl_value(ptr, csm).ok_or(Error::FieldOutOfRange)?;
+        self.stcu.mb_ctrl(index).write(|w| w.set(v));
+        Ok(())
+    }
+
+    /// The MISR registers of LBIST group `group` (`MISRELSW` low, `MISREHSW`
+    /// high), as read.
+    pub fn misr(&self, group: usize) -> Result<(u32, u32), Error> {
+        let g = Self::lb_checked(group)?;
+        let lb = self.stcu.lb(g);
+        Ok((lb.misrelsw().read().bits(), lb.misrehsw().read().bits()))
+    }
+
+    /// Writes the MISR registers of LBIST group `group`.
+    pub fn set_misr(&mut self, group: usize, low: u32, high: u32) -> Result<(), Error> {
+        let g = Self::lb_checked(group)?;
+        let lb = self.stcu.lb(g);
+        lb.misrelsw().write(|w| w.set(low));
+        lb.misrehsw().write(|w| w.set(high));
+        Ok(())
+    }
+
+    /// The software copy of the LBIST status (`LBSSW`, 4 bits), as read.
+    pub fn lbist_status_sw(&self) -> u32 {
+        get_field(self.stcu.lbssw().read().bits(), 0, 4)
+    }
+
+    /// The software copy of the LBIST end status (`LBESW`, 4 bits), as read.
+    pub fn lbist_end_sw(&self) -> u32 {
+        get_field(self.stcu.lbesw().read().bits(), 0, 4)
+    }
+
+    /// The software copy of the MBIST status (`MBSLSW`, 27 bits), as read.
+    pub fn mbist_status_sw(&self) -> u32 {
+        get_field(self.stcu.mbslsw().read().bits(), 0, 27)
+    }
+
+    /// The software copy of the MBIST end status (`MBELSW`, 27 bits), as read.
+    pub fn mbist_end_sw(&self) -> u32 {
+        get_field(self.stcu.mbelsw().read().bits(), 0, 27)
+    }
+
+    /// The LBIST restart mask (`LBRMSW`, 16 bits), as read.
+    pub fn lbist_restart_mask(&self) -> u32 {
+        get_field(self.stcu.lbrmsw().read().bits(), 0, 16)
+    }
 }
 
 #[cfg(test)]
@@ -222,6 +357,14 @@ mod tests {
         let mut c = cfg();
         c.clock = 8;
         assert_eq!(cfg_value(c), None);
+    }
+
+    #[test]
+    fn ctrl_and_mbist_control_fields() {
+        assert_eq!(ctrl_value(0x3F, 0xF, 0xF, 0x7, true, 0x7F, true), Some(0xFF0F_FF3F));
+        assert_eq!(ctrl_value(0, 0, 0, 0, false, 0x80, false), None, "PTR is 7 bits");
+        assert_eq!(mb_ctrl_value(0x7F, true), Some(0xFF00_0000));
+        assert_eq!(mb_ctrl_value(0, false), Some(0));
     }
 
     #[test]

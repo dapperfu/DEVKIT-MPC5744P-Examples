@@ -14,9 +14,10 @@
 //! driver also offers `regs()` for register accesses the driver does not
 //! cover.
 //!
-//! The blocks that have no driver are CTU_0, CTU_1, ENET_0, FR_0, LFAST_0,
-//! SIPI_0, SRX_0 and SRX_1. Each is reachable through the PAC, and the reason
-//! it has no driver is in `COVERAGE.md`.
+//! The blocks with a partial driver are CTU_0, CTU_1, ENET_0, FR_0, LFAST_0,
+//! SIPI_0, SRX_0, SRX_1 and DCL: their control and status registers are
+//! wrapped, and the data-path registers are reached through `regs()`. The
+//! rows in `COVERAGE.md` say which registers each driver covers.
 //!
 //! | Module | Peripheral | C example source |
 //! | --- | --- | --- |
@@ -50,6 +51,13 @@
 //! | [`eim`] | EIM | no C example (header only) |
 //! | [`memu`] | MEMU | `FLASH_ECC_Error_Injection_MPC5744P` `main.c`, `MPC5744P_MEMU_macros.h` |
 //! | [`dcl`] | DCL | no C example (header only) |
+//! | [`ctu`] | CTU_0, CTU_1 | no C example |
+//! | [`enet`] | ENET_0 | no C example (clock only in eTimer example) |
+//! | [`fr`] | FR_0 | no C example |
+//! | [`lfast`] | LFAST_0 | no C example (clock only in eTimer example) |
+//! | [`sipi`] | SIPI_0 | no C example |
+//! | [`srx`] | SRX_0, SRX_1 | no C example |
+//! | [`siul2_ports`] | SIUL2 parallel pads and input filters | no C example |
 
 #![no_std]
 
@@ -63,15 +71,19 @@ pub mod can;
 pub mod clock;
 pub mod cmu;
 pub mod crc;
+pub mod ctu;
 pub mod dcl;
 pub mod dma;
 pub mod eim;
+pub mod enet;
 pub mod etimer;
 pub mod fccu;
 pub mod flash;
 pub mod flexpwm;
+pub mod fr;
 pub mod gpio;
 pub mod intc;
+pub mod lfast;
 pub mod mc_pcu;
 pub mod mc_rgm;
 pub mod memu;
@@ -82,9 +94,12 @@ pub mod pit;
 pub mod pmc;
 pub mod serial;
 pub mod sgen;
+pub mod sipi;
 pub mod siul2_lock;
+pub mod siul2_ports;
 pub mod smpu;
 pub mod spi;
+pub mod srx;
 pub mod sscm;
 pub mod stcu;
 pub mod stm;

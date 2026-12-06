@@ -390,6 +390,8 @@ macro_rules! pins {
             pub imcr: InputMux,
             /// External interrupts (REQ0..31).
             pub eirq: ExtInterrupts,
+            /// Parallel pad groups and input filters (PGPDO, PGPDI, MPGPDO, IFMCR).
+            pub ports: crate::siul2_ports::Ports,
             /// Every pad, by its `project.h` name in lower case.
             pub pins: Pins,
         }
@@ -407,6 +409,7 @@ macro_rules! pins {
                 Parts {
                     imcr: InputMux::steal(),
                     eirq: ExtInterrupts { _private: () },
+                    ports: crate::siul2_ports::Ports::steal(),
                     pins: Pins { $($field: Pin::new(),)* },
                 }
             }
