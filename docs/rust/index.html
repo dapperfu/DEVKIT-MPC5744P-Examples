@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certify a Rust crate on a $100 board | DEVKIT-MPC5744P-Examples</title>
+  <meta name="description" content="A pitch to Ferrous Industries: certify the Rust crates for the MPC5744P on a DEVKIT-MPC5744P that costs about $100, enabled by an e200 LLVM fork, and use them in education.">
+  <script>
+    // Follow the reader's light or dark preference.
+    (function () {
+      var dark = window.matchMedia("(prefers-color-scheme: dark)");
+      function apply() {
+        document.documentElement.setAttribute("data-bs-theme", dark.matches ? "dark" : "light");
+      }
+      apply();
+      dark.addEventListener("change", apply);
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <style>
+    :root { --ember: #c2410c; }
+    [data-bs-theme="dark"] { --ember: #fb923c; }
+    body { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+    .hero { border-bottom: 4px solid var(--ember); }
+    .eyebrow { color: var(--ember); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+    .pitch { border-left: 4px solid var(--ember); padding-left: 1.25rem; font-size: 1.15rem; }
+    .figure-big { font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--ember); font-variant-numeric: tabular-nums; }
+    .figure-label { font-size: .9rem; }
+    section { scroll-margin-top: 4.5rem; }
+    .card-accent { border-top: 3px solid var(--ember); }
+    code { word-break: break-word; }
+    table code { white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand sticky-top bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="#top">DEVKIT-MPC5744P-Examples</a>
+    <ul class="navbar-nav d-none d-lg-flex">
+      <li class="nav-item"><a class="nav-link" href="#pitch">The pitch</a></li>
+      <li class="nav-item"><a class="nav-link" href="#gap">The gap</a></li>
+      <li class="nav-item"><a class="nav-link" href="#assets">What exists</a></li>
+      <li class="nav-item"><a class="nav-link" href="#value">Value</a></li>
+      <li class="nav-item"><a class="nav-link" href="#scope">Scope</a></li>
+      <li class="nav-item"><a class="nav-link" href="#ask">The ask</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero py-5" id="top">
+  <div class="container">
+    <p class="eyebrow mb-2">A pitch for Ferrous Industries</p>
+    <h1 class="display-5 fw-bold mb-3">Certify the Rust crates on a $100 board, and put certified Rust in every classroom.</h1>
+    <p class="lead mb-0">An e200 LLVM fork already generates the code. The crates, the examples and the evidence already exist in this repository. What is missing is an independent certification of one crate, on hardware that students can afford.</p>
+  </div>
+</header>
+
+<main class="container py-5">
+
+  <section id="pitch" class="mb-5">
+    <p class="eyebrow mb-2">The 30-second version</p>
+    <p class="pitch mb-0">
+      Safety-critical e200 parts like the MPC5744P are hard to learn on, and the boards are the cheap part: the DEVKIT-MPC5744P costs about $100. The expensive part is proof. A certified driver stack on a $100 board would give a company a qualified reference platform it can sell, and give a school a board whose code a student can read, build, run and audit against a real standard. This repository already has the Rust crates, the LLVM toolchain for the e200 and the test evidence. Ferrous can certify one crate, the way it would for a customer, and then offer that crate to every course that uses the board.
+    </p>
+  </section>
+
+  <section id="gap" class="mb-5">
+    <p class="eyebrow mb-2">The gap</p>
+    <h2 class="h3 mb-3">Certified code is not sold on cheap boards, and cheap boards are not certified</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card card-accent h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h5">Safety work starts with the board</h3>
+            <p class="mb-0">A team that needs ISO 26262 or IEC 61508 evidence for an e200 part usually starts from an expensive toolchain and a vendor evaluation kit. Students and small teams never see that setup, so they never learn the process it enforces.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-accent h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h5">Rust could not target the e200</h3>
+            <p class="mb-0">No released Rust or LLVM generates VLE code, and rustc's own LLVM does not know the e200 CPU. The repository works around this with a custom target that emits LLVM bitcode, and an e200 linker that generates the VLE code at link time. That only works because of the e200 LLVM fork.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-accent h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h5">Education has code, not evidence</h3>
+            <p class="mb-0">Course examples show how a peripheral works. They rarely show what was tested, what was not tested, and what a reviewer would still need. A certified crate with its gaps written down teaches both the engineering and the process.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="assets" class="mb-5">
+    <p class="eyebrow mb-2">What already exists</p>
+    <h2 class="h3 mb-3">The starting point is a working stack, not a slide</h2>
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-6 col-md-3">
+        <div class="figure-big">~$100</div>
+        <div class="figure-label">DEVKIT-MPC5744P board</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="figure-big">68</div>
+        <div class="figure-label">SVD peripheral blocks, each with a driver or a written reason for none</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="figure-big">28</div>
+        <div class="figure-label">C example projects, built with GCC or the e200 LLVM</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="figure-big">1</div>
+        <div class="figure-label">Rust example run on a real board and checked with GDB, the reference timer agreeing with the host clock within 0.01 %</div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr><th scope="col">Asset</th><th scope="col">What it is</th><th scope="col">What it gives a certifier</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>rust/e200</code></td>
+            <td>Core access: MSR, SPRs, <code>wrteei</code>, <code>mbar</code>, critical sections</td>
+            <td>A small, reviewable core layer with no hidden dependencies</td>
+          </tr>
+          <tr>
+            <td><code>rust/mpc5744p</code></td>
+            <td>PAC generated by svd2rust from the SVD, which comes from NXP's header</td>
+            <td>Register access that is generated, not typed by hand, and regenerable from source</td>
+          </tr>
+          <tr>
+            <td><code>rust/mpc5744p-rt</code></td>
+            <td>Startup, boot header, interrupt tables, linker scripts</td>
+            <td>The same memory layout as the C examples, so the two can be compared</td>
+          </tr>
+          <tr>
+            <td><code>rust/mpc5744p-hal</code></td>
+            <td>Drivers: GPIO, clocks, INTC, PIT, UART, flash, ADC, eDMA, SMPU, DSPI, eTimer, FlexCAN</td>
+            <td>A candidate for certification, with bounded waits, compile-time checks of bit positions and a <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/rust/mpc5744p-hal/COVERAGE.md">coverage matrix</a></td>
+          </tr>
+          <tr>
+            <td><code>tests/toolchain_matrix.py</code></td>
+            <td>Builds every example with GCC and LLVM, and checks each image</td>
+            <td>A repeatable regression check across two compilers</td>
+          </tr>
+          <tr>
+            <td><code>misra-tidy.sh</code></td>
+            <td>MISRA C:2012 check of the C examples with cppcheck, deviations recorded in source</td>
+            <td>A worked example of a MISRA gate in CI, with deviations written down</td>
+          </tr>
+          <tr>
+            <td><code>examples/applications/Benchmark_MPC5744P</code></td>
+            <td>Integer and floating-point timing at eight optimisation levels, measured on the board</td>
+            <td>Measured numbers on real silicon, not estimates</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-body-secondary mb-0">Sources: <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/rust/README.md">rust/README.md</a>, <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/CONTRIBUTE.md">CONTRIBUTE.md</a> (board cost), <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/README.md">README.md</a>.</p>
+  </section>
+
+  <section id="value" class="mb-5">
+    <p class="eyebrow mb-2">The value</p>
+    <h2 class="h3 mb-3">Why certifying one crate pays off for Ferrous, for schools and for engineers</h2>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <h3 class="h5">For Ferrous</h3>
+        <ul class="mb-0">
+          <li><strong>A qualified reference platform.</strong> One certified crate on a board that costs about $100 is a sales tool anyone can buy and test.</li>
+          <li><strong>A lower bar for a first project.</strong> A customer evaluating the e200 can start from evidence that already exists, so the engagement begins at a gap list, not at zero.</li>
+          <li><strong>A pipeline of trained engineers.</strong> Students who learned on a certified stack arrive at employers already fluent in it.</li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h3 class="h5">For schools</h3>
+        <ul class="mb-0">
+          <li><strong>One board per student, affordable.</strong> The hardware is the cost that usually stops a course.</li>
+          <li><strong>Real code, read end to end.</strong> The crates are small enough to teach from, and the Rust examples sit beside the C ones so students can compare them.</li>
+          <li><strong>The process is visible.</strong> The coverage matrix and the gap list show what was tested and what was not, which is the lesson most courses leave out.</li>
+          <li><strong>A debugging lab.</strong> <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/docs/DEBUGGING.md">docs/DEBUGGING.md</a> walks through breakpoints, registers and timing on the board.</li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h3 class="h5">For engineers</h3>
+        <ul class="mb-0">
+          <li><strong>Less to rebuild.</strong> The register access, startup and linker scripts are done. A team starts at its application.</li>
+          <li><strong>Checks at build time.</strong> Bit positions and register values are compile-time assertions, so a wrong field fails the build, not the board run.</li>
+          <li><strong>Two compilers to compare.</strong> The LLVM toolchain and NXP's GCC build the same examples, so differences surface early.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope" class="mb-5">
+    <p class="eyebrow mb-2">The scope</p>
+    <h2 class="h3 mb-3">A first certification can be small and specific</h2>
+    <p>Certify <code>mpc5744p-rt</code> and the drivers of <code>mpc5744p-hal</code> that the examples use first: clocks, GPIO, INTC, PIT and UART. Those drivers already have the most evidence. The repository's own list of what it cannot show gives the work breakdown:</p>
+    <ol>
+      <li><strong>Target runs.</strong> Run each driver on the board and record the results. Today only <code>rgb_led_blink</code> has been checked on hardware.</li>
+      <li><strong>Reference manual values.</strong> Check the values the SVD does not name, such as CMU, SWT, STCU, MC_RGM and CRC, against a stated manual revision.</li>
+      <li><strong>Tool qualification.</strong> Write the confidence argument for the e200 LLVM fork and the nightly Rust compiler, which is pinned, so the argument can name a fixed version.</li>
+      <li><strong>Process evidence.</strong> Write requirements for the crate, trace them to code and tests, and measure structural coverage.</li>
+      <li><strong>Test coverage of older drivers.</strong> Add host tests where the matrix shows none.</li>
+      <li><strong>Assessor review.</strong> An independent assessor reads the code and the process.</li>
+      <li><strong>Application safety mechanisms.</strong> Show how an application uses the watchdog, the FCCU and the self-test, which the drivers provide but cannot prove are used correctly.</li>
+    </ol>
+    <p class="small text-body-secondary mb-0">Source: <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/rust/mpc5744p-hal/COVERAGE.md">rust/mpc5744p-hal/COVERAGE.md</a>, section "What the repository cannot show".</p>
+  </section>
+
+  <section id="honest" class="mb-5">
+    <p class="eyebrow mb-2">Where it stands</p>
+    <h2 class="h3 mb-3">The repository says what it has not done, and that makes the scope cheaper to set</h2>
+    <ul>
+      <li>One board. Every hardware result comes from one DEVKIT-MPC5744P.</li>
+      <li>The Rust build depends on a pinned nightly and a separate e200 LLVM build. The QEMU fork cannot run VLE code yet, so most behaviour has been checked by construction and by reading the images.</li>
+      <li>No assessor has reviewed the code or the process, and no structural coverage has been measured.</li>
+    </ul>
+    <p class="mb-0">None of these is a surprise to a certifier, and each one is a line item, not an unknown. That is the reason to start now.</p>
+  </section>
+
+  <section id="ask" class="mb-5">
+    <p class="eyebrow mb-2">The ask</p>
+    <h2 class="h3 mb-3">Three ways to start, smallest first</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card card-accent h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h5">1. Gap study</h3>
+            <p class="mb-0">Review the seven items above against the crate. Output: a costed plan for one crate, and a go or no-go.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-accent h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h5">2. Pilot crate</h3>
+            <p class="mb-0">Certify <code>mpc5744p-rt</code> and the clock, GPIO, INTC, PIT and UART drivers, with the tool argument for the e200 LLVM fork.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-accent h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h3 class="h5">3. Education edition</h3>
+            <p class="mb-0">Publish the certified crate with its lesson plan, and the board list, for courses that want a qualified stack at student cost.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="mt-4 mb-0">The first step needs one board, the repository, and an afternoon with the gap list. The return is a crate that a company can sell, a board a school can buy, and a reference that any e200 team can build on.</p>
+  </section>
+
+</main>
+
+<footer class="border-top py-4">
+  <div class="container small text-body-secondary">
+    <p class="mb-1">Every number and claim on this page comes from the repository, and each one links to its source. Board cost is the figure given in <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/CONTRIBUTE.md">CONTRIBUTE.md</a>, and is not a quote.</p>
+    <p class="mb-0">This page is a pitch, not a certificate. No assessor has certified anything in this repository.</p>
+  </div>
+</footer>
+
+</body>
+</html>
