@@ -40,7 +40,7 @@
 #   hex    - Build Intel HEX file only
 #   bin    - Build binary file only
 #   s19    - Build Motorola S19 file only
-#   flash  - Flash ELF file to board (requires opensda_flasher)
+#   flash  - Flash HEX file to board (requires opensda; OPENSDA=/path/to/opensda)
 #   clean  - Remove all build artifacts
 #   list   - Print the project directory (used by the directory Makefiles)
 ##########
@@ -491,9 +491,13 @@ endif
 # Build all output formats
 all: ${ELF} ${HEX} ${BIN} ${S19}
 
-# Flash target (requires opensda_flasher tool)
-flash: ${ELF}
-	osf flash ${ELF}
+# Flash target: programs the HEX file with the opensda client
+# (https://github.com/dapperfu/opensda), which starts opensda-server itself.
+# OPENSDA is the client: the one in PATH, then /opt/e200-toolchain/bin/opensda.
+OPENSDA ?= ${or ${shell command -v opensda 2>/dev/null},/opt/e200-toolchain/bin/opensda}
+
+flash: ${HEX}
+	${OPENSDA} flash --verify "${HEX}"
 
 # Individual format targets
 elf: ${ELF}
