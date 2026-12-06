@@ -53,6 +53,7 @@
 //! | [`ctu`] | CTU_0, CTU_1 | no C example |
 //! | [`enet`] | ENET_0 | no C example (clock only in eTimer example) |
 //! | [`fr`] | FR_0 | no C example |
+//! | [`lfast`] | LFAST_0 | no C example (clock only in eTimer example) |
 
 #![no_std]
 
@@ -78,6 +79,7 @@ pub mod flexpwm;
 pub mod fr;
 pub mod gpio;
 pub mod intc;
+pub mod lfast;
 pub mod mc_pcu;
 pub mod mc_rgm;
 pub mod memu;
