@@ -109,6 +109,7 @@ MISRA C:2012
   few registers needed. What C cannot express is in assembly (asm/): the
   boot header's sections and MSR[SPE].
 
-Test HW: DEVKIT-MPC5744P (builds with GCC and LLVM; not run on the board yet)
+Test HW: DEVKIT-MPC5744P (builds with GCC and LLVM; the LLVM build has run on
+         the board, see BENCHMARK_RESULTS.md; the GCC build has not)
 Fsys:    160 MHz PLL with 40 MHz crystal reference
 Target:  FLASH
