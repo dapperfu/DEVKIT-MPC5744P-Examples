@@ -14,9 +14,10 @@
 //! driver also offers `regs()` for register accesses the driver does not
 //! cover.
 //!
-//! The blocks that have no driver are CTU_0, CTU_1, ENET_0, FR_0, LFAST_0,
-//! SIPI_0, SRX_0 and SRX_1. Each is reachable through the PAC, and the reason
-//! it has no driver is in `COVERAGE.md`.
+//! The blocks with a partial driver are CTU_0, CTU_1, ENET_0, FR_0, LFAST_0,
+//! SIPI_0, SRX_0, SRX_1 and DCL: their control and status registers are
+//! wrapped, and the data-path registers are reached through `regs()`. The
+//! rows in `COVERAGE.md` say which registers each driver covers.
 //!
 //! | Module | Peripheral | C example source |
 //! | --- | --- | --- |
