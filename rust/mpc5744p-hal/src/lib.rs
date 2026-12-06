@@ -33,6 +33,7 @@
 //! | [`stm`] | STM_0 | no C example |
 //! | [`swt`] | SWT_0 | no C example |
 //! | [`wkpu`] | WKPU (NMI) | no C example |
+//! | [`crc`] | CRC_0 | (none) |
 
 #![no_std]
 
@@ -44,6 +45,7 @@ pub mod aips;
 pub mod bits;
 pub mod can;
 pub mod clock;
+pub mod crc;
 pub mod dma;
 pub mod etimer;
 pub mod fccu;
