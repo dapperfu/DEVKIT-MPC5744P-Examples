@@ -18,7 +18,7 @@
 #   hex, bin, s19 - Build the ELF (and with it the HEX, BIN and S19 files)
 #   extract_hex, extract_bin, extract_s19, extract_all
 #                 - Convert an existing ELF without rebuilding it
-#   flash         - Flash the ELF to the board (requires opensda_flasher)
+#   flash         - Flash the HEX file to the board (requires opensda; -DOPENSDA=/path/to/opensda)
 #
 # In a build of several projects (configured in the repository root,
 # examples/ or a category) every target but <project>.elf has the project
@@ -406,17 +406,21 @@ add_custom_target(${DEVKIT_TARGET_PREFIX}extract_all
 # Flash Target
 ########################################################################
 
-# Flash target (if osf is available)
-find_program(OSF_TOOL "osf")
-if(OSF_TOOL)
+# Flash target: programs the HEX file with the opensda client
+# (https://github.com/dapperfu/opensda), which starts opensda-server itself.
+# OPENSDA is the client: the one in PATH, then /opt/e200-toolchain/bin/opensda,
+# or -DOPENSDA=/path/to/opensda when configuring.
+find_program(OPENSDA "opensda" HINTS "/opt/e200-toolchain/bin")
+if(OPENSDA)
     add_custom_target(${DEVKIT_TARGET_PREFIX}flash
-        COMMAND ${OSF_TOOL} flash $<TARGET_FILE:${PROJ_NAME}.elf>
+        COMMAND ${OPENSDA} flash --verify "${PROJ_DIR}/${PROJ_NAME}.hex"
         DEPENDS ${PROJ_NAME}.elf
         COMMENT "Flashing to board"
     )
 else()
     add_custom_target(${DEVKIT_TARGET_PREFIX}flash
-        COMMAND ${CMAKE_COMMAND} -E echo "Error: osf tool not found. Cannot flash to board."
+        COMMAND ${CMAKE_COMMAND} -E echo "Error: opensda not found. Configure with -DOPENSDA=/path/to/opensda."
+        COMMAND ${CMAKE_COMMAND} -E false
         DEPENDS ${PROJ_NAME}.elf
     )
 endif()
