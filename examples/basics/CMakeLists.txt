@@ -1,7 +1,7 @@
 ########################################################################
 # Examples: basics
 #
-# First steps: GPIO, the PLL and interrupts.
+# First steps: GPIO, the PLL, interrupts and FreeRTOS.
 # The CMake counterpart of this directory's Makefile: adds every
 # subdirectory that has a CMakeLists.txt.
 #
