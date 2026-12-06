@@ -1,0 +1,379 @@
+(lldb) target create "Buttons_Pot_CAN_MPC5744P.elf"
+
+##### Part C: connect (the server resets the chip and halts it at 0x01000000)
+Current executable set to '/tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/potentiometer-measurement-lab-df48b5/examples/applications/Buttons_Pot_CAN_MPC5744P/Buttons_Pot_CAN_MPC5744P.elf' (powerpc).
+(lldb) 
+##### Part D: two hardware breakpoints (the core has four comparators; stepping needs a spare one)
+gdb-remote 7224
+breakpoint set -f main.c -l 96 -H
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+    frame #0: 0x01000000 Buttons_Pot_CAN_MPC5744P.elf at startup.S:40
+   37  	
+   38  	;#****************************** Turn off SWT ********************************
+   39  	;#SWT0
+-> 40  			e_lis	%r4, 0xFC05
+   41  			e_or2i	%r4, 0x0000
+   42  	
+   43  			e_li	%r3, 0xC520
+warning: This version of LLDB has no plugin for the language "assembler". Inspection of frame variables will be limited.
+(lldb) breakpoint set -f main.c -l 96 -H
+Breakpoint 1: where = Buttons_Pot_CAN_MPC5744P.elf`main + 80 at main.c:96:9, address = 0x01002bd0
+(lldb) breakpoint set -f main.c -l 104 -H
+Breakpoint 2: where = Buttons_Pot_CAN_MPC5744P.elf`main + 112 at main.c:104:15, address = 0x01002bf0
+(lldb) breakpoint list
+Current breakpoints:
+1: file = 'main.c', line = 96, exact_match = 0, locations = 1, resolved = 1, hit count = 0
+  1.1: where = Buttons_Pot_CAN_MPC5744P.elf`main + 80 at main.c:96:9, address = 0x01002bd0, resolved, hardware, hit count = 0 
+
+2: file = 'main.c', line = 104, exact_match = 0, locations = 1, resolved = 1, hit count = 0
+  2.1: where = Buttons_Pot_CAN_MPC5744P.elf`main + 112 at main.c:104:15, address = 0x01002bf0, resolved, hardware, hit count = 0 
+
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 1.1
+    frame #0: 0x01002bd0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:96:9
+   93  	        }
+   94  	        tick++;
+   95  	
+-> 96  	        buttons_sample();
+    	        ^
+   97  	        if (button_was_pressed(BUTTON_SW1)) {
+   98  	            led_toggle_blue();
+   99  	        }
+(lldb)  breakpoint disable 1
+1 breakpoints disabled.
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 2.1
+    frame #0: 0x01002bf0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:104:15
+   101 	            led_toggle_red();
+   102 	        }
+   103 	
+-> 104 	        raw = adc_read();
+    	              ^
+   105 	        duty = duty_from_adc(raw);
+   106 	        led_set_green_duty(duty);
+   107 	
+(lldb)  
+##### Part E: looking around
+bt
+* thread #1, stop reason = breakpoint 2.1
+  * frame #0: 0x01002bf0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:104:15
+(lldb) frame variable
+(uint8_t[4]) msg = ""
+(uint32_t) tick = 1
+(uint16_t) raw = 0
+(uint8_t) duty = '\0'
+(uint8_t) bits = '\0'
+(lldb) target variable potentiometer button1 button2 led_blue led_red led_green_duty can_tx_dropped
+(volatile uint16_t) potentiometer = 0
+(volatile uint8_t) button1 = '\0'
+(volatile uint8_t) button2 = '\0'
+(volatile uint8_t) led_blue = '\0'
+(volatile uint8_t) led_red = '\0'
+(volatile uint8_t) led_green_duty = '\0'
+(volatile uint32_t) can_tx_dropped = 0
+(lldb) memory read -s2 -fu -c1 0x400002B6
+0x400002b6: 0
+(lldb) memory read -s4 -fx -c1 0xFFE04118
+0xffe04118: 0x000c0000
+(lldb) expression (unsigned int)(*(volatile unsigned int *)0xFFE04118) & 0xFFF
+(unsigned int) $0 = 0
+(lldb) memory read -s1 -fx -c2 0xFFFC155C
+0xfffc155c: 0x00 0x00
+(lldb) memory read -s1 -fx -c3 0xFFFC132B
+0xfffc132b: 0x01 0x01 0x01
+(lldb) register read pc lr r1 r3
+      pc = 0x01002bf0 Buttons_Pot_CAN_MPC5744P.elf`main + 112 at main.c:104:15  Buttons_Pot_CAN_MPC5744P.elf`main + 112 at main.c:104:15
+      lr = 0x01002be8 Buttons_Pot_CAN_MPC5744P.elf`main + 104 at main.c:100:13  Buttons_Pot_CAN_MPC5744P.elf`main + 104 at main.c:100:13
+      r1 = 0x50800fa0  
+      r3 = 0x00000000
+(lldb) 
+##### Part F.1: the knob is not moved in a dry run; step over the read
+thread step-over
+(lldb) Process 1 stopped
+* thread #1, stop reason = step over
+    frame #0: 0x01002bf6 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:105:30
+   102 	        }
+   103 	
+   104 	        raw = adc_read();
+-> 105 	        duty = duty_from_adc(raw);
+    	                             ^
+   106 	        led_set_green_duty(duty);
+   107 	
+   108 	        bits = 0;
+(lldb)  frame variable raw
+(uint16_t) raw = 0
+(lldb) target variable potentiometer
+(volatile uint16_t) potentiometer = 0
+(lldb) 
+##### Part F.2: step into adc_read and back out
+process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 2.1
+    frame #0: 0x01002bf0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:104:15
+   101 	            led_toggle_red();
+   102 	        }
+   103 	
+-> 104 	        raw = adc_read();
+    	              ^
+   105 	        duty = duty_from_adc(raw);
+   106 	        led_set_green_duty(duty);
+   107 	
+(lldb)  thread step-in
+(lldb) Process 1 stopped
+* thread #1, stop reason = step in
+    frame #0: 0x01004b40 Buttons_Pot_CAN_MPC5744P.elf`adc_read at adc.c:35:38
+   32  	
+   33  	uint16_t adc_read(void)
+   34  	{
+-> 35  	    return (uint16_t)(ADC_1.CDR[6].B.CDATA & ADC_MAX);
+    	                                     ^
+   36  	}
+(lldb)  bt
+* thread #1, stop reason = step in
+  * frame #0: 0x01004b40 Buttons_Pot_CAN_MPC5744P.elf`adc_read at adc.c:35:38
+(lldb) frame variable
+error: no variable information is available in debug info for this compile unit
+(lldb) thread step-out
+error: Could not create return address breakpoint.
+(lldb) register read r3
+      r3 = 0x00000000
+(lldb) 
+##### Part F.3
+thread step-over
+(lldb) Process 1 stopped
+* thread #1, stop reason = step over
+    frame #0: 0x01004b50 Buttons_Pot_CAN_MPC5744P.elf`adc_read at adc.c:35:5
+   32  	
+   33  	uint16_t adc_read(void)
+   34  	{
+-> 35  	    return (uint16_t)(ADC_1.CDR[6].B.CDATA & ADC_MAX);
+    	    ^
+   36  	}
+(lldb)  thread step-over
+(lldb) Process 1 stopped
+* thread #1, stop reason = step over
+    frame #0: 0x01002bf4 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:104:13
+   101 	            led_toggle_red();
+   102 	        }
+   103 	
+-> 104 	        raw = adc_read();
+    	            ^
+   105 	        duty = duty_from_adc(raw);
+   106 	        led_set_green_duty(duty);
+   107 	
+(lldb)  frame variable raw duty
+(uint16_t) raw = 0
+(uint8_t) duty = '\0'
+(lldb) expression raw >> 4
+(int) $1 = 0
+(lldb) 
+##### Part F.5: run freely for 3 s, halt with Ctrl+C
+breakpoint delete -f
+All breakpoints removed. (2 breakpoints)
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = signal SIGINT
+    frame #0: 0x01004de0 Buttons_Pot_CAN_MPC5744P.elf`can_receive(frame=0x01005697) at can.c:106:1
+   103 	    CAN_0.IFLAG1.R = 1UL << CAN_MB_XCP_RX; /* clear the flag (w1c) */
+   104 	
+   105 	    return 0;
+-> 106 	}
+    	^
+(lldb)  target variable potentiometer led_green_duty
+(volatile uint16_t) potentiometer = 0
+(volatile uint8_t) led_green_duty = '\0'
+(lldb) expression led_green_duty == (potentiometer >> 4)
+(bool) $2 = true
+(lldb) 
+##### Part G: wait for a press; nobody presses SW1 or SW2 in this dry run
+breakpoint set -f main.c -l 98 -H
+Breakpoint 3: where = Buttons_Pot_CAN_MPC5744P.elf`main + 94 at main.c:98:13, address = 0x01002bde
+(lldb) breakpoint set -f main.c -l 101 -H
+Breakpoint 4: where = Buttons_Pot_CAN_MPC5744P.elf`main + 108 at main.c:101:13, address = 0x01002bec
+(lldb) 
+### NOTE: No button was pressed: the wait below ends with Ctrl+C
+process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = signal SIGINT
+    frame #0: 0x01004d58 Buttons_Pot_CAN_MPC5744P.elf`can_receive(frame=0x01005697) at can.c:86
+   83  	}
+   84  	
+   85  	int can_receive(can_frame_t *frame)
+-> 86  	{
+   87  	    uint32_t cs;
+   88  	    uint8_t i;
+   89  	
+(lldb)  memory read -s1 -fx -c2 0xFFFC155C
+0xfffc155c: 0x00 0x00
+(lldb) target variable button1 led_blue
+(volatile uint8_t) button1 = '\0'
+(volatile uint8_t) led_blue = '\0'
+(lldb) breakpoint delete -f
+All breakpoints removed. (2 breakpoints)
+(lldb) 
+##### Part H.1: PWM reload value
+memory read -s4 -fx -c1 0xFFF84100
+0xfff84100: 0x00000620
+(lldb) 
+##### Part H.2: start the stopwatch
+memory write -s4 0xFFF84138 0
+(lldb) memory write -s4 0xFFF84130 0xFFFFFFFF
+(lldb) memory write -s4 0xFFF84138 1
+(lldb) 
+##### Part H.3: read the stopwatch at each 10 ms stop
+breakpoint set -f main.c -l 96 -H
+Breakpoint 5: where = Buttons_Pot_CAN_MPC5744P.elf`main + 80 at main.c:96:9, address = 0x01002bd0
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 5.1
+    frame #0: 0x01002bd0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:96:9
+   93  	        }
+   94  	        tick++;
+   95  	
+-> 96  	        buttons_sample();
+    	        ^
+   97  	        if (button_was_pressed(BUTTON_SW1)) {
+   98  	            led_toggle_blue();
+   99  	        }
+(lldb)  memory read -s4 -fu -c1 0xFFF84134
+0xfff84134: 4294721437
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 5.1
+    frame #0: 0x01002bd0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:96:9
+   93  	        }
+   94  	        tick++;
+   95  	
+-> 96  	        buttons_sample();
+    	        ^
+   97  	        if (button_was_pressed(BUTTON_SW1)) {
+   98  	            led_toggle_blue();
+   99  	        }
+(lldb)  memory read -s4 -fu -c1 0xFFF84134
+0xfff84134: 4294321370
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 5.1
+    frame #0: 0x01002bd0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:96:9
+   93  	        }
+   94  	        tick++;
+   95  	
+-> 96  	        buttons_sample();
+    	        ^
+   97  	        if (button_was_pressed(BUTTON_SW1)) {
+   98  	            led_toggle_blue();
+   99  	        }
+(lldb)  memory read -s4 -fu -c1 0xFFF84134
+0xfff84134: 4293921262
+(lldb) 
+##### Part H.4: free-running, halt with Ctrl+C after 10 s
+breakpoint delete -f
+All breakpoints removed. (1 breakpoint)
+(lldb) memory read -s4 -fu -c1 0xFFF84134
+0xfff84134: 4293921262
+(lldb) target variable ticks
+(volatile uint32_t) ticks = 2305
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = signal SIGINT
+    frame #0: 0x0100547a Buttons_Pot_CAN_MPC5744P.elf`xcp_port_poll at xcp_port.c:86:29
+   83  	        xcp_disconnect();
+   84  	    }
+   85  	
+-> 86  	    if (can_receive(&frame) == 0) {
+    	                            ^
+   87  	        xcp_can_rx(frame.data, frame.dlc);
+   88  	    }
+   89  	}
+(lldb)  memory read -s4 -fu -c1 0xFFF84134
+0xfff84134: 3893287830
+(lldb) target variable ticks
+(volatile uint32_t) ticks = 3306
+(lldb) 
+##### Part I: CAN; break at the send
+breakpoint set -f main.c -l 130 -H
+Breakpoint 6: where = Buttons_Pot_CAN_MPC5744P.elf`main + 286 at main.c:130:15, address = 0x01002c9e
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = breakpoint 6.1
+    frame #0: 0x01002c9e Buttons_Pot_CAN_MPC5744P.elf`main at main.c:130:15
+   127 	        led_green_duty = duty;
+   128 	
+   129 	        pack_devkit_io(msg, bits, raw, duty);
+-> 130 	        (void)can_send(CAN_MB_DEVKIT_IO, CAN_ID_DEVKIT_IO, msg,
+    	              ^
+   131 	                       CAN_DLC_DEVKIT_IO, 0);
+   132 	        XCP_EVENT(XCP_EVENT_10MS);     /* DAQ lists of the XCP master */
+   133 	    }
+(lldb)  frame variable msg
+(uint8_t[4]) msg = ""
+(lldb) target variable potentiometer led_green_duty
+(volatile uint16_t) potentiometer = 0
+(volatile uint8_t) led_green_duty = '\0'
+(lldb) memory read -s4 -fx -c4 0xFFEC0080
+0xffec0080: 0x0c040000 0x04800000 0x00000000 0x00000000
+(lldb) thread step-over
+(lldb) Process 1 stopped
+* thread #1, stop reason = step over
+    frame #0: 0x01002cac Buttons_Pot_CAN_MPC5744P.elf`main at main.c:132:9
+   129 	        pack_devkit_io(msg, bits, raw, duty);
+   130 	        (void)can_send(CAN_MB_DEVKIT_IO, CAN_ID_DEVKIT_IO, msg,
+   131 	                       CAN_DLC_DEVKIT_IO, 0);
+-> 132 	        XCP_EVENT(XCP_EVENT_10MS);     /* DAQ lists of the XCP master */
+    	        ^
+   133 	    }
+   134 	
+   135 	    return 0;
+(lldb)  thread step-over
+(lldb) Process 1 stopped
+* thread #1, stop reason = step over
+    frame #0: 0x01002cbc Buttons_Pot_CAN_MPC5744P.elf`main at main.c:90:5
+   87  	    xcp_port_init();
+   88  	
+   89  	    tick = led_ticks();
+-> 90  	    for (;;) {
+    	    ^
+   91  	        while (led_ticks() == tick) {  /* until the next 10 ms tick: */
+   92  	            xcp_port_poll();           /* answer the XCP master */
+   93  	        }
+(lldb)  memory read -s1 -fx -c4 0xFFEC0088
+0xffec0088: 0x00 0x00 0x00 0x00
+(lldb) frame variable msg
+(uint8_t[4]) msg = ""
+(lldb) memory read -s4 -fx -c1 0xFFEC00C0
+0xffec00c0: 0x04000000
+(lldb) target variable can_tx_dropped
+(volatile uint32_t) can_tx_dropped = 3306
+(lldb) breakpoint delete -f
+All breakpoints removed. (1 breakpoint)
+(lldb) process continue
+Process 1 resuming
+(lldb) Process 1 stopped
+* thread #1, stop reason = signal SIGINT
+    frame #0: 0x01004de0 Buttons_Pot_CAN_MPC5744P.elf`can_receive(frame=0x01005697) at can.c:106:1
+   103 	    CAN_0.IFLAG1.R = 1UL << CAN_MB_XCP_RX; /* clear the flag (w1c) */
+   104 	
+   105 	    return 0;
+-> 106 	}
+    	^
+(lldb)  target variable can_tx_dropped
+(volatile uint32_t) can_tx_dropped = 4305
+(lldb) 
+##### Part J: end
+memory write -s4 0xFFF84138 0
+(lldb) process detach
+Process 1 detached
+(lldb) quit
