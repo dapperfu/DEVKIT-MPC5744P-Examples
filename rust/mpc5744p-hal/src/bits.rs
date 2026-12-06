@@ -40,6 +40,15 @@ pub const fn with_bit(word: u32, n: u32, on: bool) -> u32 {
     }
 }
 
+/// `word` with every bit of `mask` set (`on`) or cleared.
+pub const fn with_mask(word: u32, mask: u32, on: bool) -> u32 {
+    if on {
+        word | mask
+    } else {
+        word & !mask
+    }
+}
+
 /// The low `width` bits, all ones (`width` up to 32).
 pub const fn field_mask(width: u32) -> u32 {
     if width >= 32 { u32::MAX } else { (1 << width) - 1 }
@@ -75,6 +84,8 @@ mod tests {
     fn bits_and_masks() {
         assert_eq!(with_bit(0x80, 7, false), 0);
         assert_eq!(with_bit(0, 0, true), 1);
+        assert_eq!(with_mask(0, 0x0F0, true), 0x0F0);
+        assert_eq!(with_mask(0xFFFF, 0x0F0, false), 0xFF0F);
         assert_eq!(field_mask(0), 0);
         assert_eq!(field_mask(5), 0x1F);
         assert_eq!(field_mask(32), u32::MAX);
