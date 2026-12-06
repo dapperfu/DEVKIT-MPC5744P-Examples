@@ -42,6 +42,7 @@
 //! | [`sscm`] | SSCM | (none: header only) |
 //! | [`stcu`] | STCU | (none: header only) |
 //! | [`eim`] | EIM | (none: header only) |
+//! | [`memu`] | MEMU | `FLASH_ECC_Error_Injection_MPC5744P` `main.c`, `MPC5744P_MEMU_macros.h` |
 
 #![no_std]
 
@@ -65,6 +66,7 @@ pub mod gpio;
 pub mod intc;
 pub mod mc_pcu;
 pub mod mc_rgm;
+pub mod memu;
 pub mod mode;
 pub mod osc;
 pub mod pcm;
