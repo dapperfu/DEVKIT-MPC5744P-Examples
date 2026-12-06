@@ -1,0 +1,62 @@
+DEVKIT-MPC5744P board: Hello World with FreeRTOS
+
+The three colours of the RGB LED blink, each in a FreeRTOS task of its own.
+This is the first FreeRTOS example to read: it has three tasks and nothing
+else. Nothing needs to be connected to the board.
+
+Task   LED                Blinks at   Changes every
+red    Red LED (PC11)     0.5 Hz      1000 ms
+green  Green LED (PC12)   1 Hz        500 ms
+blue   Blue LED (PC13)    2 Hz        250 ms
+
+One blink is the LED on and then off, so a LED that blinks at 1 Hz changes
+twice a second: every 500 ms. The three rates are in src/main.c:
+RED_DELAY_MS, GREEN_DELAY_MS and BLUE_DELAY_MS.
+
+How it works (src/main.c)
+  1. main() sets up the clocks and the LED pins.
+  2. main() creates the three tasks with xTaskCreate().
+  3. main() starts FreeRTOS with vTaskStartScheduler(), which does not
+     return.
+  4. Each task is an endless loop: change its LED, then wait with
+     vTaskDelay(). While a task waits, FreeRTOS runs the other tasks, so no
+     task has to know about the others.
+
+  The red LED alone, on and not blinking, shows an error: FreeRTOS could
+  not create a task, ran out of heap, or a task used more than its stack.
+
+Things to try
+  - Change a ..._DELAY_MS value and watch that LED.
+  - Add a fourth task that blinks two colours together.
+  - Take the vTaskDelay() out of one task: it never waits, and the LEDs of
+    the other two still blink, because the three tasks have the same
+    priority and FreeRTOS gives each its turn. Then raise the priority of
+    that task: the other two stop.
+
+FreeRTOS
+  Kernel V11.2.0 in FreeRTOS/, with the port for the MPC5744P of the
+  FreeRTOS_XCP_MPC5744P example in FreeRTOS/portable/GCC/MPC5744P (GCC and
+  clang). The tick is PIT_0 channel 0 (1 kHz, so one tick is 1 ms), a task
+  yields with INTC software interrupt 0. The settings are in
+  include/FreeRTOSConfig.h.
+
+  Task   Priority  Stack
+  red    1         512 words
+  green  1         512 words
+  blue   1         512 words
+
+Build
+  make                    clang (LLVM in /opt/e200-toolchain, or
+                          LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  make TOOLCHAIN=gcc      NXP GCC
+  Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-llvm && cmake --build build-llvm
+  cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
+
+Next: applications/LED_Blink_XCP_MPC5744P blinks the same LEDs at rates
+that an XCP master sets over CAN.
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
