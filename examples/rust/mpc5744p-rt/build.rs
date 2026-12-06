@@ -3,9 +3,9 @@
 //!
 //! rustc cannot assemble VLE (its LLVM has no e200 support), so the `.S`
 //! files are assembled by the clang of the LLVM build with e200 and VLE
-//! support that also links the programs: `powerpc-unknown-eabi-clang`, or
-//! else `clang`, in `$LLVM_TOOLCHAIN_DIR/bin` or in `PATH`. The objects go
-//! into a static library that the linker script pulls in with `EXTERN`.
+//! support that also links the programs: `powerpc-unknown-eabi-clang`, in
+//! `$LLVM_TOOLCHAIN_DIR/bin` or in `PATH`. The objects go into a static
+//! library that the linker script pulls in with `EXTERN`.
 
 use std::env;
 use std::fs;
@@ -14,24 +14,24 @@ use std::process::Command;
 
 const SOURCES: &[&str] = &["asm/startup.S", "asm/vectors.S"];
 
-/// The compiler under its target triplet name, and then as plain clang.
-const CLANG_NAMES: &[&str] = &["powerpc-unknown-eabi-clang", "clang"];
+/// The tools go by their target triplet names; a plain clang is not looked
+/// for.
+const CLANG: &str = "powerpc-unknown-eabi-clang";
+const AR: &str = "powerpc-unknown-eabi-llvm-ar";
 
-/// The clang and the directory holding it and llvm-ar.
+/// The clang and the directory holding it and the archiver.
 fn llvm_clang() -> (PathBuf, PathBuf) {
     let dirs: Vec<PathBuf> = match env::var_os("LLVM_TOOLCHAIN_DIR") {
         Some(dir) => vec![PathBuf::from(dir).join("bin")],
         None => env::split_paths(&env::var_os("PATH").unwrap_or_default()).collect(),
     };
-    for name in CLANG_NAMES {
-        for dir in &dirs {
-            let clang = dir.join(name);
-            if clang.is_file() {
-                return (clang, dir.clone());
-            }
+    for dir in dirs {
+        let clang = dir.join(CLANG);
+        if clang.is_file() {
+            return (clang, dir);
         }
     }
-    panic!("no powerpc-unknown-eabi-clang or clang found: set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support");
+    panic!("no {CLANG} found: set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support");
 }
 
 fn run(cmd: &mut Command) {
@@ -66,7 +66,7 @@ fn main() {
         }
         let lib = out.join("libmpc5744p_rt_asm.a");
         let _ = fs::remove_file(&lib);
-        run(Command::new(bin.join("llvm-ar")).arg("crs").arg(&lib).args(&objects));
+        run(Command::new(bin.join(AR)).arg("crs").arg(&lib).args(&objects));
         println!("cargo:rustc-link-lib=static=mpc5744p_rt_asm");
     }
 

@@ -5,24 +5,25 @@
 # rather than machine code, and ld.lld generates the e200z4251n3 VLE code at
 # link time (LTO). Stock LLVM has no VLE, so this runs the ld.lld of the LLVM
 # build with e200 and VLE support that the C examples use with TOOLCHAIN=llvm:
-# $LLVM_TOOLCHAIN_DIR/bin/ld.lld, or the ld.lld next to the compiler in PATH.
-# The compiler is looked for as powerpc-unknown-eabi-clang, then as clang.
+# the powerpc-unknown-eabi-ld.lld in $LLVM_TOOLCHAIN_DIR/bin, or the one next
+# to the powerpc-unknown-eabi-clang in PATH.
 set -e
 triple=powerpc-unknown-eabi
 if [ -n "$LLVM_TOOLCHAIN_DIR" ]; then
     dir="$LLVM_TOOLCHAIN_DIR/bin"
 else
-    clang=$(command -v "$triple-clang" || command -v clang || true)
+    clang=$(command -v "$triple-clang" || true)
     if [ -z "$clang" ]; then
         echo "e200-ld: set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support" >&2
         exit 1
     fi
     dir=$(dirname "$clang")
 fi
-if [ -x "$dir/$triple-clang" ]; then
-    clang="$dir/$triple-clang"
-else
-    clang="$dir/clang"
+clang="$dir/$triple-clang"
+if [ ! -x "$clang" ]; then
+    echo "e200-ld: $clang not found;" \
+         "point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support" >&2
+    exit 1
 fi
 if ! "$clang" --target="$triple" -mcpu=e200z4251n3 -mvle \
         -fsyntax-only -x c /dev/null >/dev/null 2>&1; then
@@ -30,4 +31,4 @@ if ! "$clang" --target="$triple" -mcpu=e200z4251n3 -mvle \
          "point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support" >&2
     exit 1
 fi
-exec "$dir/ld.lld" "$@"
+exec "$dir/$triple-ld.lld" "$@"
