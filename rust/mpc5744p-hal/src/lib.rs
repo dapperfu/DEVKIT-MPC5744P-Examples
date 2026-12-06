@@ -32,6 +32,7 @@
 //! | [`aips`] | AIPS_0, AIPS_1 | `eDMA_MPC5744P`, `XBIC_DMA_MPC5744P` (AIPS access) |
 //! | [`stm`] | STM_0 | no C example |
 //! | [`swt`] | SWT_0 | no C example |
+//! | [`wkpu`] | WKPU (NMI) | no C example |
 
 #![no_std]
 
@@ -60,6 +61,7 @@ pub mod smpu;
 pub mod spi;
 pub mod stm;
 pub mod swt;
+pub mod wkpu;
 pub mod xbar;
 pub mod xbic;
 
