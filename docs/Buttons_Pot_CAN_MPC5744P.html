@@ -196,6 +196,7 @@ you would in a real lab report.
   <li><a href="#pH">Part H: Measure the 10 ms loop with the chip's stopwatch</a></li>
   <li><a href="#pI">Part I: Read the CAN frame and the drop counter</a></li>
   <li><a href="#pJ">Part J: Ending a session</a></li>
+  <li><a href="#dry">Recorded dry run on a DEVKIT-MPC5744P</a></li>
   <li><a href="#s4">Lab report: results and questions</a></li>
   <li><a href="#apA">Appendix A: Address table</a></li>
   <li><a href="#apB">Appendix B: LLDB command summary</a></li>
@@ -459,6 +460,14 @@ breakpoint set -f main.c -l 104 -H    # raw = adc_read(): the potentiometer
 breakpoint set -f main.c -l 98 -H     # led_toggle_blue(): only when SW1 is pressed
 breakpoint set -f main.c -l 101 -H    # led_toggle_red(): only when SW2 is pressed
 breakpoint set -f main.c -l 130 -H    # can_send(): the CAN frame</pre>
+<div class="callout warn">
+<strong>The chip has only four hardware breakpoints, and stepping needs one of them.</strong>
+Measured on the board: with four set, a fifth fails with
+<code>error: 6 sending the hardware breakpoint request (hardware breakpoint resources might be exhausted or unavailable)</code>.
+Set at most two or three at once, and delete the ones you are finished with
+(<code>breakpoint delete -f</code>) before you set the next. With two set,
+<code>thread step-out</code> failed on the board (see the dry-run record).
+</div>
 
 <p>Expected answer from LLDB, one line each (verified against the committed ELF):</p>
 <pre class="out">Breakpoint 1: where = Buttons_Pot_CAN_MPC5744P.elf`main + 80 at main.c:96:9, address = 0x01002bd0
@@ -1026,6 +1035,66 @@ the breakpoints and stop the borrowed stopwatch: <code>breakpoint delete</code>
 and <code>memory write -s4 0xFFF84138 0</code>. A reset also undoes everything
 you wrote.
 </div>
+
+<h2 id="dry">Recorded dry run on a DEVKIT-MPC5744P</h2>
+<p>
+This lab was run once on a real board, through <code>opensda-server</code> and LLDB,
+with the knob and the buttons left as they were (nobody turned the knob or pressed
+a button). The full transcripts are in
+<a href="logs/Buttons_Pot_CAN_MPC5744P-lldb-session.log">the LLDB log</a> and
+<a href="logs/Buttons_Pot_CAN_MPC5744P-opensda-server.log">the server log</a>, and the
+command script in <a href="logs/Buttons_Pot_CAN_MPC5744P-dry-run-script.txt">the dry-run script</a>.
+</p>
+<div class="callout">
+<strong>What was done.</strong> The program was flashed from the committed
+<code>Buttons_Pot_CAN_MPC5744P.hex</code> with <code>opensda flash --verify</code>
+(14 748 bytes, 6 segments, flash verified). The example could not be rebuilt
+in this checkout, because the EWL libraries are not built in
+<code>third_party/e200_ewl2</code>; the committed HEX was built from the same sources.
+</div>
+
+<h3>Measured values</h3>
+<div class="tablewrap">
+<table>
+  <tr><th>Quantity</th><th>Expected</th><th>Measured</th></tr>
+  <tr><td>Connect: halt address</td><td><code>0x01000000</code></td><td><code>0x01000000</code>, <code>startup.S:40</code></td></tr>
+  <tr><td>Breakpoints 1 to 4 (lines 96, 104, 98, 101)</td><td>addresses of Appendix A</td><td>same addresses</td></tr>
+  <tr><td><code>potentiometer</code> and ADC <code>CDR[6]</code> (knob not moved)</td><td>a value near 0</td><td><code>0</code>; <code>CDR[6] = 0x000C0000</code>, low 12 bits <code>0</code></td></tr>
+  <tr><td>Pins SW1, SW2 with no press</td><td><code>0x00 0x00</code></td><td><code>0x00 0x00</code></td></tr>
+  <tr><td>LED latches red, green, blue (off)</td><td><code>0x01</code> for each</td><td><code>0x01 0x01 0x01</code></td></tr>
+  <tr><td>PWM reload <code>PIT_0</code> channel 0 <code>LDVAL</code></td><td><code>0x00000620</code></td><td><code>0x00000620</code></td></tr>
+  <tr><td>Loop period from the stopwatch (H.3, three stops)</td><td>400 095 clocks</td><td>400 108 and 400 067 clocks (mean 400 088 = 10.0022 ms)</td></tr>
+  <tr><td>Free-running, 10 s by Ctrl+C (H.4): stopwatch clocks and <code>ticks</code></td><td>1000 periods</td><td>400 633 432 clocks = 1001.3 periods; <code>ticks</code> 2305 to 3306 = 1001</td></tr>
+  <tr><td>CAN buffer 0 CS, ID words while waiting</td><td><code>0x0C040000</code>, <code>0x04800000</code></td><td><code>0x0C040000</code>, <code>0x04800000</code></td></tr>
+  <tr><td>Frame bytes in buffer 0 (knob 0, no press, LEDs off)</td><td><code>00 00 00 00</code></td><td><code>00 00 00 00</code>, matching <code>msg = {0,0,0,0}</code></td></tr>
+  <tr><td>CAN receive buffer 4 CS (no XCP master)</td><td><code>0x04000000</code></td><td><code>0x04000000</code></td></tr>
+  <tr><td><code>can_tx_dropped</code> growth over 10 s with no other node</td><td>about 1000</td><td>999 (3306 to 4305)</td></tr>
+</table>
+</div>
+
+<h3>What the board showed that the lab did not expect</h3>
+<ol>
+  <li><strong>Five hardware breakpoints fail.</strong> The fifth gives
+  <code>error: 6 sending the hardware breakpoint request</code>. Part D now says at most two or three at a time.</li>
+  <li><strong>Stepping out of <code>adc_read</code> failed.</strong>
+  <code>thread step-in</code> reached line 35 of <code>adc.c</code>, but <code>thread step-out</code>
+  returned <code>Could not create return address breakpoint</code>. The breakpoint at line 104 sits on the
+  return address, so the likely cause is that LLDB cannot place a second hardware breakpoint there.
+  This is a hypothesis: it was not tested. <code>frame variable</code> in <code>adc_read</code> also
+  reported no variable information for <code>adc.c</code>.</li>
+  <li><strong>A step over line 104 stopped at line 108.</strong> The line table seems to skip 105 and 106 on
+  that step. The values were still read correctly afterwards (<code>raw</code> and <code>duty</code>
+  are 0 with the knob at its end stop). This needs a look at the line table.</li>
+  <li><strong>The CAN drop counter is the signal that nothing acknowledges the frame.</strong>
+  With no second node, <code>can_tx_dropped</code> rose by one per 10 ms period, as predicted, and the
+  buffer stayed in code <code>0xC</code>.</li>
+  <li><strong>The stopwatch agrees with the program's own tick count</strong> to within one period
+  over 10 s, with the PIT frozen while halted, as the code says.</li>
+</ol>
+<p>
+Not done in this run: turning the knob, pressing SW1 or SW2, and the free-running
+LED observation. These were left to a student at the bench.
+</p>
 
 <h2 id="s4">Lab report: results and questions</h2>
 <p>
