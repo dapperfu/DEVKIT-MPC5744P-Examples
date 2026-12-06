@@ -72,8 +72,8 @@ A2L
   "make a2l" (CMake: "cmake --build <dir> --target a2l") then is an error.
   The addresses differ between the GCC and the clang build, and change when
   the program changes: use the A2L file written with the HEX file that is
-  on the board. The A2L file in this directory belongs to the BIN and S19
-  files next to it (clang).
+  on the board. The A2L file in this directory belongs to the ELF, MAP and
+  HEX files next to it (clang).
   The A2L file has no CAN settings. Enter them in the XCP master: 500 kbit/s,
   standard identifiers, master 0x7E0, board 0x7E1.
 
