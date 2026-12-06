@@ -10,6 +10,7 @@ Example projects for NXP's DEVKIT-MPC5744P development board, with a command-lin
 - **LLVM or GCC**: clang, ld.lld and compiler-rt (the default), or NXP's `powerpc-eabivle` GCC with `TOOLCHAIN=gcc`
 - **Rust versions**: [`examples/rust/`](examples/rust/README.md) has the MPC5744P examples in Rust, with a PAC, runtime, HAL and board crate
 - **ELF, HEX, BIN and S19** outputs, and `make flash` through [opensda](https://github.com/dapperfu/opensda)
+- **Debugging lab**: [docs/DEBUGGING.md](docs/DEBUGGING.md) walks through breakpoints, stepping, registers and timing measurements on the board with LLDB and OpenSDA
 
 ## Why This Project Exists (or: A Gentle Ribbing of NXP)
 
@@ -54,6 +55,8 @@ Each project directory then holds `<Project>.elf`, `.hex`, `.bin` and `.s19`. To
 ```bash
 make -C examples/basics/Hello_World flash
 ```
+
+To debug it on the board, follow the lab in [docs/DEBUGGING.md](docs/DEBUGGING.md).
 
 ## Building
 
