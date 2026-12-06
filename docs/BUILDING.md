@@ -26,7 +26,7 @@ below it.
 | CMake, environment variables | `cmake -B build-llvm`, then `cmake --build build-llvm` | `export TOOLCHAIN=gcc`, then `cmake -B build-gcc` and `cmake --build build-gcc` |
 
 LLVM is the default, and the build looks for it in
-`/opt/nxp/powerpc-vle-llvm`, so it needs no variable when the toolchain is
+`/opt/e200-toolchain`, so it needs no variable when the toolchain is
 installed there. Installed anywhere else, add
 `LLVM_TOOLCHAIN_DIR=/path/to/llvm` (see [Toolchains](#toolchains)).
 
@@ -40,7 +40,7 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 | --- | --- | --- | --- |
 | `TOOLCHAIN` | both | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC | Directory holding `bin/powerpc-eabivle-gcc` | Found in `PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`, `third_party/powerpc-eabivle-4_9`, `/usr/local/gcc-4.9.4-vle` |
-| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/powerpc-unknown-eabi-clang` (or else `bin/clang`), `bin/ld.lld` and `bin/llvm-objcopy` | `/opt/nxp/powerpc-vle-llvm`, then the directory of the `powerpc-unknown-eabi-clang` in `PATH`, then that of the `clang` in `PATH` |
+| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld` and the other `powerpc-unknown-eabi-` tools | `/opt/e200-toolchain`, then the directory of the `powerpc-unknown-eabi-clang` in `PATH` |
 | `VLE_EWL_DIR` | both | A built EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | not set: the EWL is built from the `third_party/e200_ewl2` submodule (see [EWL](#ewl)) |
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
@@ -108,10 +108,18 @@ plans/tools/build_e200_runtimes.sh build-e200
 
 The last step builds the compiler-rt builtins (in place of libgcc) for the
 e200 cores. Install or link that `build-e200` directory as
-`/opt/nxp/powerpc-vle-llvm`, where the build looks first, or name it with
-`LLVM_TOOLCHAIN_DIR`. In that directory the builds use the compiler under
-its target triplet name, `bin/powerpc-unknown-eabi-clang`, and `bin/clang`
-when there is none. The
+`/opt/e200-toolchain`, where the build looks first, or name it with
+`LLVM_TOOLCHAIN_DIR`. The builds use the tools under their target triplet
+names (`bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld`,
+`bin/powerpc-unknown-eabi-llvm-objcopy`) and do not look for a plain
+`bin/clang`. An LLVM build directory has only the plain names and needs the
+links:
+
+```bash
+for tool in clang clang++ ld.lld llvm-ar llvm-nm llvm-objcopy llvm-objdump llvm-size; do ln -s "$tool" "build-e200/bin/powerpc-unknown-eabi-$tool"; done
+```
+
+The
 Makefile and CMake builds check that clang accepts `-mcpu=e200z4251n3 -mvle`
 and that the builtins exist, and stop with an error otherwise. clang builds for
 the board's e200z4251n3 core (VLE only, no SPE, core MPU); NXP GCC has no
@@ -129,7 +137,7 @@ GNU Make 4.0 or later is required.
 make
 ```
 
-With the toolchain outside `/opt/nxp/powerpc-vle-llvm`, on the command line:
+With the toolchain outside `/opt/e200-toolchain`, on the command line:
 
 ```bash
 make LLVM_TOOLCHAIN_DIR=/path/to/llvm
@@ -222,7 +230,7 @@ cmake -B build-llvm
 cmake --build build-llvm
 ```
 
-With the toolchain outside `/opt/nxp/powerpc-vle-llvm`:
+With the toolchain outside `/opt/e200-toolchain`:
 
 ```bash
 cmake -B build-llvm -DLLVM_TOOLCHAIN_DIR=/path/to/llvm
