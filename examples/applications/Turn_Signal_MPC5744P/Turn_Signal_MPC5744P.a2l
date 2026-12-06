@@ -13,84 +13,84 @@ ASAP2_VERSION 1 71
     /begin RECORD_LAYOUT RL_UWORD FNC_VALUES 1 UWORD ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin RECORD_LAYOUT RL_UBYTE FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin MEASUREMENT button1 "button1" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008400
+      ECU_ADDRESS 0x400083F8
       SYMBOL_LINK "button1" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT button2 "button2" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008401
+      ECU_ADDRESS 0x400083F9
       SYMBOL_LINK "button2" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT potentiometer "potentiometer" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x40008402
+      ECU_ADDRESS 0x400083FA
       SYMBOL_LINK "potentiometer" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_red "led_red" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008404
+      ECU_ADDRESS 0x400083FC
       SYMBOL_LINK "led_red" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_green "led_green" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008405
+      ECU_ADDRESS 0x400083FD
       SYMBOL_LINK "led_green" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_blue "led_blue" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008406
+      ECU_ADDRESS 0x400083FE
       SYMBOL_LINK "led_blue" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT turn_mode "turn_mode" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008407
+      ECU_ADDRESS 0x400083FF
       SYMBOL_LINK "turn_mode" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT lane_change "lane_change" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008408
+      ECU_ADDRESS 0x40008400
       SYMBOL_LINK "lane_change" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT flashes_left "flashes_left" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x40008409
+      ECU_ADDRESS 0x40008401
       SYMBOL_LINK "flashes_left" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT flash_count "flash_count" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x4000840A
+      ECU_ADDRESS 0x40008402
       SYMBOL_LINK "flash_count" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT flash_period_ms "flash_period_ms" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x4000840C
+      ECU_ADDRESS 0x40008404
       SYMBOL_LINK "flash_period_ms" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT flash_timer_ms "flash_timer_ms" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x4000840E
+      ECU_ADDRESS 0x40008406
       SYMBOL_LINK "flash_timer_ms" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
-    /begin CHARACTERISTIC cal_period_slow_ms "cal_period_slow_ms" VALUE 0x40000014 RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_period_slow_ms "cal_period_slow_ms" VALUE 0x40000004 RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_period_slow_ms" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_period_fast_ms "cal_period_fast_ms" VALUE 0x40000016 RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_period_fast_ms "cal_period_fast_ms" VALUE 0x40000006 RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_period_fast_ms" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_on_percent "cal_on_percent" VALUE 0x40000018 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+    /begin CHARACTERISTIC cal_on_percent "cal_on_percent" VALUE 0x40000008 RL_UBYTE 0 NO_COMPU_METHOD 0 255
       SYMBOL_LINK "cal_on_percent" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_lane_change_flashes "cal_lane_change_flashes" VALUE 0x40000019 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+    /begin CHARACTERISTIC cal_lane_change_flashes "cal_lane_change_flashes" VALUE 0x40000009 RL_UBYTE 0 NO_COMPU_METHOD 0 255
       SYMBOL_LINK "cal_lane_change_flashes" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC cal_tap_ms "cal_tap_ms" VALUE 0x4000001A RL_UWORD 0 NO_COMPU_METHOD 0 65535
+    /begin CHARACTERISTIC cal_tap_ms "cal_tap_ms" VALUE 0x4000000A RL_UWORD 0 NO_COMPU_METHOD 0 65535
       SYMBOL_LINK "cal_tap_ms" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC sim_enable "sim_enable" VALUE 0x40008410 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+    /begin CHARACTERISTIC sim_enable "sim_enable" VALUE 0x40008408 RL_UBYTE 0 NO_COMPU_METHOD 0 255
       SYMBOL_LINK "sim_enable" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC sim_buttons "sim_buttons" VALUE 0x40008411 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+    /begin CHARACTERISTIC sim_buttons "sim_buttons" VALUE 0x40008409 RL_UBYTE 0 NO_COMPU_METHOD 0 255
       SYMBOL_LINK "sim_buttons" 0
     /end CHARACTERISTIC
   /end MODULE
