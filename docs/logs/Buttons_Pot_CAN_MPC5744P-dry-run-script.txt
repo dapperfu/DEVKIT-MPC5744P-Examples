@@ -1,0 +1,87 @@
+# Part C: connect (the server resets the chip and halts it at 0x01000000)
+CMD gdb-remote 7224
+# Part D: two hardware breakpoints (the core has four comparators; stepping needs a spare one)
+CMD breakpoint set -f main.c -l 96 -H
+CMD breakpoint set -f main.c -l 104 -H
+CMD breakpoint list
+TIMEOUT 60 process continue
+CMD breakpoint disable 1
+TIMEOUT 60 process continue
+# Part E: looking around
+CMD bt
+CMD frame variable
+CMD target variable potentiometer button1 button2 led_blue led_red led_green_duty can_tx_dropped
+CMD memory read -s2 -fu -c1 0x400002B6
+CMD memory read -s4 -fx -c1 0xFFE04118
+CMD expression (unsigned int)(*(volatile unsigned int *)0xFFE04118) & 0xFFF
+CMD memory read -s1 -fx -c2 0xFFFC155C
+CMD memory read -s1 -fx -c3 0xFFFC132B
+CMD register read pc lr r1 r3
+# Part F.1: the knob is not moved in a dry run; step over the read
+CMD thread step-over
+CMD frame variable raw
+CMD target variable potentiometer
+# Part F.2: step into adc_read and back out
+TIMEOUT 60 process continue
+CMD thread step-in
+CMD bt
+CMD frame variable
+CMD thread step-out
+CMD register read r3
+# Part F.3
+CMD thread step-over
+CMD thread step-over
+CMD frame variable raw duty
+CMD expression raw >> 4
+# Part F.5: run freely for 3 s, halt with Ctrl+C
+CMD breakpoint delete -f
+TIMEOUT 3 process continue
+CMD target variable potentiometer led_green_duty
+CMD expression led_green_duty == (potentiometer >> 4)
+# Part G: wait for a press; nobody presses SW1 or SW2 in this dry run
+CMD breakpoint set -f main.c -l 98 -H
+CMD breakpoint set -f main.c -l 101 -H
+NOTE No button was pressed: the wait below ends with Ctrl+C
+TIMEOUT 20 process continue
+CMD memory read -s1 -fx -c2 0xFFFC155C
+CMD target variable button1 led_blue
+CMD breakpoint delete -f
+# Part H.1: PWM reload value
+CMD memory read -s4 -fx -c1 0xFFF84100
+# Part H.2: start the stopwatch
+CMD memory write -s4 0xFFF84138 0
+CMD memory write -s4 0xFFF84130 0xFFFFFFFF
+CMD memory write -s4 0xFFF84138 1
+# Part H.3: read the stopwatch at each 10 ms stop
+CMD breakpoint set -f main.c -l 96 -H
+TIMEOUT 60 process continue
+CMD memory read -s4 -fu -c1 0xFFF84134
+TIMEOUT 60 process continue
+CMD memory read -s4 -fu -c1 0xFFF84134
+TIMEOUT 60 process continue
+CMD memory read -s4 -fu -c1 0xFFF84134
+# Part H.4: free-running, halt with Ctrl+C after 10 s
+CMD breakpoint delete -f
+CMD memory read -s4 -fu -c1 0xFFF84134
+CMD target variable ticks
+TIMEOUT 10 process continue
+CMD memory read -s4 -fu -c1 0xFFF84134
+CMD target variable ticks
+# Part I: CAN; break at the send
+CMD breakpoint set -f main.c -l 130 -H
+TIMEOUT 60 process continue
+CMD frame variable msg
+CMD target variable potentiometer led_green_duty
+CMD memory read -s4 -fx -c4 0xFFEC0080
+CMD thread step-over
+CMD thread step-over
+CMD memory read -s1 -fx -c4 0xFFEC0088
+CMD frame variable msg
+CMD memory read -s4 -fx -c1 0xFFEC00C0
+CMD target variable can_tx_dropped
+CMD breakpoint delete -f
+TIMEOUT 10 process continue
+CMD target variable can_tx_dropped
+# Part J: end
+CMD memory write -s4 0xFFF84138 0
+CMD process detach
