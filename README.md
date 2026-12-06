@@ -4,7 +4,7 @@ Example projects for NXP's DEVKIT-MPC5744P development board, with a command-lin
 
 ## Features
 
-- **27 example projects** for the MPC5744P, grouped by category in [`examples/`](examples)
+- **28 example projects** for the MPC5744P, grouped by category in [`examples/`](examples)
 - **One command builds everything**: `make` in the repository root, or one CMake build
 - **Make and CMake**: every example has a `Makefile` and a `CMakeLists.txt`, and so does every directory above it
 - **LLVM or GCC**: clang, ld.lld and compiler-rt (the default), or NXP's `powerpc-eabivle` GCC with `TOOLCHAIN=gcc`
@@ -103,7 +103,8 @@ DEVKIT-MPC5744P-Examples/
 ├── Makefile                # make all: every example (runs make in examples/)
 ├── CMakeLists.txt          # CMake build of every example
 ├── examples/               # C example projects, by category
-│   ├── basics/             # Hello_World, Hello_World_PLL, Hello_World_PLL_Interrupt
+│   ├── basics/             # Hello_World, Hello_World_PLL, Hello_World_PLL_Interrupt,
+│   │                       # Hello_World_FreeRTOS
 │   ├── analog/             # ADC, TSENS, SGEN_FlexPWM
 │   ├── timers/             # eTimer, eTimer_Freq_Measurement
 │   ├── communication/      # FlexCAN, LINFlexD LIN master, LIN slave and UART, SPI, SPI_DMA
@@ -140,6 +141,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `basics` | `Hello_World` | Basic initialization and GPIO |
 | `basics` | `Hello_World_PLL` | PLL configuration |
 | `basics` | `Hello_World_PLL_Interrupt` | PIT and software interrupts |
+| `basics` | `Hello_World_FreeRTOS` | First steps with FreeRTOS: three tasks blink the red, green and blue LED at 0.5, 1 and 2 Hz |
 | `analog` | `ADC_MPC5744P` | Analog-to-Digital Converter |
 | `analog` | `TSENS_MPC5744P` | Temperature sensor |
 | `analog` | `SGEN_FlexPWM_MPC5744P` | FlexPWM synchronized with the sine wave generator |
