@@ -41,6 +41,7 @@
 //! | [`pcm`] | PCM | (none: header only) |
 //! | [`sscm`] | SSCM | (none: header only) |
 //! | [`stcu`] | STCU | (none: header only) |
+//! | [`eim`] | EIM | (none: header only) |
 
 #![no_std]
 
@@ -55,6 +56,7 @@ pub mod clock;
 pub mod cmu;
 pub mod crc;
 pub mod dma;
+pub mod eim;
 pub mod etimer;
 pub mod fccu;
 pub mod flash;
