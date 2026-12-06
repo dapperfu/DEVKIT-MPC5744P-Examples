@@ -38,6 +38,7 @@
 //! | [`pmc`] | PMC | (none) |
 //! | [`mc_rgm`] | MC_RGM | (none: header only) |
 //! | [`mc_pcu`] | MC_PCU | (none: header only) |
+//! | [`pcm`] | PCM | (none: header only) |
 
 #![no_std]
 
@@ -62,6 +63,7 @@ pub mod mc_pcu;
 pub mod mc_rgm;
 pub mod mode;
 pub mod osc;
+pub mod pcm;
 pub mod pit;
 pub mod pmc;
 pub mod serial;
