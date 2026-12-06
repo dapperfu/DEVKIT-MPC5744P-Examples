@@ -54,6 +54,7 @@
 //! | [`enet`] | ENET_0 | no C example (clock only in eTimer example) |
 //! | [`fr`] | FR_0 | no C example |
 //! | [`lfast`] | LFAST_0 | no C example (clock only in eTimer example) |
+//! | [`sipi`] | SIPI_0 | no C example |
 
 #![no_std]
 
@@ -90,6 +91,7 @@ pub mod pit;
 pub mod pmc;
 pub mod serial;
 pub mod sgen;
+pub mod sipi;
 pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
