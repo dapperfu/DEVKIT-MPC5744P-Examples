@@ -37,6 +37,7 @@
 //! | [`cmu`] | CMU_0 to CMU_4 | (none) |
 //! | [`pmc`] | PMC | (none) |
 //! | [`mc_rgm`] | MC_RGM | (none: header only) |
+//! | [`mc_pcu`] | MC_PCU | (none: header only) |
 
 #![no_std]
 
@@ -57,6 +58,7 @@ pub mod flash;
 pub mod flexpwm;
 pub mod gpio;
 pub mod intc;
+pub mod mc_pcu;
 pub mod mc_rgm;
 pub mod mode;
 pub mod osc;
