@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab: Measuring the Potentiometer with OpenSDA and LLDB</title>
+<style>
+  :root {
+    --fg: #1d2330;
+    --muted: #5b6474;
+    --bg: #ffffff;
+    --panel: #f4f6f9;
+    --rule: #d7dce5;
+    --accent: #1f5fa8;
+    --warn-bg: #fff6e0;
+    --warn-fg: #6b4a00;
+    --ok-bg: #e9f6ec;
+    --ok-fg: #1d5a2b;
+    --code-bg: #0f1420;
+    --code-fg: #e6edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fg: #e4e8f0;
+      --muted: #a3acbb;
+      --bg: #121620;
+      --panel: #1a2030;
+      --rule: #2e3648;
+      --accent: #7fb4ff;
+      --warn-bg: #3a2f12;
+      --warn-fg: #ffe3a3;
+      --ok-bg: #163222;
+      --ok-fg: #b9f0c8;
+      --code-bg: #0a0d14;
+      --code-fg: #d8e2f0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fg: #e4e8f0;
+    --muted: #a3acbb;
+    --bg: #121620;
+    --panel: #1a2030;
+    --rule: #2e3648;
+    --accent: #7fb4ff;
+    --warn-bg: #3a2f12;
+    --warn-fg: #ffe3a3;
+    --ok-bg: #163222;
+    --ok-fg: #b9f0c8;
+    --code-bg: #0a0d14;
+    --code-fg: #d8e2f0;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1.5rem 16px 4rem;
+  }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0.5rem 0 0.25rem; }
+  h2 { font-size: 1.45rem; margin: 2.6rem 0 0.6rem; padding-top: 0.6rem; border-top: 2px solid var(--rule); }
+  h3 { font-size: 1.12rem; margin: 1.8rem 0 0.4rem; }
+  h4 { font-size: 1rem; margin: 1.2rem 0 0.3rem; }
+  p, li { overflow-wrap: anywhere; }
+  a { color: var(--accent); }
+  .subtitle { color: var(--muted); margin: 0 0 1rem; }
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 0.8rem 1.1rem;
+    margin: 1.2rem 0 1.5rem;
+  }
+  nav.toc ol { margin: 0.3rem 0 0; padding-left: 1.4rem; columns: 2; column-gap: 2rem; }
+  nav.toc li { break-inside: avoid; margin: 0.1rem 0; font-size: 0.95rem; }
+  .callout {
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid var(--accent);
+    background: var(--panel);
+  }
+  .callout.warn { background: var(--warn-bg); color: var(--warn-fg); border-left-color: #c28a12; }
+  .callout.ok { background: var(--ok-bg); color: var(--ok-fg); border-left-color: #2f8d4a; }
+  .callout strong:first-child { display: block; margin-bottom: 0.2rem; }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    overflow-x: auto;
+    font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    margin: 0.6rem 0 1rem;
+    white-space: pre;
+  }
+  pre.out { background: var(--panel); color: var(--fg); border: 1px solid var(--rule); }
+  code {
+    font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    background: var(--panel);
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  pre code { background: none; padding: 0; }
+  .tablewrap { overflow-x: auto; margin: 0.6rem 0 1.1rem; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--rule); padding: 0.38rem 0.55rem; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  td.blank { min-width: 6rem; color: var(--muted); }
+  .figure {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    overflow-x: auto;
+    margin: 0.8rem 0 1.2rem;
+  }
+  .figure pre { background: none; color: var(--fg); padding: 0; margin: 0; font-size: 12.5px; }
+  .tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.05rem 0.45rem;
+    border-radius: 4px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  footer { margin-top: 3rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    nav.toc ol { columns: 1; }
+    h1 { font-size: 1.55rem; }
+    table { font-size: 0.86rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<p class="subtitle">Microcontrollers lab &middot; DEVKIT-MPC5744P &middot; Buttons_Pot_CAN_MPC5744P</p>
+<h1>Lab: Measuring the Potentiometer with OpenSDA and LLDB</h1>
+<p class="subtitle">Turn the knob, watch the chip read it, and measure how the program turns it into light, time and CAN messages, all through the debugger.</p>
+
+<p>
+This lab is written in the style of a microcontrollers course (for example
+Purdue ME 568). It assumes you can open a terminal, change directories and
+run <code>make</code>. It assumes you already have <code>opensda</code>,
+<code>opensda-server</code> and a compiler on your <code>PATH</code>. It
+assumes nothing about debuggers, analog inputs or CAN: each idea is
+explained the first time it is used.
+</p>
+
+<p>
+By the end you will have flashed the program, attached a debugger to the
+running chip, set hardware breakpoints, turned the potentiometer by hand
+and followed its value from the analog pin to the brightness of an LED,
+pressed the two user buttons and seen the debugger stop on each press,
+measured the timing of the program's 10&nbsp;ms loop to the clock cycle,
+and read the CAN frame the board sends.
+</p>
+
+<div class="callout warn">
+<strong>Read this first: how the numbers in this report were produced.</strong>
+Every command in this lab was checked against the program that it
+debugs. Breakpoint addresses, register addresses and variable addresses
+were taken from the committed build
+(<code>Buttons_Pot_CAN_MPC5744P.elf</code>) and from the device header
+<code>include/MPC5744P.h</code>. Board readings are shown as
+<em>expected</em> values worked out from the code, with an empty column
+for <em>your</em> reading. Your board is the authority: where it differs
+from the expected value, write down both and explain the difference, as
+you would in a real lab report.
+</div>
+
+<nav class="toc" aria-label="Contents">
+<strong>Contents</strong>
+<ol>
+  <li><a href="#s1">Objectives</a></li>
+  <li><a href="#s2">Equipment and software</a></li>
+  <li><a href="#s3">Background: the signal chain</a></li>
+  <li><a href="#pA">Part A: Build and flash</a></li>
+  <li><a href="#pB">Part B: Start the debug server</a></li>
+  <li><a href="#pC">Part C: Connect the debugger</a></li>
+  <li><a href="#pD">Part D: Breakpoints</a></li>
+  <li><a href="#pE">Part E: Look at the variables and the hardware</a></li>
+  <li><a href="#pF">Part F: Turn the potentiometer and follow it</a></li>
+  <li><a href="#pG">Part G: Press the buttons and run to the next press</a></li>
+  <li><a href="#pH">Part H: Measure the 10 ms loop with the chip's stopwatch</a></li>
+  <li><a href="#pI">Part I: Read the CAN frame and the drop counter</a></li>
+  <li><a href="#pJ">Part J: Ending a session</a></li>
+  <li><a href="#s4">Lab report: results and questions</a></li>
+  <li><a href="#apA">Appendix A: Address table</a></li>
+  <li><a href="#apB">Appendix B: LLDB command summary</a></li>
+  <li><a href="#apC">Appendix C: Troubleshooting</a></li>
+</ol>
+</nav>
+
+<h2 id="s1">1. Objectives</h2>
+<p>After this lab you can:</p>
+<ul>
+  <li>explain the difference between the <code>.hex</code>, <code>.elf</code> and <code>.map</code> files, and which one the debugger needs;</li>
+  <li>flash the board and attach a debugger to it through OpenSDA;</li>
+  <li>set hardware breakpoints on source lines, check where they landed, and run to them;</li>
+  <li>read program variables, the registers of an analog-to-digital converter, a pin input and a CAN buffer;</li>
+  <li>step through a function call and back out, and say which instruction produced a value;</li>
+  <li>follow one measured quantity (the potentiometer) through the 12-bit ADC, the 8-bit PWM and the CAN message;</li>
+  <li>measure a time interval to the clock cycle with a hardware timer, and check it against the design.</li>
+</ul>
+
+<h2 id="s2">2. Equipment and software</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Item</th><th>What it is for</th></tr>
+  <tr><td>DEVKIT-MPC5744P board</td><td>The target: an NXP MPC5744P microcontroller (e200z4 core), two user buttons, a potentiometer and an RGB LED</td></tr>
+  <tr><td>Micro-USB cable</td><td>Power, programming and debugging all go over this one cable</td></tr>
+  <tr><td>A Linux PC with this repository</td><td>Where you build and run the debugger</td></tr>
+  <tr><td><code>opensda</code>, <code>opensda-server</code> and a compiler on <code>PATH</code></td><td>Flashing, the debug server and the build (assumed in this lab)</td></tr>
+  <tr><td><code>lldb</code></td><td>The debugger you type into. The e200 build of LLDB, if you have it, is the one used in <a href="DEBUGGING.md">docs/DEBUGGING.md</a>; the system <code>lldb</code> also reads these files</td></tr>
+  <tr><td>Optional: a CAN adapter and a second CAN node</td><td>Needed only to see the frame acknowledged on the bus (Part I). The lab works without them</td></tr>
+  <tr><td>Optional: a sheet of paper and a pencil</td><td>For the tables. Your readings are the result of this lab</td></tr>
+</table>
+</div>
+
+<p>
+Open two terminals in the project directory. The first one is for LLDB
+(the debugger). The second one, kept visible, runs the debug server.
+Unless a step says otherwise, the commands run from:
+</p>
+<pre>cd examples/applications/Buttons_Pot_CAN_MPC5744P</pre>
+
+<h2 id="s3">3. Background: the signal chain</h2>
+
+<h3>3.1 What a debugger does</h3>
+<p>
+Normally a microcontroller runs its program and you only see the outside:
+an LED changes colour, or it does not. A <strong>debugger</strong> lets
+you look inside while the program runs. It can:
+</p>
+<ul>
+  <li><strong>halt</strong> the processor at any moment, freezing the program in place;</li>
+  <li><strong>read</strong> variables, registers and memory while it is halted;</li>
+  <li><strong>write</strong> new values into memory and registers;</li>
+  <li><strong>resume</strong> the program, or run it one line or one instruction at a time;</li>
+  <li><strong>stop automatically</strong> when the program reaches a chosen line: a <strong>breakpoint</strong>.</li>
+</ul>
+<p>
+Think of it as an oscilloscope for software. Instead of probing a voltage
+on a pin, you probe a variable in the code, or the register behind a pin.
+</p>
+
+<h3>3.2 How the pieces connect</h3>
+<div class="figure"><pre>
+ Your PC                                             The board
++-----------------+   TCP port 7224   +----------------+   USB   +----------+  JTAG   +----------+
+| lldb            | &lt;---------------&gt; | opensda-server | &lt;-----&gt; | OpenSDA  | &lt;-----&gt; | MPC5744P |
+| (the debugger:  |   "GDB remote     | (talks to the  |         | chip     |         | e200z4   |
+|  you type here) |    protocol"      |  probe)        |         | (probe)  |         | core     |
++-----------------+                   +----------------+         +----------+         +----------+
+</pre></div>
+<ul>
+  <li>The <strong>OpenSDA</strong> chip on the board is a small debug probe built into the board. Over USB it takes orders from the PC; over <strong>JTAG</strong>, a 4-wire test port that every MPC5744P has, it controls the main chip.</li>
+  <li><strong><code>opensda-server</code></strong> is a program on your PC that drives the probe. It speaks the "GDB remote protocol" on a network port (7224), the standard language that debuggers use to talk to targets.</li>
+  <li><strong><code>lldb</code></strong> is the debugger you type into.</li>
+</ul>
+
+<h3>3.3 The files the build makes</h3>
+<div class="tablewrap">
+<table>
+  <tr><th>File</th><th>What it is</th><th>Who uses it</th></tr>
+  <tr><td><code>Buttons_Pot_CAN_MPC5744P.hex</code></td><td>The program as bytes and addresses, nothing else</td><td>The flasher writes it into the chip's flash memory</td></tr>
+  <tr><td><code>Buttons_Pot_CAN_MPC5744P.elf</code></td><td>The same program <strong>plus</strong> the names of every function and variable, and which source line each instruction came from (the <strong>debug information</strong>)</td><td>The debugger: this is how it can say "line 104 of main.c" instead of "address 0x01002bf0"</td></tr>
+  <tr><td><code>Buttons_Pot_CAN_MPC5744P.map</code></td><td>A text listing of where the linker put everything</td><td>You, when you want to find an address by hand</td></tr>
+</table>
+</div>
+<p>The chip only ever holds the bytes. The ELF stays on the PC and gives the debugger the names.</p>
+
+<h3>3.4 The program in this lab</h3>
+<p>
+The example <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.c"><code>src/main.c</code></a>
+runs one loop every 10&nbsp;ms. Each pass reads the two buttons, reads the
+potentiometer and sends everything in one CAN message. The signal chain is:
+</p>
+<div class="figure"><pre>
+ Potentiometer (PE12)
+        |  analog voltage, 0 .. full scale
+        v
+ ADC_1, channel 6          raw = adc_read()          12 bit, 0 .. 4095
+        |
+        v
+ duty_from_adc(raw)        duty = raw &gt;&gt; 4              8 bit, 0 .. 255
+        |
+        v
+ PIT_0 channel 0 interrupt  green LED on for the first "duty" of 255 steps
+        |                   (software PWM, 100 Hz, one step = 1569 clocks)
+        v
+ Green LED (PC12)          dim at 0, fully on at 255
+
+ Buttons SW1 (PF12), SW2 (PF13)  -&gt; buttons_sample() debounces them, two equal
+                                   samples in a row
+        |
+        v
+ SW1 press -&gt; toggles blue LED (PC13)     SW2 press -&gt; toggles red LED (PC11)
+
+ Every 10 ms: CAN message 0x120 (DEVKIT_IO), 4 bytes, sent by FlexCAN_0
+</pre></div>
+
+<p>
+Three things about the design matter for the measurements:
+</p>
+<ul>
+  <li>The potentiometer has <strong>12 bits</strong> (4096 steps), the green LED's PWM has <strong>8 bits</strong> (256 steps). The program keeps the top 8 bits, so the whole turn of the knob is the whole brightness range.</li>
+  <li>The PWM is made by an <strong>interrupt</strong>, not by the main loop. The interrupt runs 255 times per 10&nbsp;ms period. The period also is the "tick" that the main loop waits for.</li>
+  <li>The LEDs are <strong>active low</strong>: writing 0 to a pin turns its LED <strong>on</strong>.</li>
+</ul>
+
+<h3>3.5 The variables and the hardware this lab touches</h3>
+<p>
+The program keeps its inputs and outputs in global variables with the same
+names as the signals of the CAN message. Each one has a fixed address in RAM
+(from the committed ELF; yours is in <code>Buttons_Pot_CAN_MPC5744P.map</code>
+and <code>llvm-nm</code> after your build):
+</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Name</th><th>Type</th><th>Address</th><th>Meaning</th><th>Changed by</th></tr>
+  <tr><td><code>button1</code></td><td>uint8</td><td><code>0x400002B2</code></td><td>1 while SW1 is held (debounced)</td><td>the SW1 button</td></tr>
+  <tr><td><code>button2</code></td><td>uint8</td><td><code>0x400002B3</code></td><td>1 while SW2 is held</td><td>the SW2 button</td></tr>
+  <tr><td><code>led_blue</code></td><td>uint8</td><td><code>0x400002B4</code></td><td>1 while the blue LED is on</td><td>SW1 presses</td></tr>
+  <tr><td><code>led_red</code></td><td>uint8</td><td><code>0x400002B5</code></td><td>1 while the red LED is on</td><td>SW2 presses</td></tr>
+  <tr><td><code>potentiometer</code></td><td>uint16</td><td><code>0x400002B6</code></td><td>the ADC result, 0 .. 4095</td><td>the knob</td></tr>
+  <tr><td><code>led_green_duty</code></td><td>uint8</td><td><code>0x400002B8</code></td><td>green brightness, 0 .. 255</td><td>the knob</td></tr>
+  <tr><td><code>can_tx_dropped</code></td><td>uint32</td><td><code>0x400002A4</code></td><td>frames replaced before they were sent</td><td>the CAN driver</td></tr>
+</table>
+</div>
+<p>The hardware registers behind them, all at fixed addresses in the chip:</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Hardware</th><th>Address</th><th>What it is</th></tr>
+  <tr><td>ADC_1 result, channel 6 (<code>CDR[6]</code>)</td><td><code>0xFFE04118</code></td><td>the latest pot conversion; the low 12 bits are the result</td></tr>
+  <tr><td>SW1 input (PF12, pin 92)</td><td><code>0xFFFC155C</code></td><td>pin input data: 1 while SW1 is pressed</td></tr>
+  <tr><td>SW2 input (PF13, pin 93)</td><td><code>0xFFFC155D</code></td><td>pin input data: 1 while SW2 is pressed</td></tr>
+  <tr><td>Red LED output (PC11, pin 43)</td><td><code>0xFFFC132B</code></td><td>output latch; 0 = on</td></tr>
+  <tr><td>Green LED output (PC12, pin 44)</td><td><code>0xFFFC132C</code></td><td>output latch, flipped by the PWM interrupt; 0 = on</td></tr>
+  <tr><td>Blue LED output (PC13, pin 45)</td><td><code>0xFFFC132D</code></td><td>output latch; 0 = on</td></tr>
+  <tr><td>PIT_0 channel 0 (PWM and 10 ms tick)</td><td><code>0xFFF84100</code> to <code>0xFFF8410C</code></td><td>LDVAL, CVAL, TCTRL, TFLG of the timer that interrupts 25 494 times per second</td></tr>
+  <tr><td>PIT_0 channel 3 (not used by the program)</td><td><code>0xFFF84130</code> to <code>0xFFF8413C</code></td><td>we borrow it as a stopwatch in Part H</td></tr>
+  <tr><td>FlexCAN_0 message buffer 0 (DEVKIT_IO)</td><td><code>0xFFEC0080</code></td><td>CS (code and length), ID, then 8 data bytes at <code>+0x08</code></td></tr>
+  <tr><td>FlexCAN_0 interrupt-flag register</td><td><code>0xFFEC0030</code></td><td>one bit per message buffer</td></tr>
+</table>
+</div>
+<div class="callout">
+<strong>Why these addresses and not names?</strong>
+<code>SIUL2</code>, <code>ADC_1</code> and <code>CAN_0</code> are C <em>macros</em>
+(see the header <code>include/MPC5744P.h</code>), and the debugger knows
+variables, not macros. So for a register you type its address. Part E
+shows how to read one.
+</div>
+
+<h2 id="pA">Part A: Build and flash the program</h2>
+
+<p>
+<strong>Building</strong> turns the source into the three files of section 3.3.
+<strong>Flashing</strong> writes the <code>.hex</code> file into the chip's flash memory,
+where it stays after the power is removed. The <code>flash</code> target
+builds the program if needed, then programs and verifies it:
+</p>
+
+<pre>make
+make flash</pre>
+
+<p>The last lines of <code>make flash</code> look like this (the byte count and address range depend on your build):</p>
+<pre class="out">opensda flash --verify Buttons_Pot_CAN_MPC5744P.hex
+Sending      100%  ...
+Programming  done in ...
+Verifying    100%  ... (read back)
+Command Executed successfully: reset
+Done.</pre>
+
+<ul>
+  <li><code>Programming</code> erased the code flash and wrote the new program.</li>
+  <li><code>Verifying ... read back</code> read the flash back and compared it with the file.</li>
+  <li><code>reset</code> restarted the chip, so the program is running.</li>
+</ul>
+
+<p>
+<strong>Check:</strong> the green LED is on at a brightness set by the knob,
+and the blue and red LEDs are off until a button is pressed. You will check
+the knob's readings in Part F.
+</p>
+
+<div class="callout">
+<strong>Check the build, and do not skip this.</strong> The breakpoint
+addresses in Part D depend on the build. If your <code>make</code> printed
+errors, or you rebuilt with another toolchain after the last flash, your
+addresses will differ from the ones in this report. Find them again with
+<code>llvm-objdump</code> (Part D.1).
+</div>
+
+<p>Programming erases everything else in the code flash. Only one program lives on the chip at a time.</p>
+
+<h2 id="pB">Part B: Start the debug server</h2>
+<p>In your <strong>second terminal</strong> start the server:</p>
+<pre>opensda-server -startserver -singlesession -device=MPC5744P -interface=OPENSDA -port=USB1 -serverport=7224</pre>
+<p>Wait for the last line:</p>
+<pre class="out">All Servers Running</pre>
+
+<div class="tablewrap">
+<table>
+  <tr><th>Option</th><th>Meaning</th></tr>
+  <tr><td><code>-startserver</code></td><td>start serving at once</td></tr>
+  <tr><td><code>-singlesession</code></td><td>exit when the debugger disconnects; start it again for the next session</td></tr>
+  <tr><td><code>-device=MPC5744P</code></td><td>which chip is on the board</td></tr>
+  <tr><td><code>-interface=OPENSDA -port=USB1</code></td><td>use the OpenSDA probe on the first USB board</td></tr>
+  <tr><td><code>-serverport=7224</code></td><td>the network port LLDB connects to</td></tr>
+</table>
+</div>
+<div class="callout warn">
+<strong>Only one program can use the probe at a time.</strong> Do not run
+<code>make flash</code> while the server is running. Quit LLDB and stop the
+server first (Ctrl+C in its terminal).
+</div>
+
+<h2 id="pC">Part C: Connect the debugger</h2>
+<p>In your <strong>first terminal</strong> start LLDB with the ELF file. The ELF holds the names and the line numbers; the chip holds only the bytes:</p>
+<pre>lldb Buttons_Pot_CAN_MPC5744P.elf</pre>
+<p>LLDB prints a <code>(lldb)</code> prompt. Commands below marked as LLDB are typed at that prompt, not in the shell. Connect to the server:</p>
+<pre>gdb-remote 7224</pre>
+<pre class="out">Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+    frame #0: 0x01000000 Buttons_Pot_CAN_MPC5744P.elf`_start at startup.S:...
+-&gt; ...    e_lis	%r4, ...</pre>
+<p>What happened:</p>
+<ul>
+  <li>The server <strong>reset</strong> the chip when LLDB connected, and halted it on its very first instruction, at the entry address <code>0x01000000</code> (the start-up code, which runs before <code>main()</code>).</li>
+  <li>The LEDs stop changing: the chip is halted.</li>
+  <li><code>SIGTRAP</code> is the debugger's word for "the target stopped".</li>
+</ul>
+<p>
+Do not run the program yet. Part D sets the breakpoints first, and then
+the program runs freely until the first of them.
+</p>
+
+<h2 id="pD">Part D: Breakpoints</h2>
+<p>
+A <strong>breakpoint</strong> says: "when you are about to execute this
+instruction, halt". Set hardware breakpoints (<code>-H</code>) on the lines
+this lab needs:
+</p>
+<pre>breakpoint set -f main.c -l 96 -H     # the start of the 10 ms loop body
+breakpoint set -f main.c -l 104 -H    # raw = adc_read(): the potentiometer
+breakpoint set -f main.c -l 98 -H     # led_toggle_blue(): only when SW1 is pressed
+breakpoint set -f main.c -l 101 -H    # led_toggle_red(): only when SW2 is pressed
+breakpoint set -f main.c -l 130 -H    # can_send(): the CAN frame</pre>
+
+<p>Expected answer from LLDB, one line each (verified against the committed ELF):</p>
+<pre class="out">Breakpoint 1: where = Buttons_Pot_CAN_MPC5744P.elf`main + 80 at main.c:96:9, address = 0x01002bd0
+Breakpoint 2: where = Buttons_Pot_CAN_MPC5744P.elf`main + 112 at main.c:104:15, address = 0x01002bf0
+Breakpoint 3: where = Buttons_Pot_CAN_MPC5744P.elf`main + 94 at main.c:98:13, address = 0x01002bde
+Breakpoint 4: where = Buttons_Pot_CAN_MPC5744P.elf`main + 108 at main.c:101:13, address = 0x01002bec
+Breakpoint 5: where = Buttons_Pot_CAN_MPC5744P.elf`main + 286 at main.c:130:15, address = 0x01002c9e</pre>
+
+<p>
+Run to the first stop, which is breakpoint 1 (line 96), then disable it so
+the next stop is breakpoint 2 (line 104):
+</p>
+<pre>process continue
+breakpoint disable 1
+process continue</pre>
+<p>
+Breakpoint 1 is the top of the loop body, so it is hit once every 10&nbsp;ms.
+Breakpoints 3 and 4 are inside <code>if</code> statements: they stop only when
+the button was pressed. That is the trick of Part G. (The <code>main + N</code>
+offsets and the line numbers depend on your build; the addresses are what
+the chip executes.)
+</p>
+<p>
+Note what the breakpoints are <strong>not</strong>: <code>-l 91</code>
+(<code>while (led_ticks() == tick)</code>) is the loop's condition. The
+condition is tested over and over while the loop waits for the tick, so
+that breakpoint would stop the chip many times in each 10&nbsp;ms period.
+Try it once, and count the stops, if you want to see it.
+</p>
+
+<h3>D.1 Check where a breakpoint really landed</h3>
+<p>
+A debugger turns "line 104" into an address with a table that the
+compiler writes into the ELF file. Always check that address against the
+real instructions. In a <strong>third terminal</strong>, in the project
+directory, list the instructions of <code>main</code> with the source line
+of each group:
+</p>
+<pre>/opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-objdump -d -l --mattr=+vle Buttons_Pot_CAN_MPC5744P.elf | less</pre>
+<p>
+(If <code>llvm-objdump</code> is on your <code>PATH</code>, use it without the
+directory. Search for <code>main.c:104</code> with <code>/</code>.) Around
+the potentiometer line you will find:
+</p>
+<pre class="out">; main.c:104
+ 1002bf0: 78 00 1f 49  	e_bl 0x1004b38 &lt;adc_read&gt;
+ 1002bf4: b7 3f        	se_sth 3, 14(31)
+; main.c:105
+ 1002bf6: a7 3f        	se_lhz 3, 14(31)
+ 1002bf8: 78 00 24 e9  	e_bl 0x10050e0 &lt;duty_from_adc&gt;
+ 1002bfc: 9d 3f        	se_stb 3, 13(31)
+; main.c:106
+ 1002bfe: 8d 3f        	se_lbz 3, 13(31)
+ 1002c00: 78 00 23 dd  	e_bl 0x1004fdc &lt;led_set_green_duty&gt;</pre>
+
+<p>How to read it: each line is one machine instruction, with its address, its bytes and its name. <code>e_bl</code> calls a function, <code>se_sth</code> stores a 16-bit value, <code>se_lhz</code> loads one, <code>se_stb</code> stores a byte. The MPC5744P runs <strong>VLE</strong> code, a mix of 16-bit and 32-bit instructions, so the addresses step by 2 or 4 bytes.</p>
+<p>
+Line 104 starts at <code>0x01002bf0</code>, the breakpoint address. The
+instruction at <code>0x01002bf4</code> stores the result into
+<code>raw</code>, which is a local variable of <code>main</code> at
+offset 14 from the frame pointer (<code>r31</code>). A breakpoint that
+never fires does not prove that the code never runs: check the address first.
+</p>
+<div class="callout">
+<strong>Two lessons for any debugger and any compiler.</strong>
+(1) A breakpoint that never fires, or fires once, means that it landed
+outside the loop or in the middle of an instruction. Check the address.
+(2) The machine code is the truth; the source lines are the compiler's
+description of it. If the two disagree, believe the instructions and
+report the disagreement.
+</div>
+
+<h3>D.2 List, disable and delete</h3>
+<pre>breakpoint list</pre>
+<pre class="out">Current breakpoints:
+1: file = 'main.c', line = 96, exact_match = 0, locations = 1
+  1.1: where = Buttons_Pot_CAN_MPC5744P.elf`main + 80 at main.c:96:9, address = 0x01002bd0, ...
+...</pre>
+<p>Disable a breakpoint with <code>breakpoint disable N</code>, enable it with <code>breakpoint enable N</code>, and delete it with <code>breakpoint delete N</code>. Keep the breakpoints you need for each part and disable the rest.</p>
+
+<h2 id="pE">Part E: Look at the variables and the hardware</h2>
+<p>Start the program and let it run to breakpoint 2 (line 104), the potentiometer read:</p>
+<pre>process continue</pre>
+<pre class="out">Process 1 stopped
+* thread #1, stop reason = breakpoint 2.1
+    frame #0: 0x01002bf0 Buttons_Pot_CAN_MPC5744P.elf`main at main.c:104:15
+   101	            led_toggle_red();
+   102	        }
+   103
+-&gt; 104	        raw = adc_read();
+   105	        duty = duty_from_adc(raw);
+   106	        led_set_green_duty(duty);</pre>
+<p>The arrow <code>-&gt;</code> marks the line about to run. The chip has not read the potentiometer on this pass yet.</p>
+
+<h3>E.1 Where am I, and what are the locals?</h3>
+<pre>bt
+frame variable</pre>
+<p>
+<code>frame variable</code> prints the local variables of <code>main</code>:
+<code>raw</code>, <code>duty</code>, <code>bits</code>, <code>msg</code> and
+<code>tick</code>. Their values are the ones from the <strong>previous</strong>
+pass, because this pass has not run yet. Record them in your notebook.
+</p>
+
+<h3>E.2 The global variables: the same names as the CAN message</h3>
+<pre>target variable potentiometer button1 button2 led_blue led_red led_green_duty can_tx_dropped</pre>
+<p>Cross-check one of them against its address, as a 16-bit value:</p>
+<pre>memory read -s2 -fu -c1 0x400002B6</pre>
+<p>
+Both answers must agree. The variable is the chip's RAM; the address is the same
+memory, read directly. This is the first thing to check when a value looks wrong.
+</p>
+
+<h3>E.3 The ADC register behind the variable</h3>
+<pre>memory read -s4 -fx -c1 0xFFE04118</pre>
+<p>
+<code>0xFFE04118</code> is <code>ADC_1.CDR[6]</code>, the result register of
+channel 6 (the potentiometer). Its low 12 bits hold the result; the upper
+bits hold status. Mask them to get the number:
+</p>
+<pre>expression (unsigned int)(*(volatile unsigned int *)0xFFE04118) &amp; 0xFFF</pre>
+<p>
+The number is the same as <code>potentiometer</code>, which is copied from
+<code>raw</code> at line 126. The ADC register is updated by the chip itself, as
+fast as the converter runs, and the program copies it only when it reads it.
+The register is the hardware; the variable is the program's copy.
+</p>
+
+<h3>E.4 A pin input and an output latch</h3>
+<pre>memory read -s1 -fx -c2 0xFFFC155C
+memory read -s1 -fx -c3 0xFFFC132B</pre>
+<p>
+The first command reads the two button pins (SW1 then SW2); the second
+reads the three LED latches (red, green, blue). Write down both rows.
+Expected, with no button pressed: the buttons read <code>0x00 0x00</code>.
+Each LED latch reads <code>0x01</code> when the LED is off and <code>0x00</code>
+when it is on, and the green latch changes with the PWM, so it may read either.
+The red and blue latches show the state left by the last press. Active low
+means the LED is <em>on</em> when its latch reads 0.
+</p>
+
+<h3>E.5 Registers</h3>
+<pre>register read pc lr r1 r3</pre>
+<p>
+<code>pc</code> is the program counter (the next instruction), <code>lr</code> the
+link register (where a function returns to), <code>r1</code> the stack pointer
+and <code>r3</code> the first argument and the return value of a function. In
+Part F you will see <code>r3</code> carry the ADC value back from
+<code>adc_read</code>.
+</p>
+
+<h2 id="pF">Part F: Turn the potentiometer and follow it</h2>
+<p>
+This is the core exercise of the lab. The chip is halted at line 104 with the
+program's last reading. You will change the knob <strong>by hand</strong>
+while the chip is stopped, then step through the three lines that carry the
+value to the LED, and check each stage.
+</p>
+
+<div class="callout ok">
+<strong>What you need to know before you start.</strong>
+The knob is a voltage divider. The ADC converts that voltage into a number
+from 0 (lowest) to 4095 (highest), about every few microseconds. The
+number is not stored by you: the chip keeps it in <code>CDR[6]</code>. When
+the chip halts, the ADC is still running, so the register keeps up with the
+knob. The program takes one copy per 10&nbsp;ms pass, at line 104.
+</div>
+
+<h3>F.1 Position A: the knob turned fully one way</h3>
+<ol>
+  <li>Stop at line 104 with breakpoint 2 (<code>process continue</code> until it stops there).</li>
+  <li>Turn the knob fully counter-clockwise (one end of its travel). Wait one second for the ADC to settle.</li>
+  <li>Read the ADC register: <code>memory read -s4 -fx -c1 0xFFE04118</code>. Its low 12 bits, the number, should be near 0.</li>
+  <li>Step over the line: <code>thread step-over</code>. You are now at line 105, and the program has read the knob.</li>
+  <li>Read the copies: <code>frame variable raw</code> and <code>target variable potentiometer</code>. The first reading is the new value; the second one is still the old one.</li>
+</ol>
+<pre>thread step-over
+frame variable raw
+target variable potentiometer</pre>
+
+<p>
+Why is <code>potentiometer</code> not updated yet? The copy into the global
+variable happens at line 126, later in the same pass. Its address is in
+Appendix A: after the chip passes line 126 the global holds the new value.
+</p>
+
+<h3>F.2 Step into the conversion read</h3>
+<p>
+Now do the same knob position again, but go <strong>into</strong> the function
+that reads the ADC. You need the chip at line 104 for this, so continue to
+the next pass (the program still does its 10&nbsp;ms work). Turn the knob to
+position A, then:
+</p>
+<pre>process continue
+thread step-in
+bt
+frame variable
+thread step-out
+register read r3</pre>
+<p>What each command shows:</p>
+<ul>
+  <li><code>thread step-in</code> enters <code>adc_read()</code> at its first line in <code>adc.c</code>.</li>
+  <li><code>bt</code> lists two frames: <code>adc_read</code> and <code>main</code>, which called it.</li>
+  <li><code>thread step-out</code> finishes <code>adc_read</code> and returns to line 104 in <code>main</code>.</li>
+  <li><code>register read r3</code> shows the number the function returned: the 12-bit ADC result, in the register where the C calling convention puts a return value.</li>
+</ul>
+
+<h3>F.3 Step through duty_from_adc</h3>
+<p>
+The next line keeps the top 8 bits of <code>raw</code>. Step over line 104 and
+line 105 without going in, then read <code>raw</code> and <code>duty</code>:
+</p>
+<pre>thread step-over
+thread step-over
+frame variable raw duty
+expression raw &gt;&gt; 4</pre>
+<p>
+<code>duty</code> must equal <code>raw &gt;&gt; 4</code>. (Line 105 runs
+<code>duty_from_adc()</code>; <code>step-over</code> ran it without stopping
+inside it. Use <code>thread step-in</code> instead, to see its one line of
+code, if you want to.)
+</p>
+
+<h3>F.4 The measurement table</h3>
+<p>
+Repeat Part F.1 for three more knob positions. For each one, the chip must be
+stopped at line 104 before you turn the knob, and you step over the line
+to read the result. Fill in the table. The expected values come from
+the code: <code>duty = raw &gt;&gt; 4</code>, and the brightness is
+<code>duty / 255</code>.
+</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Knob position</th><th>ADC register (low 12 bits)</th><th><code>raw</code></th><th>Expected <code>duty</code> (= raw &gt;&gt; 4)</th><th>Your <code>duty</code></th><th>Green brightness, expected</th></tr>
+  <tr><td>A: fully counter-clockwise</td><td class="blank"></td><td class="blank"></td><td>near 0</td><td class="blank"></td><td>near 0 %, dim</td></tr>
+  <tr><td>B: about one quarter</td><td class="blank"></td><td class="blank"></td><td>about 62</td><td class="blank"></td><td>about 24 %</td></tr>
+  <tr><td>C: about half</td><td class="blank"></td><td class="blank"></td><td>about 128</td><td class="blank"></td><td>about 50 %</td></tr>
+  <tr><td>D: fully clockwise</td><td class="blank"></td><td class="blank"></td><td>near 255</td><td class="blank"></td><td>100 %, full</td></tr>
+</table>
+</div>
+<p>
+A worked example, as the program would compute it: a reading of <code>raw = 3000</code>
+(binary <code>0x0BB8</code>) gives <code>3000 &gt;&gt; 4 = 187</code>
+(<code>0xBB</code>), so the green LED is on for 187 of 255 PWM steps, about 73 %.
+A reading of 4095 gives 255, and 0 gives 0.
+</p>
+<div class="callout">
+<strong>Why the top 8 bits and not the bottom 8?</strong> The bottom bits of a
+12-bit reading are noise: the last few counts change from one conversion to
+the next. Keeping the top 8 bits drops the noise and scales the whole knob
+travel onto the whole LED range.
+</div>
+
+<h3>F.5 Watch the LED respond, with the program running</h3>
+<p>
+Disable breakpoints 2, 3 and 4, so the chip runs freely, and let it go:
+</p>
+<pre>breakpoint disable 2 3 4
+process continue</pre>
+<p>
+Turn the knob slowly. The green LED changes brightness. Press <strong>Ctrl+C</strong>
+in the LLDB terminal to halt the chip wherever it is, read
+<code>target variable potentiometer led_green_duty</code>, and check that
+<code>led_green_duty == potentiometer &gt;&gt; 4</code>. The two can differ by one
+loop period if you moved the knob just before the halt. The number on the
+debugger's screen and the light on the board must agree.
+</p>
+<div class="callout warn">
+<strong>The green LED freezes while the chip is halted.</strong> The
+program sets the PIT's freeze bit (<code>led.c</code>, <code>PIT_0.MCR.B.FRZ = 1</code>):
+the timers stop while the debugger holds the core. So a halted chip shows the
+LED in whatever state it had at the halt, and the LED pauses between breakpoint
+stops. This is the behaviour you want for timing, see Part H.
+</div>
+
+<h2 id="pG">Part G: Press the buttons and run to the next press</h2>
+<p>
+The two buttons work like the knob, with one difference: a press is an
+<em>event</em>. The program debounces each button (it reads the pin every
+10&nbsp;ms and accepts a change only when two readings in a row agree), and
+then toggles an LED once per press. Breakpoints 3 and 4 are inside the
+<code>if</code> statements of those toggles, so the chip halts only on an
+actual press. That is the "run until the next breakpoint" of this lab.
+</p>
+
+<h3>G.1 Run to the next press of SW1</h3>
+<ol>
+  <li>Enable breakpoints 3 and 4, and check the list: <code>breakpoint enable 3 4</code>, <code>breakpoint list</code>.</li>
+  <li>Run: <code>process continue</code>. The chip now runs freely and the LEDs blink with the program.</li>
+  <li>Press and release <strong>SW1</strong> once, briefly.</li>
+  <li>The chip halts at line 98 (<code>led_toggle_blue()</code>) with the message <code>stop reason = breakpoint 3.1</code>.</li>
+</ol>
+<pre>breakpoint enable 3 4
+process continue</pre>
+<pre class="out">Process 1 stopped
+* thread #1, stop reason = breakpoint 3.1
+    frame #0: 0x01002bde Buttons_Pot_CAN_MPC5744P.elf`main at main.c:98:13
+   95	        buttons_sample();
+   96	        if (button_was_pressed(BUTTON_SW1)) {
+-&gt; 98	            led_toggle_blue();
+   99	        }</pre>
+
+<p>Read what the press did, before the toggle runs:</p>
+<pre>memory read -s1 -fx -c2 0xFFFC155C
+memory read -s1 -fx -c1 0xFFFC132D
+target variable button1 led_blue</pre>
+<ul>
+  <li>The first <code>memory read</code> shows the raw pins, SW1 first. It reads <code>0x01</code> while SW1 is held down. If you have already released it, it reads <code>0x00</code>.</li>
+  <li>The blue latch reads <code>0x01</code> (off) or <code>0x00</code> (on): the state before the toggle.</li>
+  <li><code>button1</code> and <code>led_blue</code> still show the previous pass. Line 122 copies the new values on this pass, a few lines further on. This is the difference between the program's copies and the hardware.</li>
+</ul>
+
+<h3>G.2 Step through the toggle</h3>
+<pre>thread step-over
+memory read -s1 -fx -c1 0xFFFC132D
+target variable led_blue</pre>
+<p>
+After the step the blue latch has flipped. <code>led_blue</code> still holds
+the old value until line 124 copies the new one. The next line is the SW2
+check (line 101): it does nothing, because SW2 was not pressed. Look at the
+board: the blue LED has changed.
+</p>
+
+<h3>G.3 Run to the next press of SW2</h3>
+<pre>breakpoint disable 3
+process continue</pre>
+<p>Press <strong>SW2</strong> once. The chip stops at line 101 (<code>led_toggle_red()</code>):</p>
+<pre class="out">* thread #1, stop reason = breakpoint 4.1
+    frame #0: 0x01002bec Buttons_Pot_CAN_MPC5744P.elf`main at main.c:101:13</pre>
+<p>Repeat G.1 and G.2 with the red latch <code>0xFFFC132B</code> and the pin <code>0xFFFC155D</code> (SW2). Write down what the red LED did.</p>
+
+<h3>G.4 Hold a button and see the debounced state</h3>
+<p>
+Breakpoint 4 fires only on the press, so the level of a held button is
+read by the loop, not by the breakpoint. Use the variables instead: stop
+with <code>Ctrl+C</code> while you hold SW1 down, then read the state:
+</p>
+<pre>process continue</pre>
+<p>Hold SW1 down, press Ctrl+C, then:</p>
+<pre>target variable button1 button2 led_blue led_red
+memory read -s1 -fx -c2 0xFFFC155C</pre>
+<p>
+Expected while SW1 is held: <code>button1 = 1</code>, <code>button2 = 0</code>,
+and the pin row <code>0x01 0x00</code>. Release the button and repeat: the
+variable goes back to 0. This is the debounce at work: a bouncing contact would
+show a few changes in the pin in the first milliseconds, and the variable would
+change only once.
+</p>
+<div class="callout">
+<strong>Two numbers, one signal.</strong> The pin row (<code>0xFFFC155C</code>) is
+the electrical state now. The variable <code>button1</code> is the program's
+debounced copy: it changes only after two 10&nbsp;ms samples agree, so it can
+lag the pin by 10 to 20&nbsp;ms. A difference between the two for a short time
+is normal. Measuring that delay is an optional exercise.
+</div>
+
+<h2 id="pH">Part H: Measure the 10 ms loop with the chip's stopwatch</h2>
+<p>
+Part K of <a href="DEBUGGING.md">docs/DEBUGGING.md</a> measured the LED periods
+with a PIT stopwatch. Here you do the same to the program's own 10&nbsp;ms
+tick. The PIT counts the 40&nbsp;MHz PBRIDGE clock: 40 million counts is one
+second. The program does not use PIT channel 3, so we borrow it.
+</p>
+
+<h3>H.1 Predict the number first</h3>
+<p>
+From the code (<code>led.c</code>): <code>PWM_STEP_COUNTS = 1569</code> clocks per PWM step,
+255 steps per period, so one 10&nbsp;ms period is
+<strong>255 &times; 1569 = 400 095 clocks</strong> at 40&nbsp;MHz, that is
+400 095 / 40 000 000 = <strong>10.0024&nbsp;ms</strong>. The 1569 comes from
+40 000 000 / (100 &times; 255) = 1568.6, rounded to 1569. The PWM channel's
+LDVAL register holds 1568 (hex <code>0x620</code>), because a timer counts down
+to 0 and therefore its period is LDVAL + 1.
+</p>
+<p>Check the PWM channel's register: <code>memory read -s4 -fx -c1 0xFFF84100</code>. Expected: <code>0x00000620</code>.</p>
+
+<h3>H.2 Start the borrowed stopwatch</h3>
+<pre>memory write -s4 0xFFF84138 0
+memory write -s4 0xFFF84130 0xFFFFFFFF
+memory write -s4 0xFFF84138 1</pre>
+<p>
+<code>0xFFF84138</code> is channel 3's control register (0 stops it, 1 starts
+it), and <code>0xFFF84130</code> is its load value, so it counts down from
+4 294 967 295. <code>0xFFF84134</code> is its current value. Read it with
+<code>memory read -s4 -fu -c1 0xFFF84134</code>; the number <em>falls</em>,
+and the time that passed is the start value minus the current value.
+</p>
+
+<h3>H.3 Stop at the loop body, and read the stopwatch at every stop</h3>
+<p>
+Breakpoint 1 (line 96) is the top of the loop body, hit once every
+10&nbsp;ms. Run to it, read the stopwatch, and repeat:
+</p>
+<pre>breakpoint enable 1
+breakpoint disable 2 3 4 5
+process continue
+memory read -s4 -fu -c1 0xFFF84134
+process continue
+memory read -s4 -fu -c1 0xFFF84134
+process continue
+memory read -s4 -fu -c1 0xFFF84134</pre>
+<p>
+Write the three readings down, and compute each difference. Because the
+PIT freezes while the chip is halted (Part F.5), the stopwatch counts only
+running time, and each stop is exactly one loop period after the one before.
+</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Stop</th><th>Stopwatch <code>CVAL</code></th><th>Clocks since last stop</th><th>ms at 40 MHz</th></tr>
+  <tr><td>1</td><td class="blank"></td><td>(start)</td><td>(start)</td></tr>
+  <tr><td>2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td>3</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td>4</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td colspan="4">Expected: about 400 095 clocks between stops, 10.002 ms. Each difference should be the same number.</td></tr>
+</table>
+</div>
+
+<div class="callout ok">
+<strong>What the result tells you.</strong> If the differences are 400 095
+(or within a few clocks of it), then the chip's clock is 40&nbsp;MHz, the PWM
+divider is what the code says, and the 10&nbsp;ms period is 10.002&nbsp;ms,
+measured inside the chip. If they differ by a few per cent, the clock is
+not what the design assumes: find out why before you trust any timing in
+this program.
+</div>
+
+<h3>H.4 The same stopwatch, free-running</h3>
+<p>
+Now let the chip run without stops, and measure many periods at once. Read
+both counters at the same stop, let the chip run, and read them again after
+a halt. The program's <code>ticks</code> counts the 10&nbsp;ms periods, and
+the stopwatch counts clocks, so they must agree:
+</p>
+<pre>breakpoint disable 1
+memory read -s4 -fu -c1 0xFFF84134
+target variable ticks
+process continue</pre>
+<p>Wait ten seconds, press Ctrl+C, then:</p>
+<pre>memory read -s4 -fu -c1 0xFFF84134
+target variable ticks</pre>
+<p>
+Let <code>C1</code> and <code>C2</code> be the two stopwatch readings and
+<code>T1</code>, <code>T2</code> the two values of <code>ticks</code>. The
+clocks that passed are <code>C1 - C2</code> (the stopwatch counts down). Divide
+by 400 095 to get the periods, and compare with <code>T2 - T1</code>. The two
+must agree to within one period, because a halt can come in the middle of
+a period. <code>ticks</code> is the program's own count; the stopwatch is the
+chip's clock. One counter, two witnesses.
+</p>
+<p>
+Note: <code>ticks</code> is a 32-bit counter of 10&nbsp;ms periods. It wraps
+around after about 500 days of running time, so it is safe for any lab.
+</p>
+
+<h2 id="pI">Part I: Read the CAN frame and the drop counter</h2>
+<p>
+Every 10&nbsp;ms the program packs four bytes and sends them as CAN message
+<code>0x120</code> (the DEVKIT_IO message of
+<code>Buttons_Pot_CAN_MPC5744P.dbc</code>). This part reads that message from
+inside the chip, before and after it is sent.
+</p>
+
+<h3>I.1 Stop at the send and read the message buffer</h3>
+<pre>breakpoint disable 1
+breakpoint enable 5
+process continue</pre>
+<p>When the chip stops at line 130, the frame is packed in the variable <code>msg</code>:</p>
+<pre>frame variable msg
+target variable potentiometer led_green_duty</pre>
+<p>
+<code>msg</code> holds the four bytes the program will send. Decode them by
+the layout of the DBC file:
+</p>
+<ul>
+  <li><strong>byte 0</strong>: bit 0 is SW1, bit 1 is SW2, bit 2 is the blue LED, bit 3 is the red LED;</li>
+  <li><strong>bytes 1-2</strong>: the potentiometer, most significant byte first;</li>
+  <li><strong>byte 3</strong>: the green duty, 0 to 255.</li>
+</ul>
+<p>
+Example: <code>msg = { 0x00, 0x0B, 0xB8, 0xBB }</code> is a knob at 3000
+(<code>0x0BB8</code>) with the green duty 187 (<code>0xBB</code>) and no button
+or LED bit set. Read the same frame from the hardware: the buffer is at
+<code>0xFFEC0080</code>.
+</p>
+<pre>memory read -s4 -fx -c4 0xFFEC0080</pre>
+<p>Read it as four 32-bit words, in this order:</p>
+<ul>
+  <li>word 0: the <strong>CS</strong> word: the buffer's code in the bits that the program
+  writes as <code>code &lt;&lt; 24</code>, and the data length in bits 16 to 19. While a frame
+  waits to be sent, the code is <code>0xC</code> and the word is <code>0x0C040000</code> (length 4).
+  Once it has been sent, the code becomes <code>0x8</code>;</li>
+  <li>word 1: the <strong>ID</strong> word: identifier <code>0x120</code> at bits 18 to 28, so the word is
+  <code>0x04800000</code>;</li>
+  <li>words 2 and 3: the eight data bytes of the buffer. The frame uses the first four, in memory order,
+  which is the order of <code>msg</code>. The other four are not sent.</li>
+</ul>
+<p>
+Step over line 129 and line 130 (this makes the program write a new frame),
+then read the buffer again and compare the data bytes with <code>msg</code>:
+</p>
+<pre>thread step-over
+thread step-over
+memory read -s1 -fx -c4 0xFFEC0088
+frame variable msg</pre>
+<p>
+The four bytes at <code>0xFFEC0088</code> are the new frame. They must equal
+the array <code>msg</code>.
+</p>
+
+<h3>I.2 The drop counter: is anybody on the bus?</h3>
+<p>
+A CAN frame is sent only if another node on the bus <em>acknowledges</em> it.
+The program keeps one message buffer per frame. If the previous frame is
+still waiting when the next one is due, the program replaces it and counts
+the drop in <code>can_tx_dropped</code> (<code>can.c</code>, <code>can_send</code>).
+</p>
+<pre>target variable can_tx_dropped</pre>
+<p>Record the value. Then let the chip run for ten seconds and read it again:</p>
+<pre>breakpoint disable 5
+process continue</pre>
+<p>Wait ten seconds, press Ctrl+C, then:</p>
+<pre>target variable can_tx_dropped</pre>
+<div class="tablewrap">
+<table>
+  <tr><th>Setup</th><th>Expected increase in 10 s</th><th>Your increase in 10 s</th></tr>
+  <tr><td>Board on its own, no other node on the CAN bus (no acknowledgement)</td><td>about 1000 (one per 10 ms)</td><td class="blank"></td></tr>
+  <tr><td>Board and a second CAN node that acknowledges the frames</td><td>0</td><td class="blank"></td></tr>
+</table>
+</div>
+<p>
+The LEDs keep working in both cases. The drop counter is how the
+debugger tells you that the message is not reaching anyone, which the LEDs
+cannot show. Note what you see on the board and what you see in the chip.
+</p>
+<div class="callout">
+<strong>Optional: see the frame on the bus.</strong> With a CAN adapter on a
+PC (for example with <code>can-utils</code>), the frame is decoded from the
+DBC file: <code>candump can0 | cantools decode Buttons_Pot_CAN_MPC5744P.dbc</code>.
+Without an adapter the register read of I.1 shows the same bytes. The adapter
+and the second node are not needed for the rest of the lab.
+</div>
+
+<h3>I.3 The other message buffers</h3>
+<p>
+The program uses several of FlexCAN_0's 64 message buffers, one for each job.
+<code>board.h</code> lists them: buffer 0 sends DEVKIT_IO, buffer 1 sends XCP
+responses, and buffer 4 receives XCP commands. Each transmit buffer belongs to
+one sender. Read the receive buffer's CS word:
+<code>memory read -s4 -fx -c1 0xFFEC00C0</code>. Its code is <code>0x4</code>
+(empty) until an XCP master sends a frame with identifier <code>0x7E0</code>.
+</p>
+
+<h2 id="pJ">Part J: Ending a session</h2>
+<p>Let the program run on and disconnect:</p>
+<pre>process detach
+quit</pre>
+<p>
+<code>-singlesession</code> makes the server exit too. Start it again (Part B)
+for the next session. Connecting resets the chip, so every session starts from
+the first instruction.
+</p>
+<div class="callout warn">
+<strong>Leave the hardware as you found it.</strong> Before you detach, delete
+the breakpoints and stop the borrowed stopwatch: <code>breakpoint delete</code>
+and <code>memory write -s4 0xFFF84138 0</code>. A reset also undoes everything
+you wrote.
+</div>
+
+<h2 id="s4">Lab report: results and questions</h2>
+<p>
+Write a short report with these sections: <em>Objective</em>, <em>Setup</em>
+(the board, the commands, the build you used), <em>Results</em> (the tables of
+Parts F.4, H.3, H.4 and I.2, with your readings), <em>Discussion</em>
+(answers to the questions below), and <em>Conclusion</em>. For each measurement, give the
+expected value, your value, and the difference, and say which one you trust
+more and why.
+</p>
+
+<ol>
+  <li>The debugger needs the <code>.elf</code> file, but the chip was programmed from the <code>.hex</code> file. Why does each need what it does?</li>
+  <li>In Part E, the variable <code>raw</code> held a value from the previous pass when you first stopped at line 104. Why was it not the value of the knob at that moment?</li>
+  <li>Part F.1 showed <code>raw</code> updated after one step over line 104, but <code>potentiometer</code> not yet. Explain with the line numbers and the addresses of Appendix A.</li>
+  <li>The potentiometer is 12 bits and the PWM is 8 bits. Give two reasons the program keeps the top 8 bits rather than the bottom 8, and one case where the bottom bits would matter.</li>
+  <li>In Part G you pressed SW1. Which breakpoint stopped the chip, and why does that breakpoint not stop on every pass of the loop?</li>
+  <li>Explain why breakpoint 1 (line 96) is hit once per 10&nbsp;ms, but a breakpoint on line 91 would be hit many times in each period.</li>
+  <li>In Part H, the PIT is frozen while the debugger halts the chip. What does this change in your stopwatch readings, compared with the Hello World lab in <a href="DEBUGGING.md">docs/DEBUGGING.md</a>, where the PIT was not frozen?</li>
+  <li>If the PIT clock were 20&nbsp;MHz instead of 40&nbsp;MHz, what would the PWM's period be, and what would the H.3 readings be?</li>
+  <li>In Part I, why does the <code>CS</code> word change from <code>0x0C</code> to <code>0x08</code> only when another node is on the bus?</li>
+  <li>Give one advantage and one disadvantage of reading a value through the debugger (a stop, <code>memory read</code>) compared with reading the same value from the LED on the board.</li>
+</ol>
+
+<h2 id="apA">Appendix A: Address table</h2>
+<p>
+Addresses from the committed build (<code>Buttons_Pot_CAN_MPC5744P.elf</code>), checked with
+LLDB's <code>breakpoint set -f main.c -l N -H</code> on the ELF. They change when the code or the
+compiler changes: run the breakpoint commands again after every build.
+</p>
+<div class="tablewrap">
+<table>
+  <tr><th>Source line</th><th>What runs there</th><th>Address</th><th>When it is hit</th></tr>
+  <tr><td>main.c:91</td><td><code>while (led_ticks() == tick)</code></td><td><code>0x01002BBA</code></td><td>many times per period (condition)</td></tr>
+  <tr><td>main.c:96</td><td><code>buttons_sample()</code>, the loop body</td><td><code>0x01002BD0</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:98</td><td><code>led_toggle_blue()</code></td><td><code>0x01002BDE</code></td><td>once per SW1 press</td></tr>
+  <tr><td>main.c:101</td><td><code>led_toggle_red()</code></td><td><code>0x01002BEC</code></td><td>once per SW2 press</td></tr>
+  <tr><td>main.c:104</td><td><code>raw = adc_read()</code></td><td><code>0x01002BF0</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:105</td><td><code>duty = duty_from_adc(raw)</code></td><td><code>0x01002BF6</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:106</td><td><code>led_set_green_duty(duty)</code></td><td><code>0x01002BFE</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:122</td><td><code>button1 = ...</code></td><td><code>0x01002C42</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:126</td><td><code>potentiometer = raw</code></td><td><code>0x01002C78</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:129</td><td><code>pack_devkit_io(msg, ...)</code></td><td><code>0x01002C8C</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:130</td><td><code>can_send(...)</code></td><td><code>0x01002C9E</code></td><td>once per 10 ms</td></tr>
+  <tr><td>main.c:132</td><td><code>XCP_EVENT(XCP_EVENT_10MS)</code></td><td><code>0x01002CAC</code></td><td>once per 10 ms</td></tr>
+  <tr><td>adc.c:35 (in <code>adc_read</code>)</td><td>reads <code>ADC_1.CDR[6]</code></td><td><code>0x01004B40</code></td><td>once per 10 ms, inside the call</td></tr>
+  <tr><td>PIT0_isr (led.c)</td><td>PWM step, interrupt vector 226</td><td><code>0x01005010</code> (function start)</td><td>25 494 times per second; do not break here</td></tr>
+</table>
+</div>
+
+<h3>Variables and registers</h3>
+<div class="tablewrap">
+<table>
+  <tr><th>Item</th><th>Address</th><th>Note</th></tr>
+  <tr><td><code>button1</code>, <code>button2</code></td><td><code>0x400002B2</code>, <code>0x400002B3</code></td><td>uint8</td></tr>
+  <tr><td><code>led_blue</code>, <code>led_red</code></td><td><code>0x400002B4</code>, <code>0x400002B5</code></td><td>uint8</td></tr>
+  <tr><td><code>potentiometer</code></td><td><code>0x400002B6</code></td><td>uint16, big endian in memory</td></tr>
+  <tr><td><code>led_green_duty</code></td><td><code>0x400002B8</code></td><td>uint8</td></tr>
+  <tr><td><code>can_tx_dropped</code></td><td><code>0x400002A4</code></td><td>uint32</td></tr>
+  <tr><td>ADC_1 <code>CDR[6]</code></td><td><code>0xFFE04118</code></td><td>low 12 bits = result</td></tr>
+  <tr><td>SW1, SW2 pins</td><td><code>0xFFFC155C</code>, <code>0xFFFC155D</code></td><td>GPDI, 1 = pressed</td></tr>
+  <tr><td>Red, green, blue latches</td><td><code>0xFFFC132B</code>, <code>0xFFFC132C</code>, <code>0xFFFC132D</code></td><td>GPDO, 0 = LED on</td></tr>
+  <tr><td>PIT_0 channel 0 LDVAL, CVAL, TCTRL</td><td><code>0xFFF84100</code>, <code>0xFFF84104</code>, <code>0xFFF84108</code></td><td>LDVAL = 0x620 (1568)</td></tr>
+  <tr><td>PIT_0 channel 3 (stopwatch) LDVAL, CVAL, TCTRL</td><td><code>0xFFF84130</code>, <code>0xFFF84134</code>, <code>0xFFF84138</code></td><td>borrowed in Part H</td></tr>
+  <tr><td>FlexCAN_0 MB 0: CS, ID, DATA</td><td><code>0xFFEC0080</code>, <code>+4</code>, <code>+8</code></td><td>DEVKIT_IO frame</td></tr>
+  <tr><td>FlexCAN_0 MB 4: CS</td><td><code>0xFFEC00C0</code></td><td>XCP receive buffer</td></tr>
+  <tr><td>INTC priority, PIT channel 0 (vector 226)</td><td><code>0xFC040224</code></td><td>PSR register</td></tr>
+  <tr><td>MC_ME global status</td><td><code>0xFFFB8000</code></td><td>mode and clock source; see docs/DEBUGGING.md, Part K.1</td></tr>
+</table>
+</div>
+
+<h2 id="apB">Appendix B: LLDB command summary</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Task</th><th>LLDB command</th><th>Short form</th></tr>
+  <tr><td>Connect to the server</td><td><code>gdb-remote 7224</code></td><td></td></tr>
+  <tr><td>Breakpoint on a line</td><td><code>breakpoint set -f main.c -l 104 -H</code></td><td></td></tr>
+  <tr><td>Breakpoint on a function</td><td><code>breakpoint set -n adc_read -H</code></td><td></td></tr>
+  <tr><td>Breakpoint on an address</td><td><code>breakpoint set -a 0x01002BD0 -H</code></td><td></td></tr>
+  <tr><td>List / enable / disable / delete</td><td><code>breakpoint list</code>, <code>breakpoint enable 1</code>, <code>breakpoint disable 1</code>, <code>breakpoint delete 1</code> (no number: all)</td><td><code>br l</code></td></tr>
+  <tr><td>Run until a breakpoint</td><td><code>process continue</code></td><td><code>c</code></td></tr>
+  <tr><td>Stop now</td><td>Ctrl+C</td><td></td></tr>
+  <tr><td>Step over a line</td><td><code>thread step-over</code></td><td><code>n</code></td></tr>
+  <tr><td>Step into a call</td><td><code>thread step-in</code></td><td><code>s</code></td></tr>
+  <tr><td>Finish this function, back in the caller</td><td><code>thread step-out</code></td><td><code>finish</code></td></tr>
+  <tr><td>One machine instruction</td><td><code>thread step-inst</code></td><td><code>si</code></td></tr>
+  <tr><td>Call chain</td><td><code>bt</code></td><td></td></tr>
+  <tr><td>Local variables</td><td><code>frame variable</code></td><td><code>fr v</code></td></tr>
+  <tr><td>Global variables</td><td><code>target variable potentiometer</code></td><td></td></tr>
+  <tr><td>C expression</td><td><code>expression raw &gt;&gt; 4</code></td><td><code>p</code></td></tr>
+  <tr><td>Registers</td><td><code>register read pc lr r1 r3</code></td><td></td></tr>
+  <tr><td>Memory, bytes or words</td><td><code>memory read -s1 -fx -c2 0xFFFC155C</code>, <code>memory read -s4 -fx -c4 0xFFEC0080</code></td><td></td></tr>
+  <tr><td>Write memory</td><td><code>memory write -s4 0xFFF84138 1</code></td><td></td></tr>
+  <tr><td>Which source line is this address</td><td><code>image lookup -a 0x01002BF0</code></td><td></td></tr>
+  <tr><td>Let the program run and disconnect</td><td><code>process detach</code></td><td></td></tr>
+  <tr><td>Leave LLDB</td><td><code>quit</code></td><td><code>q</code></td></tr>
+</table>
+</div>
+
+<h2 id="apC">Appendix C: Troubleshooting</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Symptom</th><th>Cause and fix</th></tr>
+  <tr><td><code>make flash</code> cannot open the probe</td><td>The server, LLDB or another flasher still holds it. Quit LLDB and stop <code>opensda-server</code> (Ctrl+C in its terminal).</td></tr>
+  <tr><td><code>gdb-remote 7224</code> is refused</td><td>The server is not running, or it exited after the last session (<code>-singlesession</code>). Start it again (Part B).</td></tr>
+  <tr><td><code>Breakpoint 1: no locations (pending)</code></td><td>No instruction starts on that line: a blank or comment line, or the wrong file name. Use the next code line, or an address from Appendix A.</td></tr>
+  <tr><td>A breakpoint fires once, or never</td><td>It landed outside the loop, or inside an instruction. Check it with <code>llvm-objdump</code> (Part D.1), and rebuild if the file was built before the last change.</td></tr>
+  <tr><td><code>breakpoint set -n can_send</code> reports 2 locations</td><td>Two functions in the program are called <code>can_send</code> (one is static, in a driver file). Break on line 130 with <code>-f main.c</code> instead.</td></tr>
+  <tr><td>The source lines do not show</td><td>LLDB looks for <code>main.c</code> at the path recorded in the ELF. If you built in another directory, tell LLDB where the sources are: <code>settings set target.source-map &lt;old-dir&gt; &lt;new-dir&gt;</code>, or rebuild in this directory.</td></tr>
+  <tr><td>A variable says <code>&lt;unavailable&gt;</code> or is wrong</td><td>It is a local of another function: <code>frame variable</code> shows only the current frame. Select a frame with <code>frame select 1</code> or stop in the right function.</td></tr>
+  <tr><td><code>error: use of undeclared identifier 'ADC_1'</code></td><td>A C macro, not a variable: use the register's address (Part E).</td></tr>
+  <tr><td>The knob does not change the reading</td><td>Check the pin and the wiring with the board's silkscreen. Read <code>0xFFE04118</code> while turning the knob: if it does not change, the program is not the problem.</td></tr>
+  <tr><td>The LEDs do not respond to the buttons</td><td>The breakpoints of Part G stop the chip on a press. Continue (<code>process continue</code>) to let it run, or press again while the chip is running.</td></tr>
+  <tr><td><code>can_tx_dropped</code> increases, but you expected 0</td><td>No second node acknowledges the frames on the bus (Part I.2). This is normal on the board alone.</td></tr>
+  <tr><td>The LEDs do not blink after the session</td><td>The program is halted: <code>process detach</code>, or reset the board with its reset button.</td></tr>
+</table>
+</div>
+
+<footer>
+  <p>
+    Lab for the Buttons_Pot_CAN_MPC5744P example. Source:
+    <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.c">src/main.c</a>,
+    <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.c">src/led.c</a>,
+    <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.c">src/adc.c</a>,
+    <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.c">src/can.c</a>,
+    <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.c">src/buttons.c</a>.
+    Message layout: <a href="../examples/applications/Buttons_Pot_CAN_MPC5744P/Buttons_Pot_CAN_MPC5744P.dbc">Buttons_Pot_CAN_MPC5744P.dbc</a>.
+    Related: <a href="DEBUGGING.md">DEBUGGING.md</a> (the Hello World debugging lab).
+  </p>
+</footer>
+
+</main>
+</body>
+</html>
