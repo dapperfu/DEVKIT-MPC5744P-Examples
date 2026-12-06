@@ -208,7 +208,7 @@ variables given at any level reach every project below.
 | `list` | print the project directories |
 | `ewl` | in a project directory: build the [EWL](#ewl) libraries the project links |
 | `flash` | in a project directory: program and verify the HEX file with [opensda](https://github.com/dapperfu/opensda) (`opensda flash --verify`); this erases the whole code flash |
-| `rust` | in the repository root: build the Rust examples (see [`examples/rust/README.md`](../examples/rust/README.md)) |
+| `rust` | in the repository root: build the Rust examples in [`examples/rust/`](../examples/rust/README.md) with the crates in [`rust/`](../rust/README.md) |
 
 `make -j8` builds several projects at once. The build stops at the first
 project that fails; `make -k` carries on and builds the rest.
