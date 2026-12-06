@@ -52,6 +52,7 @@
 //! | [`dcl`] | DCL | no C example (header only) |
 //! | [`ctu`] | CTU_0, CTU_1 | no C example |
 //! | [`enet`] | ENET_0 | no C example (clock only in eTimer example) |
+//! | [`fr`] | FR_0 | no C example |
 
 #![no_std]
 
@@ -74,6 +75,7 @@ pub mod etimer;
 pub mod fccu;
 pub mod flash;
 pub mod flexpwm;
+pub mod fr;
 pub mod gpio;
 pub mod intc;
 pub mod mc_pcu;
