@@ -26,8 +26,8 @@ the images, not by running them.
 | Python 3 and clang | only to regenerate the SVD (see [Regenerating the PAC](#regenerating-the-pac)) |
 
 `LLVM_TOOLCHAIN_DIR` names the LLVM build directory (the one holding
-`bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`). Without it, the build uses `/opt/nxp/powerpc-vle-llvm`, then the clang in
-`PATH`, and stops with an error if that clang does not accept
+`bin/powerpc-unknown-eabi-clang` or else `bin/clang`, `bin/ld.lld` and `bin/llvm-objcopy`). Without it, the build uses `/opt/nxp/powerpc-vle-llvm`, then the `powerpc-unknown-eabi-clang` in
+`PATH`, then the clang in `PATH`, and stops with an error if that clang does not accept
 `-mcpu=e200z4251n3 -mvle`.
 
 The nightly's LLVM must not be newer than the e200 LLVM, because the e200
