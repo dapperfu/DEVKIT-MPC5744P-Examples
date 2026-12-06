@@ -1,0 +1,711 @@
+     VMA      LMA     Size Align Out     In      Symbol
+       0        0        0     1 __HEAP_SIZE = 0 
+       0        0        0     1 __STACK_SIZE = 4096 
+       0        0        0     1 SRAM_SIZE = 384K
+       0        0        0     1 SRAM_BASE_ADDR = 0x40000000
+       0        0        0     1 LOCALDMEM_SIZE = 64K
+       0        0        0     1 LOCALDMEM_BASE_ADDR = 0x50800000
+  fa0000   fa0000        4     4 .rchw
+  fa0000   fa0000        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.rchw)
+  fa0000   fa0000        4     1                 RCHW1
+  fa0004   fa0004        4     4 .cpu0_reset_vector
+  fa0004   fa0004        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.cpu0_reset_vector)
+  fa0004   fa0004        4     1                 RCHW2
+ 1000000  1000000      212  1024 .startup
+ 1000000  1000000        0     1         __start = . 
+ 1000000  1000000      212     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/startup.o:(.startup)
+ 1000000  1000000        0     1                 _start
+ 1000106  1000106        0     1                 sram_loop
+ 100012a  100012a        0     1                 ldmem_loop
+ 1000136  1000136        0     1                 DATACOPY
+ 100016a  100016a        0     1                 DATACPYLOOP
+ 1000176  1000176        0     1                 SDATACOPY
+ 10001aa  10001aa        0     1                 SDATACPYLOOP
+ 10001b6  10001b6        0     1                 ROMCPYEND
+ 10001c2  10001c2        0     1                 bss_Init
+ 10001e6  10001e6        0     1                 bss_Init_loop
+ 10001ee  10001ee        0     1                 bss_Init_end
+ 100020e  100020e        0     1                 _fini
+ 1001000  1001000       f4  4096 .core_exceptions_table
+ 1001000  1001000        0     1         __IVPR_VALUE = . 
+ 1001000  1001000       f4    16         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/Vector.o:(.core_exceptions_table)
+ 1001000  1001000        0     1                 VTABLE
+ 1001000  1001000        0     1                 IVOR0_Vector
+ 1001010  1001010        0     1                 IVOR1_Vector
+ 1001020  1001020        0     1                 IVOR2_Vector
+ 1001030  1001030        0     1                 IVOR3_Vector
+ 1001040  1001040        0     1                 IVOR4_Vector
+ 1001050  1001050        0     1                 IVOR5_Vector
+ 1001060  1001060        0     1                 IVOR6_Vector
+ 1001070  1001070        0     1                 IVOR7_Vector
+ 1001080  1001080        0     1                 IVOR8_Vector
+ 1001090  1001090        0     1                 IVOR9_Vector
+ 10010a0  10010a0        0     1                 IVOR10_Vector
+ 10010b0  10010b0        0     1                 IVOR11_Vector
+ 10010c0  10010c0        0     1                 IVOR12_Vector
+ 10010d0  10010d0        0     1                 IVOR13_Vector
+ 10010e0  10010e0        0     1                 IVOR14_Vector
+ 10010f0  10010f0        0     1                 IVOR15_Vector
+ 1002000  1002000      b78  4096 .intc_vector_table
+ 1002000  1002000      b78     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
+ 1002000  1002000      b78     1                 IntcIsrVectorTable
+ 1002b80  1002b80     5a70    16 .text
+ 1002b80  1002b80       f0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text)
+ 1002b80  1002b80       f0     1                 main
+ 1002c70  1002c70       52     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskCreate)
+ 1002c70  1002c70       52     1                 xTaskCreate
+ 1002cc4  1002cc4       84     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvCreateTask)
+ 1002cc4  1002cc4       84     1                 prvCreateTask
+ 1002d48  1002d48      128     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvAddNewTaskToReadyList)
+ 1002d48  1002d48      128     1                 prvAddNewTaskToReadyList
+ 1002e70  1002e70       cc     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskDelayUntil)
+ 1002e70  1002e70       cc     1                 xTaskDelayUntil
+ 1002f3c  1002f3c       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskSuspendAll)
+ 1002f3c  1002f3c       1c     1                 vTaskSuspendAll
+ 1002f58  1002f58       fe     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvAddCurrentTaskToDelayedList)
+ 1002f58  1002f58       fe     1                 prvAddCurrentTaskToDelayedList
+ 1003058  1003058      1ea     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskResumeAll)
+ 1003058  1003058      1ea     1                 xTaskResumeAll
+ 1003244  1003244       54     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskDelay)
+ 1003244  1003244       54     1                 vTaskDelay
+ 1003298  1003298       3c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvResetNextTaskUnblockTime)
+ 1003298  1003298       3c     1                 prvResetNextTaskUnblockTime
+ 10032d4  10032d4      13e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskSwitchContext)
+ 10032d4  10032d4      13e     1                 vTaskSwitchContext
+ 1003414  1003414       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskStartScheduler)
+ 1003414  1003414       60     1                 vTaskStartScheduler
+ 1003474  1003474       aa     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvCreateIdleTasks)
+ 1003474  1003474       aa     1                 prvCreateIdleTasks
+ 1003520  1003520      238     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskIncrementTick)
+ 1003520  1003520      238     1                 xTaskIncrementTick
+ 1003758  1003758       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskGetTickCount)
+ 1003758  1003758       1a     1                 xTaskGetTickCount
+ 1003774  1003774       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.uxTaskGetNumberOfTasks)
+ 1003774  1003774       16     1                 uxTaskGetNumberOfTasks
+ 100378c  100378c       3e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskPlaceOnEventList)
+ 100378c  100378c       3e     1                 vTaskPlaceOnEventList
+ 10037cc  10037cc      174     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskRemoveFromEventList)
+ 10037cc  10037cc      174     1                 xTaskRemoveFromEventList
+ 1003940  1003940       28     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskInternalSetTimeOutState)
+ 1003940  1003940       28     1                 vTaskInternalSetTimeOutState
+ 1003968  1003968       b0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskCheckForTimeOut)
+ 1003968  1003968       b0     1                 xTaskCheckForTimeOut
+ 1003a18  1003a18       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskMissedYield)
+ 1003a18  1003a18       18     1                 vTaskMissedYield
+ 1003a30  1003a30       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskGetSchedulerState)
+ 1003a30  1003a30       38     1                 xTaskGetSchedulerState
+ 1003a68  1003a68      130     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskPriorityInherit)
+ 1003a68  1003a68      130     1                 xTaskPriorityInherit
+ 1003b98  1003b98      108     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.xTaskPriorityDisinherit)
+ 1003b98  1003b98      108     1                 xTaskPriorityDisinherit
+ 1003ca0  1003ca0      13e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.vTaskPriorityDisinheritAfterTimeout)
+ 1003ca0  1003ca0      13e     1                 vTaskPriorityDisinheritAfterTimeout
+ 1003de0  1003de0       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.pvTaskIncrementMutexHeldCount)
+ 1003de0  1003de0       2c     1                 pvTaskIncrementMutexHeldCount
+ 1003e0c  1003e0c      10e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvInitialiseNewTask)
+ 1003e0c  1003e0c      10e     1                 prvInitialiseNewTask
+ 1003f1c  1003f1c       84     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvInitialiseTaskLists)
+ 1003f1c  1003f1c       84     1                 prvInitialiseTaskLists
+ 1003fa0  1003fa0       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvIdleTask)
+ 1003fa0  1003fa0       26     1                 prvIdleTask
+ 1003fc8  1003fc8        e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.text.prvCheckTasksWaitingTermination)
+ 1003fc8  1003fc8        e     1                 prvCheckTasksWaitingTermination
+ 1003fd8  1003fd8       dc     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueGenericReset)
+ 1003fd8  1003fd8       dc     1                 xQueueGenericReset
+ 10040b4  10040b4       8e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueGenericCreate)
+ 10040b4  10040b4       8e     1                 xQueueGenericCreate
+ 1004144  1004144       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvInitialiseNewQueue)
+ 1004144  1004144       48     1                 prvInitialiseNewQueue
+ 100418c  100418c       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueCreateMutex)
+ 100418c  100418c       34     1                 xQueueCreateMutex
+ 10041c0  10041c0       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvInitialiseMutex)
+ 10041c0  10041c0       38     1                 prvInitialiseMutex
+ 10041f8  10041f8      186     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueGenericSend)
+ 10041f8  10041f8      186     1                 xQueueGenericSend
+ 1004380  1004380       d2     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvCopyDataToQueue)
+ 1004380  1004380       d2     1                 prvCopyDataToQueue
+ 1004454  1004454       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvIsQueueFull)
+ 1004454  1004454       38     1                 prvIsQueueFull
+ 100448c  100448c       b6     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvUnlockQueue)
+ 100448c  100448c       b6     1                 prvUnlockQueue
+ 1004544  1004544      106     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueGenericSendFromISR)
+ 1004544  1004544      106     1                 xQueueGenericSendFromISR
+ 100464c  100464c      16a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueReceive)
+ 100464c  100464c      16a     1                 xQueueReceive
+ 10047b8  10047b8       50     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvCopyDataFromQueue)
+ 10047b8  10047b8       50     1                 prvCopyDataFromQueue
+ 1004808  1004808       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvIsQueueEmpty)
+ 1004808  1004808       34     1                 prvIsQueueEmpty
+ 100483c  100483c      1b0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.xQueueSemaphoreTake)
+ 100483c  100483c      1b0     1                 xQueueSemaphoreTake
+ 10049ec  10049ec       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.text.prvGetHighestPriorityOfWaitToReceiveList)
+ 10049ec  10049ec       2c     1                 prvGetHighestPriorityOfWaitToReceiveList
+ 1004a18  1004a18       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.text.vListInitialise)
+ 1004a18  1004a18       34     1                 vListInitialise
+ 1004a4c  1004a4c       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.text.vListInitialiseItem)
+ 1004a4c  1004a4c       16     1                 vListInitialiseItem
+ 1004a64  1004a64       6a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.text.vListInsert)
+ 1004a64  1004a64       6a     1                 vListInsert
+ 1004ad0  1004ad0       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.text.uxListRemove)
+ 1004ad0  1004ad0       4c     1                 uxListRemove
+ 1004b1c  1004b1c      246     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.text.pvPortMalloc)
+ 1004b1c  1004b1c      246     1                 pvPortMalloc
+ 1004d64  1004d64       b0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.text.prvHeapInit)
+ 1004d64  1004d64       b0     1                 prvHeapInit
+ 1004e14  1004e14       bc     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.text.vPortFree)
+ 1004e14  1004e14       bc     1                 vPortFree
+ 1004ed0  1004ed0       e8     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.text.prvInsertBlockIntoFreeList)
+ 1004ed0  1004ed0       e8     1                 prvInsertBlockIntoFreeList
+ 1004fb8  1004fb8       72     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.pxPortInitialiseStack)
+ 1004fb8  1004fb8       72     1                 pxPortInitialiseStack
+ 100502c  100502c       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvGetMSR)
+ 100502c  100502c       16     1                 prvGetMSR
+ 1005044  1005044        e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvTaskExitError)
+ 1005044  1005044        e     1                 prvTaskExitError
+ 1005054  1005054       4e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.xPortStartScheduler)
+ 1005054  1005054       4e     1                 xPortStartScheduler
+ 10050a4  10050a4       36     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvSetupTimerInterrupt)
+ 10050a4  10050a4       36     1                 prvSetupTimerInterrupt
+ 10050dc  10050dc       36     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortYield)
+ 10050dc  10050dc       36     1                 vPortYield
+ 1005114  1005114       20     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortYieldISR)
+ 1005114  1005114       20     1                 vPortYieldISR
+ 1005134  1005134       32     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortTickISR)
+ 1005134  1005134       32     1                 vPortTickISR
+ 1005168  1005168       20     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortEnterCritical)
+ 1005168  1005168       20     1                 vPortEnterCritical
+ 1005188  1005188       3a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortExitCritical)
+ 1005188  1005188       3a     1                 vPortExitCritical
+ 10051c4  10051c4       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.ulPortSetInterruptMask)
+ 10051c4  10051c4       26     1                 ulPortSetInterruptMask
+ 10051ec  10051ec       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortClearInterruptMask)
+ 10051ec  10051ec       1a     1                 vPortClearInterruptMask
+ 1005208  1005208       42     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_init)
+ 1005208  1005208       42     1                 xcp_init
+ 100524c  100524c       9a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_event_by_name)
+ 100524c  100524c       9a     1                 xcp_event_by_name
+ 10052e8  10052e8       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_set_events)
+ 10052e8  10052e8       26     1                 xcp_set_events
+ 1005310  1005310       52     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.daq_stop_all)
+ 1005310  1005310       52     1                 daq_stop_all
+ 1005364  1005364      198     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_event)
+ 1005364  1005364      198     1                 xcp_event
+ 10054fc  10054fc       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.put32)
+ 10054fc  10054fc       18     1                 put32
+ 1005514  1005514     1690     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_command)
+ 1005514  1005514     1690     1                 xcp_command
+ 1006ba4  1006ba4       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.daq_free)
+ 1006ba4  1006ba4       24     1                 daq_free
+ 1006bc8  1006bc8       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.big_endian)
+ 1006bc8  1006bc8       1a     1                 big_endian
+ 1006be4  1006be4       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.put16)
+ 1006be4  1006be4       18     1                 put16
+ 1006bfc  1006bfc       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.get32)
+ 1006bfc  1006bfc       18     1                 get32
+ 1006c14  1006c14       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.get16)
+ 1006c14  1006c14       18     1                 get16
+ 1006c2c  1006c2c       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.daq_stop)
+ 1006c2c  1006c2c       30     1                 daq_stop
+ 1006c5c  1006c5c       b4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.daq_valid)
+ 1006c5c  1006c5c       b4     1                 daq_valid
+ 1006d10  1006d10       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.daq_start)
+ 1006d10  1006d10       34     1                 daq_start
+ 1006d44  1006d44       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_init)
+ 1006d44  1006d44       48     1                 xcp_can_init
+ 1006d8c  1006d8c       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.can_send)
+ 1006d8c  1006d8c       4c     1                 can_send
+ 1006dd8  1006dd8       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_rx)
+ 1006dd8  1006dd8       26     1                 xcp_can_rx
+ 1006e00  1006e00       58     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
+ 1006e00  1006e00       58     1                 xcp_symbol_count
+ 1006e58  1006e58      10a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
+ 1006e58  1006e58      10a     1                 xcp_symbols_bind
+ 1006f64  1006f64       ae     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.text.io_init)
+ 1006f64  1006f64       ae     1                 io_init
+ 1007014  1007014       be     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.text.adc_init)
+ 1007014  1007014       be     1                 adc_init
+ 10070d4  10070d4       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.text.io_pot)
+ 10070d4  10070d4       1a     1                 io_pot
+ 10070f0  10070f0       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.text.io_buttons_raw)
+ 10070f0  10070f0       4c     1                 io_buttons_raw
+ 100713c  100713c       9a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.text.io_debounce)
+ 100713c  100713c       9a     1                 io_debounce
+ 10071d8  10071d8       3a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.text.io_leds)
+ 10071d8  10071d8       3a     1                 io_leds
+ 1007214  1007214       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
+ 1007214  1007214       16     1                 SetIVPR
+ 100722c  100722c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
+ 100722c  100722c       24     1                 InitINTC
+ 1007250  1007250       ba     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.text.PLL_160MHz)
+ 1007250  1007250       ba     1                 PLL_160MHz
+ 100730c  100730c       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.text.system160mhz)
+ 100730c  100730c       38     1                 system160mhz
+ 1007344  1007344       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_port_lock)
+ 1007344  1007344       24     1                 xcp_port_lock
+ 1007368  1007368       28     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_port_unlock)
+ 1007368  1007368       28     1                 xcp_port_unlock
+ 1007390  1007390       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_port_timestamp)
+ 1007390  1007390       1e     1                 xcp_port_timestamp
+ 10073b0  10073b0       6c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_mem_ok)
+ 10073b0  10073b0       6c     1                 xcp_mem_ok
+ 100741c  100741c       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.in_range)
+ 100741c  100741c       4a     1                 in_range
+ 1007468  1007468       86     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_port_start)
+ 1007468  1007468       86     1                 xcp_port_start
+ 10074f0  10074f0       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_can_tx)
+ 10074f0  10074f0       2c     1                 xcp_can_tx
+ 100751c  100751c       28     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.text.xcp_task)
+ 100751c  100751c       28     1                 xcp_task
+ 1007544  1007544       32     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.text.text_str)
+ 1007544  1007544       32     1                 text_str
+ 1007578  1007578       76     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.text.text_uint)
+ 1007578  1007578       76     1                 text_uint
+ 10075f0  10075f0        a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
+ 10075f0  10075f0        a     1                 dummy
+ 10075fc  10075fc      16a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.text.can_init)
+ 10075fc  10075fc      16a     1                 can_init
+ 1007768  1007768      15a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.text.can_send_any)
+ 1007768  1007768      15a     1                 can_send_any
+ 10078c4  10078c4       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.text.can_send)
+ 10078c4  10078c4       30     1                 can_send
+ 10078f4  10078f4       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.text.can_receive)
+ 10078f4  10078f4       34     1                 can_receive
+ 1007928  1007928       d4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.text.CAN0_MB4_7_ISR)
+ 1007928  1007928       d4     1                 CAN0_MB4_7_ISR
+ 10079fc  10079fc       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.vApplicationMallocFailedHook)
+ 10079fc  10079fc       1a     1                 vApplicationMallocFailedHook
+ 1007a18  1007a18       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.fatal)
+ 1007a18  1007a18       18     1                 fatal
+ 1007a30  1007a30       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.vApplicationStackOverflowHook)
+ 1007a30  1007a30       1e     1                 vApplicationStackOverflowHook
+ 1007a50  1007a50       58     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.peri_clock_gating)
+ 1007a50  1007a50       58     1                 peri_clock_gating
+ 1007aa8  1007aa8       36     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.start_task)
+ 1007aa8  1007aa8       36     1                 start_task
+ 1007ae0  1007ae0       8c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.io_task)
+ 1007ae0  1007ae0       8c     1                 io_task
+ 1007b6c  1007b6c       74     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.app_task)
+ 1007b6c  1007b6c       74     1                 app_task
+ 1007be0  1007be0       ca     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.can_task)
+ 1007be0  1007be0       ca     1                 can_task
+ 1007cac  1007cac      1a6     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.uart_task)
+ 1007cac  1007cac      1a6     1                 uart_task
+ 1007e54  1007e54      2ba     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.fault_manager)
+ 1007e54  1007e54      2ba     1                 fault_manager
+ 1008110  1008110       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.fault_memory_clear)
+ 1008110  1008110       48     1                 fault_memory_clear
+ 1008158  1008158       fa     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.dtc_update)
+ 1008158  1008158       fa     1                 dtc_update
+ 1008254  1008254       be     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.text.snapshot)
+ 1008254  1008254       be     1                 snapshot
+ 1008314  1008314       84     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.text.uart_init)
+ 1008314  1008314       84     1                 uart_init
+ 1008398  1008398       52     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.text.uart_write)
+ 1008398  1008398       52     1                 uart_write
+ 10083ec  10083ec       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.text.uart_puts)
+ 10083ec  10083ec       38     1                 uart_puts
+ 1008430  1008430       8a    16         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.text.IVOR4_Handler)
+ 1008430  1008430        0     1                 IVOR4_Handler
+ 1008498  1008498        0     1                 vPortRestoreContext
+ 10084ba  10084ba       3a     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 10084ba  10084ba       3a     1                 memcpy
+ 10084f4  10084f4       1c     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 10084f4  10084f4       1c     1                 memset
+ 1008510  1008510       a8     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 1008510  1008510       a8     1                 __fill_mem
+ 10085b8  10085b8       28     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 10085b8  10085b8       28     1                 strcmp
+ 10085e0  10085e0       10     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 10085e0  10085e0       10     1                 strlen
+ 10085f0  10085f0        0     1         . = ALIGN(16)
+ 10085f0  10085f0        0     1 .ctors
+ 10085f0  10085f0        0     1         __CTOR_LIST__ = .
+ 10085f0  10085f0        0     1         __CTOR_END__ = .
+ 10085f0  10085f0        0     1 .dtors
+ 10085f0  10085f0        0     1         __DTOR_LIST__ = .
+ 10085f0  10085f0        0     1         __DTOR_END__ = .
+ 10085f0  10085f0      220     4 .rodata
+ 10085f0  10085f0        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.rodata.uxTopUsedPriority)
+ 10085f0  10085f0        4     1                 uxTopUsedPriority
+ 10085f4  10085f4      203     1         <internal>:(.rodata.str1.1)
+ 10087f7  10087f7       17     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
+ 10087f7  10087f7       17     1                 station_id
+ 100880e  100880e        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.rodata.button_pin)
+ 100880e  100880e        2     1                 button_pin
+ 1008810  1008810      170     4 xcp_symbols
+ 1008810  1008810      170     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(xcp_symbols)
+ 1008810  1008810       10     1                 xcp_sym_button1
+ 1008820  1008820       10     1                 xcp_sym_button2
+ 1008830  1008830       10     1                 xcp_sym_potentiometer
+ 1008840  1008840       10     1                 xcp_sym_led_red
+ 1008850  1008850       10     1                 xcp_sym_led_green
+ 1008860  1008860       10     1                 xcp_sym_led_blue
+ 1008870  1008870       10     1                 xcp_sym_inject_open
+ 1008880  1008880       10     1                 xcp_sym_sensor_raw
+ 1008890  1008890       10     1                 xcp_sym_sensor_value
+ 10088a0  10088a0       10     1                 xcp_sym_fault_state
+ 10088b0  10088b0       10     1                 xcp_sym_dtc_low_status
+ 10088c0  10088c0       10     1                 xcp_sym_dtc_high_status
+ 10088d0  10088d0       10     1                 xcp_sym_dtc_low_timer_ms
+ 10088e0  10088e0       10     1                 xcp_sym_dtc_high_timer_ms
+ 10088f0  10088f0       10     1                 xcp_sym_heal_timer_ms
+ 1008900  1008900       10     1                 xcp_sym_fault_count
+ 1008910  1008910       10     1                 xcp_sym_cal_limit_low
+ 1008920  1008920       10     1                 xcp_sym_cal_limit_high
+ 1008930  1008930       10     1                 xcp_sym_cal_confirm_ms
+ 1008940  1008940       10     1                 xcp_sym_cal_heal_ms
+ 1008950  1008950       10     1                 xcp_sym_cal_substitute
+ 1008960  1008960       10     1                 xcp_sym_sim_enable
+ 1008970  1008970       10     1                 xcp_sym_sim_buttons
+40000000  1008980       30     4 .data
+40000000  1008980        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.data.uxCriticalNesting)
+40000000  1008980        4     1                 uxCriticalNesting
+40000004  1008984       10     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
+40000004  1008984       10     1                 events
+40000014  1008994        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.data.cal_limit_low)
+40000014  1008994        2     1                 cal_limit_low
+40000016  1008996        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.data.cal_limit_high)
+40000016  1008996        2     1                 cal_limit_high
+40000018  1008998        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.data.cal_confirm_ms)
+40000018  1008998        2     1                 cal_confirm_ms
+4000001a  100899a        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.data.cal_heal_ms)
+4000001a  100899a        2     1                 cal_heal_ms
+4000001c  100899c        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.data.cal_substitute)
+4000001c  100899c        2     1                 cal_substitute
+40000020  10089a0       10     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.data.rel.ro.uart_task.state_name)
+40000020  10089a0       10     1                 uart_task.state_name
+40000030  10089b0        0     4         <internal>:(.got2)
+40000030  10089b0        0     1         . = ALIGN(4)
+40000030 40000030        0     1 .sdata2
+40000030 40000030        0     1 .sdata
+40000030 40000030     83f8     4 .bss
+40000030 40000030        0     1         __BSS_START = .
+40000030 40000030        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.pxCurrentTCB)
+40000030 40000030        4     1                 pxCurrentTCB
+40000034 40000034        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xTickCount)
+40000034 40000034        4     1                 xTickCount
+40000038 40000038        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.uxSchedulerSuspended)
+40000038 40000038        4     1                 uxSchedulerSuspended
+4000003c 4000003c       14     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xSuspendedTaskList)
+4000003c 4000003c       14     1                 xSuspendedTaskList
+40000050 40000050        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xSchedulerRunning)
+40000050 40000050        4     1                 xSchedulerRunning
+40000054 40000054        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.uxCurrentNumberOfTasks)
+40000054 40000054        4     1                 uxCurrentNumberOfTasks
+40000058 40000058        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.uxTopReadyPriority)
+40000058 40000058        4     1                 uxTopReadyPriority
+4000005c 4000005c       64     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.pxReadyTasksLists)
+4000005c 4000005c       64     1                 pxReadyTasksLists
+400000c0 400000c0        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xYieldPendings)
+400000c0 400000c0        4     1                 xYieldPendings
+400000c4 400000c4       14     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xPendingReadyList)
+400000c4 400000c4       14     1                 xPendingReadyList
+400000d8 400000d8        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xNextTaskUnblockTime)
+400000d8 400000d8        4     1                 xNextTaskUnblockTime
+400000dc 400000dc        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xIdleTaskHandles)
+400000dc 400000dc        4     1                 xIdleTaskHandles
+400000e0 400000e0        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xPendedTicks)
+400000e0 400000e0        4     1                 xPendedTicks
+400000e4 400000e4        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.pxDelayedTaskList)
+400000e4 400000e4        4     1                 pxDelayedTaskList
+400000e8 400000e8        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.pxOverflowDelayedTaskList)
+400000e8 400000e8        4     1                 pxOverflowDelayedTaskList
+400000ec 400000ec        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xNumOfOverflows)
+400000ec 400000ec        4     1                 xNumOfOverflows
+400000f0 400000f0        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.uxTaskNumber)
+400000f0 400000f0        4     1                 uxTaskNumber
+400000f4 400000f4       14     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xDelayedTaskList1)
+400000f4 400000f4       14     1                 xDelayedTaskList1
+40000108 40000108       14     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.bss.xDelayedTaskList2)
+40000108 40000108       14     1                 xDelayedTaskList2
+4000011c 4000011c        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.pxEnd)
+4000011c 4000011c        4     1                 pxEnd
+40000120 40000120        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xFreeBytesRemaining)
+40000120 40000120        4     1                 xFreeBytesRemaining
+40000124 40000124        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xStart)
+40000124 40000124        8     1                 xStart
+4000012c 4000012c     8000     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.ucHeap)
+4000012c 4000012c     8000     1                 ucHeap
+4000812c 4000812c        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xMinimumEverFreeBytesRemaining)
+4000812c 4000812c        4     1                 xMinimumEverFreeBytesRemaining
+40008130 40008130        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xNumberOfSuccessfulAllocations)
+40008130 40008130        4     1                 xNumberOfSuccessfulAllocations
+40008134 40008134        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xNumberOfSuccessfulFrees)
+40008134 40008134        4     1                 xNumberOfSuccessfulFrees
+40008138 40008138        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.bss.ulPortYieldRequired)
+40008138 40008138        4     1                 ulPortYieldRequired
+4000813c 4000813c      298     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.bss.x)
+4000813c 4000813c      298     1                 x
+400083d4 400083d4        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.bss.can_tx)
+400083d4 400083d4        4     1                 can_tx
+400083d8 400083d8        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.bss.can_ctx)
+400083d8 400083d8        4     1                 can_ctx
+400083dc 400083dc        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.bss.can_id)
+400083dc 400083dc        4     1                 can_id
+400083e0 400083e0       10     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.bss.sym_events)
+400083e0 400083e0       10     1                 sym_events
+400083f0 400083f0        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.bss.debounced)
+400083f0 400083f0        1     1                 debounced
+400083f1 400083f1        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.bss.differ_ms)
+400083f1 400083f1        2     1                 differ_ms
+400083f4 400083f4        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.bss.lock)
+400083f4 400083f4        4     1                 lock
+400083f8 400083f8        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.bss.rx_queue)
+400083f8 400083f8        4     1                 rx_queue
+400083fc 400083fc        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.bss.can_tx_dropped)
+400083fc 400083fc        4     1                 can_tx_dropped
+40008400 40008400        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.bss.can_rx_lost)
+40008400 40008400        4     1                 can_rx_lost
+40008404 40008404        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.button1)
+40008404 40008404        1     1                 button1
+40008405 40008405        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.button2)
+40008405 40008405        1     1                 button2
+40008406 40008406        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.potentiometer)
+40008406 40008406        2     1                 potentiometer
+40008408 40008408        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.led_red)
+40008408 40008408        1     1                 led_red
+40008409 40008409        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.led_green)
+40008409 40008409        1     1                 led_green
+4000840a 4000840a        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.led_blue)
+4000840a 4000840a        1     1                 led_blue
+4000840b 4000840b        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.inject_open)
+4000840b 4000840b        1     1                 inject_open
+4000840c 4000840c        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.sensor_raw)
+4000840c 4000840c        2     1                 sensor_raw
+4000840e 4000840e        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.sensor_value)
+4000840e 4000840e        2     1                 sensor_value
+40008410 40008410        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.fault_state)
+40008410 40008410        1     1                 fault_state
+40008411 40008411        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.dtc_low_status)
+40008411 40008411        1     1                 dtc_low_status
+40008412 40008412        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.dtc_high_status)
+40008412 40008412        1     1                 dtc_high_status
+40008414 40008414        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.dtc_low_timer_ms)
+40008414 40008414        2     1                 dtc_low_timer_ms
+40008416 40008416        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.dtc_high_timer_ms)
+40008416 40008416        2     1                 dtc_high_timer_ms
+40008418 40008418        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.heal_timer_ms)
+40008418 40008418        2     1                 heal_timer_ms
+4000841a 4000841a        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.fault_count)
+4000841a 4000841a        1     1                 fault_count
+4000841b 4000841b        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.sim_enable)
+4000841b 4000841b        1     1                 sim_enable
+4000841c 4000841c        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.sim_buttons)
+4000841c 4000841c        1     1                 sim_buttons
+4000841e 4000841e        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.event_1ms)
+4000841e 4000841e        2     1                 event_1ms
+40008420 40008420        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.event_10ms)
+40008420 40008420        2     1                 event_10ms
+40008422 40008422        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.fault_manager.last1)
+40008422 40008422        1     1                 fault_manager.last1
+40008423 40008423        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.fault_manager.last2)
+40008423 40008423        1     1                 fault_manager.last2
+40008424 40008424        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.limp_home)
+40008424 40008424        1     1                 limp_home
+40008426 40008426        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.bss.last_good)
+40008426 40008426        2     1                 last_good
+40008428 40008428        0     1         __BSS_END = .
+50800000 50800000     1004    16 .stack
+50800000 50800000        0     1         __HEAP = . 
+50800000 50800000        0     1         . += __HEAP_SIZE 
+50800000 50800000        0     1         __HEAP_END = . 
+50800000 50800000        0     1         _stack_end = . 
+50800000 50800000     1000     1         . += __STACK_SIZE 
+50801000 50801000        0     1         _stack_addr = . 
+50801000 50801000        0     1         __SP_INIT = . 
+50801000 50801000        4     1         . += 4
+50801004 50801004        0     1 __DATA_SRAM_ADDR = ADDR(.data)
+50801004 50801004        0     1 __SDATA_SRAM_ADDR = ADDR(.sdata)
+50801004 50801004        0     1 __DATA_SIZE = SIZEOF(.data)
+50801004 50801004        0     1 __SDATA_SIZE = SIZEOF(.sdata)
+50801004 50801004        0     1 __DATA_ROM_ADDR = LOADADDR(.data)
+50801004 50801004        0     1 __SDATA_ROM_ADDR = LOADADDR(.sdata)
+50801004 50801004        0     1 __SRAM_SIZE = SRAM_SIZE
+50801004 50801004        0     1 __SRAM_BASE_ADDR = SRAM_BASE_ADDR
+50801004 50801004        0     1 __LOCAL_DMEM_SIZE = LOCALDMEM_SIZE
+50801004 50801004        0     1 __LOCAL_DMEM_BASE_ADDR = LOCALDMEM_BASE_ADDR
+50801004 50801004        0     1 __BSS_SIZE = __BSS_END - __BSS_START
+50801004 50801004        0     1 _SDA_BASE_ = ADDR(.sdata) + 0x8000
+50801004 50801004        0     1 _SDA2_BASE_ = ADDR(.sdata2) + 0x8000
+       0        0     186d     1 .debug_abbrev
+       0        0      1b7     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_abbrev)
+     1b7      1b7       fc     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_abbrev)
+     2b3      2b3       ab     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_abbrev)
+     35e      35e      158     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_abbrev)
+     4b6      4b6      1a3     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_abbrev)
+     659      659      1ea     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_abbrev)
+     843      843       cd     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_abbrev)
+     910      910      1b0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_abbrev)
+     ac0      ac0      10d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
+     bcd      bcd      155     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_abbrev)
+     d22      d22      12d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_abbrev)
+     e4f      e4f       90     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_abbrev)
+     edf      edf       78     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
+     f57      f57      1d4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_abbrev)
+    112b     112b      295     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_abbrev)
+    13c0     13c0       44     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.debug_abbrev)
+    1404     1404      173     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_abbrev)
+    1577     1577       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_abbrev)
+    1598     1598       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/startup.o:(.debug_abbrev)
+    15b9     15b9       b4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
+    166d     166d       8a     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
+    16f7     16f7       7a     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
+    1771     1771       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
+    17ef     17ef       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
+       0        0    1084d     1 .debug_info
+       0        0     11c2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_info)
+    11c2     11c2      a15     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_info)
+    1bd7     1bd7      1ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_info)
+    1d85     1d85      300     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_info)
+    2085     2085      76b     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_info)
+    27f0     27f0      9aa     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_info)
+    319a     319a      132     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_info)
+    32cc     32cc     3984     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_info)
+    6c50     6c50      438     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_info)
+    7088     7088     2ad9     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_info)
+    9b61     9b61      264     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_info)
+    9dc5     9dc5       b9     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_info)
+    9e7e     9e7e       5d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
+    9edb     9edb     2135     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_info)
+    c010     c010     2604     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_info)
+    e614     e614       46     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.debug_info)
+    e65a     e65a     1ace     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_info)
+   10128    10128      171     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_info)
+   10299    10299      2a2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/startup.o:(.debug_info)
+   1053b    1053b       c4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   105ff    105ff       92     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   10691    10691       ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   1073f    1073f       99     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   107d8    107d8       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+       0        0      359     1 .debug_rnglists
+       0        0       c4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_rnglists)
+      c4       c4       6e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_rnglists)
+     132      132       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_rnglists)
+     152      152       37     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_rnglists)
+     189      189       38     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_rnglists)
+     1c1      1c1       61     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_rnglists)
+     222      222       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_rnglists)
+     23a      23a       26     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_rnglists)
+     260      260       1d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_rnglists)
+     27d      27d       1b     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_rnglists)
+     298      298       2a     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_rnglists)
+     2c2      2c2       17     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_rnglists)
+     2d9      2d9       23     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_rnglists)
+     2fc      2fc       42     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_rnglists)
+     33e      33e       1b     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_rnglists)
+       0        0     3d70     1 .debug_str_offsets
+       0        0      33c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_str_offsets)
+     33c      33c      1d0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_str_offsets)
+     50c      50c       88     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_str_offsets)
+     594      594      100     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_str_offsets)
+     694      694      210     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_str_offsets)
+     8a4      8a4      1dc     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_str_offsets)
+     a80      a80       70     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_str_offsets)
+     af0      af0      e74     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_str_offsets)
+    1964     1964      134     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_str_offsets)
+    1a98     1a98      810     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_str_offsets)
+    22a8     22a8       c0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_str_offsets)
+    2368     2368       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_str_offsets)
+    23a8     23a8       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_str_offsets)
+    23d0     23d0      960     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_str_offsets)
+    2d30     2d30      700     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_str_offsets)
+    3430     3430       24     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.debug_str_offsets)
+    3454     3454      7cc     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_str_offsets)
+    3c20     3c20       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_str_offsets)
+    3c68     3c68       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_str_offsets)
+    3ca8     3ca8       54     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_str_offsets)
+    3cfc     3cfc       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_str_offsets)
+    3d3c     3d3c       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_str_offsets)
+       0        0     6eb8     1 .debug_str
+       0        0     6eb8     1         <internal>:(.debug_str)
+       0        0      740     1 .debug_addr
+       0        0      1d4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_addr)
+     1d4      1d4       ac     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_addr)
+     280      280       1c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_addr)
+     29c      29c       50     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_addr)
+     2ec      2ec       44     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_addr)
+     330      330       e0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_addr)
+     410      410       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_addr)
+     428      428       2c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_addr)
+     454      454       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_addr)
+     46c      46c       14     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_addr)
+     480      480       3c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_addr)
+     4bc      4bc       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_addr)
+     4cc      4cc       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_addr)
+     4dc      4dc       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_addr)
+     504      504      1d8     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_addr)
+     6dc      6dc       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.debug_addr)
+     6ec      6ec       14     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_addr)
+     700      700        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_addr)
+     70c      70c       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_addr)
+     71c      71c        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_addr)
+     728      728        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_addr)
+     734      734        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_addr)
+       0        0       d4     1 .comment
+       0        0       d4     1         <internal>:(.comment)
+       0        0       18     4 .PPC.EMB.apuinfo
+       0        0       18     4         <internal>:(.PPC.EMB.apuinfo)
+       0        0     147c     4 .debug_frame
+       0        0      560     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_frame)
+     560      560      2f0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_frame)
+     850      850       8c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_frame)
+     8dc      8dc      12c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_frame)
+     a08      a08      160     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_frame)
+     b68      b68      290     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_frame)
+     df8      df8       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_frame)
+     e40      e40       a8     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_frame)
+     ee8      ee8       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
+     f60      f60       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_frame)
+     fc0      fc0       f0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_frame)
+    10b0     10b0       44     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_frame)
+    10f4     10f4       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
+    1120     1120       a0     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_frame)
+    11c0     11c0      190     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_frame)
+    1350     1350       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_frame)
+    13b0     13b0       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
+    13d4     13d4       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
+    1400     1400       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
+    1434     1434       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
+    1458     1458       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
+       0        0     696a     1 .debug_line
+       0        0     1e26     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/tasks.o:(.debug_line)
+    1e26     1e26     10a9     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/queue.o:(.debug_line)
+    2ecf     2ecf      289     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/list.o:(.debug_line)
+    3158     3158      6b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/MemMang/heap_4.o:(.debug_line)
+    3809     3809      2c5     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_line)
+    3ace     3ace     13bd     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_core.o:(.debug_line)
+    4e8b     4e8b      17f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
+    500a     500a      247     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/io.o:(.debug_line)
+    5251     5251      108     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    5359     5359      103     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/mode_entry.o:(.debug_line)
+    545c     545c      24e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/xcp_port.o:(.debug_line)
+    56aa     56aa       e0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/text.o:(.debug_line)
+    578a     578a       70     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    57fa     57fa      355     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/can.o:(.debug_line)
+    5b4f     5b4f      7c1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/main.o:(.debug_line)
+    6310     6310       5c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/flashrchw.o:(.debug_line)
+    636c     636c      13e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/src/uart.o:(.debug_line)
+    64aa     64aa       6a     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_line)
+    6514     6514       c8     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/startup.o:(.debug_line)
+    65dc     65dc       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    668d     668d       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    673e     673e      10c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    684a     684a       a3     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    68ed     68ed       7d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0      543     1 .debug_line_str
+       0        0      543     1         <internal>:(.debug_line_str)
+       0        0       40     1 .debug_aranges
+       0        0       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_aranges)
+      20       20       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Fault_Manager_MPC5744P/startup.o:(.debug_aranges)
+       0        0      1ce     1 .debug_loclists
+       0        0       64     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loclists)
+      64       64       2f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loclists)
+      93       93       e7     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loclists)
+     17a      17a       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loclists)
+     1ae      1ae       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loclists)
+       0        0     1450     4 .symtab
+       0        0     1450     4         <internal>:(.symtab)
+       0        0      166     1 .shstrtab
+       0        0      166     1         <internal>:(.shstrtab)
+       0        0     1266     1 .strtab
+       0        0     1266     1         <internal>:(.strtab)
