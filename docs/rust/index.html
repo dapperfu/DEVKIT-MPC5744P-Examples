@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Certify a Rust crate on a $100 board | DEVKIT-MPC5744P-Examples</title>
-  <meta name="description" content="A pitch to Ferrous Industries: certify the Rust crates for the MPC5744P on a DEVKIT-MPC5744P that costs about $100, enabled by an e200 LLVM fork, and use them in education.">
+  <meta name="description" content="A pitch to Ferrous Systems: certify the Rust crates for the MPC5744P on a DEVKIT-MPC5744P that costs about $100, enabled by an e200 LLVM fork, to extend Ferrocene to the e200 and use it in education.">
   <script>
     // Follow the reader's light or dark preference.
     (function () {
@@ -51,7 +51,7 @@
 
 <header class="hero py-5" id="top">
   <div class="container">
-    <p class="eyebrow mb-2">A pitch for Ferrous Industries</p>
+    <p class="eyebrow mb-2">A pitch for Ferrous Systems</p>
     <h1 class="display-5 fw-bold mb-3">Certify the Rust crates on a $100 board, and put certified Rust in every classroom.</h1>
     <p class="lead mb-0">An e200 LLVM fork already generates the code. The crates, the examples and the evidence already exist in this repository. What is missing is an independent certification of one crate, on hardware that students can afford.</p>
   </div>
@@ -62,7 +62,7 @@
   <section id="pitch" class="mb-5">
     <p class="eyebrow mb-2">The 30-second version</p>
     <p class="pitch mb-0">
-      Safety-critical e200 parts like the MPC5744P are hard to learn on, and the boards are the cheap part: the DEVKIT-MPC5744P costs about $100. The expensive part is proof. A certified driver stack on a $100 board would give a company a qualified reference platform it can sell, and give a school a board whose code a student can read, build, run and audit against a real standard. This repository already has the Rust crates, the LLVM toolchain for the e200 and the test evidence. Ferrous can certify one crate, the way it would for a customer, and then offer that crate to every course that uses the board.
+      Safety-critical e200 parts like the MPC5744P are hard to learn on, and the boards are the cheap part: the DEVKIT-MPC5744P costs about $100. The expensive part is proof. A certified driver stack on a $100 board would give a company a qualified reference platform it can sell, and give a school a board whose code a student can read, build, run and audit against a real standard. This repository already has the Rust crates, the LLVM toolchain for the e200 and the test evidence. Ferrocene, the qualified Rust toolchain from Ferrous Systems, lists Arm and x86-64 bare metal as its targets, and the e200 is not among them. Ferrous Systems could extend Ferrocene to the e200, certify one crate the way it would for a customer, and then offer that crate to every course that uses the board.
     </p>
   </section>
 
@@ -82,7 +82,7 @@
         <div class="card card-accent h-100 border-0 shadow-sm">
           <div class="card-body">
             <h3 class="h5">Rust could not target the e200</h3>
-            <p class="mb-0">No released Rust or LLVM generates VLE code, and rustc's own LLVM does not know the e200 CPU. The repository works around this with a custom target that emits LLVM bitcode, and an e200 linker that generates the VLE code at link time. That only works because of the e200 LLVM fork.</p>
+            <p class="mb-0">No released Rust or LLVM generates VLE code, and rustc's own LLVM does not know the e200 CPU. The repository works around this with a custom target that emits LLVM bitcode, and an e200 linker that generates the VLE code at link time. That only works because of the e200 LLVM fork. Ferrocene, the qualified Rust toolchain from Ferrous Systems, names Arm and x86-64 as its architectures, and does not list the e200 or VLE (<a href="https://ferrocene.dev/products/">ferrocene.dev/products</a>).</p>
           </div>
         </div>
       </div>
@@ -174,6 +174,7 @@
         <ul class="mb-0">
           <li><strong>A qualified reference platform.</strong> One certified crate on a board that costs about $100 is a sales tool anyone can buy and test.</li>
           <li><strong>A lower bar for a first project.</strong> A customer evaluating the e200 can start from evidence that already exists, so the engagement begins at a gap list, not at zero.</li>
+          <li><strong>A new target on an existing product.</strong> Target enablement is a listed Enterprise service at Ferrocene, custom-priced (<a href="https://ferrocene.dev/pricing/">ferrocene.dev/pricing</a>). An e200 target is a concrete, sellable scope.</li>
           <li><strong>A pipeline of trained engineers.</strong> Students who learned on a certified stack arrive at employers already fluent in it.</li>
         </ul>
       </div>
@@ -204,7 +205,7 @@
     <ol>
       <li><strong>Target runs.</strong> Run each driver on the board and record the results. Today only <code>rgb_led_blink</code> has been checked on hardware.</li>
       <li><strong>Reference manual values.</strong> Check the values the SVD does not name, such as CMU, SWT, STCU, MC_RGM and CRC, against a stated manual revision.</li>
-      <li><strong>Tool qualification.</strong> Write the confidence argument for the e200 LLVM fork and the nightly Rust compiler, which is pinned, so the argument can name a fixed version.</li>
+      <li><strong>Tool qualification.</strong> Write the confidence argument for the e200 LLVM fork and the nightly Rust compiler, which is pinned, so the argument can name a fixed version. Ferrocene's qualification documents are published under MIT OR Apache-2.0 (<a href="https://ferrocene.dev/">ferrocene.dev</a>), which gives a format to follow.</li>
       <li><strong>Process evidence.</strong> Write requirements for the crate, trace them to code and tests, and measure structural coverage.</li>
       <li><strong>Test coverage of older drivers.</strong> Add host tests where the matrix shows none.</li>
       <li><strong>Assessor review.</strong> An independent assessor reads the code and the process.</li>
@@ -232,7 +233,7 @@
         <div class="card card-accent h-100 border-0 shadow-sm">
           <div class="card-body">
             <h3 class="h5">1. Gap study</h3>
-            <p class="mb-0">Review the seven items above against the crate. Output: a costed plan for one crate, and a go or no-go.</p>
+            <p class="mb-0">Review the seven items above against the crate, and scope e200 target enablement with Ferrous Systems. Output: a costed plan for one crate, a target-enablement quote, and a go or no-go.</p>
           </div>
         </div>
       </div>
@@ -248,7 +249,7 @@
         <div class="card card-accent h-100 border-0 shadow-sm">
           <div class="card-body">
             <h3 class="h5">3. Education edition</h3>
-            <p class="mb-0">Publish the certified crate with its lesson plan, and the board list, for courses that want a qualified stack at student cost.</p>
+            <p class="mb-0">Publish the certified crate with its lesson plan, and the board list, for courses that want a qualified stack at student cost. Ferrocene's Individual seat is listed at €25 a month, but that tier does not cover the e200, so the e200 target would come from the Enterprise scope.</p>
           </div>
         </div>
       </div>
@@ -260,7 +261,7 @@
 
 <footer class="border-top py-4">
   <div class="container small text-body-secondary">
-    <p class="mb-1">Every number and claim on this page comes from the repository, and each one links to its source. Board cost is the figure given in <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/CONTRIBUTE.md">CONTRIBUTE.md</a>, and is not a quote.</p>
+    <p class="mb-1">Every number and claim on this page comes from the repository, and each one links to its source. Board cost is the figure given in <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/CONTRIBUTE.md">CONTRIBUTE.md</a>, and is not a quote. Ferrocene facts and prices are as listed on <a href="https://ferrocene.dev/">ferrocene.dev</a> and <a href="https://ferrocene.dev/pricing/">its pricing page</a> when this page was written, and are not a quote either.</p>
     <p class="mb-0">This page is a pitch, not a certificate. No assessor has certified anything in this repository.</p>
   </div>
 </footer>
