@@ -9,7 +9,8 @@
 # Targets:
 #   make                     every example into out/ (RAM=1: out-ram/)
 #   make <example>           one example, for example make hello_world
-#   make flash EXAMPLE=<ex>  program out/<ex>.elf with osf (opensda_flasher)
+#   make flash EXAMPLE=<ex>  program out/<ex>.hex with opensda
+#                            (OPENSDA=/path/to/opensda)
 #   make list                the example names
 #   make clean               remove out/, out-ram/ and cargo's target/
 #
@@ -131,8 +132,10 @@ ifneq ($(filter flash,$(MAKECMDGOALS)),)
     $(error Name the example to flash: make flash EXAMPLE=<example> (make list shows them))
   endif
 endif
-flash: $(OUT)/$(EXAMPLE).elf
-	osf flash $<
+# OPENSDA is the client: the one in PATH, then /opt/e200-toolchain/bin/opensda.
+OPENSDA ?= $(or $(shell command -v opensda 2>/dev/null),/opt/e200-toolchain/bin/opensda)
+flash: $(OUT)/$(EXAMPLE).hex
+	$(OPENSDA) flash --verify $<
 
 clean:
 	rm -rf out out-ram

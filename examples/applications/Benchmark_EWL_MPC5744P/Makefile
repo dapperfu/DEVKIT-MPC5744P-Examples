@@ -14,7 +14,7 @@
 #   make TARGET_MS=250    - time of the fastest implementation of each
 #                           operation, in ms (default 1000)
 #   make clean            - Remove build artifacts
-#   make flash            - Flash to board (requires opensda_flasher)
+#   make flash            - Flash to board (requires opensda)
 #
 # Changing TOOLCHAIN, OPT or TARGET_MS rebuilds everything: no make clean
 # is needed between builds.

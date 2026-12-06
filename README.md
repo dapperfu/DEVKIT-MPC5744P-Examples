@@ -9,7 +9,7 @@ Example projects for NXP's DEVKIT-MPC5744P development board, with a command-lin
 - **Make and CMake**: every example has a `Makefile` and a `CMakeLists.txt`, and so does every directory above it
 - **LLVM or GCC**: clang, ld.lld and compiler-rt (the default), or NXP's `powerpc-eabivle` GCC with `TOOLCHAIN=gcc`
 - **Rust versions**: [`examples/rust/`](examples/rust/README.md) has the MPC5744P examples in Rust, with a PAC, runtime, HAL and board crate
-- **ELF, HEX, BIN and S19** outputs, and `make flash` through [opensda_flasher](https://github.com/dapperfu/opensda_flasher)
+- **ELF, HEX, BIN and S19** outputs, and `make flash` through [opensda](https://github.com/dapperfu/opensda)
 
 ## Why This Project Exists (or: A Gentle Ribbing of NXP)
 
@@ -78,6 +78,7 @@ Each works as a make command-line variable, an environment variable, or a CMake 
 | `RAM` | When set, link to run from RAM instead of flash | Not set |
 | `SPECS` | EWL specs file | `ewl_c9x_noio.specs` |
 | `SYSROOT` | System root (GCC) | `${VLE_EWL_DIR}` |
+| `OPENSDA` | The `opensda` client that `make flash` runs | `opensda` in `PATH`, then `/opt/e200-toolchain/bin/opensda` |
 | `WARNINGS` | Warning level | `all` |
 | `DEBUG_LVL` | Debug level (1-3) | `3` |
 
@@ -91,7 +92,7 @@ Stock clang has no e200 or VLE support. The build looks for one in `/opt/e200-to
 | `make elf`, `hex`, `bin`, `s19` | Build that output only |
 | `make clean` | Remove build outputs |
 | `make list` | Print the project directories |
-| `make flash` | In a project directory: flash to the board (requires opensda_flasher) |
+| `make flash` | In a project directory: flash to the board (requires [opensda](https://github.com/dapperfu/opensda)) |
 | `make rust` | In the repository root: build the Rust examples (LLVM toolchain; see [examples/rust/README.md](examples/rust/README.md)) |
 
 `make -j8` builds several projects at once, and `make -k` carries on after a project fails. `make all` builds the C examples; the Rust examples need the LLVM toolchain and cargo, so they have their own target.
@@ -430,7 +431,7 @@ This project is licensed under the BSD 3-Clause License.
 - **S32 Design Studio**: https://www.nxp.com/design/software/development-software/s32-design-studio-ide
   - (Install it, extract the toolchain, then feel free to uninstall it. We won't judge.)
 - **MPC5744P Documentation**: https://www.nxp.com/products/processors-and-microcontrollers/power-architecture/mpc57xx-mpc57xxx-mcus/32-bit-mpc574x-family-mcus:MPC574xP
-- **OpenSDA Flasher**: https://github.com/dapperfu/opensda_flasher
+- **opensda** (flash client and GDB server): https://github.com/dapperfu/opensda
 
 ---
 

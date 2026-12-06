@@ -10,7 +10,7 @@
 #   make                  - Build with clang (ELF, HEX, BIN, S19)
 #   make TOOLCHAIN=gcc    - Build with NXP GCC (run make clean when switching)
 #   make clean            - Remove build artifacts
-#   make flash            - Flash to board (requires opensda_flasher)
+#   make flash            - Flash to board (requires opensda)
 ########################################################################
 
 # Target microcontroller model

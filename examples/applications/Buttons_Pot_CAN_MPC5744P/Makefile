@@ -13,7 +13,7 @@
 #                           (needs xcp-a2l from xcp-tooling on PATH, or
 #                           XCP_A2L=/path/to/xcp-a2l)
 #   make clean            - Remove build artifacts
-#   make flash            - Flash to board (requires opensda_flasher)
+#   make flash            - Flash to board (requires opensda)
 ########################################################################
 
 # Target microcontroller model

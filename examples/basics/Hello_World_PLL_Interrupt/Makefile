@@ -11,7 +11,7 @@
 # The included make/include.mk provides all build targets:
 #   make        - Build all formats (ELF, HEX, BIN, S19)
 #   make clean  - Remove build artifacts
-#   make flash  - Flash to board (requires opensda_flasher)
+#   make flash  - Flash to board (requires opensda)
 ########################################################################
 
 # Target microcontroller model
