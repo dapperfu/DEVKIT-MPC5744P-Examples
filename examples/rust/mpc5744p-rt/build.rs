@@ -3,9 +3,9 @@
 //!
 //! rustc cannot assemble VLE (its LLVM has no e200 support), so the `.S`
 //! files are assembled by the clang of the LLVM build with e200 and VLE
-//! support that also links the programs: `$LLVM_TOOLCHAIN_DIR/bin/clang`, or
-//! the clang in `PATH`. The objects go into a static library that the linker
-//! script pulls in with `EXTERN`.
+//! support that also links the programs: `powerpc-unknown-eabi-clang`, or
+//! else `clang`, in `$LLVM_TOOLCHAIN_DIR/bin` or in `PATH`. The objects go
+//! into a static library that the linker script pulls in with `EXTERN`.
 
 use std::env;
 use std::fs;
@@ -14,17 +14,24 @@ use std::process::Command;
 
 const SOURCES: &[&str] = &["asm/startup.S", "asm/vectors.S"];
 
-fn llvm_bin() -> PathBuf {
-    if let Some(dir) = env::var_os("LLVM_TOOLCHAIN_DIR") {
-        return PathBuf::from(dir).join("bin");
-    }
-    let path = env::var_os("PATH").unwrap_or_default();
-    for dir in env::split_paths(&path) {
-        if dir.join("clang").is_file() {
-            return dir;
+/// The compiler under its target triplet name, and then as plain clang.
+const CLANG_NAMES: &[&str] = &["powerpc-unknown-eabi-clang", "clang"];
+
+/// The clang and the directory holding it and llvm-ar.
+fn llvm_clang() -> (PathBuf, PathBuf) {
+    let dirs: Vec<PathBuf> = match env::var_os("LLVM_TOOLCHAIN_DIR") {
+        Some(dir) => vec![PathBuf::from(dir).join("bin")],
+        None => env::split_paths(&env::var_os("PATH").unwrap_or_default()).collect(),
+    };
+    for name in CLANG_NAMES {
+        for dir in &dirs {
+            let clang = dir.join(name);
+            if clang.is_file() {
+                return (clang, dir.clone());
+            }
         }
     }
-    panic!("no clang found: set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support");
+    panic!("no powerpc-unknown-eabi-clang or clang found: set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support");
 }
 
 fn run(cmd: &mut Command) {
@@ -44,8 +51,7 @@ fn main() {
     // Only the e200 target needs (and can link) the assembly; a host build
     // (cargo doc, cargo test of a dependent) skips it.
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("powerpc") {
-        let bin = llvm_bin();
-        let clang = bin.join("clang");
+        let (clang, bin) = llvm_clang();
         let mut objects = Vec::new();
         for src in SOURCES {
             let obj = out.join(Path::new(src).with_extension("o").file_name().unwrap());

@@ -17,8 +17,11 @@
 #
 # Variables:
 #   LLVM_TOOLCHAIN_DIR  LLVM build with e200 and VLE support (holds
-#                       bin/clang, bin/ld.lld, bin/llvm-objcopy); if unset,
-#                       /opt/nxp/powerpc-vle-llvm, then the clang in PATH
+#                       bin/powerpc-unknown-eabi-clang or else bin/clang,
+#                       bin/ld.lld, bin/llvm-objcopy); if unset,
+#                       /opt/nxp/powerpc-vle-llvm, then the
+#                       powerpc-unknown-eabi-clang in PATH, then the clang
+#                       in PATH
 #   RAM                 if set, link for SRAM (cargo feature ram) into
 #                       out-ram/, with its own cargo target directory
 #   CARGO               cargo command (default: cargo)
@@ -33,12 +36,15 @@ EXAMPLES := $(sort $(basename $(notdir $(wildcard devkit-mpc5744p/examples/*.rs)
 # The LLVM toolchain, as include.mk finds it for TOOLCHAIN=llvm. Not needed
 # to clean.
 ifeq ($(filter clean list,$(MAKECMDGOALS)),)
+  # The compiler under its target triplet name, and then as plain clang
+  LLVM_TRIPLE := powerpc-unknown-eabi
+  LLVM_CLANG_NAMES := $(LLVM_TRIPLE)-clang clang
   ifndef LLVM_TOOLCHAIN_DIR
     LLVM_DEFAULT := /opt/nxp/powerpc-vle-llvm
-    ifneq ($(wildcard $(LLVM_DEFAULT)/bin/clang),)
+    ifneq ($(wildcard $(addprefix $(LLVM_DEFAULT)/bin/,$(LLVM_CLANG_NAMES))),)
       LLVM_TOOLCHAIN_DIR := $(LLVM_DEFAULT)
     else
-      CLANG_IN_PATH := $(shell command -v clang 2>/dev/null)
+      CLANG_IN_PATH := $(firstword $(foreach name,$(LLVM_CLANG_NAMES),$(shell command -v $(name) 2>/dev/null)))
       ifeq ($(CLANG_IN_PATH),)
         $(error LLVM toolchain not found in $(LLVM_DEFAULT). Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
       endif
@@ -50,9 +56,13 @@ ifeq ($(filter clean list,$(MAKECMDGOALS)),)
     $(error $(OBJCOPY) not found. Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
   endif
   # The same check as include.mk: stock LLVM has no e200 or VLE.
-  LLVM_PROBE := $(shell $(LLVM_TOOLCHAIN_DIR)/bin/clang --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mvle -fsyntax-only -x c /dev/null >/dev/null 2>&1 || echo fail)
+  LLVM_CLANG := $(firstword $(wildcard $(addprefix $(LLVM_TOOLCHAIN_DIR)/bin/,$(LLVM_CLANG_NAMES))))
+  ifeq ($(LLVM_CLANG),)
+    $(error $(LLVM_TOOLCHAIN_DIR)/bin has no $(LLVM_TRIPLE)-clang or clang. Set LLVM_TOOLCHAIN_DIR to an LLVM build with e200 and VLE support)
+  endif
+  LLVM_PROBE := $(shell $(LLVM_CLANG) --target=$(LLVM_TRIPLE) -mcpu=e200z4251n3 -mvle -fsyntax-only -x c /dev/null >/dev/null 2>&1 || echo fail)
   ifneq ($(LLVM_PROBE),)
-    $(error $(LLVM_TOOLCHAIN_DIR)/bin/clang does not accept -mcpu=e200z4251n3 -mvle. Point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support)
+    $(error $(LLVM_CLANG) does not accept -mcpu=e200z4251n3 -mvle. Point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support)
   endif
 endif
 export LLVM_TOOLCHAIN_DIR
