@@ -30,6 +30,7 @@
 //! | [`sgen`] | SGEN_0 | `SGEN_FlexPWM_MPC5744P` `main.c` |
 //! | [`flexpwm`] | FlexPWM_0, FlexPWM_1 | `SGEN_FlexPWM_MPC5744P` `main.c` |
 //! | [`aips`] | AIPS_0, AIPS_1 | `eDMA_MPC5744P`, `XBIC_DMA_MPC5744P` (AIPS access) |
+//! | [`stm`] | STM_0 | no C example |
 
 #![no_std]
 
@@ -56,6 +57,7 @@ pub mod sgen;
 pub mod siul2_lock;
 pub mod smpu;
 pub mod spi;
+pub mod stm;
 pub mod xbar;
 pub mod xbic;
 
