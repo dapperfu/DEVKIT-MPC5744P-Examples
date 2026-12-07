@@ -2,10 +2,13 @@
  * main.c - the three colours of the RGB LED blink under FreeRTOS, each in a
  * task of its own
  *
- *   Task   LED              Blinks at   Changes every
- *   red    red   (PC11)     0.5 Hz      1000 ms
- *   green  green (PC12)     1 Hz        500 ms
- *   blue   blue  (PC13)     2 Hz        250 ms
+ *   Task   LED              Probe   Blinks at   Changes every
+ *   red    red   (PC11)     PA0     0.5 Hz      1000 ms
+ *   green  green (PC12)     PA1     1 Hz        500 ms
+ *   blue   blue  (PC13)     PA2     2 Hz        250 ms
+ *
+ * Each probe pin changes with its LED, so the two pads hold the same
+ * GPIO level. HIL measures the probe pins.
  *
  * One blink is the LED on and then off, so a LED that blinks at 1 Hz
  * changes twice a second: every 500 ms.
@@ -31,6 +34,11 @@
 #define LED_RED_PIN      PC11
 #define LED_GREEN_PIN    PC12
 #define LED_BLUE_PIN     PC13
+
+/* Broken-out copies of the LED pads, for the logic analyzer. */
+#define PROBE_RED_PIN    PA0
+#define PROBE_GREEN_PIN  PA1
+#define PROBE_BLUE_PIN   PA2
 
 #define LED_ON           0
 #define LED_OFF          1
@@ -59,6 +67,7 @@ static void red_task(void *arg)
 
     for (;;) {
         SIUL2.GPDO[LED_RED_PIN].R ^= 1;             /* change the LED */
+        SIUL2.GPDO[PROBE_RED_PIN].R ^= 1;           /* same level on PA0 */
         vTaskDelay(pdMS_TO_TICKS(RED_DELAY_MS));    /* wait */
     }
 }
@@ -70,6 +79,7 @@ static void green_task(void *arg)
 
     for (;;) {
         SIUL2.GPDO[LED_GREEN_PIN].R ^= 1;
+        SIUL2.GPDO[PROBE_GREEN_PIN].R ^= 1;         /* same level on PA1 */
         vTaskDelay(pdMS_TO_TICKS(GREEN_DELAY_MS));
     }
 }
@@ -81,6 +91,7 @@ static void blue_task(void *arg)
 
     for (;;) {
         SIUL2.GPDO[LED_BLUE_PIN].R ^= 1;
+        SIUL2.GPDO[PROBE_BLUE_PIN].R ^= 1;          /* same level on PA2 */
         vTaskDelay(pdMS_TO_TICKS(BLUE_DELAY_MS));
     }
 }
@@ -91,10 +102,16 @@ static void led_init(void)
     SIUL2.GPDO[LED_RED_PIN].R = LED_OFF;
     SIUL2.GPDO[LED_GREEN_PIN].R = LED_OFF;
     SIUL2.GPDO[LED_BLUE_PIN].R = LED_OFF;
+    SIUL2.GPDO[PROBE_RED_PIN].R = LED_OFF;
+    SIUL2.GPDO[PROBE_GREEN_PIN].R = LED_OFF;
+    SIUL2.GPDO[PROBE_BLUE_PIN].R = LED_OFF;
 
     SIUL2.MSCR[LED_RED_PIN].B.OBE = 1;      /* output buffer enable */
     SIUL2.MSCR[LED_GREEN_PIN].B.OBE = 1;
     SIUL2.MSCR[LED_BLUE_PIN].B.OBE = 1;
+    SIUL2.MSCR[PROBE_RED_PIN].B.OBE = 1;
+    SIUL2.MSCR[PROBE_GREEN_PIN].B.OBE = 1;
+    SIUL2.MSCR[PROBE_BLUE_PIN].B.OBE = 1;
 }
 
 /* Clocks of the peripherals in use: on in every run mode */
