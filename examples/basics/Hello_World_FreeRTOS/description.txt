@@ -9,6 +9,17 @@ red    Red LED (PC11)     0.5 Hz      1000 ms
 green  Green LED (PC12)   1 Hz        500 ms
 blue   Blue LED (PC13)    2 Hz        250 ms
 
+The red task also toggles these pads, at the same level as the red LED:
+
+  J6   PB2, PF11
+  J5   PD5, PA0
+  J4   PE0
+  J3   PD12
+  PA15 (this example does not use it for CAN)
+
+Green toggles PA1 and blue toggles PA2 with their LEDs, so a logic
+analyzer can measure the three rates.
+
 One blink is the LED on and then off, so a LED that blinks at 1 Hz changes
 twice a second: every 500 ms. The three rates are in src/main.c:
 RED_DELAY_MS, GREEN_DELAY_MS and BLUE_DELAY_MS.
