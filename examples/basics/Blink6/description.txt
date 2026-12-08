@@ -1,0 +1,93 @@
+DEVKIT-MPC5744P board: Blink6, six LEDs on header J4
+
+Six LEDs plugged into header J4 blink, each in a FreeRTOS task of its own,
+at 0.5, 1, 2, 4, 8 and 16 Hz. main() creates all six tasks before it
+starts FreeRTOS, so they all start on the same tick.
+
+Header J4, the row the LEDs plug into (DEVKIT-MPC5744P Quick Start Guide)
+
+  Pin    Port  Pad  Use             Blinks at  Changes every
+  J4-02  PE0   64   not used
+  J4-04  PE6   70   LED             0.5 Hz     1000 ms
+  J4-06  PG2   98   LED             1 Hz       500 ms
+  J4-08  PG3   99   LED             2 Hz       250 ms
+  J4-10  PG4   100  LED             4 Hz       125 ms
+  J4-12  PG5   101  LED             8 Hz       62.5 ms
+  J4-14  PG6   102  LED             16 Hz      31.25 ms
+  J4-16  PD11  59   common return   always 0
+
+  The other row, J4-01 to J4-15 (PB8, PB12, PB9, PB10, PB11, PB7, PB13 and
+  PJ9), is not used.
+
+One blink is the LED on and then off, so an LED that blinks at 1 Hz
+changes twice a second: every 500 ms.
+
+Wiring
+  The LEDs are driven from the high side: each LED has its high side on
+  one of J4-04 to J4-14 and its low side on J4-16. An LED is on when its
+  pad is 1. PD11 is always 0, so J4-16 sinks the current of every LED that
+  is on, up to six at once.
+
+  Board revision: the table above is from the Rev B Quick Start Guide. On
+  Rev E boards (schematic SCH-29333 Rev E1), J4-08, J4-10 and J4-16 are
+  LT_PG3, LT_PG4 and LT_PD11: they go through the NTB0104 level translator
+  U103, not straight to the MCU. The translator holds its outputs through
+  about 4 kOhm, so LEDs on J4-08 and J4-10 are dim, and J4-16 cannot sink
+  the current of six LEDs. The program is the same on both revisions.
+
+How it works (src/main.c)
+  1. main() sets up the clocks and the pins: the six LED pads and PD11 as
+     outputs at 0, and the on-board red LED off.
+  2. main() creates the six tasks with xTaskCreate(). All six run the same
+     function, blink_task(); each gets its own entry of leds[] (its pad and
+     the ticks between changes) as its argument.
+  3. main() starts FreeRTOS with vTaskStartScheduler(), which does not
+     return.
+  4. Each task is an endless loop: wait with xTaskDelayUntil(), then
+     change its LED. xTaskDelayUntil() counts each wait from the tick the
+     last one ended on, so the six tasks keep their rates exactly and stay
+     in step.
+
+  Each LED changes half as often as the next one, so together the six
+  count in binary: J4-14 is the lowest bit and J4-04 the highest. The count
+  runs from 0 to 63 in 2 s and starts again.
+
+  The on-board red LED, on with the J4 LEDs off, shows an error: FreeRTOS
+  could not create a task, ran out of heap, or a task used more than its
+  stack.
+
+FreeRTOS
+  Kernel V11.2.0 in FreeRTOS/, with the MPC5744P port, as in
+  Hello_World_FreeRTOS. The tick is PIT_0 channel 0 at 800 Hz, so one tick
+  is 1.25 ms: at 1 kHz, 62.5 ms and 31.25 ms would not be whole numbers of
+  ticks. A task yields with INTC software interrupt 0. The settings are in
+  include/FreeRTOSConfig.h.
+
+  Task   Pad   Ticks between changes  Priority  Stack
+  J4-04  PE6   800                    1         512 words
+  J4-06  PG2   400                    1         512 words
+  J4-08  PG3   200                    1         512 words
+  J4-10  PG4   100                    1         512 words
+  J4-12  PG5   50                     1         512 words
+  J4-14  PG6   25                     1         512 words
+
+Things to try
+  - Set the tick in include/FreeRTOSConfig.h to 1000 Hz: the build stops,
+    because 31.25 ms is not a whole number of 1 ms ticks. 1600 Hz builds
+    and blinks the same.
+  - Give one LED another rate: in leds[] in src/main.c,
+    configTICK_RATE_HZ / 5U makes it change every 200 ms, a 2.5 Hz blink.
+    That LED then drops out of the binary count.
+
+Build
+  make                    clang (LLVM in /opt/e200-toolchain, or
+                          LLVM_TOOLCHAIN_DIR=/path/to/llvm)
+  make TOOLCHAIN=gcc      NXP GCC
+  Run "make clean" when switching toolchains.
+  CMake:
+  cmake -B build-llvm && cmake --build build-llvm
+  cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
+
+Test HW: DEVKIT-MPC5744P
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
