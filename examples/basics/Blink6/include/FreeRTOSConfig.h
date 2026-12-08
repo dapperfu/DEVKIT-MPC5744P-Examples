@@ -9,11 +9,11 @@
 #define configCPU_CLOCK_HZ                       160000000UL
 #define configPIT_CLOCK_HZ                       40000000UL
 
-/* 800 Hz: one tick is 1.25 ms. The LEDs change every 1000 ms down to every
- * 31.25 ms, so the tick rate must be a multiple of 32 Hz for each of those
- * times to be a whole number of ticks (31.25 ms is 25). It also divides the
- * PIT clock exactly: 50,000 PIT clocks per tick. */
-#define configTICK_RATE_HZ                       800U
+/* 1600 Hz: one tick is 0.625 ms. The LEDs change every 250 ms down to every
+ * 15.625 ms, so the tick rate must be a multiple of 64 Hz for each of those
+ * times to be a whole number of ticks (15.625 ms is 25). It also divides the
+ * PIT clock exactly: 25,000 PIT clocks per tick. */
+#define configTICK_RATE_HZ                       1600U
 
 #define configUSE_PREEMPTION                     1
 #define configUSE_TIME_SLICING                   1

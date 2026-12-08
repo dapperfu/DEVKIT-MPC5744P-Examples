@@ -147,7 +147,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `basics` | `Hello_World_PLL` | PLL configuration |
 | `basics` | `Hello_World_PLL_Interrupt` | PIT and software interrupts |
 | `basics` | `Hello_World_FreeRTOS` | First steps with FreeRTOS: three tasks blink the red, green and blue LED at 0.5, 1 and 2 Hz |
-| `basics` | `Blink6` | Six FreeRTOS tasks blink six LEDs plugged into header J4 at 0.5, 1, 2, 4, 8 and 16 Hz |
+| `basics` | `Blink6` | Five FreeRTOS tasks blink LEDs plugged into header J1 at 2, 4, 8, 16 and 32 Hz |
 | `llvm-ir` | `RGB_LED_Blink` | The same RGB LED blink as `Hello_World_FreeRTOS`, written in LLVM IR (`.ll`) with PIT polling; LLVM toolchain only |
 | `analog` | `ADC_MPC5744P` | Analog-to-Digital Converter |
 | `analog` | `TSENS_MPC5744P` | Temperature sensor |

@@ -1,8 +1,8 @@
 ########################################################################
 # Blink6
 #
-# Six LEDs on header J4 blink under FreeRTOS, each in a task of its own:
-# J4-04 at 0.5 Hz, doubling up to J4-14 at 16 Hz, with J4-16 held low.
+# LEDs on header J1 blink under FreeRTOS, each in a task of its own:
+# J1-12 at 2 Hz, doubling up to J1-04 at 32 Hz, with J1-16 held low.
 # See description.txt.
 #
 # Besides src/ (found by include.mk) the project builds the FreeRTOS kernel
