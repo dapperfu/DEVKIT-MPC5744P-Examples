@@ -48,6 +48,17 @@ All ten GPIO headers are direct MCU pads. PB6 stays GPIO (not CLKOUT).
 | --- | --- | ---: | --- | --- |
 | ISR_PROBE | PF8 | 88 | J6-05 | high for GPIO-ISR duration |
 
+## Heartbeat LED (not one of the twenty waves)
+
+| Signal | Port | MSCR | Use |
+| --- | --- | ---: | --- |
+| LED_RED | PC11 | 43 | D7 red, active low: heartbeat at 1 Hz |
+| LED_GREEN | PC12 | 44 | D7 green, active low: dark |
+| LED_BLUE | PC13 | 45 | D7 blue, active low: heartbeat at 2 Hz |
+
+PIT_0 channel 3 is the mode A heartbeat timer (1 kHz, polled, no
+interrupt).
+
 ## Clocks
 
 | Clock | Source | Rate | Use |
