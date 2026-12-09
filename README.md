@@ -167,6 +167,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `safety` | `FLASH_ECC_Error_Injection_MPC5744P` | Flash ECC error injection |
 | `safety` | `SIUL_RegisterProtection_MPC5744P` | SIUL2 register protection |
 | `safety` | `XBIC_DMA_MPC5744P` | Crossbar integrity checker with DMA |
+| `applications` | `20Square` | Twenty concurrent square waves (ten FlexPWM + ten GPIO) for timing and jitter on Rev E and in QEMU SIL, with five GPIO modes and a shared analysis pipeline |
 | `applications` | `Benchmark_MPC5744P` | Times integer and floating-point operations, built with GCC or LLVM, and prints them on the UART ([results on the board](examples/applications/Benchmark_MPC5744P/BENCHMARK_RESULTS.md)) |
 | `applications` | `Benchmark_EWL_MPC5744P` | Times the EWL math functions with the `fp` and the `soft` library of the e200z4 in one image, and prints them on the UART |
 | `applications` | `Buttons_Pot_CAN_MPC5744P` | Buttons and potentiometer drive the RGB LED and go out in a CAN message, with a DBC file, an XCP server on CAN and its A2L file |
