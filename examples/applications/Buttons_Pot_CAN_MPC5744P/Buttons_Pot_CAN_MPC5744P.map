@@ -6,14 +6,14 @@
        0        0        0     1 LOCALDMEM_SIZE = 64K
        0        0        0     1 LOCALDMEM_BASE_ADDR = 0x50800000
   fa0000   fa0000        4     4 .rchw
-  fa0000   fa0000        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.rchw)
+  fa0000   fa0000        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.rchw)
   fa0000   fa0000        4     1                 RCHW1
   fa0004   fa0004        4     4 .cpu0_reset_vector
-  fa0004   fa0004        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.cpu0_reset_vector)
+  fa0004   fa0004        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.cpu0_reset_vector)
   fa0004   fa0004        4     1                 RCHW2
  1000000  1000000      212  1024 .startup
  1000000  1000000        0     1         __start = . 
- 1000000  1000000      212     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.startup)
+ 1000000  1000000      212     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.startup)
  1000000  1000000        0     1                 _start
  1000106  1000106        0     1                 sram_loop
  100012a  100012a        0     1                 ldmem_loop
@@ -28,7 +28,7 @@
  100020e  100020e        0     1                 _fini
  1001000  1001000       f4  4096 .core_exceptions_table
  1001000  1001000        0     1         __IVPR_VALUE = . 
- 1001000  1001000       f4    16         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/Vector.o:(.core_exceptions_table)
+ 1001000  1001000       f4    16         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/Vector.o:(.core_exceptions_table)
  1001000  1001000        0     1                 VTABLE
  1001000  1001000        0     1                 IVOR0_Vector
  1001010  1001010        0     1                 IVOR1_Vector
@@ -47,132 +47,132 @@
  10010e0  10010e0        0     1                 IVOR14_Vector
  10010f0  10010f0        0     1                 IVOR15_Vector
  1002000  1002000      b78  4096 .intc_vector_table
- 1002000  1002000      b78     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
+ 1002000  1002000      b78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
  1002000  1002000      b78     1                 IntcIsrVectorTable
  1002b80  1002b80     2a50    16 .text
- 1002b80  1002b80      140     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text)
+ 1002b80  1002b80      140     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text)
  1002b80  1002b80      140     1                 main
- 1002cc0  1002cc0       48    16         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.text)
+ 1002cc0  1002cc0       48    16         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.text)
  1002cc0  1002cc0        0     1                 prologue
  1002cc0  1002cc0        0     1                 IVOR4_Handler
  1002ce4  1002ce4        0     1                 epilogue
- 1002d08  1002d08       42     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_init)
+ 1002d08  1002d08       42     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_init)
  1002d08  1002d08       42     1                 xcp_init
- 1002d4c  1002d4c       9a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event_by_name)
+ 1002d4c  1002d4c       9a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event_by_name)
  1002d4c  1002d4c       9a     1                 xcp_event_by_name
- 1002de8  1002de8       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_set_events)
+ 1002de8  1002de8       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_set_events)
  1002de8  1002de8       26     1                 xcp_set_events
- 1002e10  1002e10       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_disconnect)
+ 1002e10  1002e10       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_disconnect)
  1002e10  1002e10       26     1                 xcp_disconnect
- 1002e38  1002e38       52     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop_all)
+ 1002e38  1002e38       52     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop_all)
  1002e38  1002e38       52     1                 daq_stop_all
- 1002e8c  1002e8c      190     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event)
+ 1002e8c  1002e8c      190     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event)
  1002e8c  1002e8c      190     1                 xcp_event
- 100301c  100301c       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put32)
+ 100301c  100301c       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put32)
  100301c  100301c       18     1                 put32
- 1003034  1003034     1684     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_command)
+ 1003034  1003034     1684     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_command)
  1003034  1003034     1684     1                 xcp_command
- 10046b8  10046b8       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_free)
+ 10046b8  10046b8       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_free)
  10046b8  10046b8       24     1                 daq_free
- 10046dc  10046dc       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.big_endian)
+ 10046dc  10046dc       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.big_endian)
  10046dc  10046dc       1a     1                 big_endian
- 10046f8  10046f8       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put16)
+ 10046f8  10046f8       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put16)
  10046f8  10046f8       18     1                 put16
- 1004710  1004710       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get32)
+ 1004710  1004710       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get32)
  1004710  1004710       18     1                 get32
- 1004728  1004728       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get16)
+ 1004728  1004728       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get16)
  1004728  1004728       18     1                 get16
- 1004740  1004740       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop)
+ 1004740  1004740       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop)
  1004740  1004740       30     1                 daq_stop
- 1004770  1004770       b4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_valid)
+ 1004770  1004770       b4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_valid)
  1004770  1004770       b4     1                 daq_valid
- 1004824  1004824       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_start)
+ 1004824  1004824       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_start)
  1004824  1004824       34     1                 daq_start
- 1004858  1004858       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_init)
+ 1004858  1004858       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_init)
  1004858  1004858       48     1                 xcp_can_init
- 10048a0  10048a0       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.can_send)
+ 10048a0  10048a0       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.can_send)
  10048a0  10048a0       4c     1                 can_send
- 10048ec  10048ec       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_rx)
+ 10048ec  10048ec       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_rx)
  10048ec  10048ec       26     1                 xcp_can_rx
- 1004914  1004914       58     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
+ 1004914  1004914       58     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
  1004914  1004914       58     1                 xcp_symbol_count
- 100496c  100496c      10a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
+ 100496c  100496c      10a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
  100496c  100496c      10a     1                 xcp_symbols_bind
- 1004a78  1004a78       be     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_init)
+ 1004a78  1004a78       be     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_init)
  1004a78  1004a78       be     1                 adc_init
- 1004b38  1004b38       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_read)
+ 1004b38  1004b38       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_read)
  1004b38  1004b38       1a     1                 adc_read
- 1004b54  1004b54       f4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_init)
- 1004b54  1004b54       f4     1                 can_init
- 1004c48  1004c48      110     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_send)
- 1004c48  1004c48      110     1                 can_send
- 1004d58  1004d58       8c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_receive)
- 1004d58  1004d58       8c     1                 can_receive
- 1004de4  1004de4       ba     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.PLL_160MHz)
- 1004de4  1004de4       ba     1                 PLL_160MHz
- 1004ea0  1004ea0       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.system160mhz)
- 1004ea0  1004ea0       38     1                 system160mhz
- 1004ed8  1004ed8        a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
- 1004ed8  1004ed8        a     1                 dummy
- 1004ee4  1004ee4       7e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_init)
- 1004ee4  1004ee4       7e     1                 led_init
- 1004f64  1004f64       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_red)
- 1004f64  1004f64       1e     1                 led_toggle_red
- 1004f84  1004f84       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_blue)
- 1004f84  1004f84       1e     1                 led_toggle_blue
- 1004fa4  1004fa4       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_red_is_on)
- 1004fa4  1004fa4       1c     1                 led_red_is_on
- 1004fc0  1004fc0       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_blue_is_on)
- 1004fc0  1004fc0       1c     1                 led_blue_is_on
- 1004fdc  1004fdc       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_set_green_duty)
- 1004fdc  1004fdc       1a     1                 led_set_green_duty
- 1004ff8  1004ff8       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_ticks)
- 1004ff8  1004ff8       16     1                 led_ticks
- 1005010  1005010       82     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.PIT0_isr)
- 1005010  1005010       82     1                 PIT0_isr
- 1005094  1005094       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.peri_clock_gating)
- 1005094  1005094       4a     1                 peri_clock_gating
- 10050e0  10050e0       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.duty_from_adc)
- 10050e0  10050e0       16     1                 duty_from_adc
- 10050f8  10050f8       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.pack_devkit_io)
- 10050f8  10050f8       38     1                 pack_devkit_io
- 1005130  1005130       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
- 1005130  1005130       16     1                 SetIVPR
- 1005148  1005148       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
- 1005148  1005148       24     1                 InitINTC
- 100516c  100516c       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.enableIrq)
- 100516c  100516c       1a     1                 enableIrq
- 1005188  1005188       2a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.xcptn_xmpl)
- 1005188  1005188       2a     1                 xcptn_xmpl
- 10051b4  10051b4       62     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_init)
- 10051b4  10051b4       62     1                 buttons_init
- 1005218  1005218       a2     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_sample)
- 1005218  1005218       a2     1                 buttons_sample
- 10052bc  10052bc       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_is_down)
- 10052bc  10052bc       1e     1                 button_is_down
- 10052dc  10052dc       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_was_pressed)
- 10052dc  10052dc       1e     1                 button_was_pressed
- 10052fc  10052fc       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_timestamp)
+ 1004b54  1004b54       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
+ 1004b54  1004b54       16     1                 SetIVPR
+ 1004b6c  1004b6c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
+ 1004b6c  1004b6c       24     1                 InitINTC
+ 1004b90  1004b90       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.enableIrq)
+ 1004b90  1004b90       1a     1                 enableIrq
+ 1004bac  1004bac       2a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.xcptn_xmpl)
+ 1004bac  1004bac       2a     1                 xcptn_xmpl
+ 1004bd8  1004bd8       7e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_init)
+ 1004bd8  1004bd8       7e     1                 led_init
+ 1004c58  1004c58       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_red)
+ 1004c58  1004c58       1e     1                 led_toggle_red
+ 1004c78  1004c78       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_blue)
+ 1004c78  1004c78       1e     1                 led_toggle_blue
+ 1004c98  1004c98       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_red_is_on)
+ 1004c98  1004c98       1c     1                 led_red_is_on
+ 1004cb4  1004cb4       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_blue_is_on)
+ 1004cb4  1004cb4       1c     1                 led_blue_is_on
+ 1004cd0  1004cd0       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_set_green_duty)
+ 1004cd0  1004cd0       1a     1                 led_set_green_duty
+ 1004cec  1004cec       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_ticks)
+ 1004cec  1004cec       16     1                 led_ticks
+ 1004d04  1004d04       82     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.PIT0_isr)
+ 1004d04  1004d04       82     1                 PIT0_isr
+ 1004d88  1004d88       f4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_init)
+ 1004d88  1004d88       f4     1                 can_init
+ 1004e7c  1004e7c      110     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_send)
+ 1004e7c  1004e7c      110     1                 can_send
+ 1004f8c  1004f8c       8c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_receive)
+ 1004f8c  1004f8c       8c     1                 can_receive
+ 1005018  1005018       ba     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.PLL_160MHz)
+ 1005018  1005018       ba     1                 PLL_160MHz
+ 10050d4  10050d4       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.system160mhz)
+ 10050d4  10050d4       38     1                 system160mhz
+ 100510c  100510c       62     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_init)
+ 100510c  100510c       62     1                 buttons_init
+ 1005170  1005170       a2     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_sample)
+ 1005170  1005170       a2     1                 buttons_sample
+ 1005214  1005214       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_is_down)
+ 1005214  1005214       1e     1                 button_is_down
+ 1005234  1005234       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_was_pressed)
+ 1005234  1005234       1e     1                 button_was_pressed
+ 1005254  1005254       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.peri_clock_gating)
+ 1005254  1005254       4a     1                 peri_clock_gating
+ 10052a0  10052a0       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.duty_from_adc)
+ 10052a0  10052a0       16     1                 duty_from_adc
+ 10052b8  10052b8       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.pack_devkit_io)
+ 10052b8  10052b8       38     1                 pack_devkit_io
+ 10052f0  10052f0        a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
+ 10052f0  10052f0        a     1                 dummy
+ 10052fc  10052fc       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_timestamp)
  10052fc  10052fc       1e     1                 xcp_port_timestamp
- 100531c  100531c       6c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_mem_ok)
+ 100531c  100531c       6c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_mem_ok)
  100531c  100531c       6c     1                 xcp_mem_ok
- 1005388  1005388       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.in_range)
+ 1005388  1005388       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.in_range)
  1005388  1005388       4a     1                 in_range
- 10053d4  10053d4       36     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_init)
+ 10053d4  10053d4       36     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_init)
  10053d4  10053d4       36     1                 xcp_port_init
- 100540c  100540c       40     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_can_tx)
+ 100540c  100540c       40     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_can_tx)
  100540c  100540c       40     1                 xcp_can_tx
- 100544c  100544c       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_poll)
+ 100544c  100544c       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_poll)
  100544c  100544c       48     1                 xcp_port_poll
- 1005494  1005494       3a     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 1005494  1005494       3a     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
  1005494  1005494       3a     1                 memcpy
- 10054ce  10054ce       1c     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 10054ce  10054ce       1c     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
  10054ce  10054ce       1c     1                 memset
- 10054ea  10054ea       a8     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 10054ea  10054ea       a8     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
  10054ea  10054ea       a8     1                 __fill_mem
- 1005592  1005592       28     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 1005592  1005592       28     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
  1005592  1005592       28     1                 strcmp
- 10055ba  10055ba       10     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 10055ba  10055ba       10     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
  10055ba  10055ba       10     1                 strlen
  10055ca  10055ca        6     1         . = ALIGN(16)
  10055d0  10055d0        0     1 .ctors
@@ -182,13 +182,13 @@
  10055d0  10055d0        0     1         __DTOR_LIST__ = .
  10055d0  10055d0        0     1         __DTOR_END__ = .
  10055d0  10055d0       5e     1 .rodata
- 10055d0  10055d0       19     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
+ 10055d0  10055d0       19     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
  10055d0  10055d0       19     1                 station_id
- 10055e9  10055e9       43     1         <internal>:(.rodata.str1.1)
- 100562c  100562c        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.rodata.pin)
- 100562c  100562c        2     1                 pin
+ 10055e9  10055e9        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.rodata.pin)
+ 10055e9  10055e9        2     1                 pin
+ 10055eb  10055eb       43     1         <internal>:(.rodata.str1.1)
  1005630  1005630       60     4 xcp_symbols
- 1005630  1005630       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(xcp_symbols)
+ 1005630  1005630       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(xcp_symbols)
  1005630  1005630       10     1                 xcp_sym_button1
  1005640  1005640       10     1                 xcp_sym_button2
  1005650  1005650       10     1                 xcp_sym_led_blue
@@ -196,55 +196,55 @@
  1005670  1005670       10     1                 xcp_sym_potentiometer
  1005680  1005680       10     1                 xcp_sym_led_green_duty
 40000000  1005690        8     4 .data
-40000000  1005690        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
+40000000  1005690        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
 40000000  1005690        8     1                 events
 40000008  1005698        0     4         <internal>:(.got2)
 40000008  1005698        0     1         . = ALIGN(4)
 40000008 40000008        0     1 .sdata2
 40000008 40000008        0     1 .sdata
-40000008 40000008      2b8     4 .bss
+40000008 40000008      2ba     4 .bss
 40000008 40000008        0     1         __BSS_START = .
-40000008 40000008      288     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.x)
+40000008 40000008      288     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.x)
 40000008 40000008      288     1                 x
-40000290 40000290        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_tx)
+40000290 40000290        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_tx)
 40000290 40000290        4     1                 can_tx
-40000294 40000294        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_ctx)
+40000294 40000294        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_ctx)
 40000294 40000294        4     1                 can_ctx
-40000298 40000298        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_id)
+40000298 40000298        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_id)
 40000298 40000298        4     1                 can_id
-4000029c 4000029c        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.bss.sym_events)
+4000029c 4000029c        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.bss.sym_events)
 4000029c 4000029c        8     1                 sym_events
-400002a4 400002a4        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.bss.can_tx_dropped)
-400002a4 400002a4        4     1                 can_tx_dropped
-400002a8 400002a8        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.duty_next)
-400002a8 400002a8        1     1                 duty_next
-400002ac 400002ac        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.ticks)
-400002ac 400002ac        4     1                 ticks
-400002b0 400002b0        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.step)
-400002b0 400002b0        1     1                 PIT0_isr.step
-400002b1 400002b1        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.duty)
-400002b1 400002b1        1     1                 PIT0_isr.duty
-400002b2 400002b2        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button1)
-400002b2 400002b2        1     1                 button1
-400002b3 400002b3        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button2)
-400002b3 400002b3        1     1                 button2
-400002b4 400002b4        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_blue)
-400002b4 400002b4        1     1                 led_blue
-400002b5 400002b5        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_red)
-400002b5 400002b5        1     1                 led_red
-400002b6 400002b6        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.potentiometer)
-400002b6 400002b6        2     1                 potentiometer
-400002b8 400002b8        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_green_duty)
-400002b8 400002b8        1     1                 led_green_duty
-400002b9 400002b9        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.pressed)
-400002b9 400002b9        2     1                 pressed
-400002bb 400002bb        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.last)
-400002bb 400002bb        2     1                 last
-400002bd 400002bd        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.down)
-400002bd 400002bd        2     1                 down
-400002bf 400002bf        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.bss.tx_failed)
-400002bf 400002bf        1     1                 tx_failed
-400002c0 400002c0        0     1         __BSS_END = .
+400002a4 400002a4        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.duty_next)
+400002a4 400002a4        1     1                 duty_next
+400002a8 400002a8        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.ticks)
+400002a8 400002a8        4     1                 ticks
+400002ac 400002ac        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.step)
+400002ac 400002ac        1     1                 PIT0_isr.step
+400002ad 400002ad        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.duty)
+400002ad 400002ad        1     1                 PIT0_isr.duty
+400002b0 400002b0        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.bss.can_tx_dropped)
+400002b0 400002b0        4     1                 can_tx_dropped
+400002b4 400002b4        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.pressed)
+400002b4 400002b4        2     1                 pressed
+400002b6 400002b6        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.last)
+400002b6 400002b6        2     1                 last
+400002b8 400002b8        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.down)
+400002b8 400002b8        2     1                 down
+400002ba 400002ba        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button1)
+400002ba 400002ba        1     1                 button1
+400002bb 400002bb        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button2)
+400002bb 400002bb        1     1                 button2
+400002bc 400002bc        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_blue)
+400002bc 400002bc        1     1                 led_blue
+400002bd 400002bd        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_red)
+400002bd 400002bd        1     1                 led_red
+400002be 400002be        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.potentiometer)
+400002be 400002be        2     1                 potentiometer
+400002c0 400002c0        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_green_duty)
+400002c0 400002c0        1     1                 led_green_duty
+400002c1 400002c1        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.bss.tx_failed)
+400002c1 400002c1        1     1                 tx_failed
+400002c2 400002c2        0     1         __BSS_END = .
 50800000 50800000     1004    16 .stack
 50800000 50800000        0     1         __HEAP = . 
 50800000 50800000        0     1         . += __HEAP_SIZE 
@@ -268,122 +268,122 @@
 50801004 50801004        0     1 _SDA_BASE_ = ADDR(.sdata) + 0x8000
 50801004 50801004        0     1 _SDA2_BASE_ = ADDR(.sdata2) + 0x8000
        0        0      f53     1 .debug_abbrev
-       0        0      1e4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_abbrev)
-     1e4      1e4       c7     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_abbrev)
-     2ab      2ab       eb     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_abbrev)
-     396      396      148     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_abbrev)
-     4de      4de       e1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_abbrev)
-     5bf      5bf       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_abbrev)
-     5ff      5ff       74     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
-     673      673      12b     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_abbrev)
-     79e      79e      179     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_abbrev)
-     917      917      107     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
-     a1e      a1e      11f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_abbrev)
-     b3d      b3d      120     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_abbrev)
-     c5d      c5d       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_abbrev)
-     c7e      c7e       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_abbrev)
-     c9f      c9f       b4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
-     d53      d53       8a     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
-     ddd      ddd       7a     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
-     e57      e57       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
-     ed5      ed5       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
-       0        0    10de0     1 .debug_info
-       0        0      c64     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_info)
-     c64      c64      185     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_info)
-     de9      de9     443f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_info)
-    5228     5228     231f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_info)
-    7547     7547     3464     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_info)
-    a9ab     a9ab       58     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_info)
-    aa03     aa03       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
-    aa78     aa78     1ac4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_info)
-    c53c     c53c     2613     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_info)
-    eb4f     eb4f      551     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_info)
-    f0a0     f0a0     13b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_info)
-   10453    10453      26d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_info)
-   106c0    106c0      16b     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_info)
-   1082b    1082b      2a3     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_info)
-   10ace    10ace       c4     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
-   10b92    10b92       92     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
-   10c24    10c24       ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
-   10cd2    10cd2       99     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
-   10d6b    10d6b       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+       0        0      1e4     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_abbrev)
+     1e4      1e4       c7     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_abbrev)
+     2ab      2ab       eb     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_abbrev)
+     396      396      107     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
+     49d      49d      12b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_abbrev)
+     5c8      5c8       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_abbrev)
+     608      608      148     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_abbrev)
+     750      750       e1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_abbrev)
+     831      831      11f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_abbrev)
+     950      950      179     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_abbrev)
+     ac9      ac9       74     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
+     b3d      b3d      120     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_abbrev)
+     c5d      c5d       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_abbrev)
+     c7e      c7e       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_abbrev)
+     c9f      c9f       b4     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
+     d53      d53       8a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
+     ddd      ddd       7a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
+     e57      e57       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
+     ed5      ed5       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
+       0        0    10d50     1 .debug_info
+       0        0      c64     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_info)
+     c64      c64      185     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_info)
+     de9      de9     443f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_info)
+    5228     5228      551     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_info)
+    5779     5779     1ac4     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_info)
+    723d     723d       58     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_info)
+    7295     7295     231f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_info)
+    95b4     95b4     3464     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_info)
+    ca18     ca18     13b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_info)
+    ddcb     ddcb     2613     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_info)
+   103de    103de       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
+   10453    10453      26d     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_info)
+   106c0    106c0      13b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_info)
+   107fb    107fb      243     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_info)
+   10a3e    10a3e       c4     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   10b02    10b02       92     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   10b94    10b94       ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   10c42    10c42       99     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   10cdb    10cdb       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
        0        0      238     1 .debug_ranges
-       0        0       d0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_ranges)
-      d0       d0       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_ranges)
-      e8       e8       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_ranges)
-     100      100       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_ranges)
-     120      120       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_ranges)
-     140      140       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_ranges)
-     188      188       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_ranges)
-     1b0      1b0       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
-     1d8      1d8       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_ranges)
-     200      200       38     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_ranges)
-       0        0     4de8     1 .debug_str
-       0        0     4de8     1         <internal>:(.debug_str)
+       0        0       d0     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_ranges)
+      d0       d0       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_ranges)
+      e8       e8       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_ranges)
+     100      100       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
+     128      128       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_ranges)
+     170      170       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_ranges)
+     190      190       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_ranges)
+     1b0      1b0       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_ranges)
+     1d8      1d8       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_ranges)
+     200      200       38     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_ranges)
+       0        0     4d88     1 .debug_str
+       0        0     4d88     1         <internal>:(.debug_str)
        0        0      140     1 .comment
        0        0      140     1         <internal>:(.comment)
        0        0       18     4 .PPC.EMB.apuinfo
        0        0       18     4         <internal>:(.PPC.EMB.apuinfo)
        0        0      7c4     4 .debug_frame
-       0        0      290     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_frame)
-     290      290       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_frame)
-     2d8      2d8       44     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_frame)
-     31c      31c       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_frame)
-     37c      37c       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_frame)
-     3dc      3dc       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
-     408      408       d4     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_frame)
-     4dc      4dc       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_frame)
-     554      554       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
-     5cc      5cc       74     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_frame)
-     640      640       b8     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_frame)
-     6f8      6f8       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
-     71c      71c       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
-     748      748       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
-     77c      77c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
-     7a0      7a0       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
-       0        0     2ace     1 .debug_line
-       0        0     13df     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_line)
-    13df     13df      1c8     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
-    15a7     15a7      134     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_line)
-    16db     16db      29c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_line)
-    1977     1977      14f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_line)
-    1ac6     1ac6       b7     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_line)
-    1b7d     1b7d       e3     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
-    1c60     1c60      1e0     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_line)
-    1e40     1e40      222     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_line)
-    2062     2062      15f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
-    21c1     21c1      1e7     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_line)
-    23a8     23a8      207     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_line)
-    25af     25af       5b     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_line)
-    260a     260a      136     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_line)
-    2740     2740       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
-    27f1     27f1       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
-    28a2     28a2      10c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
-    29ae     29ae       a3     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
-    2a51     2a51       7d     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0      290     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_frame)
+     290      290       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_frame)
+     2d8      2d8       44     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_frame)
+     31c      31c       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
+     394      394       d4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_frame)
+     468      468       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_frame)
+     4c8      4c8       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_frame)
+     528      528       74     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_frame)
+     59c      59c       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_frame)
+     614      614       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
+     640      640       b8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_frame)
+     6f8      6f8       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
+     71c      71c       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
+     748      748       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
+     77c      77c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
+     7a0      7a0       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
+       0        0     285e     1 .debug_line
+       0        0     13af     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_line)
+    13af     13af      198     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
+    1547     1547      104     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_line)
+    164b     164b      12f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    177a     177a      1b0     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_line)
+    192a     192a       87     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_line)
+    19b1     19b1      26c     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_line)
+    1c1d     1c1d      11f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_line)
+    1d3c     1d3c      1b7     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_line)
+    1ef3     1ef3      1f2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_line)
+    20e5     20e5       b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    2198     2198      1d7     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_line)
+    236f     236f       5b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_line)
+    23ca     23ca      106     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_line)
+    24d0     24d0       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    2581     2581       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    2632     2632      10c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    273e     273e       a3     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    27e1     27e1       7d     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
        0        0       40     1 .debug_aranges
-       0        0       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_aranges)
-      20       20       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_aranges)
+       0        0       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_aranges)
+      20       20       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_aranges)
        0        0      1ce     1 .debug_loclists
-       0        0       64     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loclists)
-      64       64       2f     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loclists)
-      93       93       e7     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loclists)
-     17a      17a       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loclists)
-     1ae      1ae       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loclists)
+       0        0       64     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loclists)
+      64       64       2f     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loclists)
+      93       93       e7     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loclists)
+     17a      17a       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loclists)
+     1ae      1ae       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loclists)
        0        0      150     1 .debug_str_offsets
-       0        0       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_str_offsets)
-      48       48       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_str_offsets)
-      88       88       54     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_str_offsets)
-      dc       dc       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_str_offsets)
-     11c      11c       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_str_offsets)
+       0        0       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_str_offsets)
+      48       48       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_str_offsets)
+      88       88       54     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_str_offsets)
+      dc       dc       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_str_offsets)
+     11c      11c       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_str_offsets)
        0        0       40     1 .debug_addr
-       0        0        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_addr)
-       c        c       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_addr)
-      1c       1c        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_addr)
-      28       28        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_addr)
-      34       34        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/.claude/worktrees/rgb-led-freertos-blink-f1881d/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_addr)
-       0        0      181     1 .debug_line_str
-       0        0      181     1         <internal>:(.debug_line_str)
+       0        0        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_addr)
+       c        c       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_addr)
+      1c       1c        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_addr)
+      28       28        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_addr)
+      34       34        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_addr)
+       0        0      151     1 .debug_line_str
+       0        0      151     1         <internal>:(.debug_line_str)
        0        0      b50     4 .symtab
        0        0      b50     4         <internal>:(.symtab)
        0        0      164     1 .shstrtab
