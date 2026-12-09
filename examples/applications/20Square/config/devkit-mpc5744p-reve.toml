@@ -1,0 +1,14 @@
+[board]
+name = "DEVKIT-MPC5744P"
+revision = "E1"
+schematic = "SCH-29333"
+headers = "reference/DEVKIT-MPC5744P_RevE1_Headers.md"
+pinmux = "reference/pinmux.md"
+
+[flexpwm]
+# See reference/pinmux.md for MSCR/SSS and translator vs direct.
+instance0_submodules = [0, 1, 2, 3]
+instance1_submodules = [0, 2]
+
+[gpio]
+counter_lsb = "GPIO10"

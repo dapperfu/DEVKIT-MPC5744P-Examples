@@ -1,0 +1,11 @@
+*
+!.gitignore
+!hardware/
+!sil/
+!reports/
+hardware/**
+!hardware/.gitkeep
+sil/**
+!sil/.gitkeep
+reports/**
+!reports/.gitkeep

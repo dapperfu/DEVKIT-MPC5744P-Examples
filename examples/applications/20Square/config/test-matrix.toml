@@ -1,0 +1,25 @@
+# Stage-0 full matrix for every GPIO mode; frequency sweep for B, E, C.
+
+[matrix]
+settle_s = 5
+run_s = 60
+repeats = 3
+
+[[matrix.jobs]]
+modes = ["A", "B", "C", "D", "E"]
+stages = [0]
+benches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+
+[[matrix.jobs]]
+# Characterization sweep: stop when miss threshold is crossed.
+modes = ["B", "E", "C"]
+stages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+benches = [1]
+miss_threshold = 1
+stop_on_miss = true
+
+[[matrix.jobs]]
+modes = ["D"]
+stages = [0]
+benches = [1]
+prio_schemes = ["equal", "distinct"]

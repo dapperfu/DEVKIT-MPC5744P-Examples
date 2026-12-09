@@ -1,0 +1,31 @@
+[firmware]
+name = "20Square"
+elf_sha256 = ""  # filled by the report after build
+
+[defaults]
+mode = "A"
+stage = 0
+bench = 1
+prio_scheme = "equal"
+settle_s = 5
+run_s = 60
+repeats = 3
+
+[clocks]
+sys_hz = 160000000
+pbridge_hz = 40000000
+motc_hz = 160000000
+
+[acceptance]
+flexpwm_outputs = 10
+gpio_outputs = 10
+flexpwm_interrupts_steady = 0
+dynamic_alloc = 0
+missing_baseline_pwm_edges = 0
+missing_baseline_gpio_edges = 0
+baseline_gpio_deadline_misses = 0
+sil_flexpwm_period_jitter_ns = 0
+physical_flexpwm_pp_jitter_ns = 12.5
+unloaded_pit_pp_jitter_ns = 100
+unloaded_freertos_pp_jitter_ns = 1000
+sil_events_dropped = 0
