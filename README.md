@@ -108,7 +108,7 @@ DEVKIT-MPC5744P-Examples/
 ├── CMakeLists.txt          # CMake build of every example
 ├── examples/               # C example projects, by category
 │   ├── basics/             # Hello_World, Hello_World_PLL, Hello_World_PLL_Interrupt,
-│   │                       # Hello_World_FreeRTOS, Blink6, Heartbeat
+│   │                       # Hello_World_FreeRTOS, Blink6, Heartbeat, TickBench
 │   ├── analog/             # ADC, TSENS, SGEN_FlexPWM
 │   ├── timers/             # eTimer, eTimer_Freq_Measurement
 │   ├── communication/      # FlexCAN, LINFlexD LIN master, LIN slave and UART, SPI, SPI_DMA
@@ -149,6 +149,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `basics` | `Hello_World_FreeRTOS` | First steps with FreeRTOS: three tasks blink the red, green and blue LED at 0.5, 1 and 2 Hz |
 | `basics` | `Blink6` | Five FreeRTOS tasks blink LEDs plugged into header J1 at 2, 4, 8, 16 and 32 Hz |
 | `basics` | `Heartbeat` | Eight statically allocated FreeRTOS tasks: four CAN heartbeat counters (U32, U16, U8 up, U8 down) on FlexCAN_0 and the RGB LED at 1, 2 and 4 Hz, with a DBC file, host and QEMU SIL tests |
+| `basics` | `TickBench` | One workload of four FreeRTOS tasks (3000, 1024, 128, 100 Hz) released five ways: 1 kHz and 10 kHz tick, tickless idle, a deadline timer, and both; benchmarked for release latency, jitter, interrupts and CPU use in QEMU |
 | `llvm-ir` | `RGB_LED_Blink` | The same RGB LED blink as `Hello_World_FreeRTOS`, written in LLVM IR (`.ll`) with PIT polling; LLVM toolchain only |
 | `analog` | `ADC_MPC5744P` | Analog-to-Digital Converter |
 | `analog` | `TSENS_MPC5744P` | Temperature sensor |
