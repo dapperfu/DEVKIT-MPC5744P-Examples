@@ -1,0 +1,7 @@
+venv_Heartbeat/
+*.ram.txt
+*.static-ok
+tests/build/
+.pytest_cache/
+.mypy_cache/
+__pycache__/
