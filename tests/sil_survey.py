@@ -17,7 +17,9 @@ records, in virtual time:
 - where the program counter is when the run ends, by symbol.
 
 A stimulus is JSON: ``{"steps": [{"t_ms": T, "drive": ID, "value": V},
-{"t_ms": T, "can": [ID, "hexdata"]}, {"t_ms": T, "uart": "text"}]}``.
+{"t_ms": T, "can": [ID, "hexdata"]}]}``. There is no UART input: the
+LIN transceiver's echo already gives the firmware back every byte it
+sends, which answers the "press any key" prompts of the examples.
 
 Usage::
 
@@ -245,12 +247,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     lin0 = d / "serial0.bin"
     lin1 = d / "serial1.bin"
     serial0 = ["-serial", args.serial0 or f"file:{lin0}"]
-    uart_in = None
-    if any("uart" in s for s in steps):
-        serial1 = ["-chardev", f"socket,id=s1,path={d / 's1'},server=on,wait=off,logfile={lin1}",
-                   "-serial", "chardev:s1"]
-    else:
-        serial1 = ["-serial", f"file:{lin1}"]
+    serial1 = ["-serial", f"file:{lin1}"]
     qemu_log = d / "qemu.log"
     cmd = [str(args.qemu), "-M", machine, *extra,
            "-chardev", f"socket,id=sil,path={d / 'sil'},server=on,wait=off",
@@ -274,10 +271,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     try:
         h = sil_mod.Harness(str(d / "sil"), timeout=120)
         qmp = Qmp(d / "qmp")
-        if serial1[0] == "-chardev":
-            uart_in = socket.socket(socket.AF_UNIX)
-            uart_in.connect(str(d / "s1"))
-            uart_in.setblocking(False)
         h.hello(mode="lockstep", quantum_ns=MS, map_hash=sil_mod.map_hash(str(nets)))
         t0 = h.sync["t"]
         end = t0 + args.ms * MS
@@ -297,8 +290,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     can.send(struct.pack("=IB3x8s", cid, len(raw), raw.ljust(8, b"\0")))
                     frames.append({"t_ms": now_ms, "dir": "tx", "id": f"0x{cid:x}",
                                    "data": data})
-                elif "uart" in s and uart_in is not None:
-                    uart_in.send(s["uart"].encode())
             h.step()
             t_ms = (h.sync["t"] - t0) / MS
             if can is not None:
@@ -308,12 +299,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     frames.append({"t_ms": t_ms, "dir": "rx",
                                    "id": f"0x{cid & 0x1FFFFFFF:x}",
                                    "data": raw[8:8 + dlc].hex()})
-            if uart_in is not None:
-                try:
-                    while uart_in.recv(4096):
-                        pass
-                except BlockingIOError:
-                    pass
             for msg in h.events:
                 batch = msg["edges"] if msg["type"] == "EDGE_BATCH" else [msg]
                 for e in batch:
@@ -353,8 +338,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     for name, path in (("serial0_linflexd0", lin0), ("serial1_linflexd1", lin1)):
         data = path.read_bytes() if path.exists() else b""
         rec[name] = {"bytes": len(data),
-                     "head": data[:1500].decode("latin-1"),
-                     "tail": data[-600:].decode("latin-1") if len(data) > 1500 else ""}
+                     "head": data[:8000].decode("latin-1"),
+                     "tail": data[-600:].decode("latin-1") if len(data) > 8000 else ""}
     rec["edges"] = {}
     for k, v in sorted(edges.items()):
         mcu = [x for x in v if x[2] == "mcu"]
