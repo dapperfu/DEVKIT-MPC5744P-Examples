@@ -450,3 +450,159 @@ f64_mul       soft       533294    1000000   1875139  0x4B64C02C
 f64_div       soft       319974    1000007   3125277  0xC9D56065
 Benchmark_MPC5744P run 1 complete
 ```
+
+## QEMU
+
+The same LLVM `-O2` image, rebuilt with `TARGET_MS=20`, run in `qemu-system-ppc -M devkit-mpc5744p,ext-12v=on`. LINFlexD_1 is `serial1` on this machine (the SBC LIN transceiver, powered only with 12 V). Times below are run 1. They are not the board times above: the guest PIT is either the host clock or an instruction count, not the 6.25 ns cycle of the MPC5744P.
+
+Date 2026-12-09. Toolchain as in the board section. QEMU is the e200 fork's `qemu-system-ppc`.
+
+### realtime
+
+No `-icount`. The PIT follows the host clock. The process was stopped at 10.00 s of wall time. Run 1's timed loops are 2.186 s of PIT time. Three full passes finished in the window (6.539 s of PIT time inside the timed loops); run 4 was cut off after `u64_div`.
+
+The host executes these loops faster than a 160 MHz e200, so integer and hard-float lines fall below one 6.25 ns cycle. `f32_add` hard is 4.3 ns here and 100.0 ns on the board.
+
+| operation | impl | ns/op |
+|---|---|---:|
+| `base_u32` | native | 3.0 |
+| `base_u64` | native | 4.1 |
+| `base_f32` | hard | 3.8 |
+| `base_f32` | soft | 3.7 |
+| `base_f64` | soft | 4.7 |
+| `u32_add` | native | 2.9 |
+| `u32_mul` | native | 3.1 |
+| `u32_div` | native | 3.1 |
+| `s32_div` | native | 3.4 |
+| `u32_shift` | native | 3.0 |
+| `u64_add` | native | 4.6 |
+| `u64_mul` | native | 4.8 |
+| `u64_div` | soft | 187.3 |
+| `f32_add` | hard | 4.3 |
+| `f32_add` | soft | 98.3 |
+| `f32_sub` | hard | 4.6 |
+| `f32_sub` | soft | 99.7 |
+| `f32_mul` | hard | 4.4 |
+| `f32_mul` | soft | 62.2 |
+| `f32_div` | hard | 4.4 |
+| `f32_div` | soft | 69.0 |
+| `f32_cmp` | hard | 6.1 |
+| `f32_cmp` | soft | 26.1 |
+| `f32_from_s32` | hard | 4.3 |
+| `f32_from_s32` | soft | 23.0 |
+| `f32_to_s32` | hard | 15.9 |
+| `f32_to_s32` | soft | 24.9 |
+| `f64_add` | soft | 119.0 |
+| `f64_mul` | soft | 72.0 |
+| `f64_div` | soft | 100.2 |
+
+```
+Benchmark_MPC5744P run 1: toolchain=llvm opt=O2 target_ms=20
+operation     impl   iterations    time_us  ps_per_op  checksum
+base_u32      native    6861398      20341      2964  0xB2D05E07
+base_u64      native    4842992      19897      4108  0x88888888
+base_f32      hard      5436478      20397      3751  0x40490FDB
+base_f32      soft      5436478      20146      3705  0x40490FDB
+base_f64      soft      4172954      19629      4703  0x144D0CE3
+u32_add       native    6837921      19965      2919  0xB2D0FC3E
+u32_mul       native    6944599      21727      3128  0x04CC8581
+u32_div       native    6518258      19938      3058  0x00012154
+s32_div       native    5874632      20264      3449  0xFFFEFBAE
+u32_shift     native    6842550      20213      2954  0x03800000
+u64_add       native    4141775      19196      4634  0x8BEC5631
+u64_mul       native    4103774      19710      4803  0x12D91527
+u64_div       soft       107109      20065    187333  0x00000078
+f32_add       hard      4704211      20053      4262  0x40BB8418
+f32_add       soft      4704211     462336     98281  0x40BB8418
+f32_sub       hard      4414539      20398      4620  0x3ED8BC38
+f32_sub       soft      4414539     440120     99697  0x3ED8BC38
+f32_mul       hard      4645407      20217      4352  0x4108A2C0
+f32_mul       soft      4645407     288813     62171  0x4108A2C0
+f32_div       hard      4425427      19317      4365  0x3F93EEE0
+f32_div       soft      4425427     305179     68960  0x3F93EEE0
+f32_cmp       hard      3317432      20091      6056  0x00000000
+f32_cmp       soft      3317432      86567     26094  0x00000000
+f32_from_s32  hard      4807969      20622      4289  0xCEEE6B28
+f32_from_s32  soft      4807969     110582     22999  0xCEEE6B28
+f32_to_s32    hard      1272862      20192     15864  0x00000003
+f32_to_s32    soft      1272862      31735     24932  0x00000003
+f64_add       soft       156926      18667    118955  0xAFBB32C2
+f64_mul       soft       265828      19130     71963  0x4B64C02C
+f64_div       soft       199604      19997    100185  0xC9D56065
+Benchmark_MPC5744P run 1 complete
+```
+
+### host clock
+
+`-icount shift=4,sleep=off`: 16 ns of virtual time per instruction, and no sleep to stay with wall time. The process ran 90.00 s of wall time and finished 348 passes. Timed loops in those passes are 741.08 s of guest PIT time, so the guest clock ran at 8.23 times wall time. That is 4.63×10^10 instructions in the timed loops, 515 MIPS on this host. The model's instruction clock is 62.5 MHz (one instruction per 16 ns tick).
+
+Nanoseconds per iteration are multiples of that 16 ns tick. `f32_add` hard is 80 ns (5 instructions) against 100.0 ns on the board; soft `f32_add` is 1680 ns (105 instructions) against 2150 ns on the board.
+
+| operation | impl | ns/op | instructions |
+|---|---|---:|---:|
+| `base_u32` | native | 64.0 | 4 |
+| `base_u64` | native | 208.0 | 13 |
+| `base_f32` | hard | 64.0 | 4 |
+| `base_f32` | soft | 64.0 | 4 |
+| `base_f64` | soft | 208.0 | 13 |
+| `u32_add` | native | 80.0 | 5 |
+| `u32_mul` | native | 80.0 | 5 |
+| `u32_div` | native | 80.0 | 5 |
+| `s32_div` | native | 80.0 | 5 |
+| `u32_shift` | native | 96.0 | 6 |
+| `u64_add` | native | 240.0 | 15 |
+| `u64_mul` | native | 304.0 | 19 |
+| `u64_div` | soft | 13712.6 | 857 |
+| `f32_add` | hard | 80.0 | 5 |
+| `f32_add` | soft | 1680.1 | 105 |
+| `f32_sub` | hard | 80.0 | 5 |
+| `f32_sub` | soft | 1728.1 | 108 |
+| `f32_mul` | hard | 80.0 | 5 |
+| `f32_mul` | soft | 832.0 | 52 |
+| `f32_div` | hard | 80.0 | 5 |
+| `f32_div` | soft | 1248.1 | 78 |
+| `f32_cmp` | hard | 208.0 | 13 |
+| `f32_cmp` | soft | 432.0 | 27 |
+| `f32_from_s32` | hard | 80.0 | 5 |
+| `f32_from_s32` | soft | 592.0 | 37 |
+| `f32_to_s32` | hard | 80.0 | 5 |
+| `f32_to_s32` | soft | 432.0 | 27 |
+| `f64_add` | soft | 2528.2 | 158 |
+| `f64_mul` | soft | 1520.1 | 95 |
+| `f64_div` | soft | 2752.2 | 172 |
+
+```
+Benchmark_MPC5744P run 1: toolchain=llvm opt=O2 target_ms=20
+operation     impl   iterations    time_us  ps_per_op  checksum
+base_u32      native     312494      20000     64001  0xB2D05E07
+base_u64      native      96151      20000    208006  0x88888888
+base_f32      hard       312494      20000     64002  0x40490FDB
+base_f32      soft       312494      20000     64001  0x40490FDB
+base_f64      soft        96150      20000    208010  0x144D0CE3
+u32_add       native     249993      20000     80002  0xB2D0FC3E
+u32_mul       native     249993      20000     80002  0x04CC8581
+u32_div       native     249993      20000     80002  0x00012154
+s32_div       native     249993      20000     80002  0xFFFEFBAE
+u32_shift     native     208328      20000     96002  0x03800000
+u64_add       native      83331      20000    240007  0x8BEC5631
+u64_mul       native      65788      20000    304009  0x12D91527
+u64_div       soft         1458      19992  13712585  0x00000078
+f32_add       hard       249993      20000     80002  0x40BB8418
+f32_add       soft       249993     420005   1680067  0x40BB8418
+f32_sub       hard       249993      20000     80002  0x3ED8BC38
+f32_sub       soft       249993     432004   1728067  0x3ED8BC38
+f32_mul       hard       249992      20000     80002  0x4108A2C0
+f32_mul       soft       249992     208002    832034  0x4108A2C0
+f32_div       hard       249992      20000     80002  0x3F93EEE0
+f32_div       soft       249992     312006   1248067  0x3F93EEE0
+f32_cmp       hard        96151      20000    208006  0x00000000
+f32_cmp       soft        96151      41538    432016  0x00000000
+f32_from_s32  hard       249992      20000     80002  0xCEEE6B28
+f32_from_s32  soft       249992     147999    592017  0xCEEE6B28
+f32_to_s32    hard       249993      20000     80002  0x00000003
+f32_to_s32    soft       249993     108001    432016  0x00000003
+f64_add       soft         7910      19997   2528154  0xAFBB32C2
+f64_mul       soft        13157      19999   1520095  0x4B64C02C
+f64_div       soft         7267      20000   2752174  0xC9D56065
+Benchmark_MPC5744P run 1 complete
+```
