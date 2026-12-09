@@ -14,6 +14,11 @@
  *
  * The LEDs are driven from the high side: an LED is on when its pad is 1.
  *
+ * The on-board red LED beats like a heart at 1 Hz, from a sixth task
+ * released 1000 times a second: lit 0-70 ms and 250-320 ms of each second
+ * (the pattern of Linux's heartbeat LED trigger). Steady red, with the
+ * J1 LEDs off, is an error.
+ *
  * One blink is the LED on and then off, so an LED that blinks at 2 Hz
  * changes four times a second: every 250 ms.
  *
@@ -26,6 +31,8 @@
  *     change its LED. The five tasks start on the same tick and each waits
  *     a whole number of ticks, so they stay in step: together the LEDs
  *     count in binary, J1-04 the lowest bit and J1-12 the highest.
+ *  5. heart_task() sets the red LED every millisecond from its count of
+ *     milliseconds (heart_lit()).
  *
  * Test HW:   DEVKIT-MPC5744P Rev E1
  * Fsys:      160 MHz PLL with 40 MHz crystal reference
@@ -66,10 +73,21 @@ static struct blink leds[] = {
 /* The common return of the LEDs, J1-16: always 0 */
 #define LED_RETURN_PIN   PB6
 
-/* The on-board red LED, on when its pad is 0: lit only on an error */
+/* The on-board red LED, on when its pad is 0: the heartbeat, and steady
+ * on an error */
 #define ERROR_LED_PIN    PC11
 #define ERROR_LED_ON     0U
 #define ERROR_LED_OFF    1U
+
+/* The heartbeat (Linux drivers/leds/trigger/ledtrig-heartbeat.c): a 70 ms
+ * pulse, a second one a quarter period later, dark for the rest */
+#define HEART_RATE_HZ    1000U      /* releases of heart_task, one per ms */
+#define HEART_PERIOD_MS  1000U      /* 1 Hz */
+#define HEART_PULSE_MS   70U
+#define HEART_SECOND_MS  (HEART_PERIOD_MS / 4U)
+
+/* Above the blink tasks, so each beat is on time */
+#define HEART_PRIORITY   (tskIDLE_PRIORITY + 2U)
 
 /* The stack of each task, in words of 4 bytes */
 #define TASK_STACK_WORDS 512U
@@ -93,6 +111,44 @@ static void blink_task(void *arg)
          * vTaskDelay(), the time the task itself runs does not add up. */
         (void)xTaskDelayUntil(&wake, led->half_period);
         SIUL2.GPDO[led->pin].R ^= 1;
+    }
+}
+
+/* 1 when the heartbeat is lit ms milliseconds after the start */
+static uint32_t heart_lit(uint32_t ms)
+{
+    uint32_t t = ms % HEART_PERIOD_MS;
+
+    return ((t < HEART_PULSE_MS) ||
+            ((t >= HEART_SECOND_MS) && (t < HEART_SECOND_MS + HEART_PULSE_MS)))
+           ? 1U : 0U;
+}
+
+/* The red LED's heartbeat, released 1000 times a second. 1 ms is 1.6
+ * ticks at 1600 Hz, so release n is at tick ceil(n * 1.6): the waits are 1
+ * or 2 ticks and average 1.6 exactly. The LED follows the millisecond
+ * count, so the beat keeps exact time. */
+static void heart_task(void *arg)
+{
+    TickType_t wake = xTaskGetTickCount();
+    uint32_t ms = 0U;
+    uint32_t frac = HEART_RATE_HZ - 1U;     /* ceil */
+
+    (void)arg;
+    for (;;) {
+        TickType_t ticks = configTICK_RATE_HZ / HEART_RATE_HZ;
+
+        SIUL2.GPDO[ERROR_LED_PIN].R =
+            (heart_lit(ms) != 0U) ? ERROR_LED_ON : ERROR_LED_OFF;
+        ms++;
+        frac += configTICK_RATE_HZ % HEART_RATE_HZ;
+        if (frac >= HEART_RATE_HZ) {
+            frac -= HEART_RATE_HZ;
+            ticks++;
+        }
+        if (ticks != 0U) {
+            (void)xTaskDelayUntil(&wake, ticks);
+        }
     }
 }
 
@@ -126,7 +182,8 @@ static void peri_clock_gating(void)
     MC_ME.PCTL30.B.RUN_CFG = 0x1;      /* PIT_0: FreeRTOS tick */
 }
 
-/* Something went wrong: J1 LEDs off, red LED on, interrupts off, stop */
+/* Something went wrong: J1 LEDs off, red LED on and no longer beating,
+ * interrupts off, stop */
 static void fatal(void)
 {
     unsigned i;
@@ -177,6 +234,10 @@ int main(void)
                         TASK_PRIORITY, NULL) != pdPASS) {
             fatal();
         }
+    }
+    if (xTaskCreate(heart_task, "heart", TASK_STACK_WORDS, NULL,
+                    HEART_PRIORITY, NULL) != pdPASS) {
+        fatal();
     }
 
     vTaskStartScheduler();  /* runs the tasks; does not return */
