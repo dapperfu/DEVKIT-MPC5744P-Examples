@@ -79,6 +79,7 @@ typedef struct {
     uint32_t flexcan_ecr;
     uint32_t tick;
     uint32_t stack_overflow;
+    uint32_t idle_stack_free_words;
     uint8_t led_red;
     uint8_t led_green;
     uint8_t led_blue;
@@ -95,6 +96,18 @@ uint32_t heartbeat_step_u32(uint32_t value);
 uint16_t heartbeat_step_u16(uint16_t value);
 uint8_t heartbeat_step_u8_inc(uint8_t value);
 uint8_t heartbeat_step_u8_dec(uint8_t value);
+
+void heartbeat_timebase_start(void);
+uint32_t heartbeat_pit_now(void);
+unsigned heartbeat_message_index(uint16_t id);
+void heartbeat_note_release(heartbeat_task_id_t id,
+                            int delayed,
+                            uint32_t period_ms,
+                            uint32_t pit_now,
+                            uint32_t pit_prev,
+                            int have_prev,
+                            int32_t phase_ticks);
+void heartbeat_note_latency(unsigned msg, uint32_t latency_pit);
 
 void heartbeat_can_init(void);
 int heartbeat_queue_frame(const heartbeat_frame_t *frame);

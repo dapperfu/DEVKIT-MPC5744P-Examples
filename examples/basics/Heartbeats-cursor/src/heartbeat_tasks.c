@@ -23,7 +23,7 @@ static void publish(uint16_t id, uint8_t dlc, const uint8_t *payload)
     heartbeat_frame_t frame;
     uint8_t i;
 
-    frame.queued_stamp = 0U;
+    frame.queued_stamp = heartbeat_pit_now();
     frame.id = id;
     frame.dlc = dlc;
     frame.pad = 0U;
@@ -73,12 +73,22 @@ static void send_u8_dec(void)
     heartbeat_counters.u8_dec = heartbeat_step_u8_dec(value);
 }
 
-static void produce(uint32_t period_ms, void (*send)(void))
+static void produce(heartbeat_task_id_t id, uint32_t period_ms, void (*send)(void))
 {
     TickType_t last_wake = 0U;
+    uint32_t pit_prev = 0U;
+    int have_prev = 0;
 
+    heartbeat_timebase_start();
     for (;;) {
-        (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(period_ms));
+        BaseType_t delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(period_ms));
+        uint32_t pit_now = heartbeat_pit_now();
+        int32_t phase = (int32_t)xTaskGetTickCount() - (int32_t)last_wake;
+
+        heartbeat_note_release(id, (delayed != pdFALSE) ? 1 : 0, period_ms,
+                               pit_now, pit_prev, have_prev, phase);
+        pit_prev = pit_now;
+        have_prev = 1;
         send();
     }
 }
@@ -86,23 +96,23 @@ static void produce(uint32_t period_ms, void (*send)(void))
 void HeartbeatU32Task(void *arg)
 {
     (void)arg;
-    produce(HEARTBEAT_U32_PERIOD_MS, send_u32);
+    produce(HB_TASK_U32, HEARTBEAT_U32_PERIOD_MS, send_u32);
 }
 
 void HeartbeatU16Task(void *arg)
 {
     (void)arg;
-    produce(HEARTBEAT_U16_PERIOD_MS, send_u16);
+    produce(HB_TASK_U16, HEARTBEAT_U16_PERIOD_MS, send_u16);
 }
 
 void HeartbeatU8IncTask(void *arg)
 {
     (void)arg;
-    produce(HEARTBEAT_U8_INC_PERIOD_MS, send_u8_inc);
+    produce(HB_TASK_U8_INC, HEARTBEAT_U8_INC_PERIOD_MS, send_u8_inc);
 }
 
 void HeartbeatU8DecTask(void *arg)
 {
     (void)arg;
-    produce(HEARTBEAT_U8_DEC_PERIOD_MS, send_u8_dec);
+    produce(HB_TASK_U8_DEC, HEARTBEAT_U8_DEC_PERIOD_MS, send_u8_dec);
 }

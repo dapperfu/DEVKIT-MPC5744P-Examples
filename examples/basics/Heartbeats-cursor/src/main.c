@@ -47,6 +47,7 @@ static StaticTask_t heartbeat_can_tx_tcb;
 
 static StaticTask_t heartbeat_idle_tcb;
 static StackType_t heartbeat_idle_stack[HEARTBEAT_IDLE_STACK_DEPTH];
+static TaskHandle_t heartbeat_task_handles[HB_TASK_COUNT];
 
 static void led_pins_off(void)
 {
@@ -78,12 +79,14 @@ static void create_task(TaskFunction_t fn,
                          uint32_t depth,
                          UBaseType_t priority,
                          StackType_t *stack,
-                         StaticTask_t *tcb)
+                         StaticTask_t *tcb,
+                         heartbeat_task_id_t id)
 {
     TaskHandle_t handle;
 
     handle = xTaskCreateStatic(fn, name, depth, NULL, priority, stack, tcb);
     configASSERT(handle != NULL);
+    heartbeat_task_handles[id] = handle;
 }
 
 void vApplicationGetIdleTaskMemory(StaticTask_t **tcb,
@@ -97,12 +100,25 @@ void vApplicationGetIdleTaskMemory(StaticTask_t **tcb,
 
 void vApplicationIdleHook(void)
 {
+    heartbeat_task_id_t id;
+
+    heartbeat_timebase_start();
+    heartbeat_diag.tick = (uint32_t)xTaskGetTickCount();
+    heartbeat_diag.idle_stack_free_words =
+        (uint32_t)uxTaskGetStackHighWaterMark(NULL);
+    for (id = HB_TASK_U32; id < HB_TASK_COUNT; id++) {
+        if (heartbeat_task_handles[id] != NULL) {
+            heartbeat_diag.task[id].stack_free_words =
+                (uint32_t)uxTaskGetStackHighWaterMark(heartbeat_task_handles[id]);
+        }
+    }
 }
 
 void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
 {
     (void)task;
     (void)name;
+    heartbeat_diag.stack_overflow = 1U;
     taskDISABLE_INTERRUPTS();
     SIUL2.GPDO[LED_GREEN_PIN].R = LED_OFF;
     SIUL2.GPDO[LED_BLUE_PIN].R = LED_OFF;
@@ -126,21 +142,29 @@ int main(void)
     heartbeat_can_init();
 
     create_task(CanTxTask, "CAN_TX", HEARTBEAT_CAN_TX_STACK_DEPTH,
-                HEARTBEAT_PRIO_CAN_TX, heartbeat_can_tx_stack, &heartbeat_can_tx_tcb);
+                HEARTBEAT_PRIO_CAN_TX, heartbeat_can_tx_stack, &heartbeat_can_tx_tcb,
+                HB_TASK_CAN_TX);
     create_task(HeartbeatU32Task, "HB_U32", HEARTBEAT_U32_STACK_DEPTH,
-                HEARTBEAT_PRIO_U32, heartbeat_u32_stack, &heartbeat_u32_tcb);
+                HEARTBEAT_PRIO_U32, heartbeat_u32_stack, &heartbeat_u32_tcb,
+                HB_TASK_U32);
     create_task(HeartbeatU16Task, "HB_U16", HEARTBEAT_U16_STACK_DEPTH,
-                HEARTBEAT_PRIO_U16, heartbeat_u16_stack, &heartbeat_u16_tcb);
+                HEARTBEAT_PRIO_U16, heartbeat_u16_stack, &heartbeat_u16_tcb,
+                HB_TASK_U16);
     create_task(LedBlueTask, "LED_B", HEARTBEAT_LED_BLUE_STACK_DEPTH,
-                HEARTBEAT_PRIO_LED, heartbeat_led_blue_stack, &heartbeat_led_blue_tcb);
+                HEARTBEAT_PRIO_LED, heartbeat_led_blue_stack, &heartbeat_led_blue_tcb,
+                HB_TASK_LED_BLUE);
     create_task(LedGreenTask, "LED_G", HEARTBEAT_LED_GREEN_STACK_DEPTH,
-                HEARTBEAT_PRIO_LED, heartbeat_led_green_stack, &heartbeat_led_green_tcb);
+                HEARTBEAT_PRIO_LED, heartbeat_led_green_stack, &heartbeat_led_green_tcb,
+                HB_TASK_LED_GREEN);
     create_task(LedRedTask, "LED_R", HEARTBEAT_LED_RED_STACK_DEPTH,
-                HEARTBEAT_PRIO_LED, heartbeat_led_red_stack, &heartbeat_led_red_tcb);
+                HEARTBEAT_PRIO_LED, heartbeat_led_red_stack, &heartbeat_led_red_tcb,
+                HB_TASK_LED_RED);
     create_task(HeartbeatU8IncTask, "HB_U8I", HEARTBEAT_U8_INC_STACK_DEPTH,
-                HEARTBEAT_PRIO_U8, heartbeat_u8_inc_stack, &heartbeat_u8_inc_tcb);
+                HEARTBEAT_PRIO_U8, heartbeat_u8_inc_stack, &heartbeat_u8_inc_tcb,
+                HB_TASK_U8_INC);
     create_task(HeartbeatU8DecTask, "HB_U8D", HEARTBEAT_U8_DEC_STACK_DEPTH,
-                HEARTBEAT_PRIO_U8, heartbeat_u8_dec_stack, &heartbeat_u8_dec_tcb);
+                HEARTBEAT_PRIO_U8, heartbeat_u8_dec_stack, &heartbeat_u8_dec_tcb,
+                HB_TASK_U8_DEC);
 
     vTaskStartScheduler();
     vApplicationStackOverflowHook(NULL, NULL);

@@ -14,31 +14,50 @@
 #include "project.h"
 #include "heartbeats.h"
 
-static void toggle_led(uint16_t led_pin, uint16_t probe_pin, uint32_t period_ms)
+static void toggle_led(uint16_t led_pin,
+                       uint16_t probe_pin,
+                       uint32_t period_ms,
+                       heartbeat_task_id_t id,
+                       volatile uint8_t *level)
 {
     TickType_t last_wake = 0U;
+    uint32_t pit_prev = 0U;
+    int have_prev = 0;
 
+    heartbeat_timebase_start();
     for (;;) {
-        (void)xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(period_ms));
+        BaseType_t delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(period_ms));
+        uint32_t pit_now = heartbeat_pit_now();
+        int32_t phase = (int32_t)xTaskGetTickCount() - (int32_t)last_wake;
+
+        heartbeat_note_release(id, (delayed != pdFALSE) ? 1 : 0, period_ms,
+                               pit_now, pit_prev, have_prev, phase);
+        pit_prev = pit_now;
+        have_prev = 1;
         SIUL2.GPDO[led_pin].R ^= 1U;
         SIUL2.GPDO[probe_pin].R ^= 1U;
+        *level = SIUL2.GPDO[led_pin].R;
+        heartbeat_diag.task[id].last_level = *level;
     }
 }
 
 void LedRedTask(void *arg)
 {
     (void)arg;
-    toggle_led(PC11, PA0, HEARTBEAT_LED_RED_PERIOD_MS);
+    toggle_led(PC11, PA0, HEARTBEAT_LED_RED_PERIOD_MS,
+               HB_TASK_LED_RED, &heartbeat_diag.led_red);
 }
 
 void LedGreenTask(void *arg)
 {
     (void)arg;
-    toggle_led(PC12, PA1, HEARTBEAT_LED_GREEN_PERIOD_MS);
+    toggle_led(PC12, PA1, HEARTBEAT_LED_GREEN_PERIOD_MS,
+               HB_TASK_LED_GREEN, &heartbeat_diag.led_green);
 }
 
 void LedBlueTask(void *arg)
 {
     (void)arg;
-    toggle_led(PC13, PA2, HEARTBEAT_LED_BLUE_PERIOD_MS);
+    toggle_led(PC13, PA2, HEARTBEAT_LED_BLUE_PERIOD_MS,
+               HB_TASK_LED_BLUE, &heartbeat_diag.led_blue);
 }

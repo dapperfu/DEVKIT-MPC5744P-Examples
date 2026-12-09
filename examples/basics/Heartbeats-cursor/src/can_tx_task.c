@@ -27,25 +27,9 @@ void heartbeat_can_init(void)
     configASSERT(tx_queue != NULL);
 }
 
-static unsigned message_index(uint16_t id)
-{
-    switch (id) {
-    case HEARTBEAT_CAN_U32_ID:
-        return HEARTBEAT_MSG_U32;
-    case HEARTBEAT_CAN_U16_ID:
-        return HEARTBEAT_MSG_U16;
-    case HEARTBEAT_CAN_U8_INC_ID:
-        return HEARTBEAT_MSG_U8_INC;
-    case HEARTBEAT_CAN_U8_DEC_ID:
-        return HEARTBEAT_MSG_U8_DEC;
-    default:
-        return HEARTBEAT_MSG_COUNT;
-    }
-}
-
 int heartbeat_queue_frame(const heartbeat_frame_t *frame)
 {
-    unsigned msg = message_index(frame->id);
+    unsigned msg = heartbeat_message_index(frame->id);
     UBaseType_t waiting;
 
     if (xQueueSend(tx_queue, frame, 0U) != pdPASS) {

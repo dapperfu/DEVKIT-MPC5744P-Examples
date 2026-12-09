@@ -23,6 +23,7 @@
 #include "derivative.h"
 #include "project.h"
 #include "flexcan0.h"
+#include "heartbeats.h"
 
 #define MB_TX_INACTIVE   0x8U
 #define MB_TX_ABORT      0x9U
@@ -46,9 +47,6 @@
 static StaticSemaphore_t heartbeat_tx_sem;
 static SemaphoreHandle_t tx_sem;
 
-static volatile uint32_t flexcan0_sent;
-static volatile uint32_t flexcan0_aborted;
-
 static int find_free_mb(void)
 {
     uint8_t mb;
@@ -61,6 +59,21 @@ static int find_free_mb(void)
     return -1;
 }
 
+static void note_mailbox(uint8_t mb, int aborted)
+{
+    uint16_t id = (uint16_t)((CAN_0.MB[mb].ID.R >> 18) & 0x7FFU);
+    unsigned msg = heartbeat_message_index(id);
+
+    if (msg >= HEARTBEAT_MSG_COUNT) {
+        return;
+    }
+    if (aborted != 0) {
+        heartbeat_diag.msg[msg].aborted++;
+    } else {
+        heartbeat_diag.msg[msg].sent++;
+    }
+}
+
 static void abort_busy(void)
 {
     uint8_t mb;
@@ -68,6 +81,7 @@ static void abort_busy(void)
     taskENTER_CRITICAL();
     for (mb = 0U; mb < HEARTBEAT_TX_MAILBOXES; mb++) {
         if (MB_CODE(CAN_0.MB[mb].CS.R) == MB_TX_DATA) {
+            note_mailbox(mb, 1);
             CAN_0.MB[mb].CS.R = MB_CS(MB_TX_ABORT, 0U);
         }
     }
@@ -149,6 +163,17 @@ int flexcan0_submit(const heartbeat_frame_t *frame)
     }
     CAN_0.MB[mb].CS.R = MB_CS(MB_TX_DATA, dlc);
     taskEXIT_CRITICAL();
+
+    {
+        unsigned msg = heartbeat_message_index(frame->id);
+
+        if (msg < HEARTBEAT_MSG_COUNT) {
+            heartbeat_diag.msg[msg].submitted++;
+        }
+        if (frame->queued_stamp != 0U) {
+            heartbeat_note_latency(msg, frame->queued_stamp - heartbeat_pit_now());
+        }
+    }
     return 0;
 }
 
@@ -162,10 +187,8 @@ void FlexCAN0_TxISR(void)
         if ((flags & (1UL << mb)) == 0U) {
             continue;
         }
-        if (MB_CODE(CAN_0.MB[mb].CS.R) == MB_TX_ABORT) {
-            flexcan0_aborted++;
-        } else {
-            flexcan0_sent++;
+        if (MB_CODE(CAN_0.MB[mb].CS.R) != MB_TX_ABORT) {
+            note_mailbox(mb, 0);
         }
         CAN_0.IFLAG1.R = 1UL << mb;
         (void)xSemaphoreGiveFromISR(tx_sem, &woken);
@@ -175,12 +198,16 @@ void FlexCAN0_TxISR(void)
 
 void FlexCAN0_ErrorISR(void)
 {
-    (void)CAN_0.ECR.R;
+    heartbeat_diag.flexcan_esr1 = CAN_0.ESR1.R;
+    heartbeat_diag.flexcan_ecr = CAN_0.ECR.R;
+    heartbeat_diag.flexcan_errors++;
     CAN_0.ESR1.R = FLEXCAN0_ESR_ERRINT;
 }
 
 void FlexCAN0_BusOffISR(void)
 {
-    (void)CAN_0.ECR.R;
+    heartbeat_diag.flexcan_esr1 = CAN_0.ESR1.R;
+    heartbeat_diag.flexcan_ecr = CAN_0.ECR.R;
+    heartbeat_diag.flexcan_busoff++;
     CAN_0.ESR1.R = FLEXCAN0_ESR_BOFFINT;
 }

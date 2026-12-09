@@ -30,8 +30,11 @@
 #define HEARTBEAT_PRIO_LED             3U
 #define HEARTBEAT_PRIO_U8              2U
 
-/* Words. The port minimum is 256. Commit 8 records the measured watermark
- * and raises a depth only when the free words are under a 64-word margin. */
+/* Words. The port minimum is 256, and the saved context is 40 words.
+ * A QEMU run to guest tick 4002 left these unused words (high-water):
+ * U32 144, U16 147, U8 inc 147, U8 dec 146, red 172, green 173, blue 174,
+ * CAN TX 185, idle 181. Used words plus a 64-word margin is still below
+ * 256, so the depth stays at the port minimum. */
 #define HEARTBEAT_U32_STACK_DEPTH      256U
 #define HEARTBEAT_U16_STACK_DEPTH      256U
 #define HEARTBEAT_U8_INC_STACK_DEPTH   256U
