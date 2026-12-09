@@ -71,6 +71,22 @@
 #define SQ_GPIO_COUNTER_MASK     0x03FFU
 
 /* ------------------------------------------------------------------------
+ * On-board RGB LED D7 (active low): the heartbeat, not one of the twenty
+ * waves. Red beats at 1 Hz, blue at 2 Hz, green stays dark.
+ * Implements: SQ-LED-001, SQ-LED-002, SQ-LED-003
+ * ---------------------------------------------------------------------- */
+#define SQ_LED_RED_PAD           43U   /* PC11 */
+#define SQ_LED_GREEN_PAD         44U   /* PC12 */
+#define SQ_LED_BLUE_PAD          45U   /* PC13 */
+#define SQ_LED_ON                0U
+#define SQ_LED_OFF               1U
+
+#define SQ_HEART_PULSE_MS        70U   /* each of the two pulses of a beat */
+#define SQ_HEART_RED_PERIOD_MS   1000U /* 1 Hz */
+#define SQ_HEART_BLUE_PERIOD_MS  500U  /* 2 Hz */
+#define SQ_HEART_RATE_HZ         1000U /* the task or poll behind it */
+
+/* ------------------------------------------------------------------------
  * GPIO execution modes. Implements: SQ-MODE-001
  * ---------------------------------------------------------------------- */
 #define SQ_MODE_A_BAREMETAL      0U
@@ -87,6 +103,7 @@
  * ---------------------------------------------------------------------- */
 #define SQ_PIT_GPIO_CHANNEL      1U    /* channel 0 is the FreeRTOS tick */
 #define SQ_PIT_CONTENTION_CH     2U
+#define SQ_PIT_HEART_CHANNEL     3U    /* mode A: polled 1 kHz, no interrupt */
 #define SQ_STAGE0_IRQ_HZ         1024U
 #define SQ_STAGE_MAX             11U
 
@@ -94,6 +111,9 @@
 #define SQ_IDLE_STACK_WORDS      128U
 #define SQ_GPIO_TASK_PRIORITY    4U
 #define SQ_LOAD_TASK_PRIORITY    2U
+/* Above the load tasks, so the beat keeps going under BENCH-007 (100 %),
+ * and not above the GPIO tasks it would otherwise delay */
+#define SQ_HEART_TASK_PRIORITY   3U
 
 /* ------------------------------------------------------------------------
  * Benchmark window. Implements: SQ-BENCH-001

@@ -1,7 +1,7 @@
 /*
  * main.c - 20Square: ten FlexPWM + ten GPIO square waves, one ELF.
  *
- * Implements: SQ-SYS-001, SQ-SYS-003, SQ-CTL-001
+ * Implements: SQ-SYS-001, SQ-SYS-003, SQ-CTL-001, SQ-LED-003
  */
 #include "FreeRTOS.h"
 #include "task.h"
@@ -14,6 +14,7 @@
 #include "sq_config.h"
 #include "sq_flexpwm.h"
 #include "sq_gpio.h"
+#include "sq_heart.h"
 #include "sq_stm.h"
 
 extern void SetIVPR(unsigned int x);
@@ -82,16 +83,20 @@ int main(void)
 
     sq_stm_init();
     sq_gpio_init();
+    sq_heart_init();
     sq_flexpwm_init();
     sq_stats.flexpwm0_run = 1U;
     sq_stats.flexpwm1_run = 1U;
 
     if (sq_control.mode == SQ_MODE_A_BAREMETAL) {
-        /* Interrupts stay off; FlexPWM already runs autonomously. */
+        /* Interrupts stay off; FlexPWM already runs autonomously. The
+         * loop polls the heartbeat timer. */
+        sq_heart_poll_start();
         sq_mode_a_run();
     }
 
     start_gpio_mode();
+    sq_heart_task_start();
     sq_load_start();
     vTaskStartScheduler();
 

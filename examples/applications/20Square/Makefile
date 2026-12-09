@@ -12,7 +12,8 @@
 #
 #   make              - Build (ELF, HEX, BIN, S19), static-allocation check
 #   make TOOLCHAIN=gcc
-#   make unit-test    - Host tests (FlexPWM math, PIT quantize, jitter)
+#   make unit-test    - Host tests (FlexPWM math, PIT quantize, heartbeat,
+#                       jitter)
 #   make sil-test     - SIL smoke in QEMU when QEMU_SRC is set
 #   make check        - unit-test, mypy, sil-test
 #   make bench        - Full matrix (long); not part of check
@@ -95,12 +96,16 @@ ${TEST_DIR}/test_flexpwm_math: tests/test_flexpwm_math.c src/flexpwm_math.c incl
 ${TEST_DIR}/test_pit_quantize: tests/test_pit_quantize.c src/pit_math.c include/sq_pit_math.h | ${TEST_DIR}
 	${HOST_CC} ${TEST_CFLAGS} -o "$@" tests/test_pit_quantize.c src/pit_math.c
 
+${TEST_DIR}/test_heart_math: tests/test_heart_math.c src/heart_math.c include/sq_heart_math.h include/sq_config.h | ${TEST_DIR}
+	${HOST_CC} ${TEST_CFLAGS} -o "$@" tests/test_heart_math.c src/heart_math.c
+
 .PHONY: unit-test mypy sil-test check bench
 PYTHONPATH := ${PROJ_DIR}
 
-unit-test: ${TEST_DIR}/test_flexpwm_math ${TEST_DIR}/test_pit_quantize ${VENV}/.installed
+unit-test: ${TEST_DIR}/test_flexpwm_math ${TEST_DIR}/test_pit_quantize ${TEST_DIR}/test_heart_math ${VENV}/.installed
 	${TEST_DIR}/test_flexpwm_math
 	${TEST_DIR}/test_pit_quantize
+	${TEST_DIR}/test_heart_math
 	cd "${PROJ_DIR}" && PYTHONPATH="${PYTHONPATH}" ${VENV}/bin/pytest -q tests/test_jitter.py tests/test_pit_report.py
 
 mypy: ${VENV}/.installed

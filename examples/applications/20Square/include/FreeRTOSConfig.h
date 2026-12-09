@@ -9,6 +9,8 @@
 #define configPIT_CLOCK_HZ                       40000000UL
 /* Tick is independently configurable from the GPIO PIT timebase. */
 #define configTICK_RATE_HZ                       1000U
+/* The heartbeat task runs at 1 kHz: one tick per release */
+#define SQ_HEART_TICKS                           ( configTICK_RATE_HZ / 1000U )
 
 #define configUSE_PREEMPTION                     1
 #define configUSE_TIME_SLICING                   1

@@ -1,10 +1,12 @@
 /*
  * baremetal.c - Mode A: STM busy-wait binary counter on the ten GPIOs.
- * Implements: SQ-MODE-A
+ * The loop also polls the 1 kHz heartbeat timer (heart.c).
+ * Implements: SQ-MODE-A, SQ-LED-003
  */
 #include "sq_bench.h"
 #include "sq_config.h"
 #include "sq_gpio.h"
+#include "sq_heart.h"
 #include "sq_pit.h"
 #include "sq_stm.h"
 
@@ -23,6 +25,8 @@ void sq_mode_a_run(void)
 
     for (;;) {
         uint32_t now = sq_stm_now();
+
+        sq_heart_poll();
         if ((int32_t)(now - next) >= 0) {
             sq_gpio_step_changed();
             next = next + ticks_per_irq;
