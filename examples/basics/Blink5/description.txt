@@ -5,6 +5,9 @@ of its own, at 2, 4, 8, 16 and 32 Hz. main() creates all five tasks before
 it starts FreeRTOS, so they all start on the same tick. The sixth, on
 J1-14, stays dark: its pad, PE7, is input only.
 
+The on-board red LED beats like a heart at 1 Hz, from a sixth task that
+runs 1000 times a second.
+
 Header J1, the row the LEDs plug into (Rev E1 board)
 
   Pin    Port  Pad  Use             Blinks at  Changes every
@@ -51,9 +54,28 @@ How it works (src/main.c)
   five count in binary: J1-04 is the lowest bit and J1-12 the highest. The
   count runs from 0 to 31 in 0.5 s and starts again.
 
-  The on-board red LED, on with the J1 LEDs off, shows an error: FreeRTOS
-  could not create a task, ran out of heap, or a task used more than its
-  stack.
+  5. heart_task() sets the on-board red LED (PC11, on when its pad is 0)
+     every millisecond, from its count of milliseconds since it started.
+
+Heartbeat
+  The pattern is that of Linux's heartbeat LED trigger
+  (drivers/leds/trigger/ledtrig-heartbeat.c), with a period of 1 s:
+
+    0 to 70 ms      on   ("lub")
+    70 to 250 ms    off
+    250 to 320 ms   on   ("dub"), a quarter period after the first
+    320 to 1000 ms  off
+
+  heart_task() runs 1000 times a second. 1 ms is 1.6 ticks at 1600 Hz, so
+  release n is at tick ceil(n x 1.6): it waits 1 or 2 ticks, 1.6 on
+  average. The LED follows the millisecond count, not the number of waits,
+  so the beat keeps exact time. In QEMU the pulses are 69.99 ms and every
+  beat is 1000 ms.
+
+  A beating red LED means FreeRTOS is running. Steady red, with the J1
+  LEDs off, is an error: FreeRTOS could not create a task, ran out of
+  heap, or a task used more than its stack. fatal() then stops everything
+  with the LED on.
 
 FreeRTOS
   Kernel V11.2.0 in FreeRTOS/, with the MPC5744P port, as in
@@ -68,6 +90,7 @@ FreeRTOS
   J1-08  PA6   100                    1         512 words
   J1-06  PA5   50                     1         512 words
   J1-04  PA4   25                     1         512 words
+  heart  PC11  1 or 2 (1 kHz)         2         512 words
 
 Things to try
   - Set the tick in include/FreeRTOSConfig.h to 1000 Hz: the build stops,
