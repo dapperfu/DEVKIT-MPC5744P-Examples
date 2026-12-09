@@ -1,0 +1,4 @@
+tests/build/
+*.static-ok
+*.args
+*.s19
