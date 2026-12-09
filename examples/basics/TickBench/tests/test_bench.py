@@ -93,10 +93,11 @@ def test_1khz_tick_cannot_time_the_fast_tasks(
     """At a 1 kHz tick T3000 (period 333 us) is released up to two thirds
     of a tick late, so most of its releases are later than one period;
     the tasks slower than the tick are never that late."""
-    task = runs[variant]["raw"]["task"]
-    assert task[0]["missed"] > 0
-    assert task[0]["lat_max"] >= 600 * US
-    assert task[2]["missed"] == 0 and task[3]["missed"] == 0
+    task = dict(zip(RATES, runs[variant]["raw"]["task"]))
+    assert task["T3000"]["missed"] > 0
+    assert task["T3000"]["lat_max"] >= 600 * US
+    for name in ("Heart", "T128", "T100"):
+        assert task[name]["missed"] == 0, name
 
 
 @pytest.mark.parametrize("variant", bench_sil.VARIANTS)
@@ -146,3 +147,20 @@ def test_pins_follow_releases(runs: dict[str, dict[str, Any]],
         assert abs(pin["edges"] - expected) <= 2, name
         if variant in TIMER_VARIANTS:
             assert pin["phase_p2p_us"] < 250, name
+
+
+@pytest.mark.parametrize("variant", bench_sil.VARIANTS)
+def test_red_led_heartbeat(runs: dict[str, dict[str, Any]],
+                           variant: str) -> None:
+    """The red LED beats at 1 Hz: on 70 ms, off 180 ms, on 70 ms, off
+    680 ms (Linux ledtrig-heartbeat with a 1 s period), every beat in the
+    window, each edge within 1 ms of the ideal pattern."""
+    h = runs[variant]["heart"]
+    window = runs[variant]["pin_window_s"]
+    assert h["pattern_ok"]
+    assert int(window) - 1 <= h["beats"] <= int(window)
+    for part, nominal in (("lub_ms", 70.0), ("dub_ms", 70.0),
+                          ("gap_ms", 180.0), ("period_ms", 1000.0)):
+        assert abs(h[part]["min"] - nominal) < 1.0, part
+        assert abs(h[part]["max"] - nominal) < 1.0, part
+    assert h["phase_p2p_us"] < 1000

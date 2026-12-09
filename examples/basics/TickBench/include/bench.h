@@ -1,17 +1,29 @@
 /*
  * bench.h - TickBench: one workload, five ways for FreeRTOS to release it.
  *
- * The workload is four periodic tasks. Two of the rates are not a whole
+ * The workload is five periodic tasks. Three of the rates are not a whole
  * number of 1 ms ticks:
  *
  *   Task     Rate      Period        Priority  Pin
- *   T3000    3000 Hz   333.333 us    6         blue  (PC13)
- *   T1024    1024 Hz   976.5625 us   5         green (PC12)
- *   T128      128 Hz   7.8125 ms     4         red   (PC11)
+ *   T3000    3000 Hz   333.333 us    7         blue  (PC13), toggles
+ *   T1024    1024 Hz   976.5625 us   6         green (PC12), toggles
+ *   Heart    1000 Hz   1 ms          5         red   (PC11), heartbeat
+ *   T128      128 Hz   7.8125 ms     4         -
  *   T100      100 Hz   10 ms         3         -
  *
- * Each release stamps the time, toggles its pin, and does a fixed amount
- * of work. The variant (BENCH_VARIANT, from the Makefile) chooses how the
+ * Each release stamps the time, sets its pin, and does a fixed amount of
+ * work. T3000 and T1024 toggle theirs. Heart drives the red LED with a
+ * heartbeat at 1 Hz, the pattern of Linux's heartbeat LED trigger
+ * (drivers/leds/trigger/ledtrig-heartbeat.c): on for 70 ms, off until a
+ * quarter period, on for 70 ms again, off for the rest of the period:
+ *
+ *   on   0 ..  70 ms   ("lub")
+ *   off 70 .. 250 ms
+ *   on 250 .. 320 ms   ("dub")
+ *   off 320 .. 1000 ms
+ *
+ * The level of release n is a function of n alone (n ms after the epoch),
+ * so a late or skipped release cannot shift the beat. The variant (BENCH_VARIANT, from the Makefile) chooses how the
  * tasks are released and what the idle task does:
  *
  *   1 tick1k    1 kHz tick, xTaskDelayUntil, idle spins
@@ -84,7 +96,13 @@
  * Workload
  * ---------------------------------------------------------------------- */
 
-#define BENCH_TASKS             4U
+#define BENCH_TASKS             5U
+
+/* The heartbeat on the red LED, from the 1 kHz task (one release per ms) */
+#define BENCH_HEART_RATE_HZ     1000U
+#define BENCH_HEART_PERIOD_MS   1000U                        /* 1 Hz */
+#define BENCH_HEART_PULSE_MS    70U
+#define BENCH_HEART_SECOND_MS   (BENCH_HEART_PERIOD_MS / 4U) /* 250 */
 #define BENCH_STACK_WORDS       256U
 #define BENCH_IDLE_STACK_WORDS  192U
 
@@ -101,6 +119,7 @@
 #define BENCH_PAD_GREEN         44U      /* PC12 */
 #define BENCH_PAD_BLUE          45U      /* PC13 */
 #define BENCH_PAD_NONE          0xFFU
+#define BENCH_LED_ON            0U
 #define BENCH_LED_OFF           1U
 
 /* PIT_0 channels: 0 is the FreeRTOS tick (port.c), 1 the time stamps,
@@ -117,7 +136,7 @@
  * ---------------------------------------------------------------------- */
 
 #define BENCH_DIAG_MAGIC        0x54424E43UL     /* "TBNC" */
-#define BENCH_DIAG_VERSION      1UL
+#define BENCH_DIAG_VERSION      2UL
 
 typedef struct {
     uint32_t releases;      /* in the window */
@@ -149,7 +168,7 @@ typedef struct {
     uint64_t idle_sleep_counts;         /* idle task in wait, less ISRs */
     uint64_t sleeps;
     uint64_t idle_hook_calls;
-} bench_diag_t;                         /* 256 bytes */
+} bench_diag_t;                         /* 296 bytes */
 
 extern volatile bench_diag_t bench_diag;
 
