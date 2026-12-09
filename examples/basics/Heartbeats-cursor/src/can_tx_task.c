@@ -1,20 +1,50 @@
 /*
- * can_tx_task.c - event-driven transmit task.
+ * can_tx_task.c - the only task that submits FlexCAN_0 mailboxes.
  *
- * Blocks until a later commit gives it the static queue.
+ * Producers queue a frame and return. This task blocks on that queue, then
+ * on a free mailbox. A full queue does not block the producer.
  *
- * Implements: HB-RTOS-002
+ * Implements: HB-TX-001, HB-TX-002, HB-TX-003, HB-TX-004
  */
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
 
 #include "heartbeats.h"
+#include "flexcan0.h"
+
+static uint8_t heartbeat_tx_queue_storage[HEARTBEAT_TX_QUEUE_LENGTH * sizeof(heartbeat_frame_t)];
+static StaticQueue_t heartbeat_tx_queue_tcb;
+static QueueHandle_t tx_queue;
+
+void heartbeat_can_init(void)
+{
+    flexcan0_init();
+    tx_queue = xQueueCreateStatic(HEARTBEAT_TX_QUEUE_LENGTH,
+                                   sizeof(heartbeat_frame_t),
+                                   heartbeat_tx_queue_storage,
+                                   &heartbeat_tx_queue_tcb);
+    configASSERT(tx_queue != NULL);
+}
+
+int heartbeat_queue_frame(const heartbeat_frame_t *frame)
+{
+    if (xQueueSend(tx_queue, frame, 0U) != pdPASS) {
+        return -1;
+    }
+    return 0;
+}
 
 void CanTxTask(void *arg)
 {
+    heartbeat_frame_t frame;
+
     (void)arg;
 
     for (;;) {
-        vTaskDelay(portMAX_DELAY);
+        if (xQueueReceive(tx_queue, &frame, portMAX_DELAY) != pdPASS) {
+            continue;
+        }
+        (void)flexcan0_submit(&frame);
     }
 }

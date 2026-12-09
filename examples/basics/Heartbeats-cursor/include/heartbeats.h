@@ -96,6 +96,9 @@ uint16_t heartbeat_step_u16(uint16_t value);
 uint8_t heartbeat_step_u8_inc(uint8_t value);
 uint8_t heartbeat_step_u8_dec(uint8_t value);
 
+void heartbeat_can_init(void);
+int heartbeat_queue_frame(const heartbeat_frame_t *frame);
+
 void HeartbeatU32Task(void *arg);
 void HeartbeatU16Task(void *arg);
 void HeartbeatU8IncTask(void *arg);

@@ -14,6 +14,8 @@
 #include "mode_entry.h"
 #include "heartbeats.h"
 
+/* Implements: HB-CAN-001. FlexCAN_0 comes up before any task runs. */
+
 #define LED_RED_PIN      PC11
 #define LED_GREEN_PIN    PC12
 #define LED_BLUE_PIN     PC13
@@ -121,6 +123,7 @@ int main(void)
     peri_clock_gating();
     system160mhz();
     led_pins_off();
+    heartbeat_can_init();
 
     create_task(CanTxTask, "CAN_TX", HEARTBEAT_CAN_TX_STACK_DEPTH,
                 HEARTBEAT_PRIO_CAN_TX, heartbeat_can_tx_stack, &heartbeat_can_tx_tcb);
