@@ -1,0 +1,7 @@
+venv_TickBench/
+bench/
+.bench-variant
+*.static-ok
+.pytest_cache/
+.mypy_cache/
+__pycache__/
