@@ -1,0 +1,7 @@
+venv_20Square/
+*.static-ok
+*.ram.txt
+tests/build/
+.pytest_cache/
+.mypy_cache/
+__pycache__/

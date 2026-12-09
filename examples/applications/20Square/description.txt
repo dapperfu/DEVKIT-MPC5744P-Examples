@@ -1,0 +1,8 @@
+20Square — timing and jitter benchmark for DEVKIT-MPC5744P Rev E.
+
+Ten FlexPWM square waves (4 MHz down to 125 kHz) run from the peripheral
+with no CPU intervention after init. Ten GPIO square waves (1 Hz to 512 Hz
+at stage 0) are driven by CPU writes in five selectable modes. The same
+ELF is used on the board and in QEMU.
+
+See README.md and docs/requirements.md.
