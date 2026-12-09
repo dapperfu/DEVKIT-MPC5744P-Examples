@@ -1,0 +1,41 @@
+# SIL capture contract for 20Square pin transitions.
+
+[record]
+# Little-endian, 16 bytes:
+#   u16 channel_id
+#   u8  level
+#   u8  domain   (0=guest_virtual, 1=guest_cycles, 2=host_wall)
+#   u64 t_ns
+#   u32 reserved
+format = "<HBBQI"
+size = 16
+
+[channels]
+# IDs stable across firmware and analysis.
+PWM01 = 1
+PWM02 = 2
+PWM03 = 3
+PWM04 = 4
+PWM05 = 5
+PWM06 = 6
+PWM07 = 7
+PWM08 = 8
+PWM09 = 9
+PWM10 = 10
+GPIO01 = 11
+GPIO02 = 12
+GPIO03 = 13
+GPIO04 = 14
+GPIO05 = 15
+GPIO06 = 16
+GPIO07 = 17
+GPIO08 = 18
+GPIO09 = 19
+GPIO10 = 20
+ISR_PROBE = 21
+
+[windows]
+# Baseline FlexPWM alone is ~30.75e6 transitions/s. A 60 s run stores
+# aggregates plus short lossless windows, not a full stream.
+lossless_window_ms = 2
+aggregate_period_ms = 100

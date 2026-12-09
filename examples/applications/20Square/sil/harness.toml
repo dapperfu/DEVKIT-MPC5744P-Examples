@@ -1,0 +1,30 @@
+# 20Square SIL harness — qemu-eabivle-sil / e200 fork
+#
+# Guest virtual time is the only pin timestamp. Host wall-clock is the
+# emulator real-time factor metric only.
+
+machine = "devkit-mpc5744p"
+sil_strict = true
+icount = true
+
+[time_domains]
+guest_virtual = "peripheral and firmware timing"
+guest_cycles = "modeled CPU execution cost"
+host_monotonic = "emulator performance and IPC latency"
+
+[capture]
+record_bytes = 16
+timestamp_source = "guest_virtual_before_ipc"
+backpressure = "stall_host_never_drop"
+batching = "lossless_binary"
+aggregation = "streaming_stats_plus_bounded_windows"
+
+[required_models]
+# Implemented in the QEMU tree (not this repository). make sil-test skips
+# when these are not yet available.
+mc_cgm = true
+flexpwm = true
+siul2 = true
+pit = true
+intc = true
+e200z4 = "model_dependent_until_validated"
