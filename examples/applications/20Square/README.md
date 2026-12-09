@@ -36,6 +36,33 @@ See [reference/pinmux.md](reference/pinmux.md). PWM01–PWM06 are behind level
 translators; PWM07–PWM10 and all ten GPIOs are direct pads. PF8 (J6-05) is the
 GPIO-ISR probe, not one of the twenty waves.
 
+## Heartbeat LED
+
+The on-board RGB LED D7 beats like a heart, so the board shows it is alive
+in every mode. It is not one of the twenty waves.
+
+| LED | Pad | Beat | Lit in each period |
+| --- | --- | --- | --- |
+| Red | PC11 | 1 Hz (1000 ms) | 0-70 ms and 250-320 ms |
+| Blue | PC13 | 2 Hz (500 ms) | 0-70 ms and 125-195 ms |
+| Green | PC12 | dark | - |
+
+The pattern is Linux's heartbeat LED trigger
+(`drivers/leds/trigger/ledtrig-heartbeat.c`): a 70 ms pulse, a second
+70 ms pulse a quarter period later, then dark for the rest of the period.
+`sq_heart_lit()` in `src/heart_math.c` computes it from a millisecond
+count, so a late update cannot shift the beat; `make unit-test` checks it.
+
+Something runs at 1 kHz behind it:
+
+- **Modes B-E:** a static FreeRTOS task (priority 3, above the load
+  tasks), released on every 1 ms tick.
+- **Mode A** has no scheduler and runs with interrupts off. Its busy-wait
+  loop polls PIT_0 channel 3, a 1 kHz timer with no interrupt.
+
+In QEMU, modes A and C both give pulses of exactly 70.0 ms and beats of
+exactly 1000 and 500 ms. Requirements `SQ-LED-001` to `SQ-LED-003`.
+
 ## Modes
 
 | Mode | Implementation |
