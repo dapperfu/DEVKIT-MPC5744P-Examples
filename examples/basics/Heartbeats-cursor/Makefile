@@ -6,6 +6,7 @@
 #   make                  - clang, then the allocator and RAM checks
 #   make TOOLCHAIN=gcc    - NXP GCC
 #   make host-test        - codec, rollover and DBC decode
+#   make qemu-test        - QEMU CAN, rollover, fault and LED checks
 #   make clean
 #   make flash
 ########################################################################
@@ -62,7 +63,13 @@ host-test: ${REQ_STAMP}
 	${HOST_CC} ${HOST_CFLAGS} -o "${HOST_BUILD}/test_serialization" \
 		"${PROJ_DIR}/tests/test_serialization.c" "${PROJ_DIR}/src/heartbeat_codec.c"
 	"${HOST_BUILD}/test_serialization"
-	"${VENV}/bin/mypy" "${PROJ_DIR}/tests/test_dbc.py" \
-		"${PROJ_DIR}/scripts/check_static_alloc.py" \
-		"${PROJ_DIR}/scripts/ram_report.py"
+	"${VENV}/bin/mypy" "${PROJ_DIR}/tests" "${PROJ_DIR}/scripts"
 	"${VENV}/bin/pytest" -q "${PROJ_DIR}/tests/test_dbc.py"
+
+QEMU ?= /opt/e200-toolchain/bin/qemu-system-ppc
+.PHONY: qemu-test
+qemu-test: ${ELF} ${REQ_STAMP}
+	unshare -Urn env HB_NS=1 QEMU="${QEMU}" NM="${NM}" ELF="${ELF}" \
+		"${PYTHON}" -m pytest -q -p no:cacheprovider \
+		"${PROJ_DIR}/tests/test_heartbeats.py" \
+		"${PROJ_DIR}/tests/test_led_timing.py"
