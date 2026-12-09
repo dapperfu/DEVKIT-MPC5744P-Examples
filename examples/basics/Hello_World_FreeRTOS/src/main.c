@@ -3,18 +3,11 @@
  * task of its own
  *
  *   Task   LED              Probe   Blinks at   Changes every
- *   red    red   (PC11)     below   0.5 Hz      1000 ms
+ *   red    red   (PC11)     PA0     0.5 Hz      1000 ms
  *   green  green (PC12)     PA1     1 Hz        500 ms
  *   blue   blue  (PC13)     PA2     2 Hz        250 ms
  *
- * The red task also toggles these pads, at the same level as PC11:
- *   J6   PB2, PF11
- *   J5   PD5, PA0
- *   J4   PE0
- *   J3   PD12
- *   PA15 (not used for CAN)
- *
- * Each probe pin changes with its LED, so those pads hold the same
+ * Each probe pin changes with its LED, so the two pads hold the same
  * GPIO level. HIL measures the probe pins.
  *
  * One blink is the LED on and then off, so a LED that blinks at 1 Hz
@@ -42,24 +35,10 @@
 #define LED_GREEN_PIN    PC12
 #define LED_BLUE_PIN     PC13
 
-/* Broken-out copies of the green and blue LED pads, for the logic analyzer. */
+/* Broken-out copies of the LED pads, for the logic analyzer. */
+#define PROBE_RED_PIN    PA0
 #define PROBE_GREEN_PIN  PA1
 #define PROBE_BLUE_PIN   PA2
-
-/* Pads the red task changes together. Each holds the same level as PC11.
- * PA15 is a GPIO here: this example does not use CAN. */
-static const uint8_t red_pins[] = {
-    LED_RED_PIN, /* red LED, PC11 */
-    PB2,         /* J6 */
-    PF11,        /* J6 */
-    PD5,         /* J5 */
-    PA0,         /* J5 */
-    PE0,         /* J4 */
-    PD12,        /* J3 */
-    PA15         /* not used for CAN */
-};
-
-#define RED_PIN_COUNT ((unsigned)(sizeof red_pins / sizeof red_pins[0]))
 
 #define LED_ON           0
 #define LED_OFF          1
@@ -81,17 +60,14 @@ extern void SetIVPR(unsigned int x);
 extern void InitINTC(void);
 extern void VTABLE(void);
 
-/* Red LED: 0.5 Hz, and the header pins that copy it */
+/* Red LED: 0.5 Hz */
 static void red_task(void *arg)
 {
-    unsigned i;
-
     (void)arg;    /* not used */
 
     for (;;) {
-        for (i = 0; i < RED_PIN_COUNT; i++) {
-            SIUL2.GPDO[red_pins[i]].R ^= 1;         /* LED and its copies */
-        }
+        SIUL2.GPDO[LED_RED_PIN].R ^= 1;             /* change the LED */
+        SIUL2.GPDO[PROBE_RED_PIN].R ^= 1;           /* same level on PA0 */
         vTaskDelay(pdMS_TO_TICKS(RED_DELAY_MS));    /* wait */
     }
 }
@@ -123,21 +99,17 @@ static void blue_task(void *arg)
 /* The LED pins: outputs, LEDs off */
 static void led_init(void)
 {
-    unsigned i;
-
-    for (i = 0; i < RED_PIN_COUNT; i++) {
-        SIUL2.GPDO[red_pins[i]].R = LED_OFF;
-        SIUL2.MSCR[red_pins[i]].B.SSS = 0;  /* GPIO, not CAN or LIN */
-        SIUL2.MSCR[red_pins[i]].B.OBE = 1;  /* output buffer enable */
-    }
-
+    SIUL2.GPDO[LED_RED_PIN].R = LED_OFF;
     SIUL2.GPDO[LED_GREEN_PIN].R = LED_OFF;
     SIUL2.GPDO[LED_BLUE_PIN].R = LED_OFF;
+    SIUL2.GPDO[PROBE_RED_PIN].R = LED_OFF;
     SIUL2.GPDO[PROBE_GREEN_PIN].R = LED_OFF;
     SIUL2.GPDO[PROBE_BLUE_PIN].R = LED_OFF;
 
+    SIUL2.MSCR[LED_RED_PIN].B.OBE = 1;      /* output buffer enable */
     SIUL2.MSCR[LED_GREEN_PIN].B.OBE = 1;
     SIUL2.MSCR[LED_BLUE_PIN].B.OBE = 1;
+    SIUL2.MSCR[PROBE_RED_PIN].B.OBE = 1;
     SIUL2.MSCR[PROBE_GREEN_PIN].B.OBE = 1;
     SIUL2.MSCR[PROBE_BLUE_PIN].B.OBE = 1;
 }
