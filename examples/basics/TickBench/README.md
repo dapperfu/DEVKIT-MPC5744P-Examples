@@ -1,30 +1,59 @@
 # TickBench
 
 DEVKIT-MPC5744P: does a tickless FreeRTOS kernel time tasks better than a
-ticking one? The same four periodic tasks run in five builds that differ
+ticking one? The same five periodic tasks run in five builds that differ
 only in how FreeRTOS keeps time. The comparison measures each release
-against an exact grid. Every build uses the unchanged FreeRTOS V11.2.0
-kernel and MPC5744P port of `../Hello_World_FreeRTOS`, with static
+against an exact grid. On the board, the red LED beats like a heart at
+1 Hz, driven by a 1 kHz task. Every build uses the unchanged FreeRTOS
+V11.2.0 kernel and MPC5744P port of `../Hello_World_FreeRTOS`, with static
 allocation only.
 
 ## The workload
 
 | Task | Rate | Period | Priority | Pin |
 | --- | --- | --- | --- | --- |
-| `T3000` | 3000 Hz | 333.333 µs | 6 | blue, PC13 |
-| `T1024` | 1024 Hz | 976.5625 µs | 5 | green, PC12 |
-| `T128` | 128 Hz | 7.8125 ms | 4 | red, PC11 |
+| `T3000` | 3000 Hz | 333.333 µs | 7 | blue, PC13: toggles |
+| `T1024` | 1024 Hz | 976.5625 µs | 6 | green, PC12: toggles |
+| `Heart` | 1000 Hz | 1 ms | 5 | red, PC11: heartbeat at 1 Hz |
+| `T128` | 128 Hz | 7.8125 ms | 4 | - |
 | `T100` | 100 Hz | 10 ms | 3 | - |
 
-Each release stamps the time from PIT_0 channel 1 (25 ns) and toggles its
-pin. It then does a fixed busy loop (`BENCH_WORK_LOOPS`, 100 passes). Only
-`T100` has a period that is a whole number of 1 ms ticks. `T3000` is faster
+Priorities are rate monotonic. Each release stamps the time from PIT_0
+channel 1 (25 ns) and sets its pin. It then does a fixed busy loop
+(`BENCH_WORK_LOOPS`, 100 passes). `Heart` and `T100` have periods that are
+a whole number of 1 ms ticks; the other three do not. `T3000` is faster
 than a 1 kHz tick.
 
 Release n of a task at rate r is due at `epoch + ceil(n × 40 MHz / r)`.
 The epoch is tick 0, found from PIT_0 channel 0. Latency is the release
 time minus that due time, so it shows a tick's quantisation as well as
 scheduling delay.
+
+### The heartbeat
+
+`Heart` runs every millisecond and sets the red LED from its release
+number. The pattern is the one Linux's heartbeat LED trigger uses
+(`drivers/leds/trigger/ledtrig-heartbeat.c`): two 70 ms pulses, the second
+a quarter period after the first, then off for the rest of the period.
+With a period of 1 s:
+
+| Time in each beat | Red LED |
+| --- | --- |
+| 0 to 70 ms | on ("lub") |
+| 70 to 250 ms | off |
+| 250 to 320 ms | on ("dub") |
+| 320 to 1000 ms | off |
+
+Release n is n milliseconds after the epoch, so the LED's level is a
+function of n alone (`heart_level()` in `src/bench_tasks.c`). A late or
+skipped release cannot shift the beat. The 1 kHz task does real work:
+every millisecond it is released, timed and accounted like the others. In
+a millisecond where the pattern doesn't change, it writes the same level
+again.
+
+`T3000` toggles blue at 1.5 kHz and `T1024` toggles green at 512 Hz. To
+the eye they only make the LED dimly blue-green, so the heartbeat shows
+clearly in red.
 
 ## The variants
 
@@ -64,9 +93,9 @@ be a fork, because delays and timeouts count ticks throughout `tasks.c`.
 
 ## Results in QEMU
 
-Every figure, with more tables (periods, pin timing, raw counters), how
-they bear on the case for a fully tickless kernel, and a table for the
-board results, is in [RESULTS.md](RESULTS.md).
+Every figure, with more tables (periods, pin timing, heartbeat, raw
+counters), how they bear on the case for a fully tickless kernel, and a
+table for the board results, is in [RESULTS.md](RESULTS.md).
 
 These come from `make bench QEMU_SRC=...`. Each variant runs in the e200
 fork's `devkit-mpc5744p` machine for 12.5 s of virtual time. The figures
@@ -79,70 +108,79 @@ between variants hold.
 
 | Variant | Interrupts/s | Tick/s | Handler time | Busy | Host s per virtual s |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `tick1k` | 1000 | 1000 | 0.59 % | 13.0 % | 0.359 |
-| `tick10k` | 10000 | 10000 | 2.80 % | 23.0 % | 0.500 |
-| `idle1k` | 1000 | 1000 | 0.62 % | 13.1 % | 0.347 |
-| `timer1k` | 5000 | 1000 | 5.43 % | 22.6 % | 0.450 |
-| `tickless` | 4048 | 48 | 5.08 % | 22.3 % | 0.450 |
+| `tick1k` | 1,000 | 1,000 | 0.74 % | 16.4 % | 0.353 |
+| `tick10k` | 10,000 | 10,000 | 2.95 % | 26.4 % | 0.494 |
+| `idle1k` | 1,000 | 1,000 | 0.77 % | 16.5 % | 0.365 |
+| `timer1k` | 5,000 | 1,000 | 6.24 % | 26.7 % | 0.445 |
+| `tickless` | 4,048 | 48 | 5.83 % | 25.6 % | 0.423 |
 
 Release latency against the exact grid, in µs (min / mean / max, with the
 standard deviation in brackets):
 
-| Variant | T3000 | T1024 | T128 | T100 |
-| --- | --- | --- | --- | --- |
-| `tick1k` | 56.5 / 367.2 / 680.6 (253.3) | 109.2 / 584.4 / 1080.1 (287.8) | 140.4 / 590.3 / 1059.6 (285.8) | 120.1 / 126.3 / 176.1 (14.5) |
-| `tick10k` | 8.8 / 42.4 / 79.2 (27.2) | 10.4 / 68.1 / 140.0 (32.4) | 41.3 / 97.3 / 161.8 (32.6) | 41.7 / 47.1 / 112.8 (15.8) |
-| `idle1k` | 56.8 / 367.5 / 680.9 (253.3) | 109.5 / 584.7 / 1080.3 (287.8) | 140.7 / 590.6 / 1059.9 (285.8) | 120.3 / 126.6 / 176.1 (14.5) |
-| `timer1k` | 20.8 / 22.4 / 40.1 (2.9) | 20.7 / 28.0 / 75.2 (14.8) | 56.5 / 67.2 / 105.7 (18.3) | 59.9 / 65.1 / 131.6 (16.4) |
-| `tickless` | 21.3 / 31.3 / 53.4 (3.7) | 21.4 / 38.7 / 85.5 (16.4) | 57.3 / 81.0 / 122.5 (21.7) | 68.4 / 73.9 / 142.4 (16.8) |
+| Variant | T3000 | T1024 | Heart | T128 | T100 |
+| --- | --- | --- | --- | --- | --- |
+| `tick1k` | 58.4 / 368.9 / 682.1 (253.2) | 111.4 / 586.4 / 1082.1 (287.8) | 120.3 / 121.5 / 147.4 (3.7) | 174.5 / 624.1 / 1093.2 (285.8) | 153.7 / 160.2 / 210.4 (14.5) |
+| `tick10k` | 10.4 / 42.9 / 79.2 (26.5) | 10.3 / 68.4 / 140.3 (32.5) | 41.6 / 45.2 / 77.6 (10.0) | 41.8 / 102.6 / 175.6 (36.1) | 74.8 / 81.0 / 145.8 (16.6) |
+| `idle1k` | 58.6 / 369.2 / 682.4 (253.2) | 111.7 / 586.6 / 1082.2 (287.8) | 120.6 / 121.7 / 147.7 (3.7) | 174.8 / 624.4 / 1093.5 (285.8) | 154.0 / 160.4 / 210.7 (14.5) |
+| `timer1k` | 21.8 / 24.9 / 46.2 (4.5) | 21.7 / 29.6 / 81.5 (15.6) | 60.8 / 65.5 / 113.7 (12.8) | 57.9 / 73.1 / 137.5 (23.7) | 97.2 / 104.8 / 169.5 (18.7) |
+| `tickless` | 22.3 / 34.1 / 59.7 (5.1) | 22.3 / 40.2 / 91.8 (17.7) | 63.7 / 74.6 / 123.5 (13.9) | 68.8 / 89.3 / 158.6 (29.5) | 106.8 / 114.6 / 181.3 (19.1) |
 
 Missed releases are those later than one period. Pin jitter is measured
 from the harness's edge times, outside the firmware: it is the spread
-(peak to peak) of each edge's phase against the first edge, in µs.
+(peak to peak) of each edge's phase against its ideal time, in µs.
 
-| Variant | Missed | T3000 pin | T1024 pin | T128 pin |
+| Variant | Missed | T3000 pin | T1024 pin | Heartbeat pin |
 | --- | ---: | ---: | ---: | ---: |
-| `tick1k` | 21120 | 624.0 | 969.4 | 916.6 |
-| `tick10k` | 0 | 70.4 | 129.7 | 120.5 |
-| `idle1k` | 21120 | 624.0 | 969.3 | 916.6 |
-| `timer1k` | 0 | 19.4 | 54.5 | 49.2 |
-| `tickless` | 0 | 32.1 | 64.0 | 65.2 |
+| `tick1k` | 21,120 | 623.7 | 969.3 | 24.9 |
+| `tick10k` | 0 | 68.8 | 129.9 | 33.7 |
+| `idle1k` | 21,120 | 623.7 | 969.2 | 25.1 |
+| `timer1k` | 0 | 24.5 | 59.8 | 39.8 |
+| `tickless` | 0 | 37.4 | 69.5 | 41.8 |
 
-Every variant makes exactly rate × 10 s releases per task, and none is
-ever early. `make sil-test` checks this and the bounds behind the tables.
+In every variant the red LED beats exactly: pulses of 69.96 to 69.98 ms,
+a 180.02 to 180.04 ms gap between them, and a beat period of
+1000.000 ms. Every variant makes exactly rate × 10 s releases per task,
+and none is ever early. `make sil-test` checks this and the bounds behind
+the tables.
 
 ## What the numbers say
 
 - **Release timing comes from the deadline timer, not from stopping the
-  tick.** `timer1k` keeps its 1 kHz tick and has the lowest jitter of all
-  five. Its T3000 spread is 3 µs (standard deviation), against 27 µs at
-  10 kHz and 253 µs at 1 kHz.
+  tick.** `timer1k` keeps its 1 kHz tick and has the lowest jitter for
+  every task whose rate doesn't fit the tick. Its T3000 latency spread is
+  4.5 µs (standard deviation), against 26.5 µs at 10 kHz and 253 µs at
+  1 kHz.
+- **For a rate that fits the tick, the tick is best.** `Heart` (1 kHz) has
+  a 3.7 µs standard deviation at a 1 kHz tick, against 12.8 µs with the
+  deadline timer. On the timer, `Heart` shares every third `T3000` release
+  and waits behind it. The heartbeat pattern is exact in all five
+  variants: its worst edge error is 42 µs, far below anything the eye
+  could see.
 - **A 1 kHz tick cannot time rates that are not multiples of 1 ms.**
   `T3000` releases in bursts of three per tick, up to two thirds of a tick
   late. `T1024` and `T128` drift up to one tick late. In `tick1k`, 21,120
-  of the 42,520 releases in the window came more than a period late.
+  of the 52,520 releases in the window came more than a period late.
 - **A faster tick buys precision with overhead.** `tick10k` misses
-  nothing, but 10,000 interrupts per second raise CPU use from 13 % to
-  23 %. That is as much as the deadline timer costs, with ten times its
-  jitter.
-- **The deadline timer is not free.** It takes one interrupt per release,
-  about 4,000 per second here instead of 1,000 ticks. That raises the time
-  in handlers from 0.6 % to 5 % (unoptimised code). Many interrupts at
-  unrelated times are the price of exact release times.
+  nothing, but 10,000 interrupts per second raise CPU use from 16 % to
+  26 %. That is as much as the deadline timer costs, with about six times
+  its jitter on `T3000`.
+- **The deadline timer is not free.** It takes about 4,000 interrupts per
+  second here instead of 1,000 ticks. That raises the time in handlers
+  from 0.7 % to 6 % (unoptimised code). The 1,000 `Heart` releases add no
+  interrupts, because each one falls on a `T3000` release.
 - **Tickless idle does nothing for this workload.** In `idle1k` some task
   is always due within one tick, so the kernel never has two idle ticks to
   suppress. Its results match `tick1k`.
 - **Stopping the tick costs wake-up latency.** `tickless` takes 95 % fewer
   tick interrupts than `timer1k` (48 per second, against 1,000) and sleeps
-  about 3,600 times a second. Every wake-up, though, goes through the
+  about 3,560 times a second. Every wake-up, though, goes through the
   sleep exit (tick step, timer restart) before the task runs. That adds
-  about 9 µs to the mean latency and a little jitter. Total CPU use is
-  unchanged, because the release interrupts dominate.
-- **Sleeping did not make the simulation faster here.** QEMU's TCG runs
-  the spinning idle loop cheaply, and interrupts cost the most. `tick1k`
-  simulates fastest (0.36 host seconds per virtual second), and `tickless`
-  is no faster than `timer1k`. The QEMU speed-up from sleeping needs long
-  idle gaps, which this workload does not have.
+  about 9 µs to the mean latency (`T3000`: 34.1 against 24.9 µs) and a
+  little jitter. Total CPU use barely changes (25.6 % against 26.7 %).
+- **Sleeping made the simulation only a little faster.** QEMU's TCG runs
+  the spinning idle loop cheaply, and interrupts cost the most. `tickless`
+  simulates 5 % faster than `timer1k` (0.423 against 0.445 host seconds
+  per virtual second), but `tick1k` is fastest (0.353).
 
 On the board, interrupts and context switches take far fewer nanoseconds
 than at 16 ns per instruction. The latencies shrink, but the ranking
@@ -162,8 +200,8 @@ make bench QEMU_SRC=/path/to/qemu-powerpc-e200-eabi
 | --- | --- |
 | `make VARIANT=tickless` | One variant (`make clean` is not needed when switching) |
 | `make bench-build` | All five into `bench/TickBench-<variant>.elf` |
-| `make bench QEMU_SRC=...` | Run them in QEMU; write `bench/results.json` and `bench/results.md` |
-| `make sil-test QEMU_SRC=...` | The same runs, checked by pytest (36 checks) |
+| `make bench QEMU_SRC=...` | Run them in QEMU; write `bench/results.json` and `bench/results.md` (every table of RESULTS.md) |
+| `make sil-test QEMU_SRC=...` | The same runs, checked by pytest (41 checks) |
 | `make mypy` | Type-check `tools/` and `tests/` |
 | `make flash VARIANT=...` | Program one variant on the board |
 
@@ -177,12 +215,13 @@ Makefile creates from `requirements.txt`. QEMU is the e200 fork
 
 ## On the board
 
-Flash a variant, let it run for at least 11 s, halt the core and read
-`bench_diag` (256 bytes, layout in `include/bench.h`; for example
-`x/64xw &bench_diag` in GDB). `decode_diag()` in `tools/bench_sil.py`
+Flash a variant. The red LED beats at once: two quick pulses, then a
+pause, once a second. Let it run for at least 11 s, halt the core and read
+`bench_diag` (296 bytes, layout in `include/bench.h`; for example
+`x/74xw &bench_diag` in GDB). `decode_diag()` in `tools/bench_sil.py`
 decodes a dump of it. A logic analyser on PC11, PC12 and PC13 gives the
-same pin jitter figures. The work per release (`BENCH_WORK_LOOPS`) and
-the window (`BENCH_WINDOW_S`) are defaults in `include/bench.h`.
+same pin figures. The work per release (`BENCH_WORK_LOOPS`) and the
+window (`BENCH_WINDOW_S`) are defaults in `include/bench.h`.
 
 Test HW: DEVKIT-MPC5744P Rev. E1 (not yet run on a board). Fsys: 160 MHz
 PLL from the 40 MHz crystal. Target: flash.

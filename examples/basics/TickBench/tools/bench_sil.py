@@ -10,8 +10,10 @@ harness of ``scripts/e200_sil.py``. Two independent views are recorded:
   task the release latency against the exact grid, from PIT_0 channel 1
   (25 ns); the interrupts, the time in their handlers, and idle time.
 - The harness's OBSERVE events of the RGB LED, in virtual ns: every
-  release of T3000, T1024 and T128 toggles a colour, so the pin edges
-  time the releases from outside the firmware.
+  release of T3000 and T1024 toggles blue and green, so their edges time
+  the releases from outside the firmware; the 1 kHz Heart task beats the
+  red LED at 1 Hz (on 0-70 ms and 250-320 ms of each second, the Linux
+  ledtrig-heartbeat pattern), and its edges are checked against that.
 
 It also times each run on the host: with ``sleep=off`` QEMU jumps over
 time the core spends in ``wait``, so a kernel that sleeps more simulates
@@ -53,14 +55,18 @@ DESCRIPTION = {
     "timer1k": "1 kHz tick, deadline-timer releases, idle spins",
     "tickless": "deadline-timer releases, tickless idle",
 }
-TASKS = [("T3000", 3000), ("T1024", 1024), ("T128", 128), ("T100", 100)]
-LED_OF_TASK = {"T3000": "led:D7-blue", "T1024": "led:D7-green",
-               "T128": "led:D7-red"}
+TASKS = [("T3000", 3000), ("T1024", 1024), ("Heart", 1000), ("T128", 128),
+         ("T100", 100)]
+LED_OF_TASK = {"T3000": "led:D7-blue", "T1024": "led:D7-green"}
+HEART_LED = "led:D7-red"
+# The heartbeat (include/bench.h): (ms into the beat, value) of its edges
+HEART_EDGES = [(0, "on"), (70, "off"), (250, "on"), (320, "off")]
+HEART_PERIOD_NS = 1000 * 1_000_000
 PIT_HZ = 40_000_000
 NS_PER_COUNT = 25
 MS = 1_000_000
 S = 1_000_000_000
-DIAG_BYTES = 256
+DIAG_BYTES = 296
 QUANTUM_NS = 10 * MS
 
 
@@ -118,20 +124,20 @@ def decode_diag(raw: bytes) -> dict[str, Any]:
     Returns
     -------
     dict[str, Any]
-        Fields by name; ``task`` is a list of four dicts.
+        Fields by name; ``task`` is a list of one dict per task.
     """
     head = struct.unpack_from(">8IQ", raw, 0)
     names = ["magic", "version", "variant", "tick_hz", "window_s", "start_s",
              "work_loops", "epoch_valid", "epoch"]
     out: dict[str, Any] = dict(zip(names, head))
     tasks: list[dict[str, int]] = []
-    for i in range(4):
+    for i in range(len(TASKS)):
         w = struct.unpack_from(">IIiiIIqQ", raw, 40 + 40 * i)
         tasks.append({"releases": w[0], "missed": w[1], "lat_min": w[2],
                       "lat_max": w[3], "period_min": w[4],
                       "period_max": w[5], "lat_sum": w[6], "lat_sq": w[7]})
     out["task"] = tasks
-    tail = struct.unpack_from(">7Q", raw, 200)
+    tail = struct.unpack_from(">7Q", raw, 40 + 40 * len(TASKS))
     for name, value in zip(["tick_isrs", "deadline_isrs", "isr_counts",
                             "idle_spin_counts", "idle_sleep_counts", "sleeps",
                             "idle_hook_calls"], tail):
@@ -249,8 +255,8 @@ class Run:
         Variant name.
     diag : dict[str, Any]
         ``bench_diag`` at the end.
-    edges : dict[str, list[int]]
-        Per LED id, the virtual times (ns) of its changes.
+    edges : dict[str, list[tuple[int, str]]]
+        Per LED id, (virtual time ns, ``on``/``off``) of its changes.
     virtual_s : float
         Virtual time run.
     host_s : float
@@ -259,7 +265,7 @@ class Run:
 
     variant: str
     diag: dict[str, Any] = field(default_factory=dict)
-    edges: dict[str, list[int]] = field(default_factory=dict)
+    edges: dict[str, list[tuple[int, str]]] = field(default_factory=dict)
     virtual_s: float = 0.0
     host_s: float = 0.0
 
@@ -289,7 +295,8 @@ def run_variant(variant: str, bench_dir: Path, qemu: Path, qemu_src: Path,
     elf = bench_dir / f"TickBench-{variant}.elf"
     sil = load_e200_sil(qemu_src)
     nets = qemu_src / "plans" / "devkit-mpc5744p-nets.tsv"
-    run = Run(variant, edges={led: [] for led in LED_OF_TASK.values()})
+    leds = list(LED_OF_TASK.values()) + [HEART_LED]
+    run = Run(variant, edges={led: [] for led in leds})
     with tempfile.TemporaryDirectory(prefix="tickbench-sil-") as tmp:
         sil_path = Path(tmp) / "sil"
         qmp_path = Path(tmp) / "qmp"
@@ -316,7 +323,8 @@ def run_variant(variant: str, bench_dir: Path, qemu: Path, qemu_src: Path,
                         for e in batch:
                             if (e.get("type", "OBSERVE") == "OBSERVE"
                                     and e.get("id") in run.edges):
-                                run.edges[e["id"]].append(int(e["t"]))
+                                run.edges[e["id"]].append((int(e["t"]),
+                                                           str(e["value"])))
                     h.events.clear()
                 run.host_s = time.monotonic() - t0
                 run.virtual_s = (h.sync["t"] - start) / S
@@ -385,6 +393,84 @@ def pin_metrics(edges: list[int], rate: int, start_ns: int,
             "phase_std_us": std / 1000}
 
 
+def stats(samples: list[float]) -> dict[str, float]:
+    """Minimum, maximum, mean and standard deviation.
+
+    Parameters
+    ----------
+    samples : list[float]
+        Values.
+
+    Returns
+    -------
+    dict[str, float]
+        The statistics; empty for no samples.
+    """
+    if not samples:
+        return {}
+    mean = sum(samples) / len(samples)
+    return {"n": float(len(samples)), "min": min(samples),
+            "max": max(samples), "mean": mean,
+            "std": math.sqrt(sum((x - mean) ** 2 for x in samples)
+                             / len(samples))}
+
+
+def heart_metrics(edges: list[tuple[int, str]], start_ns: int,
+                  end_ns: int) -> dict[str, Any]:
+    """The red LED's heartbeat against its ideal pattern.
+
+    Each beat is on 0-70 ms, off, on 250-320 ms, off to 1000 ms. The first
+    "lub" (an ``on`` edge followed by the next ``on`` a quarter beat
+    later) in the window starts beat 0; edge k is due at that time plus
+    k // 4 beats plus the k % 4 offset of the pattern.
+
+    Parameters
+    ----------
+    edges : list[tuple[int, str]]
+        (time ns, value) of the red LED's changes.
+    start_ns, end_ns : int
+        Window.
+
+    Returns
+    -------
+    dict[str, Any]
+        ``beats``, ``edges``, ``pattern_ok`` (the values follow
+        on/off/on/off), pulse widths, gap between the pulses and beat
+        period (ms statistics), and the phase of every edge against the
+        ideal pattern (us: peak-to-peak and standard deviation).
+    """
+    inside = [e for e in edges if start_ns <= e[0] < end_ns]
+    # Beat 0 starts at the first "lub": an "on" edge whose next "on" (the
+    # "dub") is a quarter beat later, not three quarters
+    first = next((i for i, e in enumerate(inside[:-2])
+                  if e[1] == "on" and inside[i + 2][1] == "on"
+                  and inside[i + 2][0] - e[0] < HEART_PERIOD_NS // 2), None)
+    if first is None:
+        return {"beats": 0.0, "edges": float(len(inside)), "pattern_ok": False}
+    seq = inside[first:]
+    seq = seq[:len(seq) // 4 * 4]           # whole beats
+    t0 = seq[0][0] if seq else 0
+    pattern_ok = bool(seq) and all(
+        v == HEART_EDGES[k % 4][1] for k, (_, v) in enumerate(seq))
+    phase = [t - t0 - (k // 4) * HEART_PERIOD_NS - HEART_EDGES[k % 4][0] * MS
+             for k, (t, _) in enumerate(seq)]
+    beats = [seq[k:k + 4] for k in range(0, len(seq), 4)]
+    lub = [(b[1][0] - b[0][0]) / MS for b in beats]
+    dub = [(b[3][0] - b[2][0]) / MS for b in beats]
+    gap = [(b[2][0] - b[1][0]) / MS for b in beats]
+    period = [(b2[0][0] - b1[0][0]) / MS for b1, b2 in zip(beats, beats[1:])]
+    p_mean = sum(phase) / len(phase) if phase else 0.0
+    return {
+        "beats": float(len(beats)), "edges": float(len(inside)),
+        "pattern_ok": pattern_ok,
+        "lub_ms": stats(lub), "dub_ms": stats(dub), "gap_ms": stats(gap),
+        "period_ms": stats(period),
+        "phase_p2p_us": (max(phase) - min(phase)) / 1000 if phase else 0.0,
+        "phase_std_us": math.sqrt(sum((x - p_mean) ** 2 for x in phase)
+                                  / len(phase)) / 1000 if phase else 0.0,
+    }
+
+
 def summarize(run: Run) -> dict[str, Any]:
     """The comparison figures of one run.
 
@@ -411,9 +497,10 @@ def summarize(run: Run) -> dict[str, Any]:
         "window_s": window,
         "tasks": {name: task_metrics(d["task"][i])
                   for i, (name, _) in enumerate(TASKS)},
-        "pins": {name: pin_metrics(run.edges[LED_OF_TASK[name]], rate,
-                                   start_ns, end_ns)
+        "pins": {name: pin_metrics([t for t, _ in run.edges[LED_OF_TASK[name]]],
+                                   rate, start_ns, end_ns)
                  for name, rate in TASKS if name in LED_OF_TASK},
+        "heart": heart_metrics(run.edges[HEART_LED], start_ns, end_ns),
         "pin_window_s": (end_ns - start_ns) / S,
         "tick_isrs_per_s": d["tick_isrs"] / window,
         "deadline_isrs_per_s": d["deadline_isrs"] / window,
@@ -429,8 +516,15 @@ def summarize(run: Run) -> dict[str, Any]:
     }
 
 
+def _table(head: list[str], rows: list[list[str]], right: int = 1) -> list[str]:
+    """A Markdown table; columns from ``right`` on are right-aligned."""
+    align = ["---" if k < right else "---:" for k in range(len(head))]
+    return (["| " + " | ".join(head) + " |", "| " + " | ".join(align) + " |"]
+            + ["| " + " | ".join(r) + " |" for r in rows])
+
+
 def markdown(results: list[dict[str, Any]]) -> str:
-    """Tables of the results.
+    """Every table of the results, as RESULTS.md uses them.
 
     Parameters
     ----------
@@ -442,36 +536,71 @@ def markdown(results: list[dict[str, Any]]) -> str:
     str
         Markdown.
     """
-    lines = ["| Variant | Interrupts/s | Tick/s | Handler time | Busy | "
-             "Host s per virtual s |",
-             "| --- | ---: | ---: | ---: | ---: | ---: |"]
-    for r in results:
-        lines.append(
-            f"| `{r['variant']}` | {r['isrs_per_s']:.0f} | "
-            f"{r['tick_isrs_per_s']:.0f} | {r['isr_time_pct']:.2f} % | "
-            f"{r['busy_pct']:.1f} % | {1 / r['speed']:.3f} |")
-    lines += ["", "Release latency against the exact grid, us "
-              "(min / mean / max, std):", "",
-              "| Variant | " + " | ".join(n for n, _ in TASKS) + " |",
-              "| --- |" + " --- |" * len(TASKS)]
-    for r in results:
-        cells = []
-        for name, _ in TASKS:
-            t = r["tasks"][name]
-            cells.append(f"{t['lat_min_us']:.1f} / {t['lat_mean_us']:.1f} / "
-                         f"{t['lat_max_us']:.1f} ({t['lat_std_us']:.1f})")
-        lines.append(f"| `{r['variant']}` | " + " | ".join(cells) + " |")
-    lines += ["", "Missed releases (later than one period) and pin jitter "
-              "(edge phase peak-to-peak, us):", "",
-              "| Variant | Missed | T3000 pin | T1024 pin | T128 pin |",
-              "| --- | ---: | ---: | ---: | ---: |"]
-    for r in results:
-        missed = sum(int(t["missed"]) for t in r["tasks"].values())
-        pins = [r["pins"][n].get("phase_p2p_us", float("nan"))
-                for n in ("T3000", "T1024", "T128")]
-        lines.append(f"| `{r['variant']}` | {missed} | " +
-                     " | ".join(f"{p:.1f}" for p in pins) + " |")
-    return "\n".join(lines) + "\n"
+    names = [n for n, _ in TASKS]
+    v = [f"`{r['variant']}`" for r in results]
+    out: list[str] = ["## Interrupts, CPU and simulation speed", ""]
+    out += _table(["Variant", "Interrupts/s", "Tick/s", "Deadline timer/s",
+                   "Time in handlers", "Idle", "Busy", "Sleeps/s",
+                   "Host s for the run", "Host s per virtual s"],
+                  [[v[k], f"{r['isrs_per_s']:,.0f}", f"{r['tick_isrs_per_s']:,.0f}",
+                    f"{r['deadline_isrs_per_s']:,.0f}", f"{r['isr_time_pct']:.2f} %",
+                    f"{r['idle_pct']:.1f} %", f"{r['busy_pct']:.1f} %",
+                    f"{r['sleeps_per_s']:,.0f}", f"{r['host_s']:.2f}",
+                    f"{1 / r['speed']:.3f}"] for k, r in enumerate(results)])
+    out += ["", "## Release latency, us: min / mean / max", ""]
+    out += _table(["Variant"] + names,
+                  [[v[k]] + [f"{r['tasks'][n]['lat_min_us']:.1f} / "
+                             f"{r['tasks'][n]['lat_mean_us']:.1f} / "
+                             f"{r['tasks'][n]['lat_max_us']:.1f}" for n in names]
+                   for k, r in enumerate(results)], right=99)
+    out += ["", "## Release latency standard deviation, us", ""]
+    out += _table(["Variant"] + names,
+                  [[v[k]] + [f"{r['tasks'][n]['lat_std_us']:.1f}" for n in names]
+                   for k, r in enumerate(results)])
+    out += ["", "## Release latency spread (max - min), us", ""]
+    out += _table(["Variant"] + names,
+                  [[v[k]] + [f"{r['tasks'][n]['lat_max_us'] - r['tasks'][n]['lat_min_us']:.1f}"
+                             for n in names] for k, r in enumerate(results)])
+    out += ["", "## Release period min / max, us", ""]
+    out += _table(["Variant"] + [f"{n} ({1e6 / rate:.1f})" for n, rate in TASKS],
+                  [[v[k]] + [f"{r['tasks'][n]['period_min_us']:.1f} / "
+                             f"{r['tasks'][n]['period_max_us']:.1f}" for n in names]
+                   for k, r in enumerate(results)], right=99)
+    total = sum(rate for _, rate in TASKS) * results[0]["window_s"]
+    out += ["", f"## Missed releases (of {total:,})", ""]
+    out += _table(["Variant"] + names + ["Total"],
+                  [[v[k]] + [f"{int(r['tasks'][n]['missed']):,}" for n in names]
+                   + [f"{sum(int(r['tasks'][n]['missed']) for n in names):,}"]
+                   for k, r in enumerate(results)])
+    pins = list(LED_OF_TASK)
+    out += ["", "## Toggling pins: edge phase p2p / std, us, and edges", ""]
+    out += _table(["Variant"] + [f"{n} p2p" for n in pins]
+                  + [f"{n} std" for n in pins] + [f"{n} edges" for n in pins],
+                  [[v[k]] + [f"{r['pins'][n]['phase_p2p_us']:.1f}" for n in pins]
+                   + [f"{r['pins'][n]['phase_std_us']:.1f}" for n in pins]
+                   + [f"{int(r['pins'][n]['edges']):,}" for n in pins]
+                   for k, r in enumerate(results)])
+    out += ["", "## Heartbeat on the red LED", ""]
+    rows = []
+    for k, r in enumerate(results):
+        h = r["heart"]
+        rows.append([v[k], f"{int(h['beats'])}", "yes" if h["pattern_ok"] else "no",
+                     f"{h['lub_ms']['min']:.3f} / {h['lub_ms']['max']:.3f}",
+                     f"{h['gap_ms']['min']:.3f} / {h['gap_ms']['max']:.3f}",
+                     f"{h['dub_ms']['min']:.3f} / {h['dub_ms']['max']:.3f}",
+                     f"{h['period_ms']['min']:.3f} / {h['period_ms']['max']:.3f}",
+                     f"{h['phase_p2p_us']:.1f}", f"{h['phase_std_us']:.1f}"])
+    out += _table(["Variant", "Beats", "Pattern", "Lub ms (70)", "Gap ms (180)",
+                   "Dub ms (70)", "Beat ms (1000)", "Edge phase p2p us",
+                   "Edge phase std us"], rows)
+    out += ["", "## Raw counters (PIT counts in the window)", ""]
+    out += _table(["Variant", "Epoch", "Idle hook calls", "Idle spinning",
+                   "Idle in wait", "In handlers"],
+                  [[v[k], f"{r['diag']['epoch']:,}", f"{r['diag']['idle_hook_calls']:,}",
+                    f"{r['diag']['idle_spin_counts']:,}",
+                    f"{r['diag']['idle_sleep_counts']:,}",
+                    f"{r['diag']['isr_counts']:,}"] for k, r in enumerate(results)])
+    return "\n".join(out) + "\n"
 
 
 def main() -> int:
