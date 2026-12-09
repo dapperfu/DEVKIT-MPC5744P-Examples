@@ -1,0 +1,5 @@
+venv_Heartbeats-cursor/
+__pycache__/
+.mypy_cache/
+*.pyc
+heartbeats-ram.txt

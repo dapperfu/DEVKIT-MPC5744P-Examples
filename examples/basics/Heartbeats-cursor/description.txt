@@ -1,0 +1,29 @@
+DEVKIT-MPC5744P board: Heartbeats with FreeRTOS
+
+Eight statically allocated tasks. Four of them send unsigned counters on
+FlexCAN_0 (classical CAN, 500 kbit/s, standard identifiers, big-endian).
+Three of them blink the onboard RGB LED. One task is the only writer of
+the transmit mailboxes.
+
+Message            ID     DLC  Period   Counter
+Heartbeat_U32_Inc  0x101  4    10 ms    uint32_t, starts at 0, increments
+Heartbeat_U16_Inc  0x102  2    100 ms   uint16_t, starts at 0, increments
+Heartbeat_U8_Inc   0x104  1    1000 ms  uint8_t, starts at 0, increments
+Heartbeat_U8_Dec   0x105  1    2000 ms  uint8_t, starts at 255, decrements
+
+LED     Pin   Square wave   Toggles every
+red     PC11  1 Hz          500 ms
+green   PC12  2 Hz          250 ms
+blue    PC13  4 Hz          125 ms
+
+The LED pads are active low. PA0, PA1 and PA2 copy the red, green and blue
+levels for a logic analyzer.
+
+Nothing is allocated with malloc. See docs/requirements.md and README.md.
+
+Decode the bus with dbc/heartbeats.dbc.
+
+Test HW: DEVKIT-MPC5744P Rev E1. Rev E needs 12 V at the barrel jack before
+         the PowerSBC transceiver drives the CAN connector.
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
