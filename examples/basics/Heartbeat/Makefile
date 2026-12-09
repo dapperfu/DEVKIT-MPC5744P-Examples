@@ -16,8 +16,8 @@
 #   make ram-report       - Print the RAM report
 #   make unit-test        - Host unit tests of the counters and serialisation
 #   make dbc-test         - Check dbc/heartbeats.dbc with cantools
-#   make sil-test         - SIL tests in QEMU (QEMU=..., QEMU_SRC=...)
-#   make sil-test-long    - The same with the 60 s acceptance windows
+#   make sil-test         - SIL tests in QEMU (QEMU=..., QEMU_SRC=...);
+#                           HB_WINDOW_S=N shortens the 60 s window
 #   make check            - unit-test, dbc-test, mypy, sil-test
 #   make clean            - Remove build artifacts
 #   make flash            - Flash to board (requires opensda)
@@ -129,7 +129,7 @@ ${TEST_DIR}:
 ${TEST_DIR}/test_%: tests/test_%.c src/heartbeat_codec.c include/heartbeats.h include/heartbeat_config.h | ${TEST_DIR}
 	${HOST_CC} ${TEST_CFLAGS} -o "$@" "tests/test_$*.c" src/heartbeat_codec.c
 
-.PHONY: unit-test dbc-test mypy sil-test sil-test-long check
+.PHONY: unit-test dbc-test mypy sil-test check
 unit-test: ${TEST_DIR}/test_counters ${TEST_DIR}/test_serialization
 	${TEST_DIR}/test_counters
 	${TEST_DIR}/test_serialization
@@ -149,10 +149,8 @@ QEMU_SRC ?=
 SIL_ENV  := HB_QEMU="${QEMU}" HB_QEMU_SRC="${QEMU_SRC}" HB_ELF="${PROJ_DIR}/${ELF}" HB_NM="${NM}"
 
 sil-test: ${ELF} ${VENV}/.installed
-	${SIL_ENV} unshare -Urn ${VENV}/bin/pytest -q tests/test_heartbeats.py tests/test_led_timing.py
+	${SIL_ENV} unshare -Urn ${VENV}/bin/pytest -v tests/test_heartbeats.py tests/test_led_timing.py
 
-sil-test-long: ${ELF} ${VENV}/.installed
-	${SIL_ENV} HB_WINDOW_S=60 unshare -Urn ${VENV}/bin/pytest -q tests/test_heartbeats.py tests/test_led_timing.py
 
 check: unit-test dbc-test mypy sil-test
 
