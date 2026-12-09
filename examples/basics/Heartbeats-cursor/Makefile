@@ -64,7 +64,8 @@ host-test: ${REQ_STAMP}
 		"${PROJ_DIR}/tests/test_serialization.c" "${PROJ_DIR}/src/heartbeat_codec.c"
 	"${HOST_BUILD}/test_serialization"
 	"${VENV}/bin/mypy" "${PROJ_DIR}/tests" "${PROJ_DIR}/scripts"
-	"${VENV}/bin/pytest" -q "${PROJ_DIR}/tests/test_dbc.py"
+	"${VENV}/bin/pytest" -q -p no:cacheprovider --noconftest \
+		"${PROJ_DIR}/tests/test_dbc.py"
 
 QEMU ?= /opt/e200-toolchain/bin/qemu-system-ppc
 .PHONY: qemu-test

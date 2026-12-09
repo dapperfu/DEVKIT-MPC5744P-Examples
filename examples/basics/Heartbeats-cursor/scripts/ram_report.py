@@ -85,15 +85,11 @@ def stack_bytes(map_path: str) -> int:
     with open(map_path, encoding="utf-8", errors="replace") as handle:
         for line in handle:
             if "__STACK_SIZE" in line and "=" in line:
-                tail = line.split("=", 1)[1]
-                digits = []
-                for char in tail.strip():
-                    if char.isdigit():
-                        digits.append(char)
-                    elif digits:
-                        break
-                if digits:
-                    return int("".join(digits))
+                token = line.split("=", 1)[1].strip().split()[0].rstrip(",")
+                try:
+                    return int(token, 0)
+                except ValueError:
+                    continue
     return 4096
 
 
