@@ -17,6 +17,8 @@
 /*		PROTOTYPES					                                 	  */
 /*========================================================================*/
 void dummy 						  (void);
+extern void vPortYieldISR(void);     /* FreeRTOS port: yield (software interrupt 0) */
+extern void vPortTickISR(void);      /* FreeRTOS port: tick (PIT_0 channel 0) */
 
 /*========================================================================*/
 /*	GLOBAL VARIABLES						                              */
@@ -24,7 +26,7 @@ void dummy 						  (void);
 
 const uint32_t __attribute__ ((section (".intc_vector_table"))) IntcIsrVectorTable[] = {
     
-(uint32_t) &dummy, /* Vector #   0 Software settable flag 0 INTC (Software) */
+(uint32_t) &vPortYieldISR, /* Vector #   0 Software settable flag 0 INTC (Software) */
 (uint32_t) &dummy, /* Vector #   1 Software settable flag 1 INTC (Software) */
 (uint32_t) &dummy, /* Vector #   2 Software settable flag 2 INTC (Software) */
 (uint32_t) &dummy, /* Vector #   3 Software settable flag 3 INTC (Software) */
@@ -252,7 +254,7 @@ const uint32_t __attribute__ ((section (".intc_vector_table"))) IntcIsrVectorTab
 (uint32_t) &dummy, /* Vector # 223 Reserved for Ethernet_1_2 */
 (uint32_t) &dummy, /* Vector # 224 Reserved for Real Time Counter (RTC) */
 (uint32_t) &dummy, /* Vector # 225 Reserved for Autonomous Periodic Interrupt (API) */
-(uint32_t) &dummy, /* Vector # 226 Periodic Interrupt Timer (PIT_0) channel 0 PIT_0 */
+(uint32_t) &vPortTickISR, /* Vector # 226 Periodic Interrupt Timer (PIT_0) channel 0 PIT_0 */
 (uint32_t) &dummy, /* Vector # 227 Periodic Interrupt Timer (PIT_0) channel 1 PIT_0 */
 (uint32_t) &dummy, /* Vector # 228 Periodic Interrupt Timer (PIT_0) channel 2 PIT_0 */
 (uint32_t) &dummy, /* Vector # 229 Periodic Interrupt Timer (PIT_0) channel 3 PIT_0 */

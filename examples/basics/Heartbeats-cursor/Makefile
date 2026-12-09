@@ -1,15 +1,44 @@
 ########################################################################
 # Heartbeats-cursor
 #
-# Board bring-up. Later commits add FreeRTOS, the RGB tasks and FlexCAN_0.
+# Statically allocated FreeRTOS. No heap_*.c is on the link line.
 #
-#   make                  - clang (LLVM)
+#   make                  - clang, then the allocator and RAM checks
 #   make TOOLCHAIN=gcc    - NXP GCC
-#   make clean            - remove build artifacts
-#   make flash            - program the HEX with opensda
+#   make clean
+#   make flash
 ########################################################################
 
 MCU := MPC5744P
 E200MK_DIR := ../../..
+PROJ_DIR := ${realpath ${dir ${realpath ${firstword ${MAKEFILE_LIST}}}}}
+
+FREERTOS_DIR      := ${PROJ_DIR}/FreeRTOS
+FREERTOS_PORT_DIR := ${FREERTOS_DIR}/portable/GCC/MPC5744P
+
+SRC_C := ${FREERTOS_DIR}/tasks.c
+SRC_C += ${FREERTOS_DIR}/queue.c
+SRC_C += ${FREERTOS_DIR}/list.c
+SRC_C += ${FREERTOS_PORT_DIR}/port.c
+SRC_S := ${FREERTOS_PORT_DIR}/portasm.S
+
+INCLUDE := ${FREERTOS_DIR}/include
+INCLUDE += ${FREERTOS_PORT_DIR}
 
 include ${E200MK_DIR}/make/include.mk
+
+VENV := ${PROJ_DIR}/venv_Heartbeats-cursor
+PYTHON := ${VENV}/bin/python
+RAM_REPORT := ${PROJ_DIR}/heartbeats-ram.txt
+
+${PYTHON}:
+	python3 -m venv "${VENV}"
+
+.PHONY: static-alloc-check ram-report
+static-alloc-check: ${ELF} ${PYTHON}
+	"${PYTHON}" "${PROJ_DIR}/scripts/check_static_alloc.py" "${NM}" "${ELF}"
+
+ram-report: ${ELF} ${PYTHON}
+	"${PYTHON}" "${PROJ_DIR}/scripts/ram_report.py" "${NM}" "${SIZE}" "${ELF}" "${BIN_ROOT}.map" "${RAM_REPORT}"
+
+all: static-alloc-check ram-report
