@@ -16,9 +16,10 @@
 #   make ram-report       - Print the RAM report
 #   make unit-test        - Host unit tests of the counters and serialisation
 #   make dbc-test         - Check dbc/heartbeats.dbc with cantools
+#   make tool-test        - Check tools/analyze_candump.py on synthetic logs
 #   make sil-test         - SIL tests in QEMU (QEMU=..., QEMU_SRC=...);
 #                           HB_WINDOW_S=N shortens the 60 s window
-#   make check            - unit-test, dbc-test, mypy, sil-test
+#   make check            - unit-test, dbc-test, tool-test, mypy, sil-test
 #   make clean            - Remove build artifacts
 #   make flash            - Flash to board (requires opensda)
 ########################################################################
@@ -129,13 +130,16 @@ ${TEST_DIR}:
 ${TEST_DIR}/test_%: tests/test_%.c src/heartbeat_codec.c include/heartbeats.h include/heartbeat_config.h | ${TEST_DIR}
 	${HOST_CC} ${TEST_CFLAGS} -o "$@" "tests/test_$*.c" src/heartbeat_codec.c
 
-.PHONY: unit-test dbc-test mypy sil-test check
+.PHONY: unit-test dbc-test tool-test mypy sil-test check
 unit-test: ${TEST_DIR}/test_counters ${TEST_DIR}/test_serialization
 	${TEST_DIR}/test_counters
 	${TEST_DIR}/test_serialization
 
 dbc-test: ${VENV}/.installed
 	${VENV}/bin/pytest -q tests/test_dbc.py
+
+tool-test: ${VENV}/.installed
+	${VENV}/bin/pytest -q tests/test_analyze_candump.py
 
 mypy: ${VENV}/.installed
 	${VENV}/bin/mypy --strict tools tests
@@ -152,7 +156,7 @@ sil-test: ${ELF} ${VENV}/.installed
 	${SIL_ENV} unshare -Urn ${VENV}/bin/pytest -v tests/test_heartbeats.py tests/test_led_timing.py
 
 
-check: unit-test dbc-test mypy sil-test
+check: unit-test dbc-test tool-test mypy sil-test
 
 clean: clean-heartbeat
 .PHONY: clean-heartbeat
