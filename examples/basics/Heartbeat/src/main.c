@@ -87,13 +87,46 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
     fatal();
 }
 
-/* Runs whenever nothing else can: count and watch the idle stack.
- * Implements: HB-RTOS-006 */
+/* Stack high-water marks: the handles to watch, and the idle hook that
+ * measures them one at a time. Implements: HB-MEM-006 */
+static TaskHandle_t watched[HB_STACK_COUNT];
+
+void hb_stack_watch(uint32_t which, void *task_handle)
+{
+    configASSERT(which < HB_STACK_COUNT);
+    watched[which] = (TaskHandle_t)task_handle;
+}
+
+static void stack_mark(uint32_t which, uint32_t free_words)
+{
+    if (which < (uint32_t)HB_TASK_COUNT) {
+        heartbeat_diag.task[which].stack_free_min = free_words;
+    } else if (which == HB_STACK_CAN_TX) {
+        heartbeat_diag.can_tx_stack_free_min = free_words;
+    } else {
+        heartbeat_diag.idle_stack_free_min = free_words;
+    }
+}
+
+/* Runs whenever nothing else can: count, and measure one stack. The mark
+ * is the lowest free space a stack ever had (FreeRTOS fills stacks with
+ * 0xA5 and scans for the first changed byte), so measuring in the idle
+ * time loses nothing. Implements: HB-RTOS-006 */
 void vApplicationIdleHook(void)
 {
+    static uint32_t next;
+    TaskHandle_t task;
+
     heartbeat_diag.idle_hook_calls = heartbeat_diag.idle_hook_calls + 1U;
-    heartbeat_diag.idle_stack_free_min =
-        (uint32_t)uxTaskGetStackHighWaterMark(NULL);
+
+    if (watched[HB_STACK_IDLE] == NULL) {
+        watched[HB_STACK_IDLE] = xTaskGetIdleTaskHandle();
+    }
+    task = watched[next];
+    if (task != NULL) {
+        stack_mark(next, (uint32_t)uxTaskGetStackHighWaterMark(task));
+    }
+    next = (next + 1U < HB_STACK_COUNT) ? (next + 1U) : 0U;
 }
 
 __attribute__ ((section(".text")))

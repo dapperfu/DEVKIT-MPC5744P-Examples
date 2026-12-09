@@ -162,9 +162,6 @@ static void CanTxTask(void *arg)
         mb = claim_mailbox(frame.msg);
         record_submit_latency(frame.release_ts);
         flexcan0_send(mb, frame.id, frame.dlc, frame.data);
-
-        heartbeat_diag.can_tx_stack_free_min =
-            (uint32_t)uxTaskGetStackHighWaterMark(NULL);
     }
 }
 
@@ -183,4 +180,5 @@ void can_tx_create(void)
                                       NULL, CAN_TX_PRIORITY, can_tx_stack,
                                       &can_tx_tcb);
     configASSERT(can_tx_handle != NULL);
+    hb_stack_watch(HB_STACK_CAN_TX, can_tx_handle);
 }

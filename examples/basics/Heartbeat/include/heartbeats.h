@@ -153,6 +153,17 @@ void can_tx_create(void);
  * Implements: HB-TX-002 */
 void can_tx_submit(const hb_frame_t *frame);
 
+/* Stack high-water marks. Implements: HB-MEM-006
+ * Every task registers its handle; the idle hook measures one stack per
+ * call (uxTaskGetStackHighWaterMark() scans the stack, which is too slow
+ * for the periodic paths) and keeps the result in heartbeat_diag. The
+ * handle is a TaskHandle_t, passed as void * so that this header needs
+ * no FreeRTOS header. */
+#define HB_STACK_CAN_TX  ((uint32_t)HB_TASK_COUNT)        /* 7 */
+#define HB_STACK_IDLE    ((uint32_t)HB_TASK_COUNT + 1U)   /* 8 */
+#define HB_STACK_COUNT   ((uint32_t)HB_TASK_COUNT + 2U)
+void hb_stack_watch(uint32_t which, void *task_handle);
+
 /* Account one release of a periodic task: period, phase, missed deadline */
 void hb_task_release(hb_task_t task, uint32_t now, uint32_t nominal,
                      int delayed);

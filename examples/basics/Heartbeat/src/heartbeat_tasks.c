@@ -62,12 +62,6 @@ static void heartbeat_release(hb_task_t task, hb_msg_t msg, uint16_t id,
     can_tx_submit(&frame);
 }
 
-static void heartbeat_stack_mark(hb_task_t task)
-{
-    heartbeat_diag.task[task].stack_free_min =
-        (uint32_t)uxTaskGetStackHighWaterMark(NULL);
-}
-
 /* Heartbeat_U32_Inc: 0x101, DLC 4, every 10 ms */
 static void HeartbeatU32Task(void *arg)
 {
@@ -80,7 +74,6 @@ static void HeartbeatU32Task(void *arg)
         heartbeat_release(HB_TASK_U32_INC, HB_MSG_U32_INC, HB_U32_INC_CAN_ID,
                           HB_U32_INC_DLC, counter, HB_U32_INC_PERIOD_MS, delayed);
         counter = hb_u32_next(counter);
-        heartbeat_stack_mark(HB_TASK_U32_INC);
         delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(HB_U32_INC_PERIOD_MS));
     }
 }
@@ -97,7 +90,6 @@ static void HeartbeatU16Task(void *arg)
         heartbeat_release(HB_TASK_U16_INC, HB_MSG_U16_INC, HB_U16_INC_CAN_ID,
                           HB_U16_INC_DLC, counter, HB_U16_INC_PERIOD_MS, delayed);
         counter = hb_u16_next(counter);
-        heartbeat_stack_mark(HB_TASK_U16_INC);
         delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(HB_U16_INC_PERIOD_MS));
     }
 }
@@ -114,7 +106,6 @@ static void HeartbeatU8IncTask(void *arg)
         heartbeat_release(HB_TASK_U8_INC, HB_MSG_U8_INC, HB_U8_INC_CAN_ID,
                           HB_U8_INC_DLC, counter, HB_U8_INC_PERIOD_MS, delayed);
         counter = hb_u8_next(counter);
-        heartbeat_stack_mark(HB_TASK_U8_INC);
         delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(HB_U8_INC_PERIOD_MS));
     }
 }
@@ -131,7 +122,6 @@ static void HeartbeatU8DecTask(void *arg)
         heartbeat_release(HB_TASK_U8_DEC, HB_MSG_U8_DEC, HB_U8_DEC_CAN_ID,
                           HB_U8_DEC_DLC, counter, HB_U8_DEC_PERIOD_MS, delayed);
         counter = hb_u8_prev(counter);
-        heartbeat_stack_mark(HB_TASK_U8_DEC);
         delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(HB_U8_DEC_PERIOD_MS));
     }
 }
@@ -143,22 +133,26 @@ void heartbeat_create_tasks(void)
                                       HB_U32_INC_PRIORITY, hb_u32_stack,
                                       &hb_u32_tcb);
     configASSERT(hb_u32_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_U32_INC, hb_u32_handle);
 
     hb_u16_handle = xTaskCreateStatic(HeartbeatU16Task, "HB_U16",
                                       HB_TASK_STACK_WORDS, NULL,
                                       HB_U16_INC_PRIORITY, hb_u16_stack,
                                       &hb_u16_tcb);
     configASSERT(hb_u16_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_U16_INC, hb_u16_handle);
 
     hb_u8_inc_handle = xTaskCreateStatic(HeartbeatU8IncTask, "HB_U8_INC",
                                          HB_TASK_STACK_WORDS, NULL,
                                          HB_U8_INC_PRIORITY, hb_u8_inc_stack,
                                          &hb_u8_inc_tcb);
     configASSERT(hb_u8_inc_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_U8_INC, hb_u8_inc_handle);
 
     hb_u8_dec_handle = xTaskCreateStatic(HeartbeatU8DecTask, "HB_U8_DEC",
                                          HB_TASK_STACK_WORDS, NULL,
                                          HB_U8_DEC_PRIORITY, hb_u8_dec_stack,
                                          &hb_u8_dec_tcb);
     configASSERT(hb_u8_dec_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_U8_DEC, hb_u8_dec_handle);
 }

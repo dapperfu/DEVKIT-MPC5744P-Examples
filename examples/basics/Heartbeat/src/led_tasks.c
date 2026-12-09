@@ -58,8 +58,6 @@ static void led_loop(hb_task_t task, uint8_t pad, uint32_t toggle_ms)
         hb_task_release(task, timing_now(), toggle_ms * TIMING_COUNTS_PER_MS,
                         (delayed != pdFALSE) ? 1 : 0);
         SIUL2.GPDO[pad].R = (uint8_t)(SIUL2.GPDO[pad].R ^ 1U);
-        heartbeat_diag.task[task].stack_free_min =
-            (uint32_t)uxTaskGetStackHighWaterMark(NULL);
         delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(toggle_ms));
     }
 }
@@ -89,16 +87,19 @@ void led_create_tasks(void)
                                         LED_PRIORITY, led_blue_stack,
                                         &led_blue_tcb);
     configASSERT(led_blue_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_LED_BLUE, led_blue_handle);
 
     led_green_handle = xTaskCreateStatic(LedGreenTask, "LedGreen",
                                          LED_TASK_STACK_WORDS, NULL,
                                          LED_PRIORITY, led_green_stack,
                                          &led_green_tcb);
     configASSERT(led_green_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_LED_GREEN, led_green_handle);
 
     led_red_handle = xTaskCreateStatic(LedRedTask, "LedRed",
                                        LED_TASK_STACK_WORDS, NULL,
                                        LED_PRIORITY, led_red_stack,
                                        &led_red_tcb);
     configASSERT(led_red_handle != NULL);
+    hb_stack_watch((uint32_t)HB_TASK_LED_RED, led_red_handle);
 }
