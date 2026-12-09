@@ -64,6 +64,10 @@ be a fork, because delays and timeouts count ticks throughout `tasks.c`.
 
 ## Results in QEMU
 
+Every figure, with more tables (periods, pin timing, raw counters), how
+they bear on the case for a fully tickless kernel, and a table for the
+board results, is in [RESULTS.md](RESULTS.md).
+
 These come from `make bench QEMU_SRC=...`. Each variant runs in the e200
 fork's `devkit-mpc5744p` machine for 12.5 s of virtual time. The figures
 cover a 10 s window that starts one second after the epoch. QEMU runs in
