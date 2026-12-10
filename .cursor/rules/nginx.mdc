@@ -1,0 +1,51 @@
+---
+description: nginx configuration for serving the docs/ landing site and proxying the app
+globs: **/nginx/**/*.conf, **/nginx.conf, **/*.nginx
+alwaysApply: false
+---
+
+# nginx
+
+nginx is the only entry point. It serves the static landing site from `docs/` and reverse-proxies the app.
+
+## Layout
+
+- Site config lives in `nginx/conf.d/default.conf`, mounted read-only into the `web` container.
+- The landing site is served from `/`. The app is proxied under `/app/`. The app's API, when it has one, is proxied under `/api/`.
+- Each `location` block SHALL have a one-line comment saying what it serves.
+
+## Static landing site
+
+- `root /usr/share/nginx/html;` with `index index.html;`
+- `try_files $uri $uri/ =404;` for the landing site. No single-page-app fallback on `/`.
+- Cache images, fonts, CSS, and JS with `expires 7d;`. Do not cache HTML (`expires -1;` or `Cache-Control: no-cache`).
+- Enable `gzip` for `text/html`, `text/css`, `application/javascript`, `application/json`, and `image/svg+xml`.
+
+## Reverse proxy
+
+- Proxy to the compose service name, such as `proxy_pass http://app:8000/;`. Never to a hard-coded IP.
+- Set `proxy_set_header` for `Host`, `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`.
+- Set explicit `proxy_connect_timeout` and `proxy_read_timeout`.
+- nginx SHALL NOT proxy to `db`. MySQL is never exposed through nginx.
+
+## Security headers
+
+Every response SHALL carry:
+
+- `server_tokens off;`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `X-Frame-Options: DENY`, or a `Content-Security-Policy` with `frame-ancestors 'none'`
+- A `Content-Security-Policy` that allows only the CDN hosts the pages actually load from
+
+Use `add_header ... always;` so headers also apply to error responses.
+
+## TLS
+
+- In production, listen on 443 with TLS 1.2 and 1.3 only, and redirect port 80 to HTTPS.
+- Certificates are mounted at runtime. Keys SHALL NOT be committed.
+- Development may run plain HTTP on port 8080.
+
+## Checks
+
+Before committing an nginx change, run `docker compose exec web nginx -t`, or `docker run --rm -v "$PWD/nginx/conf.d:/etc/nginx/conf.d:ro" nginx:<pinned> nginx -t`, and confirm the syntax test passes.
