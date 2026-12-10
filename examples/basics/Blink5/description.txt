@@ -5,8 +5,9 @@ of its own, at 2, 4, 8, 16 and 32 Hz. main() creates all five tasks before
 it starts FreeRTOS, so they all start on the same tick. The sixth, on
 J1-14, stays dark: its pad, PE7, is input only.
 
-The on-board red LED beats like a heart at 1 Hz, from a sixth task that
-runs 1000 times a second.
+A sixth task, which runs 1000 times a second, smoke-tests the board with
+nothing connected: the on-board red LED beats like a heart at 1 Hz, and
+the on-board blue LED's brightness follows the potentiometer RV1.
 
 Header J1, the row the LEDs plug into (Rev E1 board)
 
@@ -39,7 +40,8 @@ Wiring
 
 How it works (src/main.c)
   1. main() sets up the clocks and the pins: the five LED pads and PB6 as
-     outputs at 0, and the on-board red LED off.
+     outputs at 0, the on-board red and blue LEDs off, and ADC_1
+     converting the potentiometer continuously.
   2. main() creates the five tasks with xTaskCreate(). All five run the
      same function, blink_task(); each gets its own entry of leds[] (its
      pad and the ticks between changes) as its argument.
@@ -55,7 +57,8 @@ How it works (src/main.c)
   count runs from 0 to 31 in 0.5 s and starts again.
 
   5. heart_task() sets the on-board red LED (PC11, on when its pad is 0)
-     every millisecond, from its count of milliseconds since it started.
+     every millisecond, from its count of milliseconds since it started,
+     and the on-board blue LED (PC13) from the potentiometer.
 
 Heartbeat
   The pattern is that of Linux's heartbeat LED trigger
@@ -77,6 +80,19 @@ Heartbeat
   heap, or a task used more than its stack. fatal() then stops everything
   with the LED on.
 
+Potentiometer
+  RV1's wiper is on PE12, ADC_1 channel 6 (ADC1_AN6). ADC_1 converts it
+  continuously (set up as in Buttons_Pot_CAN_MPC5744P). Every 10 ms
+  heart_task() reads the result, 0 to 4095, and lights blue for
+  round(result x 10 / 4095) ms of the next 10 ms: dark at one end of the
+  pot, fully on at the other, a 100 Hz PWM in between.
+
+  So with nothing plugged into J1, a beating red LED shows that the
+  program runs, and blue following the pot shows that its I/O works.
+
+  In QEMU, with the pot at 1229 of 4095 (3 ms), blue is lit 3.125 ms of
+  every 10 ms: 3 ms is 4.8 ticks, so 5 ticks.
+
 FreeRTOS
   Kernel V11.2.0 in FreeRTOS/, with the MPC5744P port, as in
   Hello_World_FreeRTOS. The tick is PIT_0 channel 0 at 1600 Hz, so one tick
@@ -90,7 +106,7 @@ FreeRTOS
   J1-08  PA6   100                    1         512 words
   J1-06  PA5   50                     1         512 words
   J1-04  PA4   25                     1         512 words
-  heart  PC11  1 or 2 (1 kHz)         2         512 words
+  heart  PC11, PC13  1 or 2 (1 kHz)    2         512 words
 
 Things to try
   - Set the tick in include/FreeRTOSConfig.h to 1000 Hz: the build stops,
