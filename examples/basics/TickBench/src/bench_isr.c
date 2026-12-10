@@ -22,8 +22,8 @@ volatile bench_diag_t bench_diag = {
 _Static_assert(sizeof(bench_task_stats_t) == 40U, "bench_task_stats_t");
 _Static_assert(offsetof(bench_diag_t, epoch) == 32U, "bench_diag_t.epoch");
 _Static_assert(offsetof(bench_diag_t, task) == 40U, "bench_diag_t.task");
-_Static_assert(offsetof(bench_diag_t, tick_isrs) == 240U, "bench_diag_t.tick_isrs");
-_Static_assert(sizeof(bench_diag_t) == 296U, "bench_diag_t");
+_Static_assert(offsetof(bench_diag_t, tick_isrs) == 200U, "bench_diag_t.tick_isrs");
+_Static_assert(sizeof(bench_diag_t) == 256U, "bench_diag_t");
 
 /* Every tick handled, in or out of the window (bench_idle.c) */
 volatile uint32_t bench_tick_isr_total;

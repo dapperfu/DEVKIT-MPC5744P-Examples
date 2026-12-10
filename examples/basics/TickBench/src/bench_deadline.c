@@ -5,7 +5,8 @@
  * One PIT channel serves every task: it is set to expire at the earliest
  * due release of any task, as a one-shot. Its handler notifies each task
  * that is due, with the release number as the notification value, and
- * sets the channel again for the next one. A release is due at
+ * sets the channel again for the next one. The slots are the tasks and
+ * the smoke test (bench_heart.c). A release is due at
  * epoch + ceil(n * 40 MHz / rate) PIT counts, kept as a whole part and a
  * remainder, so the grid never drifts and needs no division at run time.
  *
@@ -36,11 +37,11 @@ typedef struct {
     uint64_t due;
 } deadline_t;
 
-static deadline_t dl[BENCH_TASKS];
+static deadline_t dl[BENCH_RELEASES];
 
 void bench_deadline_add(uint32_t index, void *task_handle, uint32_t rate_hz)
 {
-    configASSERT(index < BENCH_TASKS);
+    configASSERT(index < BENCH_RELEASES);
     dl[index].task = (TaskHandle_t)task_handle;
     dl[index].rate = rate_hz;
     dl[index].p_int = BENCH_PIT_HZ / rate_hz;
@@ -66,7 +67,7 @@ static void arm(void)
     uint64_t delta;
     uint32_t i;
 
-    for (i = 0U; i < BENCH_TASKS; i++) {
+    for (i = 0U; i < BENCH_RELEASES; i++) {
         if ((dl[i].task != NULL) && (dl[i].due < next)) {
             next = dl[i].due;
         }
@@ -92,7 +93,7 @@ void bench_deadline_start(void)
     uint64_t now = bench_now() + MIN_COUNTS;
     uint32_t i;
 
-    for (i = 0U; i < BENCH_TASKS; i++) {
+    for (i = 0U; i < BENCH_RELEASES; i++) {
         deadline_t *d = &dl[i];
 
         if (d->task == NULL) {
@@ -122,7 +123,7 @@ void bench_deadline_isr(void)
     PIT_0.TIMER[BENCH_PIT_DEADLINE].TFLG.R = 1UL;
 
     now = bench_now();
-    for (i = 0U; i < BENCH_TASKS; i++) {
+    for (i = 0U; i < BENCH_RELEASES; i++) {
         deadline_t *d = &dl[i];
         uint32_t n;
 

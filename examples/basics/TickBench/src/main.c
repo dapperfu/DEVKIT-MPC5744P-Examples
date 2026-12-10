@@ -52,13 +52,14 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
     bench_fatal();
 }
 
-/* PIT_0 clock, on in every run mode. MPC5744PRM Rev. 6: 59.3.25
- * MC_ME_RUN_PCn, p. 2348; 59.3.30 MC_ME_PCTL30 (PIT_0), p. 2354. */
+/* PIT_0 and ADC_1 clocks, on in every run mode. MPC5744PRM Rev. 6:
+ * 59.3.25 MC_ME_RUN_PCn, p. 2348; 59.3.30 MC_ME_PCTLn, p. 2354. */
 static void peri_clock_gating(void)
 {
     MC_ME.RUN_PC[0].R = 0x00000000UL;
     MC_ME.RUN_PC[1].R = 0x000000FEUL;
-    MC_ME.PCTL30.B.RUN_CFG = 0x1U;
+    MC_ME.PCTL30.B.RUN_CFG = 0x1U;     /* PIT_0 */
+    MC_ME.PCTL126.B.RUN_CFG = 0x1U;    /* ADC_1: the potentiometer */
 }
 
 __attribute__ ((section(".text")))
@@ -71,8 +72,10 @@ int main(void)
     system160mhz();
 
     bench_pads_init();
+    bench_heart_init();
     bench_time_init();
     bench_create_tasks();
+    bench_heart_create();
 
     vTaskStartScheduler();
 

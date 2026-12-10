@@ -1,7 +1,7 @@
 /*
- * bench_tasks.c - the workload: five periodic tasks, each stamping its
- * release, setting its pin and doing a fixed amount of work. Heart, the
- * 1 kHz task, beats the red LED at 1 Hz (bench.h).
+ * bench_tasks.c - the workload: four periodic tasks, each stamping its
+ * release, setting its pin and doing a fixed amount of work. The smoke
+ * test on the red and blue LEDs is not part of it (bench_heart.c).
  *
  * Tick variants: release n happens at tick ceil(n * tick_hz / rate), from
  * xTaskDelayUntil with increments of a whole and a remainder part, so the
@@ -25,27 +25,20 @@
 
 #include "bench.h"
 
-typedef enum {
-    PIN_NONE,
-    PIN_TOGGLE,          /* change at every release */
-    PIN_HEARTBEAT        /* the 1 Hz lub-dub pattern */
-} pin_mode_t;
-
 typedef struct {
     const char *name;
     uint32_t rate;
     UBaseType_t priority;
-    uint8_t pad;
-    pin_mode_t mode;
+    uint8_t pad;         /* toggled at every release, or BENCH_PAD_NONE */
 } task_spec_t;
 
-/* Rate monotonic: the higher the rate, the higher the priority */
+/* Rate monotonic: the higher the rate, the higher the priority. Red and
+ * blue belong to the smoke test (bench_heart.c). */
 static const task_spec_t spec[BENCH_TASKS] = {
-    { "T3000", 3000U,               7U, BENCH_PAD_BLUE,  PIN_TOGGLE },
-    { "T1024", 1024U,               6U, BENCH_PAD_GREEN, PIN_TOGGLE },
-    { "Heart", BENCH_HEART_RATE_HZ, 5U, BENCH_PAD_RED,   PIN_HEARTBEAT },
-    { "T128",  128U,                4U, BENCH_PAD_NONE,  PIN_NONE },
-    { "T100",  100U,                3U, BENCH_PAD_NONE,  PIN_NONE },
+    { "T3000", 3000U, 6U, BENCH_PAD_NONE },
+    { "T1024", 1024U, 5U, BENCH_PAD_GREEN },
+    { "T128",  128U,  4U, BENCH_PAD_NONE },
+    { "T100",  100U,  3U, BENCH_PAD_NONE },
 };
 
 static StaticTask_t tcb[BENCH_TASKS];
@@ -130,28 +123,11 @@ static void release(uint32_t i, grid_t *g, uint32_t n, uint64_t t, uint32_t skip
     g->have_prev = 1U;
 }
 
-/* The red LED's level at release n of the 1 kHz task: lit (low) during
- * the two 70 ms pulses of each beat. Implements the Linux ledtrig-heartbeat
- * phases with a 1000 ms period: on 70 ms, off to period/4, on 70 ms, off. */
-static uint8_t heart_level(uint32_t n)
+/* Toggle the task's pin, if it has one */
+static void set_pin(const task_spec_t *sp)
 {
-    uint32_t ms = (n * (1000U / BENCH_HEART_RATE_HZ)) % BENCH_HEART_PERIOD_MS;
-    int lit = (ms < BENCH_HEART_PULSE_MS) ||
-              ((ms >= BENCH_HEART_SECOND_MS) &&
-               (ms < BENCH_HEART_SECOND_MS + BENCH_HEART_PULSE_MS));
-
-    return lit ? BENCH_LED_ON : BENCH_LED_OFF;
-}
-
-/* Set the task's pin for release n */
-static void set_pin(const task_spec_t *sp, uint32_t n)
-{
-    if (sp->mode == PIN_TOGGLE) {
+    if (sp->pad != BENCH_PAD_NONE) {
         SIUL2.GPDO[sp->pad].R = (uint8_t)(SIUL2.GPDO[sp->pad].R ^ 1U);
-    } else if (sp->mode == PIN_HEARTBEAT) {
-        SIUL2.GPDO[sp->pad].R = heart_level(n);
-    } else {
-        /* no pin */
     }
 }
 
@@ -186,7 +162,7 @@ static void bench_task(void *arg)
 
             (void)xTaskNotifyWait(0U, 0U, &n, portMAX_DELAY);
             t = bench_now();
-            set_pin(sp, n);
+            set_pin(sp);
             if ((have_last != 0U) && (n > last + 1U)) {
                 skipped = n - last - 1U;
             }
@@ -208,7 +184,7 @@ static void bench_task(void *arg)
             uint64_t t = bench_now();
             TickType_t inc = k_int;
 
-            set_pin(sp, n);
+            set_pin(sp);
             release(i, &g, n, t, 0U);
             work();
             n++;
@@ -227,14 +203,9 @@ static void bench_task(void *arg)
 
 void bench_pads_init(void)
 {
-    static const uint8_t pads[3] = { BENCH_PAD_RED, BENCH_PAD_GREEN, BENCH_PAD_BLUE };
-    uint32_t k;
-
-    for (k = 0U; k < 3U; k++) {
-        SIUL2.GPDO[pads[k]].R = BENCH_LED_OFF;
-        SIUL2.MSCR[pads[k]].B.SSS = 0U;     /* GPIO */
-        SIUL2.MSCR[pads[k]].B.OBE = 1U;     /* output buffer on */
-    }
+    SIUL2.GPDO[BENCH_PAD_GREEN].R = BENCH_LED_OFF;
+    SIUL2.MSCR[BENCH_PAD_GREEN].B.SSS = 0U;     /* GPIO */
+    SIUL2.MSCR[BENCH_PAD_GREEN].B.OBE = 1U;     /* output buffer on */
 }
 
 void bench_create_tasks(void)

@@ -1,29 +1,17 @@
 /*
  * bench.h - TickBench: one workload, five ways for FreeRTOS to release it.
  *
- * The workload is five periodic tasks. Three of the rates are not a whole
+ * The workload is four periodic tasks. Two of the rates are not a whole
  * number of 1 ms ticks:
  *
  *   Task     Rate      Period        Priority  Pin
- *   T3000    3000 Hz   333.333 us    7         blue  (PC13), toggles
- *   T1024    1024 Hz   976.5625 us   6         green (PC12), toggles
- *   Heart    1000 Hz   1 ms          5         red   (PC11), heartbeat
+ *   T3000    3000 Hz   333.333 us    6         -
+ *   T1024    1024 Hz   976.5625 us   5         green (PC12), toggles
  *   T128      128 Hz   7.8125 ms     4         -
  *   T100      100 Hz   10 ms         3         -
  *
  * Each release stamps the time, sets its pin, and does a fixed amount of
- * work. T3000 and T1024 toggle theirs. Heart drives the red LED with a
- * heartbeat at 1 Hz, the pattern of Linux's heartbeat LED trigger
- * (drivers/leds/trigger/ledtrig-heartbeat.c): on for 70 ms, off until a
- * quarter period, on for 70 ms again, off for the rest of the period:
- *
- *   on   0 ..  70 ms   ("lub")
- *   off 70 .. 250 ms
- *   on 250 .. 320 ms   ("dub")
- *   off 320 .. 1000 ms
- *
- * The level of release n is a function of n alone (n ms after the epoch),
- * so a late or skipped release cannot shift the beat. The variant (BENCH_VARIANT, from the Makefile) chooses how the
+ * work. The variant (BENCH_VARIANT, from the Makefile) chooses how the
  * tasks are released and what the idle task does:
  *
  *   1 tick1k    1 kHz tick, xTaskDelayUntil, idle spins
@@ -39,6 +27,20 @@
  *
  * The release times are on an exact grid from one epoch: release n of a
  * task at rate r is due at epoch + ceil(n * 40 MHz / r) PIT counts.
+ *
+ * A board smoke test runs in addition to the workload, in a thread of its
+ * own that is not measured (bench_heart.c), at the lowest priority above
+ * idle, released 1000 times a second the way the variant releases the
+ * workload:
+ *
+ *   - the red LED beats like a heart at 1 Hz, the pattern of Linux's
+ *     heartbeat LED trigger (drivers/leds/trigger/ledtrig-heartbeat.c):
+ *     on 0 .. 70 ms and 250 .. 320 ms of each second;
+ *   - the blue LED's brightness follows the potentiometer RV1 (ADC_1
+ *     channel 6, PE12): duty 0 .. 10 ms of each 10 ms.
+ *
+ * Both are functions of the thread's release number (ms after the epoch),
+ * so a late release cannot shift them.
  */
 #ifndef BENCH_H
 #define BENCH_H
@@ -96,13 +98,20 @@
  * Workload
  * ---------------------------------------------------------------------- */
 
-#define BENCH_TASKS             5U
+#define BENCH_TASKS             4U
 
-/* The heartbeat on the red LED, from the 1 kHz task (one release per ms) */
+/* The smoke test (bench_heart.c): not one of the BENCH_TASKS, released
+ * once per ms, below them all */
 #define BENCH_HEART_RATE_HZ     1000U
+#define BENCH_HEART_PRIORITY    1U
 #define BENCH_HEART_PERIOD_MS   1000U                        /* 1 Hz */
 #define BENCH_HEART_PULSE_MS    70U
 #define BENCH_HEART_SECOND_MS   (BENCH_HEART_PERIOD_MS / 4U) /* 250 */
+#define BENCH_POT_PERIOD_MS     10U      /* blue LED PWM: 100 Hz */
+#define BENCH_POT_MAX           4095U    /* 12-bit ADC result */
+
+/* Release slots of the deadline timer: the tasks, then the smoke test */
+#define BENCH_RELEASES          (BENCH_TASKS + 1U)
 #define BENCH_STACK_WORDS       256U
 #define BENCH_IDLE_STACK_WORDS  192U
 
@@ -136,7 +145,7 @@
  * ---------------------------------------------------------------------- */
 
 #define BENCH_DIAG_MAGIC        0x54424E43UL     /* "TBNC" */
-#define BENCH_DIAG_VERSION      2UL
+#define BENCH_DIAG_VERSION      3UL
 
 typedef struct {
     uint32_t releases;      /* in the window */
@@ -168,7 +177,7 @@ typedef struct {
     uint64_t idle_sleep_counts;         /* idle task in wait, less ISRs */
     uint64_t sleeps;
     uint64_t idle_hook_calls;
-} bench_diag_t;                         /* 296 bytes */
+} bench_diag_t;                         /* 256 bytes */
 
 extern volatile bench_diag_t bench_diag;
 
@@ -189,6 +198,12 @@ void bench_deadline_start(void);
 /* Tasks (bench_tasks.c) */
 void bench_create_tasks(void);
 void bench_pads_init(void);
+
+/* The smoke test: heartbeat and potentiometer (bench_heart.c) */
+void bench_heart_init(void);
+void bench_heart_create(void);
+uint32_t bench_heart_lit(uint32_t ms);
+uint32_t bench_pot_duty(uint32_t raw);
 
 /* Idle and tickless idle (bench_idle.c); the wait instruction (bench_wait.S) */
 void bench_idle_measure(void);
