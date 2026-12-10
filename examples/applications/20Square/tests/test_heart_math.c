@@ -1,6 +1,6 @@
 /*
- * Host unit test of the heartbeat pattern.
- * Verifies: SQ-LED-001, SQ-LED-002
+ * Host unit test of the heartbeat pattern and the potentiometer's PWM.
+ * Verifies: SQ-LED-001, SQ-LED-004
  */
 #include <stdio.h>
 
@@ -51,27 +51,41 @@ int main(void)
         { 319U, 1U }, { 320U, 0U }, { 999U, 0U }, { 1000U, 1U },
         { 1250U, 1U }, { 1320U, 0U }
     };
+    /* ADC result to lit ms of each 10 ms, rounded */
     static const struct {
-        uint32_t ms;
-        uint32_t lit;
-    } blue[] = {
-        { 0U, 1U }, { 69U, 1U }, { 70U, 0U }, { 124U, 0U }, { 125U, 1U },
-        { 194U, 1U }, { 195U, 0U }, { 499U, 0U }, { 500U, 1U }, { 625U, 1U }
+        uint32_t raw;
+        uint32_t duty;
+    } pot[] = {
+        { 0U, 0U }, { 204U, 0U }, { 205U, 1U }, { 1229U, 3U },
+        { 2047U, 5U }, { 2048U, 5U }, { 3890U, 9U }, { 3891U, 10U },
+        { 4095U, 10U }, { 65535U, 10U }
     };
     unsigned i;
+    uint32_t duty;
 
     for (i = 0U; i < sizeof red / sizeof red[0]; i++) {
         expect_u32("red 1 Hz", red[i].ms,
                    sq_heart_lit(red[i].ms, SQ_HEART_RED_PERIOD_MS), red[i].lit);
     }
-    for (i = 0U; i < sizeof blue / sizeof blue[0]; i++) {
-        expect_u32("blue 2 Hz", blue[i].ms,
-                   sq_heart_lit(blue[i].ms, SQ_HEART_BLUE_PERIOD_MS),
-                   blue[i].lit);
+    for (i = 0U; i < sizeof pot / sizeof pot[0]; i++) {
+        expect_u32("pot duty", pot[i].raw, sq_pot_duty(pot[i].raw),
+                   pot[i].duty);
+    }
+    /* Blue is lit for duty ms at the start of every 10 ms */
+    for (duty = 0U; duty <= SQ_POT_PERIOD_MS; duty++) {
+        uint32_t ms;
+        uint32_t lit = 0U;
+
+        for (ms = 0U; ms < 100U; ms++) {
+            uint32_t on = sq_pot_lit(ms, duty);
+
+            lit += on;
+            expect_u32("pot lit", ms, on, ((ms % 10U) < duty) ? 1U : 0U);
+        }
+        expect_u32("pot lit per 100 ms", duty, lit, 10U * duty);
     }
     /* Two 70 ms pulses per beat */
     check_period("red period", SQ_HEART_RED_PERIOD_MS, 140U, 2U);
-    check_period("blue period", SQ_HEART_BLUE_PERIOD_MS, 140U, 2U);
     expect_u32("period 0", 0U, sq_heart_lit(5U, 0U), 0U);
 
     if (failures != 0) {

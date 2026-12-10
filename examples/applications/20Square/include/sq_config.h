@@ -71,9 +71,10 @@
 #define SQ_GPIO_COUNTER_MASK     0x03FFU
 
 /* ------------------------------------------------------------------------
- * On-board RGB LED D7 (active low): the heartbeat, not one of the twenty
- * waves. Red beats at 1 Hz, blue at 2 Hz, green stays dark.
- * Implements: SQ-LED-001, SQ-LED-002, SQ-LED-003
+ * On-board RGB LED D7 (active low): the board smoke test, not one of the
+ * twenty waves. Red beats at 1 Hz, blue's brightness follows the
+ * potentiometer RV1, green stays dark.
+ * Implements: SQ-LED-001, SQ-LED-003, SQ-LED-004
  * ---------------------------------------------------------------------- */
 #define SQ_LED_RED_PAD           43U   /* PC11 */
 #define SQ_LED_GREEN_PAD         44U   /* PC12 */
@@ -83,8 +84,13 @@
 
 #define SQ_HEART_PULSE_MS        70U   /* each of the two pulses of a beat */
 #define SQ_HEART_RED_PERIOD_MS   1000U /* 1 Hz */
-#define SQ_HEART_BLUE_PERIOD_MS  500U  /* 2 Hz */
 #define SQ_HEART_RATE_HZ         1000U /* the task or poll behind it */
+
+/* Potentiometer RV1: ADC_1 channel 6 on PE12 (SCH-29333 Rev. E1 sheet 9) */
+#define SQ_POT_PAD               76U   /* PE12: port E (4) * 16 + 12 */
+#define SQ_POT_ADC_CHANNEL       6U    /* ADC1_AN6 */
+#define SQ_POT_MAX               4095U /* 12-bit result */
+#define SQ_POT_PERIOD_MS         10U   /* blue PWM: 100 Hz, 0..10 ms lit */
 
 /* ------------------------------------------------------------------------
  * GPIO execution modes. Implements: SQ-MODE-001
