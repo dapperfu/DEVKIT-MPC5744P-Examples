@@ -1,0 +1,56 @@
+---
+description: HTML, CSS, and JavaScript conventions for the docs/ landing site and the app's pages
+globs: docs/**/*.html, docs/**/*.css, docs/**/*.js, app/**/*.html
+alwaysApply: false
+---
+
+# HTML Development
+
+Applies to the landing site in `docs/` and to any HTML the app serves. Page copy also follows `tone.mdc`.
+
+## Document skeleton
+
+Every page SHALL start with:
+
+- `<!doctype html>` and `<html lang="en">`
+- `<meta charset="utf-8">`
+- `<meta name="viewport" content="width=device-width, initial-scale=1">`
+- A unique `<title>` in the form `Page topic | DEVKIT-MPC5744P-Examples`
+- A `<meta name="description">` of one or two sentences
+
+## Framework and theme
+
+- The landing site SHALL use Bootstrap 5.3.x from `cdn.jsdelivr.net`, pinned to an exact version, with the `integrity` and `crossorigin="anonymous"` attributes.
+- Pages SHALL follow the reader's light or dark preference through `data-bs-theme`, set by the inline script already used in `docs/index.html`.
+- Custom colors SHALL be CSS custom properties defined on `:root` and overridden under `[data-bs-theme="dark"]`. No hard-coded colors in element styles.
+- Prefer Bootstrap utility classes over new CSS. Put page-specific CSS in one `<style>` block in `<head>`.
+
+## Semantics and accessibility
+
+- Use landmark elements: `<nav>`, `<main>`, `<section>`, `<footer>`. One `<h1>` per page, and heading levels SHALL NOT skip.
+- Every `<img>` SHALL have `alt`. Decorative images use `alt=""`.
+- Every `<img>` SHALL have `width` and `height` so the layout does not jump.
+- Links SHALL say where they go. No "click here".
+- Text and controls SHALL meet WCAG 2.2 AA contrast in both themes.
+- Interactive elements SHALL be reachable and usable by keyboard, with a visible focus style.
+
+## Links and assets
+
+- Links between pages in `docs/` SHALL be relative, so the site works from a file path, GitHub Pages, or nginx.
+- Images live in `docs/images/`. Logs and transcripts shown on the site live in `docs/logs/`.
+- Images SHALL be compressed before commit. Prefer SVG for diagrams and WebP or PNG for screenshots.
+- External scripts and styles SHALL be pinned to an exact version and carry `integrity`.
+
+## JavaScript
+
+- Pages SHALL read correctly with JavaScript disabled. Script only enhances.
+- No build step for `docs/`. Plain ES2020 in a `<script>` block or a file beside the page.
+- No inline event handler attributes such as `onclick`. Use `addEventListener`.
+
+## Validation
+
+Before committing an HTML change:
+
+1. The page SHALL pass the W3C Nu validator (`vnu`) with no errors.
+2. Check the page at 375 px wide and at desktop width, in light and dark themes.
+3. Confirm no console errors and no broken links.

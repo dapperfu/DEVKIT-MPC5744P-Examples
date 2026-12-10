@@ -1,0 +1,43 @@
+---
+description: Dockerfile and image conventions for the website and app containers
+globs: **/Dockerfile, **/Dockerfile.*, **/*.dockerfile, **/.dockerignore
+alwaysApply: false
+---
+
+# Docker
+
+## Base images
+
+- Base images SHALL be pinned to an exact version tag, such as `nginx:1.27.3-alpine` or `mysql:8.4.3`. Never `latest`.
+- Prefer official images. Prefer `-alpine` or `-slim` variants when the app runs on them.
+- When a security fix is needed, bump the pinned tag in its own commit.
+
+## Building
+
+- Use multi-stage builds. Build tools stay in the build stage. The final stage holds only what runs.
+- Order instructions from least to most frequently changed so the layer cache works: OS packages, then dependency manifests, then dependency install, then source.
+- Combine `apt-get update` and `apt-get install` in one `RUN`, use `--no-install-recommends`, and clean the package lists in the same layer.
+- Use `COPY`, not `ADD`, unless extracting a local archive.
+- Every directory with a `Dockerfile` SHALL have a `.dockerignore` that excludes `.git`, `venv*`, `node_modules`, build output, `.env`, and logs.
+
+## Runtime
+
+- The final stage SHALL run as a non-root `USER`.
+- Each image SHALL declare a `HEALTHCHECK`, or the compose service SHALL declare one.
+- Use the exec form for `CMD` and `ENTRYPOINT`: `CMD ["nginx", "-g", "daemon off;"]`.
+- Log to stdout and stderr. Do not write logs inside the container.
+- `EXPOSE` the ports the process listens on.
+
+## Secrets
+
+- Secrets SHALL NOT appear in a `Dockerfile`, in `ARG` or `ENV` defaults, or in any image layer.
+- Pass secrets at runtime through compose `secrets` or environment variables from an uncommitted `.env`.
+
+## Host commands
+
+- Run `docker` as the user, never through `sudo` (see `safety.mdc`). If the user is not in the `docker` group, stop and say so.
+- Wrap common commands in Makefile targets that follow `makefile.mdc`.
+
+## Labels
+
+Each image SHALL carry OCI labels for `org.opencontainers.image.source`, `org.opencontainers.image.version`, and `org.opencontainers.image.description`.
