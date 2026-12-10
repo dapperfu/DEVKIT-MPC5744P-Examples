@@ -14,10 +14,14 @@
  *
  * The LEDs are driven from the high side: an LED is on when its pad is 1.
  *
- * The on-board red LED beats like a heart at 1 Hz, from a sixth task
- * released 1000 times a second: lit 0-70 ms and 250-320 ms of each second
- * (the pattern of Linux's heartbeat LED trigger). Steady red, with the
- * J1 LEDs off, is an error.
+ * A sixth task, released 1000 times a second, is a smoke test of the
+ * board that needs nothing connected:
+ *  - the on-board red LED beats like a heart at 1 Hz: lit 0-70 ms and
+ *    250-320 ms of each second (the pattern of Linux's heartbeat LED
+ *    trigger). Steady red, with the J1 LEDs off, is an error.
+ *  - the on-board blue LED's brightness follows the potentiometer RV1
+ *    (ADC_1 channel 6, PE12): every 10 ms the task reads the ADC and
+ *    lights blue for 0-10 ms of the next 10 ms.
  *
  * One blink is the LED on and then off, so an LED that blinks at 2 Hz
  * changes four times a second: every 250 ms.
@@ -32,7 +36,8 @@
  *     a whole number of ticks, so they stay in step: together the LEDs
  *     count in binary, J1-04 the lowest bit and J1-12 the highest.
  *  5. heart_task() sets the red LED every millisecond from its count of
- *     milliseconds (heart_lit()).
+ *     milliseconds (heart_lit()), and blue from the potentiometer
+ *     (pot_duty()).
  *
  * Test HW:   DEVKIT-MPC5744P Rev E1
  * Fsys:      160 MHz PLL with 40 MHz crystal reference
@@ -86,6 +91,14 @@ static struct blink leds[] = {
 #define HEART_PULSE_MS   70U
 #define HEART_SECOND_MS  (HEART_PERIOD_MS / 4U)
 
+/* The on-board blue LED, on when its pad is 0: brightness from the
+ * potentiometer RV1 on PE12, ADC1_AN6 */
+#define BLUE_LED_PIN     PC13
+#define POT_PAD          PE12
+#define POT_CHANNEL      6U
+#define POT_MAX          4095U      /* 12-bit ADC result */
+#define POT_PERIOD_MS    10U        /* blue lit 0..10 ms of every 10 ms */
+
 /* Above the blink tasks, so each beat is on time */
 #define HEART_PRIORITY   (tskIDLE_PRIORITY + 2U)
 
@@ -124,7 +137,43 @@ static uint32_t heart_lit(uint32_t ms)
            ? 1U : 0U;
 }
 
-/* The red LED's heartbeat, released 1000 times a second. 1 ms is 1.6
+/* ms of each POT_PERIOD_MS that blue is lit for ADC result raw, rounded */
+static uint32_t pot_duty(uint32_t raw)
+{
+    if (raw > POT_MAX) {
+        raw = POT_MAX;
+    }
+    return ((raw * POT_PERIOD_MS) + (POT_MAX / 2U)) / POT_MAX;
+}
+
+/* ADC_1 converts the potentiometer continuously (as in
+ * Buttons_Pot_CAN_MPC5744P). ADC_1's clock is on (peri_clock_gating). */
+static void pot_init(void)
+{
+    MC_CGM.AC0_SC.B.SELCTL = 2;        /* ADC clock source: PLL0_PHI */
+    MC_CGM.AC0_DC2.R = 0x80040000;     /* ADC_CLK on, divide by 5: 32 MHz */
+
+    SIUL2.MSCR[POT_PAD].B.APC = 1;     /* analog pad */
+    ADC_1.NCMR0.B.CH6 = 1;             /* channel 6 in the normal chain */
+
+    /* Calibration */
+    ADC_1.MCR.B.PWDN = 1;
+    ADC_1.MCR.B.ADCLKSEL = 0;          /* half clock for calibration */
+    ADC_1.CALBISTREG.B.TEST_EN = 1;
+    ADC_1.MCR.B.PWDN = 0;
+    while (ADC_1.CALBISTREG.B.C_T_BUSY) {
+    }
+
+    ADC_1.MCR.B.PWDN = 1;
+    ADC_1.MCR.B.OWREN = 1;             /* new results overwrite old ones */
+    ADC_1.MCR.B.MODE = 1;              /* scan: convert continuously */
+    ADC_1.MCR.B.ADCLKSEL = 1;
+    ADC_1.MCR.B.PWDN = 0;
+    ADC_1.MCR.B.NSTART = 1;            /* start */
+}
+
+/* The red LED's heartbeat and blue from the potentiometer, released
+ * 1000 times a second. 1 ms is 1.6
  * ticks at 1600 Hz, so release n is at tick ceil(n * 1.6): the waits are 1
  * or 2 ticks and average 1.6 exactly. The LED follows the millisecond
  * count, so the beat keeps exact time. */
@@ -133,6 +182,7 @@ static void heart_task(void *arg)
     TickType_t wake = xTaskGetTickCount();
     uint32_t ms = 0U;
     uint32_t frac = HEART_RATE_HZ - 1U;     /* ceil */
+    uint32_t duty = 0U;
 
     (void)arg;
     for (;;) {
@@ -140,6 +190,11 @@ static void heart_task(void *arg)
 
         SIUL2.GPDO[ERROR_LED_PIN].R =
             (heart_lit(ms) != 0U) ? ERROR_LED_ON : ERROR_LED_OFF;
+        if ((ms % POT_PERIOD_MS) == 0U) {
+            duty = pot_duty(ADC_1.CDR[POT_CHANNEL].B.CDATA);
+        }
+        SIUL2.GPDO[BLUE_LED_PIN].R =
+            ((ms % POT_PERIOD_MS) < duty) ? ERROR_LED_ON : ERROR_LED_OFF;
         ms++;
         frac += configTICK_RATE_HZ % HEART_RATE_HZ;
         if (frac >= HEART_RATE_HZ) {
@@ -161,7 +216,7 @@ static void gpio_output(uint8_t pin, uint8_t level)
     SIUL2.MSCR[pin].B.OBE = 1;      /* output buffer enable */
 }
 
-/* The LEDs off, their common return 0, the red LED off */
+/* The LEDs off, their common return 0, the red and blue LEDs off */
 static void pin_init(void)
 {
     unsigned i;
@@ -171,6 +226,7 @@ static void pin_init(void)
     }
     gpio_output(LED_RETURN_PIN, 0U);
     gpio_output(ERROR_LED_PIN, ERROR_LED_OFF);
+    gpio_output(BLUE_LED_PIN, ERROR_LED_OFF);
 }
 
 /* Clocks of the peripherals in use: on in every run mode */
@@ -180,10 +236,11 @@ static void peri_clock_gating(void)
     MC_ME.RUN_PC[1].R = 0x000000FE;    /* enable peri clock for all RUN modes */
 
     MC_ME.PCTL30.B.RUN_CFG = 0x1;      /* PIT_0: FreeRTOS tick */
+    MC_ME.PCTL126.B.RUN_CFG = 0x1;     /* ADC_1: the potentiometer */
 }
 
-/* Something went wrong: J1 LEDs off, red LED on and no longer beating,
- * interrupts off, stop */
+/* Something went wrong: J1 LEDs and blue off, red LED on and no longer
+ * beating, interrupts off, stop */
 static void fatal(void)
 {
     unsigned i;
@@ -192,6 +249,7 @@ static void fatal(void)
     for (i = 0; i < LED_COUNT; i++) {
         SIUL2.GPDO[leds[i].pin].R = LED_OFF;
     }
+    SIUL2.GPDO[BLUE_LED_PIN].R = ERROR_LED_OFF;
     SIUL2.GPDO[ERROR_LED_PIN].R = ERROR_LED_ON;
     for (;;) {
     }
@@ -225,6 +283,7 @@ int main(void)
     system160mhz();         /* sysclk = 160 MHz */
 
     pin_init();
+    pot_init();
 
     /* xTaskCreate(function, name, stack, argument, priority, handle).
      * All five tasks exist before the scheduler starts, so they start on
