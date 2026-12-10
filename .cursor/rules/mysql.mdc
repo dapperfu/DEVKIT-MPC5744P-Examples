@@ -1,0 +1,47 @@
+---
+description: MySQL schema, migration, and query conventions for the app
+globs: **/*.sql, **/migrations/**, **/db/**
+alwaysApply: false
+---
+
+# MySQL
+
+## Server
+
+- Use the official `mysql` image pinned to an 8.4 LTS tag.
+- The server SHALL use `utf8mb4` with the `utf8mb4_0900_ai_ci` collation and the `InnoDB` engine.
+- Time zone SHALL be UTC. Store timestamps as `DATETIME(6)` or `TIMESTAMP` in UTC, and convert at the edge.
+
+## Users and access
+
+- The app SHALL connect as a dedicated user with only the privileges it needs on its own schema. Never as `root`.
+- The root password and the app password come from compose secrets (see `docker-compose.mdc`).
+- MySQL SHALL NOT publish port 3306 to the host in production. In development, bind it to `127.0.0.1` only if needed.
+
+## Schema
+
+- Table names are plural `snake_case`. Column names are `snake_case`.
+- Every table SHALL have a primary key, normally `id BIGINT UNSIGNED AUTO_INCREMENT`.
+- Every table SHALL have `created_at` and `updated_at` columns.
+- Foreign keys SHALL be declared with explicit `ON DELETE` behavior.
+- Add an index for every foreign key and every column used in a frequent `WHERE` or `ORDER BY`.
+- Store money as `DECIMAL`, never `FLOAT` or `DOUBLE`.
+
+## Migrations
+
+- All schema changes SHALL go through numbered migration files: `migrations/NNNN_short_description.sql`.
+- A migration that has been committed and applied SHALL NOT be edited. Fix it with a new migration.
+- Each migration SHALL have a matching down migration, or a comment stating why it cannot be reversed.
+- Migrations run automatically on app start or through a Makefile target, never by hand in production.
+- A migration and the model code that depends on it SHALL land in one commit (`git.mdc`, Exception 1b).
+
+## Queries
+
+- Every query with user input SHALL use parameterized statements. Never build SQL with string concatenation or formatting.
+- Select named columns, not `SELECT *`, in app code.
+- Wrap multi-statement writes in a transaction.
+
+## Data and backups
+
+- Seed data for development lives in `db/seed/` and contains no real personal data.
+- Production backups use `mysqldump --single-transaction` and are never committed to the repo.
