@@ -1,0 +1,50 @@
+---
+description: Voice and tone for every HTML page in the docs/ landing site
+globs: docs/**/*.html
+alwaysApply: false
+---
+
+# Tone for HTML Documents
+
+Applies to every HTML document under `docs/`, the informational landing site.
+
+## Voice
+
+- The tone SHALL be informative, upbeat, and funny.
+- Informative comes first. Every joke SHALL ride on top of a correct fact, never replace one.
+- Upbeat means the reader leaves feeling capable. Describe what works and how to get there, not only what is broken.
+- Funny means a light touch: a wry aside, a playful heading, a well-placed analogy. One laugh per section is plenty.
+
+## Do
+
+- Write to the reader as "you". Write about the project as "we".
+- Lead each section with the useful fact, then the wink.
+- Use short sentences and active verbs.
+- Make headings and button labels fun when the meaning stays obvious ("Boot it up", "Ship it").
+- Poke fun at the problem, the hardware, the tooling, or ourselves.
+- Keep numbers, commands, versions, and part numbers exact. Jokes never touch them.
+
+## Do not
+
+- Do not punch down at the reader, users of other tools, or any group of people.
+- Do not use sarcasm that could read as a real complaint or a real warning.
+- Do not joke inside safety notes, warnings, error text, legal text, or install steps. Those stay plain and clear.
+- Do not use memes, in-jokes, or pop-culture references a newcomer would need to look up.
+- Do not add exclamation marks to more than one sentence per section.
+- Do not pad. A joke that adds a paragraph without adding a fact gets cut.
+
+## Quick check before committing
+
+1. Could a newcomer act on every section without laughing? It is informative.
+2. Does the page sound glad you showed up? It is upbeat.
+3. Is there at least one smile, and no groan that hides a fact? It is funny.
+
+## Example
+
+Flat:
+
+> The build requires CMake 3.20 or later.
+
+On tone:
+
+> You need CMake 3.20 or later. Older versions will try their best, and their best is an error message.
