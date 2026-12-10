@@ -10,10 +10,12 @@ harness of ``scripts/e200_sil.py``. Two independent views are recorded:
   task the release latency against the exact grid, from PIT_0 channel 1
   (25 ns); the interrupts, the time in their handlers, and idle time.
 - The harness's OBSERVE events of the RGB LED, in virtual ns: every
-  release of T3000 and T1024 toggles blue and green, so their edges time
-  the releases from outside the firmware; the 1 kHz Heart task beats the
-  red LED at 1 Hz (on 0-70 ms and 250-320 ms of each second, the Linux
-  ledtrig-heartbeat pattern), and its edges are checked against that.
+  release of T1024 toggles green, so its edges time the releases from
+  outside the firmware. The smoke-test thread, not part of the workload,
+  beats red at 1 Hz (on 0-70 ms and 250-320 ms of each second, the Linux
+  ledtrig-heartbeat pattern) and lights blue for a share of every 10 ms
+  set by the potentiometer; both are checked against that. The machine's
+  potentiometer is set to ``POT``.
 
 It also times each run on the host: with ``sleep=off`` QEMU jumps over
 time the core spends in ``wait``, so a kernel that sleeps more simulates
@@ -55,10 +57,15 @@ DESCRIPTION = {
     "timer1k": "1 kHz tick, deadline-timer releases, idle spins",
     "tickless": "deadline-timer releases, tickless idle",
 }
-TASKS = [("T3000", 3000), ("T1024", 1024), ("Heart", 1000), ("T128", 128),
-         ("T100", 100)]
-LED_OF_TASK = {"T3000": "led:D7-blue", "T1024": "led:D7-green"}
+TASKS = [("T3000", 3000), ("T1024", 1024), ("T128", 128), ("T100", 100)]
+LED_OF_TASK = {"T1024": "led:D7-green"}
 HEART_LED = "led:D7-red"
+BLUE_LED = "led:D7-blue"
+# The potentiometer's travel, 0..4095, and blue's duty from it
+# (bench_pot_duty in src/bench_heart.c): lit ms of every 10 ms
+POT = 1229
+POT_PERIOD_MS = 10
+POT_DUTY_MS = (POT * POT_PERIOD_MS + 4095 // 2) // 4095
 # The heartbeat (include/bench.h): (ms into the beat, value) of its edges
 HEART_EDGES = [(0, "on"), (70, "off"), (250, "on"), (320, "off")]
 HEART_PERIOD_NS = 1000 * 1_000_000
@@ -66,7 +73,7 @@ PIT_HZ = 40_000_000
 NS_PER_COUNT = 25
 MS = 1_000_000
 S = 1_000_000_000
-DIAG_BYTES = 296
+DIAG_BYTES = 256
 QUANTUM_NS = 10 * MS
 
 
@@ -295,14 +302,14 @@ def run_variant(variant: str, bench_dir: Path, qemu: Path, qemu_src: Path,
     elf = bench_dir / f"TickBench-{variant}.elf"
     sil = load_e200_sil(qemu_src)
     nets = qemu_src / "plans" / "devkit-mpc5744p-nets.tsv"
-    leds = list(LED_OF_TASK.values()) + [HEART_LED]
+    leds = list(LED_OF_TASK.values()) + [HEART_LED, BLUE_LED]
     run = Run(variant, edges={led: [] for led in leds})
     with tempfile.TemporaryDirectory(prefix="tickbench-sil-") as tmp:
         sil_path = Path(tmp) / "sil"
         qmp_path = Path(tmp) / "qmp"
         with open(Path(tmp) / "qemu.log", "wb") as log:
             proc = subprocess.Popen([
-                str(qemu), "-M", "devkit-mpc5744p,sil=sil,sil-strict=on",
+                str(qemu), "-M", f"devkit-mpc5744p,sil=sil,sil-strict=on,potentiometer={POT}",
                 "-chardev", f"socket,id=sil,path={sil_path},server=on,wait=off",
                 "-qmp", f"unix:{qmp_path},server=on,wait=off",
                 "-icount", "shift=4,sleep=off",
@@ -471,6 +478,44 @@ def heart_metrics(edges: list[tuple[int, str]], start_ns: int,
     }
 
 
+def blue_metrics(edges: list[tuple[int, str]], start_ns: int,
+                 end_ns: int) -> dict[str, Any]:
+    """The blue LED's PWM from the potentiometer.
+
+    Parameters
+    ----------
+    edges : list[tuple[int, str]]
+        (time ns, value) of the blue LED's changes.
+    start_ns, end_ns : int
+        Window.
+
+    Returns
+    -------
+    dict[str, Any]
+        ``edges`` in the window, ``duty_pct`` (time lit in the window),
+        and the lit pulse widths and periods (ms statistics).
+    """
+    inside = [e for e in edges if start_ns <= e[0] < end_ns]
+    before = [e for e in edges if e[0] < start_ns]
+    level = before[-1][1] if before else "off"
+    lit = 0
+    t_prev = start_ns
+    for t, v in inside:
+        if level == "on":
+            lit += t - t_prev
+        level, t_prev = v, t
+    if level == "on":
+        lit += end_ns - t_prev
+    on = [t for t, v in inside if v == "on"]
+    off = [t for t, v in inside if v == "off"]
+    widths = [(next(b for b in off if b > a) - a) / MS
+              for a in on if any(b > a for b in off)]
+    return {"edges": float(len(inside)),
+            "duty_pct": 100 * lit / (end_ns - start_ns),
+            "pulse_ms": stats(widths),
+            "period_ms": stats([(b - a) / MS for a, b in zip(on, on[1:])])}
+
+
 def summarize(run: Run) -> dict[str, Any]:
     """The comparison figures of one run.
 
@@ -501,6 +546,7 @@ def summarize(run: Run) -> dict[str, Any]:
                                    rate, start_ns, end_ns)
                  for name, rate in TASKS if name in LED_OF_TASK},
         "heart": heart_metrics(run.edges[HEART_LED], start_ns, end_ns),
+        "blue": blue_metrics(run.edges[BLUE_LED], start_ns, end_ns),
         "pin_window_s": (end_ns - start_ns) / S,
         "tick_isrs_per_s": d["tick_isrs"] / window,
         "deadline_isrs_per_s": d["deadline_isrs"] / window,
@@ -593,6 +639,17 @@ def markdown(results: list[dict[str, Any]]) -> str:
     out += _table(["Variant", "Beats", "Pattern", "Lub ms (70)", "Gap ms (180)",
                    "Dub ms (70)", "Beat ms (1000)", "Edge phase p2p us",
                    "Edge phase std us"], rows)
+    out += ["", f"## Blue LED from the potentiometer (travel {POT} of 4095: "
+            f"{POT_DUTY_MS} ms of every {POT_PERIOD_MS} ms)", ""]
+    rows = []
+    for k, r in enumerate(results):
+        b = r["blue"]
+        rows.append([v[k], f"{b['duty_pct']:.2f} %",
+                     f"{b['pulse_ms']['min']:.3f} / {b['pulse_ms']['max']:.3f}",
+                     f"{b['period_ms']['min']:.3f} / {b['period_ms']['max']:.3f}",
+                     f"{int(b['edges']):,}"])
+    out += _table(["Variant", "Lit", "Pulse ms min / max", "Period ms min / max",
+                   "Edges"], rows)
     out += ["", "## Raw counters (PIT counts in the window)", ""]
     out += _table(["Variant", "Epoch", "Idle hook calls", "Idle spinning",
                    "Idle in wait", "In handlers"],

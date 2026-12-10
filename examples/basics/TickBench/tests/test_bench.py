@@ -96,7 +96,7 @@ def test_1khz_tick_cannot_time_the_fast_tasks(
     task = dict(zip(RATES, runs[variant]["raw"]["task"]))
     assert task["T3000"]["missed"] > 0
     assert task["T3000"]["lat_max"] >= 600 * US
-    for name in ("Heart", "T128", "T100"):
+    for name in ("T128", "T100"):
         assert task[name]["missed"] == 0, name
 
 
@@ -152,9 +152,10 @@ def test_pins_follow_releases(runs: dict[str, dict[str, Any]],
 @pytest.mark.parametrize("variant", bench_sil.VARIANTS)
 def test_red_led_heartbeat(runs: dict[str, dict[str, Any]],
                            variant: str) -> None:
-    """The red LED beats at 1 Hz: on 70 ms, off 180 ms, on 70 ms, off
-    680 ms (Linux ledtrig-heartbeat with a 1 s period), every beat in the
-    window, each edge within 1 ms of the ideal pattern."""
+    """The smoke test beats the red LED at 1 Hz: on 70 ms, off 180 ms, on
+    70 ms, off 680 ms (Linux ledtrig-heartbeat with a 1 s period), every
+    beat in the window, each edge within 1 ms of the ideal pattern, from
+    the lowest priority above idle."""
     h = runs[variant]["heart"]
     window = runs[variant]["pin_window_s"]
     assert h["pattern_ok"]
@@ -164,3 +165,19 @@ def test_red_led_heartbeat(runs: dict[str, dict[str, Any]],
         assert abs(h[part]["min"] - nominal) < 1.0, part
         assert abs(h[part]["max"] - nominal) < 1.0, part
     assert h["phase_p2p_us"] < 1000
+
+
+@pytest.mark.parametrize("variant", bench_sil.VARIANTS)
+def test_blue_led_follows_the_pot(runs: dict[str, dict[str, Any]],
+                                  variant: str) -> None:
+    """The smoke test lights blue for POT_DUTY_MS of every 10 ms, from the
+    potentiometer on ADC_1 channel 6: the share of time lit, each pulse and
+    each period within 1 ms."""
+    b = runs[variant]["blue"]
+    duty = 100 * bench_sil.POT_DUTY_MS / bench_sil.POT_PERIOD_MS
+    assert 0 < bench_sil.POT_DUTY_MS < bench_sil.POT_PERIOD_MS
+    assert abs(b["duty_pct"] - duty) < 1.0
+    assert abs(b["pulse_ms"]["min"] - bench_sil.POT_DUTY_MS) < 1.0
+    assert abs(b["pulse_ms"]["max"] - bench_sil.POT_DUTY_MS) < 1.0
+    assert abs(b["period_ms"]["min"] - bench_sil.POT_PERIOD_MS) < 1.0
+    assert abs(b["period_ms"]["max"] - bench_sil.POT_PERIOD_MS) < 1.0
