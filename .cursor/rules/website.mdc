@@ -1,0 +1,38 @@
+---
+description: Layout and boundaries of the website project, the docs/ landing site and the app
+alwaysApply: true
+---
+
+# Website Project Layout
+
+The website has two parts that share one docker-compose stack (nginx, the app, MySQL).
+
+| Part | Path | What it is |
+| ---- | ---- | ---------- |
+| Landing site | `docs/` | Static, informational HTML. No build step. Served by nginx at `/`. |
+| App | `app/` | The application. Built into its own image. Proxied by nginx at `/app/`. |
+| nginx config | `nginx/` | Server and proxy config for the `web` service. |
+| Database | `db/`, `migrations/` | Seed data and schema migrations for MySQL. |
+| Stack | `compose.yaml`, `.env.example` | Service definitions and the variable list. |
+
+## Which rules apply
+
+- Landing site pages: `html.mdc` and `tone.mdc`.
+- App pages: `html.mdc`. `tone.mdc` applies only to HTML in `docs/`.
+- Containers: `docker.mdc` and `docker-compose.mdc`.
+- Web server: `nginx.mdc`.
+- Database: `mysql.mdc`.
+- Every change: `git.mdc`, `workflow.mdc`, and `safety.mdc`.
+
+## Boundaries
+
+- `docs/` SHALL stay static. It SHALL NOT call the app's API or depend on the database, so the landing site still works when the app is down.
+- The landing site links to the app with a relative link to `/app/`.
+- The app SHALL NOT write into `docs/`.
+- Only nginx is exposed to the host. The app and MySQL stay on internal networks.
+
+## Running locally
+
+- `docker compose up -d` starts the stack. The site is at `http://localhost:8080/`.
+- `docker compose logs -f <service>` shows logs. `docker compose down` stops the stack. `docker compose down -v` also deletes the database volume, so ask before running it.
+- The landing site can also be checked without Docker by opening `docs/index.html` in a browser.
