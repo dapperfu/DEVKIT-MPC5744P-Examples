@@ -36,22 +36,25 @@ See [reference/pinmux.md](reference/pinmux.md). PWM01–PWM06 are behind level
 translators; PWM07–PWM10 and all ten GPIOs are direct pads. PF8 (J6-05) is the
 GPIO-ISR probe, not one of the twenty waves.
 
-## Heartbeat LED
+## Smoke test: heartbeat LED and potentiometer
 
-The on-board RGB LED D7 beats like a heart, so the board shows it is alive
-in every mode. It is not one of the twenty waves.
+Before any probe is connected, the on-board RGB LED D7 shows that the
+board works, in every mode. It is not one of the twenty waves.
 
-| LED | Pad | Beat | Lit in each period |
+| LED | Pad | Shows | Lit |
 | --- | --- | --- | --- |
-| Red | PC11 | 1 Hz (1000 ms) | 0-70 ms and 250-320 ms |
-| Blue | PC13 | 2 Hz (500 ms) | 0-70 ms and 125-195 ms |
-| Green | PC12 | dark | - |
+| Red | PC11 | the program runs: a heartbeat at 1 Hz | 0-70 ms and 250-320 ms of each second |
+| Blue | PC13 | the I/O works: brightness follows the potentiometer RV1 | 0-10 ms of every 10 ms, from the ADC |
+| Green | PC12 | - | dark |
 
-The pattern is Linux's heartbeat LED trigger
+Red's pattern is Linux's heartbeat LED trigger
 (`drivers/leds/trigger/ledtrig-heartbeat.c`): a 70 ms pulse, a second
 70 ms pulse a quarter period later, then dark for the rest of the period.
-`sq_heart_lit()` in `src/heart_math.c` computes it from a millisecond
-count, so a late update cannot shift the beat; `make unit-test` checks it.
+Blue reads RV1 (ADC_1 channel 6, PE12) every 10 ms and is lit for
+round(result x 10 / 4095) ms of the next 10 ms: dark at one end of the
+pot, full at the other. `sq_heart_lit()` and `sq_pot_duty()` in
+`src/heart_math.c` work from a millisecond count, so a late update cannot
+shift them; `make unit-test` checks both.
 
 Something runs at 1 kHz behind it:
 
@@ -60,8 +63,11 @@ Something runs at 1 kHz behind it:
 - **Mode A** has no scheduler and runs with interrupts off. Its busy-wait
   loop polls PIT_0 channel 3, a 1 kHz timer with no interrupt.
 
-In QEMU, modes A and C both give pulses of exactly 70.0 ms and beats of
-exactly 1000 and 500 ms. Requirements `SQ-LED-001` to `SQ-LED-003`.
+In QEMU, modes A and C both give red pulses of exactly 70.0 ms and a
+beat of exactly 1000 ms. With the machine's potentiometer at 1229 of 4095
+(3 ms), blue is lit 3 ms of every 10 ms (30.05 %); at 0 it stays dark and
+at 4095 fully lit. Requirements `SQ-LED-001`, `SQ-LED-003` and
+`SQ-LED-004`.
 
 ## Modes
 
