@@ -1,0 +1,51 @@
+---
+description: docker-compose layout for nginx, the app, and MySQL
+globs: **/docker-compose*.yml, **/docker-compose*.yaml, **/compose*.yml, **/compose*.yaml, **/.env.example
+alwaysApply: false
+---
+
+# Docker Compose
+
+## Files
+
+- The stack SHALL be defined in `compose.yaml`. Development overrides go in `compose.override.yaml`. Production settings go in `compose.prod.yaml`.
+- Do not write the top-level `version:` key. Compose v2 ignores it.
+- Use `docker compose` (v2, with a space), not `docker-compose`.
+
+## Services
+
+The stack has three services, named exactly:
+
+| Service | Image | Role |
+| ------- | ----- | ---- |
+| `web` | nginx | Serves `docs/` as the landing site and proxies the app |
+| `app` | built from the app's `Dockerfile` | The application |
+| `db` | mysql | The database |
+
+- Only `web` publishes ports to the host. `app` and `db` are reachable only on internal networks.
+- Each service SHALL have a `healthcheck`.
+- `depends_on` SHALL use `condition: service_healthy`, so `app` waits for `db` and `web` waits for `app`.
+- Each service SHALL set `restart: unless-stopped`.
+
+## Networks
+
+- `frontend` connects `web` and `app`.
+- `backend` connects `app` and `db`, and SHALL be `internal: true`.
+- `web` SHALL NOT join `backend`.
+
+## Volumes and data
+
+- MySQL data SHALL live in a named volume, `db_data`. Never a bind mount into the repo.
+- `docs/` SHALL be bind-mounted read-only into `web` (`./docs:/usr/share/nginx/html:ro`) so landing-page edits show without a rebuild.
+- Config files mounted into containers SHALL use `:ro`.
+
+## Configuration and secrets
+
+- Values come from `.env`, which SHALL be listed in `.gitignore` and never committed.
+- A committed `.env.example` SHALL list every variable with a safe placeholder and a one-line comment.
+- Database passwords SHALL be passed as compose `secrets` from files, and read through the `*_FILE` variables the MySQL image supports.
+- Do not use `${VAR:-default}` defaults for passwords.
+
+## Checks
+
+Before committing a compose change, run `docker compose config --quiet` and confirm it exits 0.
