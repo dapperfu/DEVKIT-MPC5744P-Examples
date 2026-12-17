@@ -10,6 +10,8 @@
  *  - xcp:     XCP server on CAN (commands 0x7E0, responses and DAQ 0x7E1).
  *             counter, adc_raw and led_color can be read by polling
  *             (SHORT_UPLOAD) or as DAQ lists on the events "1s" and "100ms".
+ *             led_red_enable, led_green_enable and led_blue_enable are
+ *             characteristics: write 0 to turn that LED colour off, 1 on.
  *
  * Test HW:   DEVKIT-MPC5744P
  * Terminal:  19200, 8N1, no flow control (OpenSDA virtual serial port)
@@ -42,6 +44,31 @@ extern void VTABLE(void);
 volatile uint8_t  XCP_MEAS(counter, "1s");       /* counts up every second */
 volatile uint16_t XCP_MEAS(adc_raw, "100ms");    /* ADC1_AN6, 0..4095 */
 volatile uint8_t  XCP_MEAS(led_color, "100ms");  /* LED_RED | LED_GREEN | LED_BLUE */
+
+/* LED enables: the XCP master writes 0 to turn a colour of the RGB LED off,
+ * 1 to let the potentiometer drive it (in RAM: 1 again after a reset). */
+volatile uint8_t led_red_enable = 1U;
+volatile uint8_t led_green_enable = 1U;
+volatile uint8_t led_blue_enable = 1U;
+
+volatile uint8_t XCP_CAL(led_red_enable);
+volatile uint8_t XCP_CAL(led_green_enable);
+volatile uint8_t XCP_CAL(led_blue_enable);
+
+/* The colour with the disabled components removed */
+static uint8_t led_mask(uint8_t color)
+{
+    if (led_red_enable == 0U) {
+        color &= (uint8_t)~LED_RED;
+    }
+    if (led_green_enable == 0U) {
+        color &= (uint8_t)~LED_GREEN;
+    }
+    if (led_blue_enable == 0U) {
+        color &= (uint8_t)~LED_BLUE;
+    }
+    return color;
+}
 
 /* Write "counter=<n>\r\n" into buf, return its length */
 static uint32_t format_counter(char *buf, uint8_t value)
@@ -94,7 +121,7 @@ static void adc_task(void *arg)
     (void)arg;
     for (;;) {
         raw = adc_read();
-        color = led_color_from_adc(raw);
+        color = led_mask(led_color_from_adc(raw));
         led_set(color);
 
         /* Both values change together for XCP */

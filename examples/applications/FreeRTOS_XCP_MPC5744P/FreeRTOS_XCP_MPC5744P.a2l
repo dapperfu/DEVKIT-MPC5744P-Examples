@@ -10,20 +10,30 @@ ASAP2_VERSION 1 71
         /begin EVENT "100ms" "100ms" 1 DAQ 0xFF 100 6 0 /end EVENT
       /end DAQ
     /end IF_DATA
+    /begin RECORD_LAYOUT RL_UBYTE FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin MEASUREMENT counter "counter" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x400083E4
+      ECU_ADDRESS 0x400083DC
       SYMBOL_LINK "counter" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT adc_raw "adc_raw" UWORD NO_COMPU_METHOD 0 0 0 65535
-      ECU_ADDRESS 0x400083E6
+      ECU_ADDRESS 0x400083DE
       SYMBOL_LINK "adc_raw" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT led_color "led_color" UBYTE NO_COMPU_METHOD 0 0 0 255
-      ECU_ADDRESS 0x400083E8
+      ECU_ADDRESS 0x400083E0
       SYMBOL_LINK "led_color" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
+    /begin CHARACTERISTIC led_red_enable "led_red_enable" VALUE 0x40000014 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "led_red_enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC led_green_enable "led_green_enable" VALUE 0x40000015 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "led_green_enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC led_blue_enable "led_blue_enable" VALUE 0x40000016 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "led_blue_enable" 0
+    /end CHARACTERISTIC
   /end MODULE
 /end PROJECT
