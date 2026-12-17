@@ -49,7 +49,7 @@
  1002000  1002000      b78  4096 .intc_vector_table
  1002000  1002000      b78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
  1002000  1002000      b78     1                 IntcIsrVectorTable
- 1002b80  1002b80     2a50    16 .text
+ 1002b80  1002b80     2af0    16 .text
  1002b80  1002b80      140     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text)
  1002b80  1002b80      140     1                 main
  1002cc0  1002cc0       48    16         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.text)
@@ -164,42 +164,42 @@
  100540c  100540c       40     1                 xcp_can_tx
  100544c  100544c       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_poll)
  100544c  100544c       48     1                 xcp_port_poll
- 1005494  1005494       3a     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
- 1005494  1005494       3a     1                 memcpy
- 10054ce  10054ce       1c     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
- 10054ce  10054ce       1c     1                 memset
- 10054ea  10054ea       a8     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
- 10054ea  10054ea       a8     1                 __fill_mem
- 1005592  1005592       28     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
- 1005592  1005592       28     1                 strcmp
- 10055ba  10055ba       10     2         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
- 10055ba  10055ba       10     1                 strlen
- 10055ca  10055ca        6     1         . = ALIGN(16)
- 10055d0  10055d0        0     1 .ctors
- 10055d0  10055d0        0     1         __CTOR_LIST__ = .
- 10055d0  10055d0        0     1         __CTOR_END__ = .
- 10055d0  10055d0        0     1 .dtors
- 10055d0  10055d0        0     1         __DTOR_LIST__ = .
- 10055d0  10055d0        0     1         __DTOR_END__ = .
- 10055d0  10055d0       5e     1 .rodata
- 10055d0  10055d0       19     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
- 10055d0  10055d0       19     1                 station_id
- 10055e9  10055e9        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.rodata.pin)
- 10055e9  10055e9        2     1                 pin
- 10055eb  10055eb       43     1         <internal>:(.rodata.str1.1)
- 1005630  1005630       60     4 xcp_symbols
- 1005630  1005630       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(xcp_symbols)
- 1005630  1005630       10     1                 xcp_sym_button1
- 1005640  1005640       10     1                 xcp_sym_button2
- 1005650  1005650       10     1                 xcp_sym_led_blue
- 1005660  1005660       10     1                 xcp_sym_led_red
- 1005670  1005670       10     1                 xcp_sym_potentiometer
- 1005680  1005680       10     1                 xcp_sym_led_green_duty
-40000000  1005690        8     4 .data
-40000000  1005690        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
-40000000  1005690        8     1                 events
-40000008  1005698        0     4         <internal>:(.got2)
-40000008  1005698        0     1         . = ALIGN(4)
+ 1005494  1005494       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 1005494  1005494       4c     1                 memcpy
+ 10054e0  10054e0       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 10054e0  10054e0       30     1                 memset
+ 1005510  1005510       fc     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 1005510  1005510       fc     1                 __fill_mem
+ 100560c  100560c       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 100560c  100560c       48     1                 strcmp
+ 1005654  1005654       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 1005654  1005654       18     1                 strlen
+ 100566c  100566c        4     1         . = ALIGN(16)
+ 1005670  1005670        0     1 .ctors
+ 1005670  1005670        0     1         __CTOR_LIST__ = .
+ 1005670  1005670        0     1         __CTOR_END__ = .
+ 1005670  1005670        0     1 .dtors
+ 1005670  1005670        0     1         __DTOR_LIST__ = .
+ 1005670  1005670        0     1         __DTOR_END__ = .
+ 1005670  1005670       5e     1 .rodata
+ 1005670  1005670       19     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
+ 1005670  1005670       19     1                 station_id
+ 1005689  1005689        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.rodata.pin)
+ 1005689  1005689        2     1                 pin
+ 100568b  100568b       43     1         <internal>:(.rodata.str1.1)
+ 10056d0  10056d0       60     4 xcp_symbols
+ 10056d0  10056d0       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(xcp_symbols)
+ 10056d0  10056d0       10     1                 xcp_sym_button1
+ 10056e0  10056e0       10     1                 xcp_sym_button2
+ 10056f0  10056f0       10     1                 xcp_sym_led_blue
+ 1005700  1005700       10     1                 xcp_sym_led_red
+ 1005710  1005710       10     1                 xcp_sym_potentiometer
+ 1005720  1005720       10     1                 xcp_sym_led_green_duty
+40000000  1005730        8     4 .data
+40000000  1005730        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
+40000000  1005730        8     1                 events
+40000008  1005738        0     4         <internal>:(.got2)
+40000008  1005738        0     1         . = ALIGN(4)
 40000008 40000008        0     1 .sdata2
 40000008 40000008        0     1 .sdata
 40000008 40000008      2ba     4 .bss
@@ -287,7 +287,7 @@
      ddd      ddd       7a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
      e57      e57       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
      ed5      ed5       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
-       0        0    10d50     1 .debug_info
+       0        0    10d40     1 .debug_info
        0        0      c64     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_info)
      c64      c64      185     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_info)
      de9      de9     443f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_info)
@@ -300,13 +300,13 @@
     ddcb     ddcb     2613     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_info)
    103de    103de       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
    10453    10453      26d     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_info)
-   106c0    106c0      13b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_info)
-   107fb    107fb      243     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_info)
-   10a3e    10a3e       c4     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
-   10b02    10b02       92     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
-   10b94    10b94       ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
-   10c42    10c42       99     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
-   10cdb    10cdb       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+   106c0    106c0      137     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_info)
+   107f7    107f7      23f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_info)
+   10a36    10a36       c0     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   10af6    10af6       8e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   10b84    10b84       ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   10c32    10c32       99     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   10ccb    10ccb       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
        0        0      238     1 .debug_ranges
        0        0       d0     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_ranges)
       d0       d0       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_ranges)
@@ -318,8 +318,8 @@
      1b0      1b0       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_ranges)
      1d8      1d8       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_ranges)
      200      200       38     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_ranges)
-       0        0     4d88     1 .debug_str
-       0        0     4d88     1         <internal>:(.debug_str)
+       0        0     4d80     1 .debug_str
+       0        0     4d80     1         <internal>:(.debug_str)
        0        0      140     1 .comment
        0        0      140     1         <internal>:(.comment)
        0        0       18     4 .PPC.EMB.apuinfo
@@ -341,52 +341,54 @@
      748      748       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
      77c      77c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
      7a0      7a0       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
-       0        0     285e     1 .debug_line
-       0        0     13af     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_line)
-    13af     13af      198     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
-    1547     1547      104     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_line)
-    164b     164b      12f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
-    177a     177a      1b0     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_line)
-    192a     192a       87     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_line)
-    19b1     19b1      26c     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_line)
-    1c1d     1c1d      11f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_line)
-    1d3c     1d3c      1b7     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_line)
-    1ef3     1ef3      1f2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_line)
-    20e5     20e5       b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
-    2198     2198      1d7     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_line)
-    236f     236f       5b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_line)
-    23ca     23ca      106     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_line)
-    24d0     24d0       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
-    2581     2581       b1     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
-    2632     2632      10c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
-    273e     273e       a3     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
-    27e1     27e1       7d     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0     2b95     1 .debug_line
+       0        0     138b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_line)
+    138b     138b      198     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
+    1523     1523      15a     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_line)
+    167d     167d      185     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    1802     1802      206     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_line)
+    1a08     1a08       87     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_line)
+    1a8f     1a8f      2c2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_line)
+    1d51     1d51      175     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_line)
+    1ec6     1ec6      20d     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_line)
+    20d3     20d3      29e     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_line)
+    2371     2371       b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    2424     2424      283     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_line)
+    26a7     26a7       5b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_line)
+    2702     2702      106     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_line)
+    2808     2808       ba     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    28c2     28c2       b0     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    2972     2972      107     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    2a79     2a79       a1     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    2b1a     2b1a       7b     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
        0        0       40     1 .debug_aranges
        0        0       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_aranges)
       20       20       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_aranges)
-       0        0      1ce     1 .debug_loclists
+       0        0      1d4     1 .debug_loclists
        0        0       64     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loclists)
       64       64       2f     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loclists)
-      93       93       e7     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loclists)
-     17a      17a       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loclists)
-     1ae      1ae       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loclists)
-       0        0      150     1 .debug_str_offsets
-       0        0       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_str_offsets)
-      48       48       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_str_offsets)
-      88       88       54     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_str_offsets)
-      dc       dc       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_str_offsets)
-     11c      11c       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_str_offsets)
+      93       93       ed     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loclists)
+     180      180       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loclists)
+     1b4      1b4       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loclists)
+       0        0       1a     1 .debug_rnglists
+       0        0       1a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_rnglists)
+       0        0      148     1 .debug_str_offsets
+       0        0       44     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_str_offsets)
+      44       44       3c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_str_offsets)
+      80       80       54     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_str_offsets)
+      d4       d4       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_str_offsets)
+     114      114       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_str_offsets)
        0        0       40     1 .debug_addr
        0        0        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_addr)
        c        c       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_addr)
       1c       1c        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_addr)
       28       28        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_addr)
       34       34        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_addr)
-       0        0      151     1 .debug_line_str
-       0        0      151     1         <internal>:(.debug_line_str)
+       0        0      16f     1 .debug_line_str
+       0        0      16f     1         <internal>:(.debug_line_str)
        0        0      b50     4 .symtab
        0        0      b50     4         <internal>:(.symtab)
-       0        0      164     1 .shstrtab
-       0        0      164     1         <internal>:(.shstrtab)
+       0        0      174     1 .shstrtab
+       0        0      174     1         <internal>:(.shstrtab)
        0        0      853     1 .strtab
        0        0      853     1         <internal>:(.strtab)

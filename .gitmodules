@@ -1,3 +1,12 @@
 [submodule "e200_ewl2"]
 	path = third_party/e200_ewl2
 	url = https://github.com/dapperfu/e200_ewl2
+[submodule "examples/basics/Hello_World_FreeRTOS/.cursor/rules"]
+	path = examples/basics/Hello_World_FreeRTOS/.cursor/rules
+	url = https://github.com/dapperfu/cursor_rules.git
+[submodule ".cursor/rules"]
+	path = .cursor/rules
+	url = https://github.com/dapperfu/cursor_rules.git
+[submodule "e200_references"]
+	path = e200_references
+	url = https://github.com/dapperfu/e200_references.git
