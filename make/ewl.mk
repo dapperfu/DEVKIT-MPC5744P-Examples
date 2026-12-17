@@ -99,10 +99,14 @@ EWL_LIBS_ALL := c99 c m rt
 .PHONY: all FORCE
 all: ${foreach l,${EWL_LIBS_ALL},lib${l}.a}
 
-# The compiler, its flags and the submodule commit. The objects are rebuilt
-# when any of them changes.
+# The compiler, its flags, the submodule commit and the compiler identity.
+# The command line alone does not say which clang produced the objects, so a
+# new compiler with the same flags used to leave the previous objects in
+# place. The version line carries that compiler's revision, and the hash is
+# of the compiler file itself.
 EWL_STAMP := ${EWL_OBJ}/flags
-EWL_STAMP_TEXT := ${CC} ${EWL_COMMON} ${shell git -C "${EWL_SRC}" rev-parse HEAD 2>/dev/null}
+EWL_CC_ID := ${shell "${CC}" --version 2>/dev/null | head -n 1; sha256sum "${CC}" 2>/dev/null | cut -c1-16}
+EWL_STAMP_TEXT := ${CC} ${EWL_COMMON} ${shell git -C "${EWL_SRC}" rev-parse HEAD 2>/dev/null} ${EWL_CC_ID}
 
 ${EWL_STAMP}: FORCE
 	@mkdir -p "${@D}"
