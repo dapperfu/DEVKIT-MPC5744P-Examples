@@ -108,3 +108,25 @@ Then, for each connection: `CONNECT`, set up a DAQ list with
 `sineSignal` (ECM1) or `squareSignal` (ECM2) on event `50ms`, start it, and
 plot both signals side by side. Changing a calibration (for example
 `squareDutyCycle = 25`) changes the plotted wave within one 50 ms period.
+
+## Test in QEMU with pyxcp
+
+`tests/test_xcp_ecm.py` starts **two QEMU instances** (e200 fork), one per
+ECM, on one SocketCAN interface, connects a pyxcp master to each, checks the
+station IDs and default calibrations, calibrates both, records a 10 s DAQ of
+both signals at once and checks the sine against its formula and the square's
+duty cycle. The notebooks `tests/xcp_ecm1_sine.ipynb` and
+`tests/xcp_ecm2_square.ipynb` do the same 10 s measurement of both ECMs and plot
+it, one notebook per ECM.
+
+```bash
+sudo ip link add vcan0 type vcan && sudo ip link set vcan0 up
+python3 -m venv tests/.venv && tests/.venv/bin/pip install -r tests/requirements-xcp.txt
+tests/.venv/bin/python -m pytest tests/test_xcp_ecm.py
+```
+
+`XCP_QEMU` names the QEMU binary (default
+`/opt/e200-toolchain/bin/qemu-system-ppc`), `XCP_QEMU_CAN_IF` the CAN
+interface (default `vcan0`), and `XCP_ELF_DIR` a directory with other ELF and
+A2L files (for example `build/`). Open the notebooks with the `tests/.venv`
+kernel. The shared code is `tests/xcp_ecm.py`.
