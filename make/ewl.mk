@@ -54,6 +54,10 @@ EWL_COMMON += ${if ${filter -mvle,${EWL_FLAGS}},-D__PPC_VLE__=1}
 EWL_COMMON += -D_SOFT_FLOAT=1
 EWL_COMMON += -funsigned-char
 EWL_COMMON += -Os -g -ffunction-sections -fdata-sections
+# The library defines memset, memcpy and the like itself: without -fno-builtin
+# clang turns their byte loops back into calls to them (__fill_mem -> memset ->
+# __fill_mem forever for any n%4 != 0).
+EWL_COMMON += -fno-builtin
 EWL_COMMON += -fdebug-prefix-map="${EWL_SRC}"=e200_ewl2
 # Third-party sources: their warnings are not this build's to report, and
 # clang has no soft-float compiler-rt to look for (-Wmissing-multilib)
