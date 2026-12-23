@@ -23,14 +23,23 @@
 #include "board_config.h"
 #include "etimer_pwm.h"
 
-/* CNTMODE = 001 (count rising edges), PRISRC = 11000 (MOTC / 1), LENGTH = 1. */
-#define ETIMER_CTRL1_PWM    0x3840U
+/*
+ * CNTMODE = 001 (count rising edges), PRISRC = 11000 (MOTC / 1), LENGTH = 0.
+ * LENGTH = 1 would reinitialize the counter on a match with either compare
+ * (39.3.8 LENGTH), so COMP2 would end the period and the duty could never
+ * reach COMP1. COMP1 restarts the period through CLC1 instead.
+ */
+#define ETIMER_CTRL1_PWM    0x3800U
 /* OEN, OPS (invert), OUTMODE = 1000b (set on COMP1, clear on COMP2). */
 #define ETIMER_CTRL2_PWM    0x8028U
 /* DBGEN = 01: stop the counter while the debugger halts the core. */
 #define ETIMER_CTRL3_DBG    0x0001U
-/* CLC2 = 100b: load COMP2 from CMPLD2 when COMP1 matches. */
-#define ETIMER_CCCTRL_LOAD  0x8000U
+/*
+ * CLC2 = 100b: load COMP2 from CMPLD2 when COMP1 matches, so a duty change
+ * starts with a period. CLC1 = 110b: load CNTR from CMPLD1 (0) when COMP1
+ * matches, so the period is COMP1 + 1 counts and COMP2 does not restart it.
+ */
+#define ETIMER_CCCTRL_LOAD  0x9800U
 
 void etimer_pwm_init(void)
 {
@@ -40,8 +49,8 @@ void etimer_pwm_init(void)
 
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CTRL1.R = 0U;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].LOAD.R = 0U;
-    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].COMP1.R = (uint16_t)HBC_PWM_PERIOD;
-    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CMPLD1.R = (uint16_t)HBC_PWM_PERIOD;
+    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].COMP1.R = (uint16_t)(HBC_PWM_PERIOD - 1U);
+    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CMPLD1.R = 0U;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].COMP2.R = 0U;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CMPLD2.R = 0U;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CCCTRL.R = ETIMER_CCCTRL_LOAD;
@@ -56,9 +65,13 @@ void etimer_pwm_set_duty(uint16_t duty)
 {
     uint16_t compare;
 
+    /*
+     * COMP2 clears the output duty counts after COMP1 set it. A COMP2 of
+     * HBC_PWM_PERIOD is never reached, so the full duty stays on.
+     */
     compare = duty;
-    if (compare >= (uint16_t)HBC_PWM_PERIOD) {
-        compare = (uint16_t)(HBC_PWM_PERIOD - 1U);
+    if (compare > (uint16_t)HBC_PWM_PERIOD) {
+        compare = (uint16_t)HBC_PWM_PERIOD;
     }
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CMPLD2.R = compare;
 }
