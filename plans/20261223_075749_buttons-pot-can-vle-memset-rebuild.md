@@ -26,4 +26,4 @@ Clean-rebuild the example with the repository's make rules and commit the ELF, H
 ## TODOs
 
 - [x] Save this plan to `plans/`
-- [ ] Rebuild and commit ELF, HEX, MAP; qemu_test.py passes
+- [x] Rebuild and commit ELF, HEX, MAP; qemu_test.py passes

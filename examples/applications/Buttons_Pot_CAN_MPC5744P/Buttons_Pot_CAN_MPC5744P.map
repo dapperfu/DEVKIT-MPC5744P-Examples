@@ -6,14 +6,14 @@
        0        0        0     1 LOCALDMEM_SIZE = 64K
        0        0        0     1 LOCALDMEM_BASE_ADDR = 0x50800000
   fa0000   fa0000        4     4 .rchw
-  fa0000   fa0000        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.rchw)
+  fa0000   fa0000        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.rchw)
   fa0000   fa0000        4     1                 RCHW1
   fa0004   fa0004        4     4 .cpu0_reset_vector
-  fa0004   fa0004        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.cpu0_reset_vector)
+  fa0004   fa0004        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.cpu0_reset_vector)
   fa0004   fa0004        4     1                 RCHW2
  1000000  1000000      212  1024 .startup
  1000000  1000000        0     1         __start = . 
- 1000000  1000000      212     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.startup)
+ 1000000  1000000      212     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.startup)
  1000000  1000000        0     1                 _start
  1000106  1000106        0     1                 sram_loop
  100012a  100012a        0     1                 ldmem_loop
@@ -28,7 +28,7 @@
  100020e  100020e        0     1                 _fini
  1001000  1001000       f4  4096 .core_exceptions_table
  1001000  1001000        0     1         __IVPR_VALUE = . 
- 1001000  1001000       f4    16         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/Vector.o:(.core_exceptions_table)
+ 1001000  1001000       f4    16         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/Vector.o:(.core_exceptions_table)
  1001000  1001000        0     1                 VTABLE
  1001000  1001000        0     1                 IVOR0_Vector
  1001010  1001010        0     1                 IVOR1_Vector
@@ -47,204 +47,204 @@
  10010e0  10010e0        0     1                 IVOR14_Vector
  10010f0  10010f0        0     1                 IVOR15_Vector
  1002000  1002000      b78  4096 .intc_vector_table
- 1002000  1002000      b78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
+ 1002000  1002000      b78     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
  1002000  1002000      b78     1                 IntcIsrVectorTable
- 1002b80  1002b80     2af0    16 .text
- 1002b80  1002b80      140     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text)
+ 1002b80  1002b80     2a20    16 .text
+ 1002b80  1002b80      140     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text)
  1002b80  1002b80      140     1                 main
- 1002cc0  1002cc0       48    16         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.text)
+ 1002cc0  1002cc0       48    16         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.text)
  1002cc0  1002cc0        0     1                 prologue
  1002cc0  1002cc0        0     1                 IVOR4_Handler
  1002ce4  1002ce4        0     1                 epilogue
- 1002d08  1002d08       42     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_init)
+ 1002d08  1002d08       42     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_init)
  1002d08  1002d08       42     1                 xcp_init
- 1002d4c  1002d4c       9a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event_by_name)
+ 1002d4c  1002d4c       9a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event_by_name)
  1002d4c  1002d4c       9a     1                 xcp_event_by_name
- 1002de8  1002de8       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_set_events)
+ 1002de8  1002de8       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_set_events)
  1002de8  1002de8       26     1                 xcp_set_events
- 1002e10  1002e10       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_disconnect)
+ 1002e10  1002e10       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_disconnect)
  1002e10  1002e10       26     1                 xcp_disconnect
- 1002e38  1002e38       52     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop_all)
+ 1002e38  1002e38       52     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop_all)
  1002e38  1002e38       52     1                 daq_stop_all
- 1002e8c  1002e8c      190     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event)
+ 1002e8c  1002e8c      190     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_event)
  1002e8c  1002e8c      190     1                 xcp_event
- 100301c  100301c       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put32)
+ 100301c  100301c       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put32)
  100301c  100301c       18     1                 put32
- 1003034  1003034     1684     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_command)
+ 1003034  1003034     1684     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_command)
  1003034  1003034     1684     1                 xcp_command
- 10046b8  10046b8       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_free)
+ 10046b8  10046b8       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_free)
  10046b8  10046b8       24     1                 daq_free
- 10046dc  10046dc       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.big_endian)
+ 10046dc  10046dc       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.big_endian)
  10046dc  10046dc       1a     1                 big_endian
- 10046f8  10046f8       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put16)
+ 10046f8  10046f8       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.put16)
  10046f8  10046f8       18     1                 put16
- 1004710  1004710       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get32)
+ 1004710  1004710       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get32)
  1004710  1004710       18     1                 get32
- 1004728  1004728       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get16)
+ 1004728  1004728       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.get16)
  1004728  1004728       18     1                 get16
- 1004740  1004740       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop)
+ 1004740  1004740       30     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_stop)
  1004740  1004740       30     1                 daq_stop
- 1004770  1004770       b4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_valid)
+ 1004770  1004770       b4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_valid)
  1004770  1004770       b4     1                 daq_valid
- 1004824  1004824       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_start)
+ 1004824  1004824       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.daq_start)
  1004824  1004824       34     1                 daq_start
- 1004858  1004858       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_init)
+ 1004858  1004858       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_init)
  1004858  1004858       48     1                 xcp_can_init
- 10048a0  10048a0       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.can_send)
+ 10048a0  10048a0       4c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.can_send)
  10048a0  10048a0       4c     1                 can_send
- 10048ec  10048ec       26     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_rx)
+ 10048ec  10048ec       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.text.xcp_can_rx)
  10048ec  10048ec       26     1                 xcp_can_rx
- 1004914  1004914       58     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
+ 1004914  1004914       58     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
  1004914  1004914       58     1                 xcp_symbol_count
- 100496c  100496c      10a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
+ 100496c  100496c      10a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
  100496c  100496c      10a     1                 xcp_symbols_bind
- 1004a78  1004a78       be     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_init)
+ 1004a78  1004a78       be     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_init)
  1004a78  1004a78       be     1                 adc_init
- 1004b38  1004b38       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_read)
+ 1004b38  1004b38       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.text.adc_read)
  1004b38  1004b38       1a     1                 adc_read
- 1004b54  1004b54       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
- 1004b54  1004b54       16     1                 SetIVPR
- 1004b6c  1004b6c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
- 1004b6c  1004b6c       24     1                 InitINTC
- 1004b90  1004b90       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.enableIrq)
- 1004b90  1004b90       1a     1                 enableIrq
- 1004bac  1004bac       2a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.xcptn_xmpl)
- 1004bac  1004bac       2a     1                 xcptn_xmpl
- 1004bd8  1004bd8       7e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_init)
- 1004bd8  1004bd8       7e     1                 led_init
- 1004c58  1004c58       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_red)
- 1004c58  1004c58       1e     1                 led_toggle_red
- 1004c78  1004c78       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_blue)
- 1004c78  1004c78       1e     1                 led_toggle_blue
- 1004c98  1004c98       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_red_is_on)
- 1004c98  1004c98       1c     1                 led_red_is_on
- 1004cb4  1004cb4       1c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_blue_is_on)
- 1004cb4  1004cb4       1c     1                 led_blue_is_on
- 1004cd0  1004cd0       1a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_set_green_duty)
- 1004cd0  1004cd0       1a     1                 led_set_green_duty
- 1004cec  1004cec       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_ticks)
- 1004cec  1004cec       16     1                 led_ticks
- 1004d04  1004d04       82     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.PIT0_isr)
- 1004d04  1004d04       82     1                 PIT0_isr
- 1004d88  1004d88       f4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_init)
- 1004d88  1004d88       f4     1                 can_init
- 1004e7c  1004e7c      110     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_send)
- 1004e7c  1004e7c      110     1                 can_send
- 1004f8c  1004f8c       8c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_receive)
- 1004f8c  1004f8c       8c     1                 can_receive
- 1005018  1005018       ba     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.PLL_160MHz)
- 1005018  1005018       ba     1                 PLL_160MHz
- 10050d4  10050d4       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.system160mhz)
- 10050d4  10050d4       38     1                 system160mhz
- 100510c  100510c       62     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_init)
- 100510c  100510c       62     1                 buttons_init
- 1005170  1005170       a2     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_sample)
- 1005170  1005170       a2     1                 buttons_sample
- 1005214  1005214       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_is_down)
- 1005214  1005214       1e     1                 button_is_down
- 1005234  1005234       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_was_pressed)
- 1005234  1005234       1e     1                 button_was_pressed
- 1005254  1005254       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.peri_clock_gating)
- 1005254  1005254       4a     1                 peri_clock_gating
- 10052a0  10052a0       16     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.duty_from_adc)
- 10052a0  10052a0       16     1                 duty_from_adc
- 10052b8  10052b8       38     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.pack_devkit_io)
- 10052b8  10052b8       38     1                 pack_devkit_io
- 10052f0  10052f0        a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
- 10052f0  10052f0        a     1                 dummy
- 10052fc  10052fc       1e     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_timestamp)
+ 1004b54  1004b54       62     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_init)
+ 1004b54  1004b54       62     1                 buttons_init
+ 1004bb8  1004bb8       a2     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.buttons_sample)
+ 1004bb8  1004bb8       a2     1                 buttons_sample
+ 1004c5c  1004c5c       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_is_down)
+ 1004c5c  1004c5c       1e     1                 button_is_down
+ 1004c7c  1004c7c       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.text.button_was_pressed)
+ 1004c7c  1004c7c       1e     1                 button_was_pressed
+ 1004c9c  1004c9c       7e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_init)
+ 1004c9c  1004c9c       7e     1                 led_init
+ 1004d1c  1004d1c       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_red)
+ 1004d1c  1004d1c       1e     1                 led_toggle_red
+ 1004d3c  1004d3c       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_toggle_blue)
+ 1004d3c  1004d3c       1e     1                 led_toggle_blue
+ 1004d5c  1004d5c       1c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_red_is_on)
+ 1004d5c  1004d5c       1c     1                 led_red_is_on
+ 1004d78  1004d78       1c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_blue_is_on)
+ 1004d78  1004d78       1c     1                 led_blue_is_on
+ 1004d94  1004d94       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_set_green_duty)
+ 1004d94  1004d94       1a     1                 led_set_green_duty
+ 1004db0  1004db0       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.led_ticks)
+ 1004db0  1004db0       16     1                 led_ticks
+ 1004dc8  1004dc8       82     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.text.PIT0_isr)
+ 1004dc8  1004dc8       82     1                 PIT0_isr
+ 1004e4c  1004e4c        a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
+ 1004e4c  1004e4c        a     1                 dummy
+ 1004e58  1004e58       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
+ 1004e58  1004e58       16     1                 SetIVPR
+ 1004e70  1004e70       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
+ 1004e70  1004e70       24     1                 InitINTC
+ 1004e94  1004e94       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.enableIrq)
+ 1004e94  1004e94       1a     1                 enableIrq
+ 1004eb0  1004eb0       2a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.text.xcptn_xmpl)
+ 1004eb0  1004eb0       2a     1                 xcptn_xmpl
+ 1004edc  1004edc       f4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_init)
+ 1004edc  1004edc       f4     1                 can_init
+ 1004fd0  1004fd0      110     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_send)
+ 1004fd0  1004fd0      110     1                 can_send
+ 10050e0  10050e0       8c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.text.can_receive)
+ 10050e0  10050e0       8c     1                 can_receive
+ 100516c  100516c       ba     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.PLL_160MHz)
+ 100516c  100516c       ba     1                 PLL_160MHz
+ 1005228  1005228       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.text.system160mhz)
+ 1005228  1005228       38     1                 system160mhz
+ 1005260  1005260       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.peri_clock_gating)
+ 1005260  1005260       4a     1                 peri_clock_gating
+ 10052ac  10052ac       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.duty_from_adc)
+ 10052ac  10052ac       16     1                 duty_from_adc
+ 10052c4  10052c4       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.text.pack_devkit_io)
+ 10052c4  10052c4       38     1                 pack_devkit_io
+ 10052fc  10052fc       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_timestamp)
  10052fc  10052fc       1e     1                 xcp_port_timestamp
- 100531c  100531c       6c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_mem_ok)
+ 100531c  100531c       6c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_mem_ok)
  100531c  100531c       6c     1                 xcp_mem_ok
- 1005388  1005388       4a     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.in_range)
+ 1005388  1005388       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.in_range)
  1005388  1005388       4a     1                 in_range
- 10053d4  10053d4       36     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_init)
+ 10053d4  10053d4       36     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_init)
  10053d4  10053d4       36     1                 xcp_port_init
- 100540c  100540c       40     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_can_tx)
+ 100540c  100540c       40     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_can_tx)
  100540c  100540c       40     1                 xcp_can_tx
- 100544c  100544c       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_poll)
+ 100544c  100544c       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.text.xcp_port_poll)
  100544c  100544c       48     1                 xcp_port_poll
- 1005494  1005494       4c     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
- 1005494  1005494       4c     1                 memcpy
- 10054e0  10054e0       30     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
- 10054e0  10054e0       30     1                 memset
- 1005510  1005510       fc     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
- 1005510  1005510       fc     1                 __fill_mem
- 100560c  100560c       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
- 100560c  100560c       48     1                 strcmp
- 1005654  1005654       18     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
- 1005654  1005654       18     1                 strlen
- 100566c  100566c        4     1         . = ALIGN(16)
- 1005670  1005670        0     1 .ctors
- 1005670  1005670        0     1         __CTOR_LIST__ = .
- 1005670  1005670        0     1         __CTOR_END__ = .
- 1005670  1005670        0     1 .dtors
- 1005670  1005670        0     1         __DTOR_LIST__ = .
- 1005670  1005670        0     1         __DTOR_END__ = .
- 1005670  1005670       5e     1 .rodata
- 1005670  1005670       19     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
- 1005670  1005670       19     1                 station_id
- 1005689  1005689        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.rodata.pin)
- 1005689  1005689        2     1                 pin
- 100568b  100568b       43     1         <internal>:(.rodata.str1.1)
- 10056d0  10056d0       60     4 xcp_symbols
- 10056d0  10056d0       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(xcp_symbols)
- 10056d0  10056d0       10     1                 xcp_sym_button1
- 10056e0  10056e0       10     1                 xcp_sym_button2
- 10056f0  10056f0       10     1                 xcp_sym_led_blue
- 1005700  1005700       10     1                 xcp_sym_led_red
- 1005710  1005710       10     1                 xcp_sym_potentiometer
- 1005720  1005720       10     1                 xcp_sym_led_green_duty
-40000000  1005730        8     4 .data
-40000000  1005730        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
-40000000  1005730        8     1                 events
-40000008  1005738        0     4         <internal>:(.got2)
-40000008  1005738        0     1         . = ALIGN(4)
+ 1005494  1005494       3a     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 1005494  1005494       3a     1                 memcpy
+ 10054ce  10054ce       1c     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 10054ce  10054ce       1c     1                 memset
+ 10054ea  10054ea       7a     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 10054ea  10054ea       7a     1                 __fill_mem
+ 1005564  1005564       28     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 1005564  1005564       28     1                 strcmp
+ 100558c  100558c       10     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 100558c  100558c       10     1                 strlen
+ 100559c  100559c        4     1         . = ALIGN(16)
+ 10055a0  10055a0        0     1 .ctors
+ 10055a0  10055a0        0     1         __CTOR_LIST__ = .
+ 10055a0  10055a0        0     1         __CTOR_END__ = .
+ 10055a0  10055a0        0     1 .dtors
+ 10055a0  10055a0        0     1         __DTOR_LIST__ = .
+ 10055a0  10055a0        0     1         __DTOR_END__ = .
+ 10055a0  10055a0       5e     1 .rodata
+ 10055a0  10055a0       19     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.rodata.station_id)
+ 10055a0  10055a0       19     1                 station_id
+ 10055b9  10055b9        2     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.rodata.pin)
+ 10055b9  10055b9        2     1                 pin
+ 10055bb  10055bb       43     1         <internal>:(.rodata.str1.1)
+ 1005600  1005600       60     4 xcp_symbols
+ 1005600  1005600       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(xcp_symbols)
+ 1005600  1005600       10     1                 xcp_sym_button1
+ 1005610  1005610       10     1                 xcp_sym_button2
+ 1005620  1005620       10     1                 xcp_sym_led_blue
+ 1005630  1005630       10     1                 xcp_sym_led_red
+ 1005640  1005640       10     1                 xcp_sym_potentiometer
+ 1005650  1005650       10     1                 xcp_sym_led_green_duty
+40000000  1005660        8     4 .data
+40000000  1005660        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.data.rel.ro.events)
+40000000  1005660        8     1                 events
+40000008  1005668        0     4         <internal>:(.got2)
+40000008  1005668        0     1         . = ALIGN(4)
 40000008 40000008        0     1 .sdata2
 40000008 40000008        0     1 .sdata
-40000008 40000008      2ba     4 .bss
+40000008 40000008      2b8     4 .bss
 40000008 40000008        0     1         __BSS_START = .
-40000008 40000008      288     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.x)
+40000008 40000008      288     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.x)
 40000008 40000008      288     1                 x
-40000290 40000290        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_tx)
+40000290 40000290        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_tx)
 40000290 40000290        4     1                 can_tx
-40000294 40000294        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_ctx)
+40000294 40000294        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_ctx)
 40000294 40000294        4     1                 can_ctx
-40000298 40000298        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_id)
+40000298 40000298        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.bss.can_id)
 40000298 40000298        4     1                 can_id
-4000029c 4000029c        8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.bss.sym_events)
+4000029c 4000029c        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.bss.sym_events)
 4000029c 4000029c        8     1                 sym_events
-400002a4 400002a4        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.duty_next)
-400002a4 400002a4        1     1                 duty_next
-400002a8 400002a8        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.ticks)
-400002a8 400002a8        4     1                 ticks
-400002ac 400002ac        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.step)
-400002ac 400002ac        1     1                 PIT0_isr.step
-400002ad 400002ad        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.duty)
-400002ad 400002ad        1     1                 PIT0_isr.duty
-400002b0 400002b0        4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.bss.can_tx_dropped)
-400002b0 400002b0        4     1                 can_tx_dropped
-400002b4 400002b4        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.pressed)
-400002b4 400002b4        2     1                 pressed
-400002b6 400002b6        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.last)
-400002b6 400002b6        2     1                 last
-400002b8 400002b8        2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.down)
-400002b8 400002b8        2     1                 down
-400002ba 400002ba        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button1)
-400002ba 400002ba        1     1                 button1
-400002bb 400002bb        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button2)
-400002bb 400002bb        1     1                 button2
-400002bc 400002bc        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_blue)
-400002bc 400002bc        1     1                 led_blue
-400002bd 400002bd        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_red)
-400002bd 400002bd        1     1                 led_red
-400002be 400002be        2     2         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.potentiometer)
-400002be 400002be        2     1                 potentiometer
-400002c0 400002c0        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_green_duty)
-400002c0 400002c0        1     1                 led_green_duty
-400002c1 400002c1        1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.bss.tx_failed)
-400002c1 400002c1        1     1                 tx_failed
-400002c2 400002c2        0     1         __BSS_END = .
+400002a4 400002a4        2     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.pressed)
+400002a4 400002a4        2     1                 pressed
+400002a6 400002a6        2     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.last)
+400002a6 400002a6        2     1                 last
+400002a8 400002a8        2     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.bss.down)
+400002a8 400002a8        2     1                 down
+400002aa 400002aa        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.duty_next)
+400002aa 400002aa        1     1                 duty_next
+400002ac 400002ac        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.ticks)
+400002ac 400002ac        4     1                 ticks
+400002b0 400002b0        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.step)
+400002b0 400002b0        1     1                 PIT0_isr.step
+400002b1 400002b1        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.bss.PIT0_isr.duty)
+400002b1 400002b1        1     1                 PIT0_isr.duty
+400002b4 400002b4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.bss.can_tx_dropped)
+400002b4 400002b4        4     1                 can_tx_dropped
+400002b8 400002b8        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button1)
+400002b8 400002b8        1     1                 button1
+400002b9 400002b9        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.button2)
+400002b9 400002b9        1     1                 button2
+400002ba 400002ba        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_blue)
+400002ba 400002ba        1     1                 led_blue
+400002bb 400002bb        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_red)
+400002bb 400002bb        1     1                 led_red
+400002bc 400002bc        2     2         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.potentiometer)
+400002bc 400002bc        2     1                 potentiometer
+400002be 400002be        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.bss.led_green_duty)
+400002be 400002be        1     1                 led_green_duty
+400002bf 400002bf        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.bss.tx_failed)
+400002bf 400002bf        1     1                 tx_failed
+400002c0 400002c0        0     1         __BSS_END = .
 50800000 50800000     1004    16 .stack
 50800000 50800000        0     1         __HEAP = . 
 50800000 50800000        0     1         . += __HEAP_SIZE 
@@ -267,128 +267,112 @@
 50801004 50801004        0     1 __BSS_SIZE = __BSS_END - __BSS_START
 50801004 50801004        0     1 _SDA_BASE_ = ADDR(.sdata) + 0x8000
 50801004 50801004        0     1 _SDA2_BASE_ = ADDR(.sdata2) + 0x8000
-       0        0      f53     1 .debug_abbrev
-       0        0      1e4     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_abbrev)
-     1e4      1e4       c7     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_abbrev)
-     2ab      2ab       eb     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_abbrev)
-     396      396      107     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
-     49d      49d      12b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_abbrev)
-     5c8      5c8       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_abbrev)
-     608      608      148     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_abbrev)
-     750      750       e1     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_abbrev)
-     831      831      11f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_abbrev)
-     950      950      179     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_abbrev)
-     ac9      ac9       74     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
-     b3d      b3d      120     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_abbrev)
-     c5d      c5d       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_abbrev)
-     c7e      c7e       21     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_abbrev)
-     c9f      c9f       b4     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
-     d53      d53       8a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
-     ddd      ddd       7a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
-     e57      e57       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
-     ed5      ed5       7e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
-       0        0    10d40     1 .debug_info
-       0        0      c64     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_info)
-     c64      c64      185     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_info)
-     de9      de9     443f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_info)
-    5228     5228      551     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_info)
-    5779     5779     1ac4     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_info)
-    723d     723d       58     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_info)
-    7295     7295     231f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_info)
-    95b4     95b4     3464     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_info)
-    ca18     ca18     13b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_info)
-    ddcb     ddcb     2613     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_info)
-   103de    103de       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
-   10453    10453      26d     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_info)
-   106c0    106c0      137     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_info)
-   107f7    107f7      23f     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_info)
-   10a36    10a36       c0     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
-   10af6    10af6       8e     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
-   10b84    10b84       ae     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
-   10c32    10c32       99     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
-   10ccb    10ccb       75     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+       0        0      f37     1 .debug_abbrev
+       0        0      1e4     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_abbrev)
+     1e4      1e4       c7     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_abbrev)
+     2ab      2ab       eb     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_abbrev)
+     396      396      11f     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_abbrev)
+     4b5      4b5      12b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_abbrev)
+     5e0      5e0       74     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
+     654      654       40     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_abbrev)
+     694      694      107     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
+     79b      79b      148     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_abbrev)
+     8e3      8e3       e1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_abbrev)
+     9c4      9c4      179     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_abbrev)
+     b3d      b3d      120     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_abbrev)
+     c5d      c5d       21     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_abbrev)
+     c7e      c7e       21     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_abbrev)
+     c9f      c9f       ae     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
+     d4d      d4d       86     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
+     dd3      dd3       74     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
+     e47      e47       78     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
+     ebf      ebf       78     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
+       0        0    10e4c     1 .debug_info
+       0        0      c64     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_info)
+     c64      c64      185     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_info)
+     de9      de9     443f     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_info)
+    5228     5228     13b3     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_info)
+    65db     65db     1ac4     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_info)
+    809f     809f       75     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
+    8114     8114       58     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_info)
+    816c     816c      551     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_info)
+    86bd     86bd     231f     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_info)
+    a9dc     a9dc     3464     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_info)
+    de40     de40     2613     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_info)
+   10453    10453      26d     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_info)
+   106c0    106c0      137     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_info)
+   107f7    107f7      23b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_info)
+   10a32    10a32       fc     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   10b2e    10b2e       c1     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   10bef    10bef       f5     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   10ce4    10ce4       c8     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   10dac    10dac       a0     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
        0        0      238     1 .debug_ranges
-       0        0       d0     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_ranges)
-      d0       d0       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_ranges)
-      e8       e8       18     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_ranges)
-     100      100       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
-     128      128       48     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_ranges)
-     170      170       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_ranges)
-     190      190       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_ranges)
-     1b0      1b0       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_ranges)
-     1d8      1d8       28     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_ranges)
-     200      200       38     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_ranges)
-       0        0     4d80     1 .debug_str
-       0        0     4d80     1         <internal>:(.debug_str)
-       0        0      140     1 .comment
-       0        0      140     1         <internal>:(.comment)
+       0        0       d0     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_ranges)
+      d0       d0       18     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_ranges)
+      e8       e8       18     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_ranges)
+     100      100       28     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_ranges)
+     128      128       48     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_ranges)
+     170      170       28     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
+     198      198       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_ranges)
+     1b8      1b8       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_ranges)
+     1d8      1d8       28     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_ranges)
+     200      200       38     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_ranges)
+       0        0     4ccc     1 .debug_str
+       0        0     4ccc     1         <internal>:(.debug_str)
+       0        0       d4     1 .comment
+       0        0       d4     1         <internal>:(.comment)
        0        0       18     4 .PPC.EMB.apuinfo
        0        0       18     4         <internal>:(.PPC.EMB.apuinfo)
-       0        0      7c4     4 .debug_frame
-       0        0      290     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_frame)
-     290      290       48     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_frame)
-     2d8      2d8       44     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_frame)
-     31c      31c       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
-     394      394       d4     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_frame)
-     468      468       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_frame)
-     4c8      4c8       60     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_frame)
-     528      528       74     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_frame)
-     59c      59c       78     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_frame)
-     614      614       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
-     640      640       b8     4         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_frame)
-     6f8      6f8       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
-     71c      71c       2c     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
-     748      748       34     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
-     77c      77c       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
-     7a0      7a0       24     4         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
-       0        0     2b95     1 .debug_line
-       0        0     138b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_line)
-    138b     138b      198     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
-    1523     1523      15a     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_line)
-    167d     167d      185     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
-    1802     1802      206     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_line)
-    1a08     1a08       87     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_line)
-    1a8f     1a8f      2c2     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_line)
-    1d51     1d51      175     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_line)
-    1ec6     1ec6      20d     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_line)
-    20d3     20d3      29e     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_line)
-    2371     2371       b3     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
-    2424     2424      283     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_line)
-    26a7     26a7       5b     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_line)
-    2702     2702      106     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_line)
-    2808     2808       ba     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
-    28c2     28c2       b0     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
-    2972     2972      107     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
-    2a79     2a79       a1     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
-    2b1a     2b1a       7b     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0      7b4     4 .debug_frame
+       0        0      290     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_frame)
+     290      290       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_frame)
+     2d8      2d8       44     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_frame)
+     31c      31c       74     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_frame)
+     390      390       d4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_frame)
+     464      464       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
+     490      490       78     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
+     508      508       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_frame)
+     568      568       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_frame)
+     5c8      5c8       78     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_frame)
+     640      640       b8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_frame)
+     6f8      6f8       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
+     71c      71c       2c     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
+     748      748       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
+     76c      76c       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
+     790      790       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
+       0        0     2956     1 .debug_line
+       0        0     13ab     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_core.o:(.debug_line)
+    13ab     13ab      194     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/xcp/xcp_symbols.o:(.debug_line)
+    153f     153f      100     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/adc.o:(.debug_line)
+    163f     163f      1b3     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/buttons.o:(.debug_line)
+    17f2     17f2      1ac     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/led.o:(.debug_line)
+    199e     199e       af     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    1a4d     1a4d       83     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/flashrchw.o:(.debug_line)
+    1ad0     1ad0      12b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    1bfb     1bfb      268     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/can.o:(.debug_line)
+    1e63     1e63      11b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/mode_entry.o:(.debug_line)
+    1f7e     1f7e      1ee     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/main.o:(.debug_line)
+    216c     216c      1d3     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/xcp_port.o:(.debug_line)
+    233f     233f       5b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_line)
+    239a     239a      102     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_line)
+    249c     249c       ea     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    2586     2586       d8     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    265e     265e      148     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    27a6     27a6       e5     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    288b     288b       cb     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
        0        0       40     1 .debug_aranges
-       0        0       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_aranges)
-      20       20       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_aranges)
-       0        0      1d4     1 .debug_loclists
-       0        0       64     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loclists)
-      64       64       2f     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loclists)
-      93       93       ed     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loclists)
-     180      180       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loclists)
-     1b4      1b4       20     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loclists)
-       0        0       1a     1 .debug_rnglists
-       0        0       1a     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_rnglists)
-       0        0      148     1 .debug_str_offsets
-       0        0       44     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_str_offsets)
-      44       44       3c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_str_offsets)
-      80       80       54     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_str_offsets)
-      d4       d4       40     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_str_offsets)
-     114      114       34     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_str_offsets)
-       0        0       40     1 .debug_addr
-       0        0        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_addr)
-       c        c       10     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_addr)
-      1c       1c        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_addr)
-      28       28        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_addr)
-      34       34        c     1         /tun/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_addr)
-       0        0      16f     1 .debug_line_str
-       0        0      16f     1         <internal>:(.debug_line_str)
+       0        0       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/src/intc_sw_handlers.o:(.debug_aranges)
+      20       20       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/Buttons_Pot_CAN_MPC5744P/startup.o:(.debug_aranges)
+       0        0      290     1 .debug_loc
+       0        0       a0     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loc)
+      a0       a0       44     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loc)
+      e4       e4      13a     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loc)
+     21e      21e       4c     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loc)
+     26a      26a       26     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loc)
        0        0      b50     4 .symtab
        0        0      b50     4         <internal>:(.symtab)
-       0        0      174     1 .shstrtab
-       0        0      174     1         <internal>:(.shstrtab)
+       0        0      130     1 .shstrtab
+       0        0      130     1         <internal>:(.shstrtab)
        0        0      853     1 .strtab
        0        0      853     1         <internal>:(.strtab)
