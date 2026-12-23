@@ -1,0 +1,9 @@
+# Python packages of test_xcp_ecm.py and the xcp_ecm*.ipynb notebooks:
+#   python3 -m venv tests/.venv && tests/.venv/bin/pip install -r tests/requirements-xcp.txt
+pyxcp>=0.31
+python-can>=4.7
+pytest
+matplotlib
+ipykernel
+nbclient
+nbformat
