@@ -45,9 +45,9 @@
 
 /* The time from one change of each LED to the next, in milliseconds:
  * half of the time of one blink */
-#define RED_DELAY_MS     2000U    /* 0.5 Hz */
-#define GREEN_DELAY_MS   1000U     /* 1 Hz */
-#define BLUE_DELAY_MS    4000U     /* 2 Hz */
+#define RED_DELAY_MS     2000U    /* 0.25 Hz */
+#define GREEN_DELAY_MS   1000U    /* 0.5 Hz */
+#define BLUE_DELAY_MS    4000U    /* 0.125 Hz */
 
 /* The stack of each task, in words of 4 bytes */
 #define TASK_STACK_WORDS 512U
