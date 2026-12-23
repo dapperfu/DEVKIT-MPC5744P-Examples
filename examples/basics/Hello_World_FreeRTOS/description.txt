@@ -5,12 +5,12 @@ This is the first FreeRTOS example to read: it has three tasks and nothing
 else. Nothing needs to be connected to the board.
 
 Task   LED                Blinks at   Changes every
-red    Red LED (PC11)     0.5 Hz      1000 ms
-green  Green LED (PC12)   1 Hz        500 ms
-blue   Blue LED (PC13)    2 Hz        250 ms
+red    Red LED (PC11)     0.25 Hz     2000 ms
+green  Green LED (PC12)   0.5 Hz      1000 ms
+blue   Blue LED (PC13)    0.125 Hz    4000 ms
 
-One blink is the LED on and then off, so a LED that blinks at 1 Hz changes
-twice a second: every 500 ms. The three rates are in src/main.c:
+One blink is the LED on and then off, so a LED that blinks at 0.5 Hz changes
+once a second: every 1000 ms. The three rates are in src/main.c:
 RED_DELAY_MS, GREEN_DELAY_MS and BLUE_DELAY_MS.
 
 How it works (src/main.c)
