@@ -59,3 +59,6 @@ build-*/
 # Benchmark_MPC5744P: variant of the objects, and the ELFs of make toolchains
 .variant
 toolchains/
+
+# Cursor rules: a local checkout, not part of this repository
+.cursor/rules/
