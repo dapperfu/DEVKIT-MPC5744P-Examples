@@ -1,0 +1,567 @@
+     VMA      LMA     Size Align Out     In      Symbol
+       0        0        0     1 __HEAP_SIZE = 0 
+       0        0        0     1 __STACK_SIZE = 4096 
+       0        0        0     1 SRAM_SIZE = 384K
+       0        0        0     1 SRAM_BASE_ADDR = 0x40000000
+       0        0        0     1 LOCALDMEM_SIZE = 64K
+       0        0        0     1 LOCALDMEM_BASE_ADDR = 0x50800000
+  fa0000   fa0000        4     4 .rchw
+  fa0000   fa0000        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/flashrchw.o:(.rchw)
+  fa0000   fa0000        4     1                 RCHW1
+  fa0004   fa0004        4     4 .cpu0_reset_vector
+  fa0004   fa0004        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/flashrchw.o:(.cpu0_reset_vector)
+  fa0004   fa0004        4     1                 RCHW2
+ 1000000  1000000      212  1024 .startup
+ 1000000  1000000        0     1         __start = . 
+ 1000000  1000000      212     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/startup.o:(.startup)
+ 1000000  1000000        0     1                 _start
+ 1000106  1000106        0     1                 sram_loop
+ 100012a  100012a        0     1                 ldmem_loop
+ 1000136  1000136        0     1                 DATACOPY
+ 100016a  100016a        0     1                 DATACPYLOOP
+ 1000176  1000176        0     1                 SDATACOPY
+ 10001aa  10001aa        0     1                 SDATACPYLOOP
+ 10001b6  10001b6        0     1                 ROMCPYEND
+ 10001c2  10001c2        0     1                 bss_Init
+ 10001e6  10001e6        0     1                 bss_Init_loop
+ 10001ee  10001ee        0     1                 bss_Init_end
+ 100020e  100020e        0     1                 _fini
+ 1001000  1001000       f4  4096 .core_exceptions_table
+ 1001000  1001000        0     1         __IVPR_VALUE = . 
+ 1001000  1001000       f4    16         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/Vector.o:(.core_exceptions_table)
+ 1001000  1001000        0     1                 VTABLE
+ 1001000  1001000        0     1                 IVOR0_Vector
+ 1001010  1001010        0     1                 IVOR1_Vector
+ 1001020  1001020        0     1                 IVOR2_Vector
+ 1001030  1001030        0     1                 IVOR3_Vector
+ 1001040  1001040        0     1                 IVOR4_Vector
+ 1001050  1001050        0     1                 IVOR5_Vector
+ 1001060  1001060        0     1                 IVOR6_Vector
+ 1001070  1001070        0     1                 IVOR7_Vector
+ 1001080  1001080        0     1                 IVOR8_Vector
+ 1001090  1001090        0     1                 IVOR9_Vector
+ 10010a0  10010a0        0     1                 IVOR10_Vector
+ 10010b0  10010b0        0     1                 IVOR11_Vector
+ 10010c0  10010c0        0     1                 IVOR12_Vector
+ 10010d0  10010d0        0     1                 IVOR13_Vector
+ 10010e0  10010e0        0     1                 IVOR14_Vector
+ 10010f0  10010f0        0     1                 IVOR15_Vector
+ 1002000  1002000      b78  4096 .intc_vector_table
+ 1002000  1002000      b78     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
+ 1002000  1002000      b78     1                 IntcIsrVectorTable
+ 1002b80  1002b80     5410    16 .text
+ 1002b80  1002b80       88     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text)
+ 1002b80  1002b80       88     1                 main
+ 1002c08  1002c08       52     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskCreate)
+ 1002c08  1002c08       52     1                 xTaskCreate
+ 1002c5c  1002c5c       84     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvCreateTask)
+ 1002c5c  1002c5c       84     1                 prvCreateTask
+ 1002ce0  1002ce0      128     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvAddNewTaskToReadyList)
+ 1002ce0  1002ce0      128     1                 prvAddNewTaskToReadyList
+ 1002e08  1002e08       cc     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskDelayUntil)
+ 1002e08  1002e08       cc     1                 xTaskDelayUntil
+ 1002ed4  1002ed4       1c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskSuspendAll)
+ 1002ed4  1002ed4       1c     1                 vTaskSuspendAll
+ 1002ef0  1002ef0       fe     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvAddCurrentTaskToDelayedList)
+ 1002ef0  1002ef0       fe     1                 prvAddCurrentTaskToDelayedList
+ 1002ff0  1002ff0      1ea     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskResumeAll)
+ 1002ff0  1002ff0      1ea     1                 xTaskResumeAll
+ 10031dc  10031dc       54     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskDelay)
+ 10031dc  10031dc       54     1                 vTaskDelay
+ 1003230  1003230       3c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvResetNextTaskUnblockTime)
+ 1003230  1003230       3c     1                 prvResetNextTaskUnblockTime
+ 100326c  100326c      13e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskSwitchContext)
+ 100326c  100326c      13e     1                 vTaskSwitchContext
+ 10033ac  10033ac       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskStartScheduler)
+ 10033ac  10033ac       60     1                 vTaskStartScheduler
+ 100340c  100340c       aa     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvCreateIdleTasks)
+ 100340c  100340c       aa     1                 prvCreateIdleTasks
+ 10034b8  10034b8      238     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskIncrementTick)
+ 10034b8  10034b8      238     1                 xTaskIncrementTick
+ 10036f0  10036f0       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskGetTickCount)
+ 10036f0  10036f0       1a     1                 xTaskGetTickCount
+ 100370c  100370c       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.uxTaskGetNumberOfTasks)
+ 100370c  100370c       16     1                 uxTaskGetNumberOfTasks
+ 1003724  1003724       94     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskStepTick)
+ 1003724  1003724       94     1                 vTaskStepTick
+ 10037b8  10037b8       3e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskPlaceOnEventList)
+ 10037b8  10037b8       3e     1                 vTaskPlaceOnEventList
+ 10037f8  10037f8      180     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskRemoveFromEventList)
+ 10037f8  10037f8      180     1                 xTaskRemoveFromEventList
+ 1003978  1003978       28     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskInternalSetTimeOutState)
+ 1003978  1003978       28     1                 vTaskInternalSetTimeOutState
+ 10039a0  10039a0       b0     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskCheckForTimeOut)
+ 10039a0  10039a0       b0     1                 xTaskCheckForTimeOut
+ 1003a50  1003a50       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskMissedYield)
+ 1003a50  1003a50       18     1                 vTaskMissedYield
+ 1003a68  1003a68       68     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.eTaskConfirmSleepModeStatus)
+ 1003a68  1003a68       68     1                 eTaskConfirmSleepModeStatus
+ 1003ad0  1003ad0       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskGetSchedulerState)
+ 1003ad0  1003ad0       38     1                 xTaskGetSchedulerState
+ 1003b08  1003b08      130     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskPriorityInherit)
+ 1003b08  1003b08      130     1                 xTaskPriorityInherit
+ 1003c38  1003c38      108     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.xTaskPriorityDisinherit)
+ 1003c38  1003c38      108     1                 xTaskPriorityDisinherit
+ 1003d40  1003d40      13e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.vTaskPriorityDisinheritAfterTimeout)
+ 1003d40  1003d40      13e     1                 vTaskPriorityDisinheritAfterTimeout
+ 1003e80  1003e80       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.pvTaskIncrementMutexHeldCount)
+ 1003e80  1003e80       2c     1                 pvTaskIncrementMutexHeldCount
+ 1003eac  1003eac      10e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvInitialiseNewTask)
+ 1003eac  1003eac      10e     1                 prvInitialiseNewTask
+ 1003fbc  1003fbc       84     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvInitialiseTaskLists)
+ 1003fbc  1003fbc       84     1                 prvInitialiseTaskLists
+ 1004040  1004040       6a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvIdleTask)
+ 1004040  1004040       6a     1                 prvIdleTask
+ 10040ac  10040ac        e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvCheckTasksWaitingTermination)
+ 10040ac  10040ac        e     1                 prvCheckTasksWaitingTermination
+ 10040bc  10040bc       6e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.text.prvGetExpectedIdleTime)
+ 10040bc  10040bc       6e     1                 prvGetExpectedIdleTime
+ 100412c  100412c       dc     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueGenericReset)
+ 100412c  100412c       dc     1                 xQueueGenericReset
+ 1004208  1004208       8e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueGenericCreate)
+ 1004208  1004208       8e     1                 xQueueGenericCreate
+ 1004298  1004298       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvInitialiseNewQueue)
+ 1004298  1004298       48     1                 prvInitialiseNewQueue
+ 10042e0  10042e0       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueCreateMutex)
+ 10042e0  10042e0       34     1                 xQueueCreateMutex
+ 1004314  1004314       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvInitialiseMutex)
+ 1004314  1004314       38     1                 prvInitialiseMutex
+ 100434c  100434c      186     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueGenericSend)
+ 100434c  100434c      186     1                 xQueueGenericSend
+ 10044d4  10044d4       d2     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvCopyDataToQueue)
+ 10044d4  10044d4       d2     1                 prvCopyDataToQueue
+ 10045a8  10045a8       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvIsQueueFull)
+ 10045a8  10045a8       38     1                 prvIsQueueFull
+ 10045e0  10045e0       b6     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvUnlockQueue)
+ 10045e0  10045e0       b6     1                 prvUnlockQueue
+ 1004698  1004698      106     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueGenericSendFromISR)
+ 1004698  1004698      106     1                 xQueueGenericSendFromISR
+ 10047a0  10047a0      16a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueReceive)
+ 10047a0  10047a0      16a     1                 xQueueReceive
+ 100490c  100490c       50     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvCopyDataFromQueue)
+ 100490c  100490c       50     1                 prvCopyDataFromQueue
+ 100495c  100495c       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvIsQueueEmpty)
+ 100495c  100495c       34     1                 prvIsQueueEmpty
+ 1004990  1004990      1b0     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.xQueueSemaphoreTake)
+ 1004990  1004990      1b0     1                 xQueueSemaphoreTake
+ 1004b40  1004b40       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.text.prvGetHighestPriorityOfWaitToReceiveList)
+ 1004b40  1004b40       2c     1                 prvGetHighestPriorityOfWaitToReceiveList
+ 1004b6c  1004b6c       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.text.vListInitialise)
+ 1004b6c  1004b6c       34     1                 vListInitialise
+ 1004ba0  1004ba0       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.text.vListInitialiseItem)
+ 1004ba0  1004ba0       16     1                 vListInitialiseItem
+ 1004bb8  1004bb8       6a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.text.vListInsert)
+ 1004bb8  1004bb8       6a     1                 vListInsert
+ 1004c24  1004c24       4c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.text.uxListRemove)
+ 1004c24  1004c24       4c     1                 uxListRemove
+ 1004c70  1004c70      246     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.text.pvPortMalloc)
+ 1004c70  1004c70      246     1                 pvPortMalloc
+ 1004eb8  1004eb8       b0     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.text.prvHeapInit)
+ 1004eb8  1004eb8       b0     1                 prvHeapInit
+ 1004f68  1004f68       bc     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.text.vPortFree)
+ 1004f68  1004f68       bc     1                 vPortFree
+ 1005024  1005024       e8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.text.prvInsertBlockIntoFreeList)
+ 1005024  1005024       e8     1                 prvInsertBlockIntoFreeList
+ 100510c  100510c       72     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.pxPortInitialiseStack)
+ 100510c  100510c       72     1                 pxPortInitialiseStack
+ 1005180  1005180       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvGetMSR)
+ 1005180  1005180       16     1                 prvGetMSR
+ 1005198  1005198        e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvTaskExitError)
+ 1005198  1005198        e     1                 prvTaskExitError
+ 10051a8  10051a8       4e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.xPortStartScheduler)
+ 10051a8  10051a8       4e     1                 xPortStartScheduler
+ 10051f8  10051f8       36     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvSetupTimerInterrupt)
+ 10051f8  10051f8       36     1                 prvSetupTimerInterrupt
+ 1005230  1005230       36     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortYield)
+ 1005230  1005230       36     1                 vPortYield
+ 1005268  1005268       20     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortYieldISR)
+ 1005268  1005268       20     1                 vPortYieldISR
+ 1005288  1005288       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortTickISR)
+ 1005288  1005288       4a     1                 vPortTickISR
+ 10052d4  10052d4       20     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortEnterCritical)
+ 10052d4  10052d4       20     1                 vPortEnterCritical
+ 10052f4  10052f4       3a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortExitCritical)
+ 10052f4  10052f4       3a     1                 vPortExitCritical
+ 1005330  1005330       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.ulPortSetInterruptMask)
+ 1005330  1005330       26     1                 ulPortSetInterruptMask
+ 1005358  1005358       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortClearInterruptMask)
+ 1005358  1005358       1a     1                 vPortClearInterruptMask
+ 1005374  1005374      134     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortSuppressTicksAndSleep)
+ 1005374  1005374      134     1                 vPortSuppressTicksAndSleep
+ 10054a8  10054a8       30     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvPitRestart)
+ 10054a8  10054a8       30     1                 prvPitRestart
+ 10054d8  10054d8       42     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_init)
+ 10054d8  10054d8       42     1                 xcp_init
+ 100551c  100551c       9a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_event_by_name)
+ 100551c  100551c       9a     1                 xcp_event_by_name
+ 10055b8  10055b8       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_set_events)
+ 10055b8  10055b8       26     1                 xcp_set_events
+ 10055e0  10055e0       52     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.daq_stop_all)
+ 10055e0  10055e0       52     1                 daq_stop_all
+ 1005634  1005634      198     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_event)
+ 1005634  1005634      198     1                 xcp_event
+ 10057cc  10057cc       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.put32)
+ 10057cc  10057cc       18     1                 put32
+ 10057e4  10057e4     1690     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_command)
+ 10057e4  10057e4     1690     1                 xcp_command
+ 1006e74  1006e74       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.daq_free)
+ 1006e74  1006e74       24     1                 daq_free
+ 1006e98  1006e98       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.big_endian)
+ 1006e98  1006e98       1a     1                 big_endian
+ 1006eb4  1006eb4       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.put16)
+ 1006eb4  1006eb4       18     1                 put16
+ 1006ecc  1006ecc       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.get32)
+ 1006ecc  1006ecc       18     1                 get32
+ 1006ee4  1006ee4       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.get16)
+ 1006ee4  1006ee4       18     1                 get16
+ 1006efc  1006efc       30     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.daq_stop)
+ 1006efc  1006efc       30     1                 daq_stop
+ 1006f2c  1006f2c       b4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.daq_valid)
+ 1006f2c  1006f2c       b4     1                 daq_valid
+ 1006fe0  1006fe0       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.daq_start)
+ 1006fe0  1006fe0       34     1                 daq_start
+ 1007014  1007014       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_can_init)
+ 1007014  1007014       48     1                 xcp_can_init
+ 100705c  100705c       4c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.can_send)
+ 100705c  100705c       4c     1                 can_send
+ 10070a8  10070a8       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.text.xcp_can_rx)
+ 10070a8  10070a8       26     1                 xcp_can_rx
+ 10070d0  10070d0       58     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
+ 10070d0  10070d0       58     1                 xcp_symbol_count
+ 1007128  1007128      10a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
+ 1007128  1007128      10a     1                 xcp_symbols_bind
+ 1007234  1007234       ae     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.text.io_init)
+ 1007234  1007234       ae     1                 io_init
+ 10072e4  10072e4       be     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.text.adc_init)
+ 10072e4  10072e4       be     1                 adc_init
+ 10073a4  10073a4       3a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.text.io_leds)
+ 10073a4  10073a4       3a     1                 io_leds
+ 10073e0  10073e0        a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
+ 10073e0  10073e0        a     1                 dummy
+ 10073ec  10073ec       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
+ 10073ec  10073ec       16     1                 SetIVPR
+ 1007404  1007404       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
+ 1007404  1007404       24     1                 InitINTC
+ 1007428  1007428      15c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.text.can_init)
+ 1007428  1007428      15c     1                 can_init
+ 1007584  1007584      15a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.text.can_send_any)
+ 1007584  1007584      15a     1                 can_send_any
+ 10076e0  10076e0       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.text.can_receive)
+ 10076e0  10076e0       34     1                 can_receive
+ 1007714  1007714       d4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.text.CAN0_MB4_7_ISR)
+ 1007714  1007714       d4     1                 CAN0_MB4_7_ISR
+ 10077e8  10077e8       ba     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.text.PLL_160MHz)
+ 10077e8  10077e8       ba     1                 PLL_160MHz
+ 10078a4  10078a4       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.text.system160mhz)
+ 10078a4  10078a4       38     1                 system160mhz
+ 10078dc  10078dc       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.vApplicationMallocFailedHook)
+ 10078dc  10078dc       1a     1                 vApplicationMallocFailedHook
+ 10078f8  10078f8       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.fatal)
+ 10078f8  10078f8       18     1                 fatal
+ 1007910  1007910       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.vApplicationStackOverflowHook)
+ 1007910  1007910       1e     1                 vApplicationStackOverflowHook
+ 1007930  1007930       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.peri_clock_gating)
+ 1007930  1007930       4a     1                 peri_clock_gating
+ 100797c  100797c       36     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.start_task)
+ 100797c  100797c       36     1                 start_task
+ 10079b4  10079b4      108     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.signal_task)
+ 10079b4  10079b4      108     1                 signal_task
+ 1007abc  1007abc      12c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.text.sin_turns)
+ 1007abc  1007abc      12c     1                 sin_turns
+ 1007be8  1007be8       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_port_lock)
+ 1007be8  1007be8       24     1                 xcp_port_lock
+ 1007c0c  1007c0c       28     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_port_unlock)
+ 1007c0c  1007c0c       28     1                 xcp_port_unlock
+ 1007c34  1007c34       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_port_timestamp)
+ 1007c34  1007c34       1e     1                 xcp_port_timestamp
+ 1007c54  1007c54       6c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_mem_ok)
+ 1007c54  1007c54       6c     1                 xcp_mem_ok
+ 1007cc0  1007cc0       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.in_range)
+ 1007cc0  1007cc0       4a     1                 in_range
+ 1007d0c  1007d0c       86     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_port_start)
+ 1007d0c  1007d0c       86     1                 xcp_port_start
+ 1007d94  1007d94       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_can_tx)
+ 1007d94  1007d94       2c     1                 xcp_can_tx
+ 1007dc0  1007dc0       28     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.text.xcp_task)
+ 1007dc0  1007dc0       28     1                 xcp_task
+ 1007df0  1007df0       8a    16         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.text.IVOR4_Handler)
+ 1007df0  1007df0        0     1                 IVOR4_Handler
+ 1007e58  1007e58        0     1                 vPortRestoreContext
+ 1007e7a  1007e7a       3a     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 1007e7a  1007e7a       3a     1                 memcpy
+ 1007eb4  1007eb4       1c     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 1007eb4  1007eb4       1c     1                 memset
+ 1007ed0  1007ed0       7a     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 1007ed0  1007ed0       7a     1                 __fill_mem
+ 1007f4a  1007f4a       28     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 1007f4a  1007f4a       28     1                 strcmp
+ 1007f72  1007f72       10     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 1007f72  1007f72       10     1                 strlen
+ 1007f82  1007f82        e     1         . = ALIGN(16)
+ 1007f90  1007f90        0     1 .ctors
+ 1007f90  1007f90        0     1         __CTOR_LIST__ = .
+ 1007f90  1007f90        0     1         __CTOR_END__ = .
+ 1007f90  1007f90        0     1 .dtors
+ 1007f90  1007f90        0     1         __DTOR_LIST__ = .
+ 1007f90  1007f90        0     1         __DTOR_END__ = .
+ 1007f90  1007f90       5d     4 .rodata
+ 1007f90  1007f90        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.rodata.uxTopUsedPriority)
+ 1007f90  1007f90        4     1                 uxTopUsedPriority
+ 1007f94  1007f94       52     1         <internal>:(.rodata.str1.1)
+ 1007fe6  1007fe6        5     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.rodata.station_id)
+ 1007fe6  1007fe6        5     1                 station_id
+ 1007feb  1007feb        2     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.rodata.button_pin)
+ 1007feb  1007feb        2     1                 button_pin
+ 1007ff0  1007ff0       50     4 xcp_symbols
+ 1007ff0  1007ff0       50     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(xcp_symbols)
+ 1007ff0  1007ff0       10     1                 xcp_sym_sineAmplitude
+ 1008000  1008000       10     1                 xcp_sym_sineFrequency
+ 1008010  1008010       10     1                 xcp_sym_sineOffset
+ 1008020  1008020       10     1                 xcp_sym_sineSignal
+ 1008030  1008030       10     1                 xcp_sym_sinePhase
+40000000  1008040       14     4 .data
+40000000  1008040        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.data.uxCriticalNesting)
+40000000  1008040        4     1                 uxCriticalNesting
+40000004  1008044        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.data.sineAmplitude)
+40000004  1008044        4     1                 sineAmplitude
+40000008  1008048        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.data.sineFrequency)
+40000008  1008048        4     1                 sineFrequency
+4000000c  100804c        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.data.rel.ro.events)
+4000000c  100804c        8     1                 events
+40000014  1008054        0     4         <internal>:(.got2)
+40000014  1008054        0     1         . = ALIGN(4)
+40000014 40000014        0     1 .sdata2
+40000014 40000014        0     1 .sdata
+40000014 40000014     83e0     4 .bss
+40000014 40000014        0     1         __BSS_START = .
+40000014 40000014        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.pxCurrentTCB)
+40000014 40000014        4     1                 pxCurrentTCB
+40000018 40000018        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xTickCount)
+40000018 40000018        4     1                 xTickCount
+4000001c 4000001c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.uxSchedulerSuspended)
+4000001c 4000001c        4     1                 uxSchedulerSuspended
+40000020 40000020       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xSuspendedTaskList)
+40000020 40000020       14     1                 xSuspendedTaskList
+40000034 40000034        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xSchedulerRunning)
+40000034 40000034        4     1                 xSchedulerRunning
+40000038 40000038        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.uxCurrentNumberOfTasks)
+40000038 40000038        4     1                 uxCurrentNumberOfTasks
+4000003c 4000003c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.uxTopReadyPriority)
+4000003c 4000003c        4     1                 uxTopReadyPriority
+40000040 40000040       64     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.pxReadyTasksLists)
+40000040 40000040       64     1                 pxReadyTasksLists
+400000a4 400000a4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xYieldPendings)
+400000a4 400000a4        4     1                 xYieldPendings
+400000a8 400000a8       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xPendingReadyList)
+400000a8 400000a8       14     1                 xPendingReadyList
+400000bc 400000bc        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xNextTaskUnblockTime)
+400000bc 400000bc        4     1                 xNextTaskUnblockTime
+400000c0 400000c0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xIdleTaskHandles)
+400000c0 400000c0        4     1                 xIdleTaskHandles
+400000c4 400000c4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xPendedTicks)
+400000c4 400000c4        4     1                 xPendedTicks
+400000c8 400000c8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.pxDelayedTaskList)
+400000c8 400000c8        4     1                 pxDelayedTaskList
+400000cc 400000cc        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.pxOverflowDelayedTaskList)
+400000cc 400000cc        4     1                 pxOverflowDelayedTaskList
+400000d0 400000d0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xNumOfOverflows)
+400000d0 400000d0        4     1                 xNumOfOverflows
+400000d4 400000d4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.uxTaskNumber)
+400000d4 400000d4        4     1                 uxTaskNumber
+400000d8 400000d8       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xDelayedTaskList1)
+400000d8 400000d8       14     1                 xDelayedTaskList1
+400000ec 400000ec       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.bss.xDelayedTaskList2)
+400000ec 400000ec       14     1                 xDelayedTaskList2
+40000100 40000100        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.pxEnd)
+40000100 40000100        4     1                 pxEnd
+40000104 40000104        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xFreeBytesRemaining)
+40000104 40000104        4     1                 xFreeBytesRemaining
+40000108 40000108        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xStart)
+40000108 40000108        8     1                 xStart
+40000110 40000110     8000     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.ucHeap)
+40000110 40000110     8000     1                 ucHeap
+40008110 40008110        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xMinimumEverFreeBytesRemaining)
+40008110 40008110        4     1                 xMinimumEverFreeBytesRemaining
+40008114 40008114        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xNumberOfSuccessfulAllocations)
+40008114 40008114        4     1                 xNumberOfSuccessfulAllocations
+40008118 40008118        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xNumberOfSuccessfulFrees)
+40008118 40008118        4     1                 xNumberOfSuccessfulFrees
+4000811c 4000811c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.bss.ulPortYieldRequired)
+4000811c 4000811c        4     1                 ulPortYieldRequired
+40008120 40008120        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.bss.ulTicklessSleeping)
+40008120 40008120        4     1                 ulTicklessSleeping
+40008124 40008124        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.bss.ulTicklessExpired)
+40008124 40008124        4     1                 ulTicklessExpired
+40008128 40008128      298     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.bss.x)
+40008128 40008128      298     1                 x
+400083c0 400083c0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.bss.can_tx)
+400083c0 400083c0        4     1                 can_tx
+400083c4 400083c4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.bss.can_ctx)
+400083c4 400083c4        4     1                 can_ctx
+400083c8 400083c8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.bss.can_id)
+400083c8 400083c8        4     1                 can_id
+400083cc 400083cc        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.bss.sym_events)
+400083cc 400083cc        8     1                 sym_events
+400083d4 400083d4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.bss.rx_queue)
+400083d4 400083d4        4     1                 rx_queue
+400083d8 400083d8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.bss.can_tx_dropped)
+400083d8 400083d8        4     1                 can_tx_dropped
+400083dc 400083dc        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.bss.can_rx_lost)
+400083dc 400083dc        4     1                 can_rx_lost
+400083e0 400083e0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.bss.sineOffset)
+400083e0 400083e0        4     1                 sineOffset
+400083e4 400083e4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.bss.sineSignal)
+400083e4 400083e4        4     1                 sineSignal
+400083e8 400083e8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.bss.sinePhase)
+400083e8 400083e8        4     1                 sinePhase
+400083ec 400083ec        2     2         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.bss.event_signal)
+400083ec 400083ec        2     1                 event_signal
+400083f0 400083f0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.bss.lock)
+400083f0 400083f0        4     1                 lock
+400083f4 400083f4        0     1         __BSS_END = .
+50800000 50800000     1004    16 .stack
+50800000 50800000        0     1         __HEAP = . 
+50800000 50800000        0     1         . += __HEAP_SIZE 
+50800000 50800000        0     1         __HEAP_END = . 
+50800000 50800000        0     1         _stack_end = . 
+50800000 50800000     1000     1         . += __STACK_SIZE 
+50801000 50801000        0     1         _stack_addr = . 
+50801000 50801000        0     1         __SP_INIT = . 
+50801000 50801000        4     1         . += 4
+50801004 50801004        0     1 __DATA_SRAM_ADDR = ADDR(.data)
+50801004 50801004        0     1 __SDATA_SRAM_ADDR = ADDR(.sdata)
+50801004 50801004        0     1 __DATA_SIZE = SIZEOF(.data)
+50801004 50801004        0     1 __SDATA_SIZE = SIZEOF(.sdata)
+50801004 50801004        0     1 __DATA_ROM_ADDR = LOADADDR(.data)
+50801004 50801004        0     1 __SDATA_ROM_ADDR = LOADADDR(.sdata)
+50801004 50801004        0     1 __SRAM_SIZE = SRAM_SIZE
+50801004 50801004        0     1 __SRAM_BASE_ADDR = SRAM_BASE_ADDR
+50801004 50801004        0     1 __LOCAL_DMEM_SIZE = LOCALDMEM_SIZE
+50801004 50801004        0     1 __LOCAL_DMEM_BASE_ADDR = LOCALDMEM_BASE_ADDR
+50801004 50801004        0     1 __BSS_SIZE = __BSS_END - __BSS_START
+50801004 50801004        0     1 _SDA_BASE_ = ADDR(.sdata) + 0x8000
+50801004 50801004        0     1 _SDA2_BASE_ = ADDR(.sdata2) + 0x8000
+       0        0     1414     1 .debug_abbrev
+       0        0      1b1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.debug_abbrev)
+     1b1      1b1       f6     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.debug_abbrev)
+     2a7      2a7       a5     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.debug_abbrev)
+     34c      34c      152     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.debug_abbrev)
+     49e      49e      1c6     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_abbrev)
+     664      664      1e4     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.debug_abbrev)
+     848      848       c7     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.debug_abbrev)
+     90f      90f      149     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.debug_abbrev)
+     a58      a58       74     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
+     acc      acc       40     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/flashrchw.o:(.debug_abbrev)
+     b0c      b0c      107     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
+     c13      c13      160     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.debug_abbrev)
+     d73      d73       e1     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.debug_abbrev)
+     e54      e54      1bf     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.debug_abbrev)
+    1013     1013      127     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.debug_abbrev)
+    113a     113a       21     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_abbrev)
+    115b     115b       21     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/startup.o:(.debug_abbrev)
+    117c     117c       ae     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
+    122a     122a       86     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
+    12b0     12b0       74     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
+    1324     1324       78     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
+    139c     139c       78     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
+       0        0    11ca7     1 .debug_info
+       0        0     17cf     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.debug_info)
+    17cf     17cf      cf3     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.debug_info)
+    24c2     24c2      22b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.debug_info)
+    26ed     26ed      3f8     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.debug_info)
+    2ae5     2ae5      a41     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_info)
+    3526     3526      c64     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.debug_info)
+    418a     418a      185     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.debug_info)
+    430f     430f     4541     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.debug_info)
+    8850     8850       75     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
+    88c5     88c5       58     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/flashrchw.o:(.debug_info)
+    891d     891d      551     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.debug_info)
+    8e6e     8e6e     2857     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.debug_info)
+    b6c5     b6c5     3464     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.debug_info)
+    eb29     eb29     2701     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.debug_info)
+   1122a    1122a      30a     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.debug_info)
+   11534    11534      12e     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_info)
+   11662    11662      22b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/startup.o:(.debug_info)
+   1188d    1188d       fc     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   11989    11989       c1     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   11a4a    11a4a       f5     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   11b3f    11b3f       c8     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   11c07    11c07       a0     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+       0        0      5d0     1 .debug_ranges
+       0        0      1b8     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.debug_ranges)
+     1b8      1b8       e0     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.debug_ranges)
+     298      298       30     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.debug_ranges)
+     2c8      2c8       60     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.debug_ranges)
+     328      328       80     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_ranges)
+     3a8      3a8       d0     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.debug_ranges)
+     478      478       18     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.debug_ranges)
+     490      490       38     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.debug_ranges)
+     4c8      4c8       28     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
+     4f0      4f0       30     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.debug_ranges)
+     520      520       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.debug_ranges)
+     540      540       48     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.debug_ranges)
+     588      588       48     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.debug_ranges)
+       0        0     651a     1 .debug_str
+       0        0     651a     1         <internal>:(.debug_str)
+       0        0       d4     1 .comment
+       0        0       d4     1         <internal>:(.comment)
+       0        0       18     4 .PPC.EMB.apuinfo
+       0        0       18     4         <internal>:(.PPC.EMB.apuinfo)
+       0        0     13ac     4 .debug_frame
+       0        0      5b4     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.debug_frame)
+     5b4      5b4      2f0     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.debug_frame)
+     8a4      8a4       8c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.debug_frame)
+     930      930      12c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.debug_frame)
+     a5c      a5c      194     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_frame)
+     bf0      bf0      290     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.debug_frame)
+     e80      e80       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.debug_frame)
+     ec8      ec8       a8     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.debug_frame)
+     f70      f70       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
+     f9c      f9c       78     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
+    1014     1014       a0     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.debug_frame)
+    10b4     10b4       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.debug_frame)
+    1114     1114       ec     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.debug_frame)
+    1200     1200       f0     4         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.debug_frame)
+    12f0     12f0       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
+    1314     1314       2c     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
+    1340     1340       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
+    1364     1364       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
+    1388     1388       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
+       0        0     681b     1 .debug_line
+       0        0     1f89     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/tasks.o:(.debug_line)
+    1f89     1f89     10b8     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/queue.o:(.debug_line)
+    3041     3041      2bd     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/list.o:(.debug_line)
+    32fe     32fe      70b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/MemMang/heap_4.o:(.debug_line)
+    3a09     3a09      409     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_line)
+    3e12     3e12     13bc     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_core.o:(.debug_line)
+    51ce     51ce      194     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/xcp/xcp_symbols.o:(.debug_line)
+    5362     5362      253     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/io.o:(.debug_line)
+    55b5     55b5       af     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    5664     5664       83     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/flashrchw.o:(.debug_line)
+    56e7     56e7      12b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    5812     5812      368     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/can.o:(.debug_line)
+    5b7a     5b7a      11b     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/mode_entry.o:(.debug_line)
+    5c95     5c95      2e6     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/main.o:(.debug_line)
+    5f7b     5f7b      261     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/src/xcp_port.o:(.debug_line)
+    61dc     61dc       83     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_line)
+    625f     625f      102     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/startup.o:(.debug_line)
+    6361     6361       ea     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    644b     644b       d8     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    6523     6523      148     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    666b     666b       e5     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    6750     6750       cb     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0       40     1 .debug_aranges
+       0        0       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_aranges)
+      20       20       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP/ECM1/startup.o:(.debug_aranges)
+       0        0      290     1 .debug_loc
+       0        0       a0     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loc)
+      a0       a0       44     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loc)
+      e4       e4      13a     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loc)
+     21e      21e       4c     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loc)
+     26a      26a       26     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loc)
+       0        0     10f0     4 .symtab
+       0        0     10f0     4         <internal>:(.symtab)
+       0        0      130     1 .shstrtab
+       0        0      130     1         <internal>:(.shstrtab)
+       0        0      f7c     1 .strtab
+       0        0      f7c     1         <internal>:(.strtab)
