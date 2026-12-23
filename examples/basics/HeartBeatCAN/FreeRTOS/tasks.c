@@ -8808,6 +8808,8 @@ static void prvAddCurrentTaskToDelayedList( TickType_t xTicksToWait,
                 if( xTimeToWake < xNextTaskUnblockTime )
                 {
                     xNextTaskUnblockTime = xTimeToWake;
+                    /* HeartBeatCAN: a new earliest wake must re-arm the STM compare. */
+                    freertos_tickless_deadline_changed( xConstTickCount, xNextTaskUnblockTime );
                 }
                 else
                 {
@@ -8844,6 +8846,8 @@ static void prvAddCurrentTaskToDelayedList( TickType_t xTicksToWait,
             if( xTimeToWake < xNextTaskUnblockTime )
             {
                 xNextTaskUnblockTime = xTimeToWake;
+                /* HeartBeatCAN: a new earliest wake must re-arm the STM compare. */
+                freertos_tickless_deadline_changed( xConstTickCount, xNextTaskUnblockTime );
             }
             else
             {

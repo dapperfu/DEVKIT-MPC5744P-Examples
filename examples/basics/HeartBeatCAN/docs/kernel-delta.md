@@ -6,15 +6,17 @@ The forked kernel and the shared port stay in the upstream C dialect. New applic
 
 ## tasks.c
 
-Three edits, and no others:
+Four edits, and no others:
 
 1. `xTaskAdvanceTicks(TickType_t xTicks)` is defined after `xTaskCatchUpTicks`. From the STM interrupt it adds `xTicks` to `xTickCount`, switches the delayed lists when the count wraps to 0, and unblocks every delayed task whose wake time is at or before the new tick. A wake at tick N is not ready at N-1 and is ready at N. `vTaskStepTick` cannot cross `xNextTaskUnblockTime`. `xTaskCatchUpTicks` suspends the scheduler, so it cannot run from the interrupt.
 
    While the scheduler is suspended the gap is written into `xPendedTicks` when it is larger than the value already stored. It is not added. The gap is already the whole distance from the kernel tick to the hardware tick, so adding it twice would move time twice. `xTaskResumeAll` then applies those ticks.
 
-2. `prvResetNextTaskUnblockTime` calls `freertos_tickless_deadline_changed` at the end. Every delay, timeout, and early wake already goes through that function. The hook programs the STM compare. It does not advance the tick and it does not enable interrupts.
+2. `prvResetNextTaskUnblockTime` calls `freertos_tickless_deadline_changed` at the end. Timeouts and early wakes go through that function; new delays do not (edit 4). The hook programs the STM compare. It does not advance the tick and it does not enable interrupts.
 
 3. After `xTaskResumeAll` has applied `xPendedTicks`, it calls `prvResetNextTaskUnblockTime` again. `xTaskIncrementTick` updates the next wake time itself and does not call that function, so without the second call the compare would stay disarmed after a wake that happened during the idle `wait`.
+
+4. `prvAddCurrentTaskToDelayedList` calls `freertos_tickless_deadline_changed` after it moves `xNextTaskUnblockTime` earlier, at both places it does so. Upstream updates the next wake time inline there and does not go through `prvResetNextTaskUnblockTime`, so `vTaskDelay` and `xTaskDelayUntil` never armed the compare: every task ran once at tick 0 and then nothing woke it.
 
 `portMAX_DELAY` (`0xFFFFFFFF`) means no task is waiting. The compare for that value is an intermediate re-arm, not a task wake. A real delay that lands on that one tick value is armed the same way and is taken when the intermediate compare fires.
 
