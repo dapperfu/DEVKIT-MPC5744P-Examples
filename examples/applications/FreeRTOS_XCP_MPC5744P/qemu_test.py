@@ -112,7 +112,9 @@ class Test:
             "-object", "can-host-socketcan,id=can0,if=%s,canbus=canbus0"
             % IFACE,
             "-qmp", "unix:%s,server=on,wait=off" % qmp_path,
-            "-serial", "file:" + uart_log, "-serial", "null",
+            # serial0 is LINFlexD_0, serial1 is LINFlexD_1 (PD9/PD12), the
+            # UART this example writes
+            "-serial", "null", "-serial", "file:" + uart_log,
             "-kernel", elf])
         try:
             self.can = socket.socket(socket.AF_CAN, socket.SOCK_RAW,
