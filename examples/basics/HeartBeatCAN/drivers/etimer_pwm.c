@@ -32,6 +32,8 @@
 #define ETIMER_CTRL1_PWM    0x3800U
 /* OEN, OPS (invert), OUTMODE = 1000b (set on COMP1, clear on COMP2). */
 #define ETIMER_CTRL2_PWM    0x8028U
+/* OEN, OPS (invert), OUTMODE = 0001b (clear on either compare): LED held off. */
+#define ETIMER_CTRL2_OFF    0x8021U
 /* DBGEN = 01: stop the counter while the debugger halts the core. */
 #define ETIMER_CTRL3_DBG    0x0001U
 /*
@@ -55,7 +57,7 @@ void etimer_pwm_init(void)
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CMPLD2.R = 0U;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CCCTRL.R = ETIMER_CCCTRL_LOAD;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].INTDMA.R = 0U;
-    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CTRL2.R = ETIMER_CTRL2_PWM;
+    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CTRL2.R = ETIMER_CTRL2_OFF;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CTRL3.R = ETIMER_CTRL3_DBG;
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CTRL1.R = ETIMER_CTRL1_PWM;
     ETIMER_0.ENBL.R = (uint16_t)(1U << BOARD_ETIMER_CHANNEL);
@@ -74,4 +76,11 @@ void etimer_pwm_set_duty(uint16_t duty)
         compare = (uint16_t)HBC_PWM_PERIOD;
     }
     ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CMPLD2.R = compare;
+    /*
+     * A duty of 0 would still set the output on COMP1 and clear it one
+     * count later on COMP2 = 0, a short flash every period. Clearing on
+     * both compares holds the LED off instead.
+     */
+    ETIMER_0.CH[BOARD_ETIMER_CHANNEL].CTRL2.R =
+        (compare == 0U) ? ETIMER_CTRL2_OFF : ETIMER_CTRL2_PWM;
 }
