@@ -24,7 +24,11 @@ sends, which answers the "press any key" prompts of the examples.
 Usage::
 
     sil_survey.py --qemu QEMU --qemu-src SRC --nm NM --elf IMAGE.elf \\
-        --ms 3000 [--stimulus FILE] [--can-if vcan0] --out RESULT.json
+        --ms 3000 [--stimulus FILE] [--can-if vcan0] --out RESULT.json \\
+        [--full] [--frame TRACE.parquet]
+
+``--full`` keeps the whole trace in the record; ``--frame`` also saves it as a
+pandas DataFrame (one row per edge, CAN frame, UART byte and stimulus step).
 """
 
 from __future__ import annotations
@@ -261,7 +265,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     stderr = open(d / "stderr.txt", "wb")
     proc = subprocess.Popen(cmd, stderr=stderr)
     rec: dict[str, Any] = {"elf": str(args.elf), "ms": args.ms,
-                           "stimulus": steps, "command": " ".join(cmd)}
+                           "stimulus": list(steps), "command": " ".join(cmd)}
     frames: list[dict[str, Any]] = []
     edges: dict[str, list[tuple[float, Any, str]]] = defaultdict(list)
     diags: Counter[str] = Counter()
@@ -349,8 +353,62 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                   "first": frames[:20], "last": frames[-6:]}
     rec["diag"] = dict(diags)
     rec["resets"] = resets
+    if args.full or args.frame:
+        rec["trace"] = {
+            "edges": {k: [list(x) for x in v] for k, v in sorted(edges.items())},
+            "can": frames,
+            "serial0": (lin0.read_bytes() if lin0.exists() else b"").hex(),
+            "serial1": (lin1.read_bytes() if lin1.exists() else b"").hex(),
+        }
     tmp.cleanup()
     return rec
+
+
+# Purpose: Put one run's full trace in a single long table for analysis and pair comparison.
+# Rationale: One row per event (edge, CAN frame, UART byte) keeps every source in one frame that filters and sorts by time.
+# Assumptions: rec carries the "trace" section that run() writes when --full or --frame is given.
+# Constraints: UART bytes come from a file chardev with no timestamps, so their t_ms is NaN and byte holds the offset.
+# Reference: /projects/simulink_DEVKIT-MPC5744P-2/plans/20261223_025308_vendor-example-coder-remakes.md
+def trace_frame(rec: dict[str, Any]) -> Any:
+    """Return the run's trace as a pandas DataFrame, one row per event."""
+    import pandas as pd  # optional dependency, only for --frame
+    rows: list[dict[str, Any]] = []
+    tr = rec["trace"]
+    for net, evs in tr["edges"].items():
+        for t, value, cause in evs:
+            rows.append({"t_ms": t, "kind": "edge", "source": net,
+                         "value": str(value), "cause": cause})
+    for f in tr["can"]:
+        rows.append({"t_ms": f["t_ms"], "kind": "can", "source": f["dir"],
+                     "can_id": int(f["id"], 16), "data": f["data"]})
+    for port in ("serial0", "serial1"):
+        for i, b in enumerate(bytes.fromhex(tr[port])):
+            rows.append({"t_ms": float("nan"), "kind": "uart", "source": port,
+                         "byte": i, "value": f"{b:02x}"})
+    for s in rec["stimulus"]:
+        rows.append({"t_ms": float(s["t_ms"]), "kind": "stimulus",
+                     "source": s.get("drive", "can"),
+                     "value": json.dumps(s.get("value", s.get("can", s.get("mv"))))})
+    cols = ["t_ms", "kind", "source", "value", "cause", "can_id", "data", "byte"]
+    df = pd.DataFrame(rows, columns=cols)
+    df = df.astype({"kind": "category", "source": "category",
+                    "can_id": "Int64", "byte": "Int64"})
+    df.attrs.update(elf=rec["elf"], ms=rec["ms"])
+    return df.sort_values(["t_ms", "kind"], kind="stable", na_position="last",
+                          ignore_index=True)
+
+
+def save_frame(df: Any, path: Path) -> None:
+    """Write the frame; the suffix picks the format (.parquet, .csv, .pkl)."""
+    suffix = path.suffix.lower()
+    if suffix == ".parquet":
+        df.to_parquet(path, index=False)
+    elif suffix == ".csv":
+        df.to_csv(path, index=False)
+    elif suffix in (".pkl", ".pickle"):
+        df.to_pickle(path)
+    else:
+        raise ValueError(f"--frame {path}: use .parquet, .csv or .pkl")
 
 
 def main() -> int:
@@ -366,8 +424,18 @@ def main() -> int:
     ap.add_argument("--can-if", default="")
     ap.add_argument("--serial0", default="", help="LINFlexD_0 chardev, e.g. for a LIN pair")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--full", action="store_true",
+                    help="keep every edge, CAN frame and UART byte in the record's 'trace'")
+    ap.add_argument("--frame", type=Path,
+                    help="also save the full trace as a pandas DataFrame (.parquet, .csv, .pkl)")
     args = ap.parse_args()
+    if args.frame and args.frame.suffix.lower() not in (".parquet", ".csv", ".pkl", ".pickle"):
+        ap.error("--frame needs a .parquet, .csv or .pkl file name")
     rec = run(args)
+    if args.frame and "trace" in rec:
+        save_frame(trace_frame(rec), args.frame)
+    if args.frame and not args.full:
+        del rec["trace"]
     Path(args.out).write_text(json.dumps(rec, indent=1, default=list))
     return 1 if "error" in rec else 0
 
