@@ -574,30 +574,44 @@ clean:
 	-${RM} ${S19}
 	-${RM} ${OBJS}
 	-${RM} ${BIN_ROOT}.map
+	-${RM} ${CC_STAMP}
 
 ########################################################################
 # Compilation Rules
 ########################################################################
 
+# Compiler stamp: the compiler, its flags and its identity. The rules above
+# depend on the source and its headers only, so objects built by a compiler
+# that was since replaced were relinked as they were (Hello_World and
+# ADC_MPC5744P kept Book E code from a replaced clang). Every object depends
+# on this file, which is rewritten only when its text changes.
+# Reference: plans/20261223_084519_rebuild-objects-on-compiler-change.md
+CC_STAMP = ${PROJ_DIR}/cc.args
+CC_STAMP_TEXT = ${CC} ${C_FLAGS} ${shell "${CC}" --version 2>/dev/null | head -n 1; sha256sum "${CC}" 2>/dev/null | cut -c1-16}
+
+.PHONY: CC_FORCE
+${CC_STAMP}: CC_FORCE
+	@printf '%s\n' '${subst ','\'',${CC_STAMP_TEXT}}' | cmp -s - "$@" || printf '%s\n' '${subst ','\'',${CC_STAMP_TEXT}}' > "$@"
+
 # Compile C source files to object files
 # Uses argument files (@file) to work around command line length limits
 # Generates dependency files (.d) for incremental builds
-%.o: %.c
+%.o: %.c ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
 	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 
 # Compile Assembly source files to object files
 # Same approach as C files for consistency
-%.o: %.S
+%.o: %.S ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
 	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 
 # Compile sources from outside the project (found through vpath) into the
 # project directory
-${PROJ_DIR}/%.o: %.c
+${PROJ_DIR}/%.o: %.c ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
 	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
 
-${PROJ_DIR}/%.o: %.S
+${PROJ_DIR}/%.o: %.S ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
 	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args

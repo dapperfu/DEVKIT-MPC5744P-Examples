@@ -28,5 +28,5 @@ A clean rebuild of both examples gives pure VLE images.
 ## TODOs
 
 - [x] Save this plan to `plans/`
-- [ ] Compiler stamp in make/include.mk, objects depend on it
+- [x] Compiler stamp in make/include.mk, objects depend on it
 - [ ] Hello_World and ADC_MPC5744P rebuilt and scanned clean
