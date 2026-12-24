@@ -19,6 +19,7 @@
 void dummy 						  (void);
 extern void vPortYieldISR(void);     /* FreeRTOS port: yield (software interrupt 0) */
 extern void vPortTickISR(void);      /* FreeRTOS port: tick (PIT_0 channel 0) */
+extern void CAN0_MB4_7_ISR(void);    /* can.c: FlexCAN_0 receive buffer */
 
 /*========================================================================*/
 /*	GLOBAL VARIABLES						                              */
@@ -554,7 +555,7 @@ const uint32_t __attribute__ ((section (".intc_vector_table"))) IntcIsrVectorTab
 (uint32_t) &dummy, /* Vector # 520 FLEXCAN_ESR[ERR_INT] FlexCAN_0 */
 (uint32_t) &dummy, /* Vector # 521 FLEXCAN_ESR_BOFF | FLEXCAN_Transmit_Warning | FLEXCAN_Receive_Warning FlexCAN_0 */
 (uint32_t) &dummy, /* Vector # 522 FLEXCAN_BUF_00_03 FlexCAN_0 */
-(uint32_t) &dummy, /* Vector # 523 FLEXCAN_BUF_04_07 FlexCAN_0 */
+(uint32_t) &CAN0_MB4_7_ISR, /* Vector # 523 FLEXCAN_BUF_04_07 FlexCAN_0 */
 (uint32_t) &dummy, /* Vector # 524 FLEXCAN_BUF_08_11 FlexCAN_0 */
 (uint32_t) &dummy, /* Vector # 525 FLEXCAN_BUF_12_15 FlexCAN_0 */
 (uint32_t) &dummy, /* Vector # 526 FLEXCAN_BUF_16_31 FlexCAN_0 */

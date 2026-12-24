@@ -1,8 +1,15 @@
 /*
- * main.c - LEDs on header J1 blink under FreeRTOS, each in a task of its
- * own
+ * main.c - LEDs on header J1 blink under FreeRTOS at frequencies and duty
+ * cycles that an XCP master calibrates over CAN
  *
- *   Task    Pad    Blinks at   Changes every
+ * Each LED has three XCP parameters (J1_04_... to J1_12_...):
+ *   _enabled   false: the LED is off
+ *   _freq_hz   blinks per second, 0 to 800 Hz (0 holds the LED as it is)
+ *   _duty_pct  percent of each period the LED is on, 0 to 100
+ * and one measurement, _led, true while it is lit. Their defaults blink
+ * as the table says, at 50 %:
+ *
+ *   LED     Pad    Blinks at   Changes every
  *   J1-12   PA8    2 Hz        250 ms
  *   J1-10   PA7    4 Hz        125 ms
  *   J1-08   PA6    8 Hz        62.5 ms
@@ -27,14 +34,18 @@
  * changes four times a second: every 250 ms.
  *
  * How it works:
- *  1. main() sets up the clocks and the pins.
- *  2. main() creates the five tasks with xTaskCreate(). All five run
- *     blink_task(), each with its own LED as its argument.
- *  3. main() starts FreeRTOS with vTaskStartScheduler().
- *  4. Each task is an endless loop: wait with xTaskDelayUntil(), then
- *     change its LED. The five tasks start on the same tick and each waits
- *     a whole number of ticks, so they stay in step: together the LEDs
- *     count in binary, J1-04 the lowest bit and J1-12 the highest.
+ *  1. main() sets up the clocks, the pins and CAN, and starts the XCP
+ *     server (commands 0x7E0, responses and DAQ 0x7E1, 500 kbit/s).
+ *  2. main() creates the tasks with xTaskCreate() and starts FreeRTOS
+ *     with vTaskStartScheduler().
+ *  3. blink_task() runs every tick (0.625 ms). For each LED it adds the
+ *     frequency to a phase, in mHz, and lights the LED for the last
+ *     _duty_pct of each period. At the defaults all five start on the same
+ *     tick and keep exact time, so the LEDs count in binary, J1-04 the
+ *     lowest bit and J1-12 the highest. A new calibration acts at the next
+ *     tick, without a jump in phase.
+ *  4. xcp_loop_task() runs every 10 ms: the XCP event "10ms", the DAQ
+ *     raster of the _led measurements.
  *  5. heart_task() sets the red LED every millisecond from its count of
  *     milliseconds (heart_lit()), and blue from the potentiometer
  *     (pot_duty()).
@@ -45,31 +56,87 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+#include <stdbool.h>
+
 #include "derivative.h"
 #include "project.h"
 #include "mode_entry.h"
+#include "board.h"
+#include "can.h"
+#include "xcp_port.h"
 
 /* 15.625 ms, the shortest time between changes, is 1/64 s */
 #if (configTICK_RATE_HZ % 64U) != 0U
 #error "configTICK_RATE_HZ must be a multiple of 64 Hz"
 #endif
 
-/* One LED on J1 and the task that blinks it */
+/*
+ * Parameters: the XCP master can change them while the program runs (in
+ * RAM: they are these values again after a reset). Each is defined with
+ * its value and then named to XCP_CAL.
+ */
+volatile bool  J1_04_enabled = true;
+volatile float J1_04_freq_hz = 32.0f;
+volatile float J1_04_duty_pct = 50.0f;
+volatile bool  J1_06_enabled = true;
+volatile float J1_06_freq_hz = 16.0f;
+volatile float J1_06_duty_pct = 50.0f;
+volatile bool  J1_08_enabled = true;
+volatile float J1_08_freq_hz = 8.0f;
+volatile float J1_08_duty_pct = 50.0f;
+volatile bool  J1_10_enabled = true;
+volatile float J1_10_freq_hz = 4.0f;
+volatile float J1_10_duty_pct = 50.0f;
+volatile bool  J1_12_enabled = true;
+volatile float J1_12_freq_hz = 2.0f;
+volatile float J1_12_duty_pct = 50.0f;
+
+volatile bool  XCP_CAL(J1_04_enabled);
+volatile float XCP_CAL(J1_04_freq_hz);
+volatile float XCP_CAL(J1_04_duty_pct);
+volatile bool  XCP_CAL(J1_06_enabled);
+volatile float XCP_CAL(J1_06_freq_hz);
+volatile float XCP_CAL(J1_06_duty_pct);
+volatile bool  XCP_CAL(J1_08_enabled);
+volatile float XCP_CAL(J1_08_freq_hz);
+volatile float XCP_CAL(J1_08_duty_pct);
+volatile bool  XCP_CAL(J1_10_enabled);
+volatile float XCP_CAL(J1_10_freq_hz);
+volatile float XCP_CAL(J1_10_duty_pct);
+volatile bool  XCP_CAL(J1_12_enabled);
+volatile float XCP_CAL(J1_12_freq_hz);
+volatile float XCP_CAL(J1_12_duty_pct);
+
+/* The LEDs, written by blink_task(): true lit */
+volatile bool XCP_MEAS(J1_04_led, XCP_EVENT_LOOP);
+volatile bool XCP_MEAS(J1_06_led, XCP_EVENT_LOOP);
+volatile bool XCP_MEAS(J1_08_led, XCP_EVENT_LOOP);
+volatile bool XCP_MEAS(J1_10_led, XCP_EVENT_LOOP);
+volatile bool XCP_MEAS(J1_12_led, XCP_EVENT_LOOP);
+
+/* One LED on J1 */
 struct blink {
-    const char *name;           /* task name: the J1 pin */
     uint8_t pin;                /* pad, from project.h */
-    TickType_t half_period;     /* ticks from one change to the next */
+    volatile bool *enabled;
+    volatile float *freq_hz;
+    volatile float *duty_pct;
+    volatile bool *led;         /* its state, for XCP */
+    uint32_t phase;             /* in the period: 0 .. PHASE_PERIOD - 1 */
 };
 
-/* The five LEDs. A change every 1/n s is configTICK_RATE_HZ / n ticks.
- * Not const: xTaskCreate() takes the task argument as a void *. */
 static struct blink leds[] = {
-    { "J1-12", PA8, configTICK_RATE_HZ / 4U },     /* 2 Hz */
-    { "J1-10", PA7, configTICK_RATE_HZ / 8U },     /* 4 Hz */
-    { "J1-08", PA6, configTICK_RATE_HZ / 16U },    /* 8 Hz */
-    { "J1-06", PA5, configTICK_RATE_HZ / 32U },    /* 16 Hz */
-    { "J1-04", PA4, configTICK_RATE_HZ / 64U }     /* 32 Hz */
+    { PA4, &J1_04_enabled, &J1_04_freq_hz, &J1_04_duty_pct, &J1_04_led, 0U },
+    { PA5, &J1_06_enabled, &J1_06_freq_hz, &J1_06_duty_pct, &J1_06_led, 0U },
+    { PA6, &J1_08_enabled, &J1_08_freq_hz, &J1_08_duty_pct, &J1_08_led, 0U },
+    { PA7, &J1_10_enabled, &J1_10_freq_hz, &J1_10_duty_pct, &J1_10_led, 0U },
+    { PA8, &J1_12_enabled, &J1_12_freq_hz, &J1_12_duty_pct, &J1_12_led, 0U }
 };
+
+/* The phase advances by the frequency in mHz every tick, so one period is
+ * configTICK_RATE_HZ * 1000 of it: exact for any whole number of mHz */
+#define PHASE_PERIOD     ((uint32_t)configTICK_RATE_HZ * 1000U)
+/* Highest frequency: one change per tick */
+#define FREQ_MAX_HZ      ((float)configTICK_RATE_HZ / 2.0f)
 
 #define LED_COUNT ((unsigned)(sizeof leds / sizeof leds[0]))
 
@@ -105,25 +172,80 @@ static struct blink leds[] = {
 /* The stack of each task, in words of 4 bytes */
 #define TASK_STACK_WORDS 512U
 
-/* The five tasks do the same work, so they have the same priority */
-#define TASK_PRIORITY    (tskIDLE_PRIORITY + 1U)
+/* blink_task(), under the heartbeat */
+#define BLINK_PRIORITY   (tskIDLE_PRIORITY + 1U)
+
+/* The XCP loop, and the XCP server above everything else */
+#define XCP_LOOP_PRIORITY  (tskIDLE_PRIORITY + 1U)
+#define XCP_PRIORITY       (tskIDLE_PRIORITY + 3U)
+
+static uint16_t event_loop;
 
 /* MPC57xx__Interrupt_Init.c */
 extern void SetIVPR(unsigned int x);
 extern void InitINTC(void);
 extern void VTABLE(void);
 
-/* One LED: change it every half_period ticks */
+/* A frequency in Hz as mHz, limited to 0 .. FREQ_MAX_HZ (NaN is 0) */
+static uint32_t freq_mhz(float hz)
+{
+    if (!(hz > 0.0f)) {
+        return 0U;
+    }
+    if (hz > FREQ_MAX_HZ) {
+        hz = FREQ_MAX_HZ;
+    }
+    return (uint32_t)((hz * 1000.0f) + 0.5f);
+}
+
+/* The phase from which the LED is lit, for a duty cycle in percent,
+ * limited to 0 .. 100 (NaN is 0): lit for the last duty_pct of the period */
+static uint32_t lit_from(float duty_pct)
+{
+    if (!(duty_pct > 0.0f)) {
+        return PHASE_PERIOD;                /* never */
+    }
+    if (duty_pct >= 100.0f) {
+        return 0U;                          /* always */
+    }
+    return PHASE_PERIOD -
+           (uint32_t)(((float)PHASE_PERIOD * duty_pct / 100.0f) + 0.5f);
+}
+
+/* Every tick: each LED's phase, then its pad from the phase */
 static void blink_task(void *arg)
 {
-    const struct blink *led = arg;
     TickType_t wake = xTaskGetTickCount();  /* the tick the task started on */
+    unsigned i;
 
+    (void)arg;
     for (;;) {
-        /* Wait until half_period ticks after the last wake-up. Unlike
-         * vTaskDelay(), the time the task itself runs does not add up. */
-        (void)xTaskDelayUntil(&wake, led->half_period);
-        SIUL2.GPDO[led->pin].R ^= 1;
+        /* Unlike vTaskDelay(), the time the task itself runs does not add up */
+        (void)xTaskDelayUntil(&wake, 1U);
+        for (i = 0; i < LED_COUNT; i++) {
+            struct blink *b = &leds[i];
+            bool on;
+
+            b->phase += freq_mhz(*b->freq_hz);
+            if (b->phase >= PHASE_PERIOD) {
+                b->phase -= PHASE_PERIOD;
+            }
+            on = *b->enabled && (b->phase >= lit_from(*b->duty_pct));
+            SIUL2.GPDO[b->pin].R = on ? 1U : LED_OFF;
+            *b->led = on;
+        }
+    }
+}
+
+/* The XCP loop: the DAQ lists of the "10ms" event */
+static void xcp_loop_task(void *arg)
+{
+    TickType_t wake = xTaskGetTickCount();
+
+    (void)arg;
+    for (;;) {
+        xcp_event(event_loop);
+        (void)xTaskDelayUntil(&wake, pdMS_TO_TICKS(XCP_LOOP_PERIOD_MS));
     }
 }
 
@@ -236,6 +358,7 @@ static void peri_clock_gating(void)
     MC_ME.RUN_PC[1].R = 0x000000FE;    /* enable peri clock for all RUN modes */
 
     MC_ME.PCTL30.B.RUN_CFG = 0x1;      /* PIT_0: FreeRTOS tick */
+    MC_ME.PCTL79.B.RUN_CFG = 0x1;      /* FlexCAN_0: XCP */
     MC_ME.PCTL126.B.RUN_CFG = 0x1;     /* ADC_1: the potentiometer */
 }
 
@@ -272,8 +395,6 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
 __attribute__ ((section(".text")))
 int main(void)
 {
-    unsigned i;
-
     /* Exception vectors and INTC in software vector mode. Interrupts stay
      * disabled until the scheduler starts the first task. */
     SetIVPR((unsigned int)&VTABLE);
@@ -285,14 +406,23 @@ int main(void)
     pin_init();
     pot_init();
 
+    if (can_init(CAN_ID_XCP_CMD) != 0) {
+        fatal();
+    }
+    if (xcp_port_start(XCP_PRIORITY) != 0) {
+        fatal();
+    }
+    event_loop = xcp_event_by_name(XCP_EVENT_LOOP);
+
     /* xTaskCreate(function, name, stack, argument, priority, handle).
-     * All five tasks exist before the scheduler starts, so they start on
-     * the same tick. Nothing needs their handles: NULL. */
-    for (i = 0; i < LED_COUNT; i++) {
-        if (xTaskCreate(blink_task, leds[i].name, TASK_STACK_WORDS, &leds[i],
-                        TASK_PRIORITY, NULL) != pdPASS) {
-            fatal();
-        }
+     * Nothing needs their handles: NULL. */
+    if (xTaskCreate(blink_task, "blink", TASK_STACK_WORDS, NULL,
+                    BLINK_PRIORITY, NULL) != pdPASS) {
+        fatal();
+    }
+    if (xTaskCreate(xcp_loop_task, "loop", TASK_STACK_WORDS, NULL,
+                    XCP_LOOP_PRIORITY, NULL) != pdPASS) {
+        fatal();
     }
     if (xTaskCreate(heart_task, "heart", TASK_STACK_WORDS, NULL,
                     HEART_PRIORITY, NULL) != pdPASS) {
