@@ -1,0 +1,601 @@
+     VMA      LMA     Size Align Out     In      Symbol
+       0        0        0     1 __HEAP_SIZE = 0 
+       0        0        0     1 __STACK_SIZE = 4096 
+       0        0        0     1 SRAM_SIZE = 384K
+       0        0        0     1 SRAM_BASE_ADDR = 0x40000000
+       0        0        0     1 LOCALDMEM_SIZE = 64K
+       0        0        0     1 LOCALDMEM_BASE_ADDR = 0x50800000
+  fa0000   fa0000        4     4 .rchw
+  fa0000   fa0000        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/flashrchw.o:(.rchw)
+  fa0000   fa0000        4     1                 RCHW1
+  fa0004   fa0004        4     4 .cpu0_reset_vector
+  fa0004   fa0004        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/flashrchw.o:(.cpu0_reset_vector)
+  fa0004   fa0004        4     1                 RCHW2
+ 1000000  1000000      212  1024 .startup
+ 1000000  1000000        0     1         __start = . 
+ 1000000  1000000      212     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/startup.o:(.startup)
+ 1000000  1000000        0     1                 _start
+ 1000106  1000106        0     1                 sram_loop
+ 100012a  100012a        0     1                 ldmem_loop
+ 1000136  1000136        0     1                 DATACOPY
+ 100016a  100016a        0     1                 DATACPYLOOP
+ 1000176  1000176        0     1                 SDATACOPY
+ 10001aa  10001aa        0     1                 SDATACPYLOOP
+ 10001b6  10001b6        0     1                 ROMCPYEND
+ 10001c2  10001c2        0     1                 bss_Init
+ 10001e6  10001e6        0     1                 bss_Init_loop
+ 10001ee  10001ee        0     1                 bss_Init_end
+ 100020e  100020e        0     1                 _fini
+ 1001000  1001000       f4  4096 .core_exceptions_table
+ 1001000  1001000        0     1         __IVPR_VALUE = . 
+ 1001000  1001000       f4    16         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/Vector.o:(.core_exceptions_table)
+ 1001000  1001000        0     1                 VTABLE
+ 1001000  1001000        0     1                 IVOR0_Vector
+ 1001010  1001010        0     1                 IVOR1_Vector
+ 1001020  1001020        0     1                 IVOR2_Vector
+ 1001030  1001030        0     1                 IVOR3_Vector
+ 1001040  1001040        0     1                 IVOR4_Vector
+ 1001050  1001050        0     1                 IVOR5_Vector
+ 1001060  1001060        0     1                 IVOR6_Vector
+ 1001070  1001070        0     1                 IVOR7_Vector
+ 1001080  1001080        0     1                 IVOR8_Vector
+ 1001090  1001090        0     1                 IVOR9_Vector
+ 10010a0  10010a0        0     1                 IVOR10_Vector
+ 10010b0  10010b0        0     1                 IVOR11_Vector
+ 10010c0  10010c0        0     1                 IVOR12_Vector
+ 10010d0  10010d0        0     1                 IVOR13_Vector
+ 10010e0  10010e0        0     1                 IVOR14_Vector
+ 10010f0  10010f0        0     1                 IVOR15_Vector
+ 1002000  1002000      b78  4096 .intc_vector_table
+ 1002000  1002000      b78     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
+ 1002000  1002000      b78     1                 IntcIsrVectorTable
+ 1002b80  1002b80     5240    16 .text
+ 1002b80  1002b80       e8     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text)
+ 1002b80  1002b80       e8     1                 main
+ 1002c68  1002c68       52     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskCreate)
+ 1002c68  1002c68       52     1                 xTaskCreate
+ 1002cbc  1002cbc       84     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvCreateTask)
+ 1002cbc  1002cbc       84     1                 prvCreateTask
+ 1002d40  1002d40      128     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvAddNewTaskToReadyList)
+ 1002d40  1002d40      128     1                 prvAddNewTaskToReadyList
+ 1002e68  1002e68       cc     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskDelayUntil)
+ 1002e68  1002e68       cc     1                 xTaskDelayUntil
+ 1002f34  1002f34       1c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskSuspendAll)
+ 1002f34  1002f34       1c     1                 vTaskSuspendAll
+ 1002f50  1002f50       fe     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvAddCurrentTaskToDelayedList)
+ 1002f50  1002f50       fe     1                 prvAddCurrentTaskToDelayedList
+ 1003050  1003050      1ea     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskResumeAll)
+ 1003050  1003050      1ea     1                 xTaskResumeAll
+ 100323c  100323c       54     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskDelay)
+ 100323c  100323c       54     1                 vTaskDelay
+ 1003290  1003290       3c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvResetNextTaskUnblockTime)
+ 1003290  1003290       3c     1                 prvResetNextTaskUnblockTime
+ 10032cc  10032cc      13e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskSwitchContext)
+ 10032cc  10032cc      13e     1                 vTaskSwitchContext
+ 100340c  100340c       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskStartScheduler)
+ 100340c  100340c       60     1                 vTaskStartScheduler
+ 100346c  100346c       aa     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvCreateIdleTasks)
+ 100346c  100346c       aa     1                 prvCreateIdleTasks
+ 1003518  1003518      238     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskIncrementTick)
+ 1003518  1003518      238     1                 xTaskIncrementTick
+ 1003750  1003750       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskGetTickCount)
+ 1003750  1003750       1a     1                 xTaskGetTickCount
+ 100376c  100376c       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.uxTaskGetNumberOfTasks)
+ 100376c  100376c       16     1                 uxTaskGetNumberOfTasks
+ 1003784  1003784       3e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskPlaceOnEventList)
+ 1003784  1003784       3e     1                 vTaskPlaceOnEventList
+ 10037c4  10037c4      174     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskRemoveFromEventList)
+ 10037c4  10037c4      174     1                 xTaskRemoveFromEventList
+ 1003938  1003938       28     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskInternalSetTimeOutState)
+ 1003938  1003938       28     1                 vTaskInternalSetTimeOutState
+ 1003960  1003960       b0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskCheckForTimeOut)
+ 1003960  1003960       b0     1                 xTaskCheckForTimeOut
+ 1003a10  1003a10       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskMissedYield)
+ 1003a10  1003a10       18     1                 vTaskMissedYield
+ 1003a28  1003a28       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskGetSchedulerState)
+ 1003a28  1003a28       38     1                 xTaskGetSchedulerState
+ 1003a60  1003a60      130     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskPriorityInherit)
+ 1003a60  1003a60      130     1                 xTaskPriorityInherit
+ 1003b90  1003b90      108     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.xTaskPriorityDisinherit)
+ 1003b90  1003b90      108     1                 xTaskPriorityDisinherit
+ 1003c98  1003c98      13e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.vTaskPriorityDisinheritAfterTimeout)
+ 1003c98  1003c98      13e     1                 vTaskPriorityDisinheritAfterTimeout
+ 1003dd8  1003dd8       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.pvTaskIncrementMutexHeldCount)
+ 1003dd8  1003dd8       2c     1                 pvTaskIncrementMutexHeldCount
+ 1003e04  1003e04      10e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvInitialiseNewTask)
+ 1003e04  1003e04      10e     1                 prvInitialiseNewTask
+ 1003f14  1003f14       84     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvInitialiseTaskLists)
+ 1003f14  1003f14       84     1                 prvInitialiseTaskLists
+ 1003f98  1003f98       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvIdleTask)
+ 1003f98  1003f98       26     1                 prvIdleTask
+ 1003fc0  1003fc0        e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.text.prvCheckTasksWaitingTermination)
+ 1003fc0  1003fc0        e     1                 prvCheckTasksWaitingTermination
+ 1003fd0  1003fd0       dc     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueGenericReset)
+ 1003fd0  1003fd0       dc     1                 xQueueGenericReset
+ 10040ac  10040ac       8e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueGenericCreate)
+ 10040ac  10040ac       8e     1                 xQueueGenericCreate
+ 100413c  100413c       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvInitialiseNewQueue)
+ 100413c  100413c       48     1                 prvInitialiseNewQueue
+ 1004184  1004184       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueCreateMutex)
+ 1004184  1004184       34     1                 xQueueCreateMutex
+ 10041b8  10041b8       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvInitialiseMutex)
+ 10041b8  10041b8       38     1                 prvInitialiseMutex
+ 10041f0  10041f0      186     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueGenericSend)
+ 10041f0  10041f0      186     1                 xQueueGenericSend
+ 1004378  1004378       d2     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvCopyDataToQueue)
+ 1004378  1004378       d2     1                 prvCopyDataToQueue
+ 100444c  100444c       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvIsQueueFull)
+ 100444c  100444c       38     1                 prvIsQueueFull
+ 1004484  1004484       b6     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvUnlockQueue)
+ 1004484  1004484       b6     1                 prvUnlockQueue
+ 100453c  100453c      106     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueGenericSendFromISR)
+ 100453c  100453c      106     1                 xQueueGenericSendFromISR
+ 1004644  1004644      16a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueReceive)
+ 1004644  1004644      16a     1                 xQueueReceive
+ 10047b0  10047b0       50     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvCopyDataFromQueue)
+ 10047b0  10047b0       50     1                 prvCopyDataFromQueue
+ 1004800  1004800       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvIsQueueEmpty)
+ 1004800  1004800       34     1                 prvIsQueueEmpty
+ 1004834  1004834      1b0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.xQueueSemaphoreTake)
+ 1004834  1004834      1b0     1                 xQueueSemaphoreTake
+ 10049e4  10049e4       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.text.prvGetHighestPriorityOfWaitToReceiveList)
+ 10049e4  10049e4       2c     1                 prvGetHighestPriorityOfWaitToReceiveList
+ 1004a10  1004a10       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.text.vListInitialise)
+ 1004a10  1004a10       34     1                 vListInitialise
+ 1004a44  1004a44       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.text.vListInitialiseItem)
+ 1004a44  1004a44       16     1                 vListInitialiseItem
+ 1004a5c  1004a5c       6a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.text.vListInsert)
+ 1004a5c  1004a5c       6a     1                 vListInsert
+ 1004ac8  1004ac8       4c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.text.uxListRemove)
+ 1004ac8  1004ac8       4c     1                 uxListRemove
+ 1004b14  1004b14      246     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.text.pvPortMalloc)
+ 1004b14  1004b14      246     1                 pvPortMalloc
+ 1004d5c  1004d5c       b0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.text.prvHeapInit)
+ 1004d5c  1004d5c       b0     1                 prvHeapInit
+ 1004e0c  1004e0c       bc     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.text.vPortFree)
+ 1004e0c  1004e0c       bc     1                 vPortFree
+ 1004ec8  1004ec8       e8     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.text.prvInsertBlockIntoFreeList)
+ 1004ec8  1004ec8       e8     1                 prvInsertBlockIntoFreeList
+ 1004fb0  1004fb0       72     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.pxPortInitialiseStack)
+ 1004fb0  1004fb0       72     1                 pxPortInitialiseStack
+ 1005024  1005024       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvGetMSR)
+ 1005024  1005024       16     1                 prvGetMSR
+ 100503c  100503c        e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvTaskExitError)
+ 100503c  100503c        e     1                 prvTaskExitError
+ 100504c  100504c       4e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.xPortStartScheduler)
+ 100504c  100504c       4e     1                 xPortStartScheduler
+ 100509c  100509c       36     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.prvSetupTimerInterrupt)
+ 100509c  100509c       36     1                 prvSetupTimerInterrupt
+ 10050d4  10050d4       36     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortYield)
+ 10050d4  10050d4       36     1                 vPortYield
+ 100510c  100510c       20     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortYieldISR)
+ 100510c  100510c       20     1                 vPortYieldISR
+ 100512c  100512c       32     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortTickISR)
+ 100512c  100512c       32     1                 vPortTickISR
+ 1005160  1005160       20     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortEnterCritical)
+ 1005160  1005160       20     1                 vPortEnterCritical
+ 1005180  1005180       3a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortExitCritical)
+ 1005180  1005180       3a     1                 vPortExitCritical
+ 10051bc  10051bc       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.ulPortSetInterruptMask)
+ 10051bc  10051bc       26     1                 ulPortSetInterruptMask
+ 10051e4  10051e4       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.text.vPortClearInterruptMask)
+ 10051e4  10051e4       1a     1                 vPortClearInterruptMask
+ 1005200  1005200       42     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_init)
+ 1005200  1005200       42     1                 xcp_init
+ 1005244  1005244       9a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_event_by_name)
+ 1005244  1005244       9a     1                 xcp_event_by_name
+ 10052e0  10052e0       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_set_events)
+ 10052e0  10052e0       26     1                 xcp_set_events
+ 1005308  1005308       52     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.daq_stop_all)
+ 1005308  1005308       52     1                 daq_stop_all
+ 100535c  100535c      198     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_event)
+ 100535c  100535c      198     1                 xcp_event
+ 10054f4  10054f4       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.put32)
+ 10054f4  10054f4       18     1                 put32
+ 100550c  100550c     1690     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_command)
+ 100550c  100550c     1690     1                 xcp_command
+ 1006b9c  1006b9c       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.daq_free)
+ 1006b9c  1006b9c       24     1                 daq_free
+ 1006bc0  1006bc0       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.big_endian)
+ 1006bc0  1006bc0       1a     1                 big_endian
+ 1006bdc  1006bdc       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.put16)
+ 1006bdc  1006bdc       18     1                 put16
+ 1006bf4  1006bf4       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.get32)
+ 1006bf4  1006bf4       18     1                 get32
+ 1006c0c  1006c0c       18     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.get16)
+ 1006c0c  1006c0c       18     1                 get16
+ 1006c24  1006c24       30     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.daq_stop)
+ 1006c24  1006c24       30     1                 daq_stop
+ 1006c54  1006c54       b4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.daq_valid)
+ 1006c54  1006c54       b4     1                 daq_valid
+ 1006d08  1006d08       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.daq_start)
+ 1006d08  1006d08       34     1                 daq_start
+ 1006d3c  1006d3c       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_can_init)
+ 1006d3c  1006d3c       48     1                 xcp_can_init
+ 1006d84  1006d84       4c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.can_send)
+ 1006d84  1006d84       4c     1                 can_send
+ 1006dd0  1006dd0       26     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.text.xcp_can_rx)
+ 1006dd0  1006dd0       26     1                 xcp_can_rx
+ 1006df8  1006df8       58     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
+ 1006df8  1006df8       58     1                 xcp_symbol_count
+ 1006e50  1006e50      10a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
+ 1006e50  1006e50      10a     1                 xcp_symbols_bind
+ 1006f5c  1006f5c        a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
+ 1006f5c  1006f5c        a     1                 dummy
+ 1006f68  1006f68       16     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
+ 1006f68  1006f68       16     1                 SetIVPR
+ 1006f80  1006f80       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
+ 1006f80  1006f80       24     1                 InitINTC
+ 1006fa4  1006fa4      15c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.text.can_init)
+ 1006fa4  1006fa4      15c     1                 can_init
+ 1007100  1007100      15a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.text.can_send_any)
+ 1007100  1007100      15a     1                 can_send_any
+ 100725c  100725c       34     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.text.can_receive)
+ 100725c  100725c       34     1                 can_receive
+ 1007290  1007290       d4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.text.CAN0_MB4_7_ISR)
+ 1007290  1007290       d4     1                 CAN0_MB4_7_ISR
+ 1007364  1007364       ba     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.text.PLL_160MHz)
+ 1007364  1007364       ba     1                 PLL_160MHz
+ 1007420  1007420       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.text.system160mhz)
+ 1007420  1007420       38     1                 system160mhz
+ 1007458  1007458       1a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.vApplicationMallocFailedHook)
+ 1007458  1007458       1a     1                 vApplicationMallocFailedHook
+ 1007474  1007474       4c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.fatal)
+ 1007474  1007474       4c     1                 fatal
+ 10074c0  10074c0       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.vApplicationStackOverflowHook)
+ 10074c0  10074c0       1e     1                 vApplicationStackOverflowHook
+ 10074e0  10074e0       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.peri_clock_gating)
+ 10074e0  10074e0       4a     1                 peri_clock_gating
+ 100752c  100752c       5a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.pin_init)
+ 100752c  100752c       5a     1                 pin_init
+ 1007588  1007588       be     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.pot_init)
+ 1007588  1007588       be     1                 pot_init
+ 1007648  1007648       d0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.blink_task)
+ 1007648  1007648       d0     1                 blink_task
+ 1007718  1007718       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.xcp_loop_task)
+ 1007718  1007718       2c     1                 xcp_loop_task
+ 1007744  1007744       c4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.heart_task)
+ 1007744  1007744       c4     1                 heart_task
+ 1007808  1007808       4e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.gpio_output)
+ 1007808  1007808       4e     1                 gpio_output
+ 1007858  1007858       82     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.freq_mhz)
+ 1007858  1007858       82     1                 freq_mhz
+ 10078dc  10078dc       ac     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.lit_from)
+ 10078dc  10078dc       ac     1                 lit_from
+ 1007988  1007988       58     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.heart_lit)
+ 1007988  1007988       58     1                 heart_lit
+ 10079e0  10079e0       38     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.text.pot_duty)
+ 10079e0  10079e0       38     1                 pot_duty
+ 1007a18  1007a18       24     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_port_lock)
+ 1007a18  1007a18       24     1                 xcp_port_lock
+ 1007a3c  1007a3c       28     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_port_unlock)
+ 1007a3c  1007a3c       28     1                 xcp_port_unlock
+ 1007a64  1007a64       1e     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_port_timestamp)
+ 1007a64  1007a64       1e     1                 xcp_port_timestamp
+ 1007a84  1007a84       6c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_mem_ok)
+ 1007a84  1007a84       6c     1                 xcp_mem_ok
+ 1007af0  1007af0       4a     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.in_range)
+ 1007af0  1007af0       4a     1                 in_range
+ 1007b3c  1007b3c       86     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_port_start)
+ 1007b3c  1007b3c       86     1                 xcp_port_start
+ 1007bc4  1007bc4       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_can_tx)
+ 1007bc4  1007bc4       2c     1                 xcp_can_tx
+ 1007bf0  1007bf0       28     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.text.xcp_task)
+ 1007bf0  1007bf0       28     1                 xcp_task
+ 1007c20  1007c20       8a    16         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.text.IVOR4_Handler)
+ 1007c20  1007c20        0     1                 IVOR4_Handler
+ 1007c88  1007c88        0     1                 vPortRestoreContext
+ 1007caa  1007caa       3a     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 1007caa  1007caa       3a     1                 memcpy
+ 1007ce4  1007ce4       1c     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 1007ce4  1007ce4       1c     1                 memset
+ 1007d00  1007d00       7a     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 1007d00  1007d00       7a     1                 __fill_mem
+ 1007d7a  1007d7a       28     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 1007d7a  1007d7a       28     1                 strcmp
+ 1007da2  1007da2       10     2         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 1007da2  1007da2       10     1                 strlen
+ 1007db2  1007db2        e     1         . = ALIGN(16)
+ 1007dc0  1007dc0        0     1 .ctors
+ 1007dc0  1007dc0        0     1         __CTOR_LIST__ = .
+ 1007dc0  1007dc0        0     1         __CTOR_END__ = .
+ 1007dc0  1007dc0        0     1 .dtors
+ 1007dc0  1007dc0        0     1         __DTOR_LIST__ = .
+ 1007dc0  1007dc0        0     1         __DTOR_END__ = .
+ 1007dc0  1007dc0      134     4 .rodata
+ 1007dc0  1007dc0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.rodata.uxTopUsedPriority)
+ 1007dc0  1007dc0        4     1                 uxTopUsedPriority
+ 1007dc4  1007dc4      129     1         <internal>:(.rodata.str1.1)
+ 1007eed  1007eed        7     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.rodata.station_id)
+ 1007eed  1007eed        7     1                 station_id
+ 1007ef4  1007ef4      140     4 xcp_symbols
+ 1007ef4  1007ef4      140     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(xcp_symbols)
+ 1007ef4  1007ef4       10     1                 xcp_sym_J1_04_enabled
+ 1007f04  1007f04       10     1                 xcp_sym_J1_04_freq_hz
+ 1007f14  1007f14       10     1                 xcp_sym_J1_04_duty_pct
+ 1007f24  1007f24       10     1                 xcp_sym_J1_06_enabled
+ 1007f34  1007f34       10     1                 xcp_sym_J1_06_freq_hz
+ 1007f44  1007f44       10     1                 xcp_sym_J1_06_duty_pct
+ 1007f54  1007f54       10     1                 xcp_sym_J1_08_enabled
+ 1007f64  1007f64       10     1                 xcp_sym_J1_08_freq_hz
+ 1007f74  1007f74       10     1                 xcp_sym_J1_08_duty_pct
+ 1007f84  1007f84       10     1                 xcp_sym_J1_10_enabled
+ 1007f94  1007f94       10     1                 xcp_sym_J1_10_freq_hz
+ 1007fa4  1007fa4       10     1                 xcp_sym_J1_10_duty_pct
+ 1007fb4  1007fb4       10     1                 xcp_sym_J1_12_enabled
+ 1007fc4  1007fc4       10     1                 xcp_sym_J1_12_freq_hz
+ 1007fd4  1007fd4       10     1                 xcp_sym_J1_12_duty_pct
+ 1007fe4  1007fe4       10     1                 xcp_sym_J1_04_led
+ 1007ff4  1007ff4       10     1                 xcp_sym_J1_06_led
+ 1008004  1008004       10     1                 xcp_sym_J1_08_led
+ 1008014  1008014       10     1                 xcp_sym_J1_10_led
+ 1008024  1008024       10     1                 xcp_sym_J1_12_led
+40000000  1008034       c0     4 .data
+40000000  1008034        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.data.uxCriticalNesting)
+40000000  1008034        4     1                 uxCriticalNesting
+40000004  1008038        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_04_enabled)
+40000004  1008038        1     1                 J1_04_enabled
+40000008  100803c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_04_freq_hz)
+40000008  100803c        4     1                 J1_04_freq_hz
+4000000c  1008040        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_04_duty_pct)
+4000000c  1008040        4     1                 J1_04_duty_pct
+40000010  1008044        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_06_enabled)
+40000010  1008044        1     1                 J1_06_enabled
+40000014  1008048        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_06_freq_hz)
+40000014  1008048        4     1                 J1_06_freq_hz
+40000018  100804c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_06_duty_pct)
+40000018  100804c        4     1                 J1_06_duty_pct
+4000001c  1008050        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_08_enabled)
+4000001c  1008050        1     1                 J1_08_enabled
+40000020  1008054        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_08_freq_hz)
+40000020  1008054        4     1                 J1_08_freq_hz
+40000024  1008058        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_08_duty_pct)
+40000024  1008058        4     1                 J1_08_duty_pct
+40000028  100805c        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_10_enabled)
+40000028  100805c        1     1                 J1_10_enabled
+4000002c  1008060        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_10_freq_hz)
+4000002c  1008060        4     1                 J1_10_freq_hz
+40000030  1008064        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_10_duty_pct)
+40000030  1008064        4     1                 J1_10_duty_pct
+40000034  1008068        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_12_enabled)
+40000034  1008068        1     1                 J1_12_enabled
+40000038  100806c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_12_freq_hz)
+40000038  100806c        4     1                 J1_12_freq_hz
+4000003c  1008070        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.J1_12_duty_pct)
+4000003c  1008070        4     1                 J1_12_duty_pct
+40000040  1008074       78     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.data.leds)
+40000040  1008074       78     1                 leds
+400000b8  10080ec        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.data.rel.ro.events)
+400000b8  10080ec        8     1                 events
+400000c0  10080f4        0     4         <internal>:(.got2)
+400000c0  10080f4        0     1         . = ALIGN(4)
+400000c0 400000c0        0     1 .sdata2
+400000c0 400000c0        0     1 .sdata
+400000c0 400000c0     83d0     4 .bss
+400000c0 400000c0        0     1         __BSS_START = .
+400000c0 400000c0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.pxCurrentTCB)
+400000c0 400000c0        4     1                 pxCurrentTCB
+400000c4 400000c4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xTickCount)
+400000c4 400000c4        4     1                 xTickCount
+400000c8 400000c8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.uxSchedulerSuspended)
+400000c8 400000c8        4     1                 uxSchedulerSuspended
+400000cc 400000cc       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xSuspendedTaskList)
+400000cc 400000cc       14     1                 xSuspendedTaskList
+400000e0 400000e0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xSchedulerRunning)
+400000e0 400000e0        4     1                 xSchedulerRunning
+400000e4 400000e4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.uxCurrentNumberOfTasks)
+400000e4 400000e4        4     1                 uxCurrentNumberOfTasks
+400000e8 400000e8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.uxTopReadyPriority)
+400000e8 400000e8        4     1                 uxTopReadyPriority
+400000ec 400000ec       64     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.pxReadyTasksLists)
+400000ec 400000ec       64     1                 pxReadyTasksLists
+40000150 40000150        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xYieldPendings)
+40000150 40000150        4     1                 xYieldPendings
+40000154 40000154       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xPendingReadyList)
+40000154 40000154       14     1                 xPendingReadyList
+40000168 40000168        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xNextTaskUnblockTime)
+40000168 40000168        4     1                 xNextTaskUnblockTime
+4000016c 4000016c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xIdleTaskHandles)
+4000016c 4000016c        4     1                 xIdleTaskHandles
+40000170 40000170        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xPendedTicks)
+40000170 40000170        4     1                 xPendedTicks
+40000174 40000174        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.pxDelayedTaskList)
+40000174 40000174        4     1                 pxDelayedTaskList
+40000178 40000178        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.pxOverflowDelayedTaskList)
+40000178 40000178        4     1                 pxOverflowDelayedTaskList
+4000017c 4000017c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xNumOfOverflows)
+4000017c 4000017c        4     1                 xNumOfOverflows
+40000180 40000180        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.uxTaskNumber)
+40000180 40000180        4     1                 uxTaskNumber
+40000184 40000184       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xDelayedTaskList1)
+40000184 40000184       14     1                 xDelayedTaskList1
+40000198 40000198       14     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.bss.xDelayedTaskList2)
+40000198 40000198       14     1                 xDelayedTaskList2
+400001ac 400001ac        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.pxEnd)
+400001ac 400001ac        4     1                 pxEnd
+400001b0 400001b0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xFreeBytesRemaining)
+400001b0 400001b0        4     1                 xFreeBytesRemaining
+400001b4 400001b4        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xStart)
+400001b4 400001b4        8     1                 xStart
+400001bc 400001bc     8000     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.ucHeap)
+400001bc 400001bc     8000     1                 ucHeap
+400081bc 400081bc        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xMinimumEverFreeBytesRemaining)
+400081bc 400081bc        4     1                 xMinimumEverFreeBytesRemaining
+400081c0 400081c0        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xNumberOfSuccessfulAllocations)
+400081c0 400081c0        4     1                 xNumberOfSuccessfulAllocations
+400081c4 400081c4        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.bss.xNumberOfSuccessfulFrees)
+400081c4 400081c4        4     1                 xNumberOfSuccessfulFrees
+400081c8 400081c8        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.bss.ulPortYieldRequired)
+400081c8 400081c8        4     1                 ulPortYieldRequired
+400081cc 400081cc      298     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.bss.x)
+400081cc 400081cc      298     1                 x
+40008464 40008464        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.bss.can_tx)
+40008464 40008464        4     1                 can_tx
+40008468 40008468        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.bss.can_ctx)
+40008468 40008468        4     1                 can_ctx
+4000846c 4000846c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.bss.can_id)
+4000846c 4000846c        4     1                 can_id
+40008470 40008470        8     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.bss.sym_events)
+40008470 40008470        8     1                 sym_events
+40008478 40008478        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.bss.rx_queue)
+40008478 40008478        4     1                 rx_queue
+4000847c 4000847c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.bss.can_tx_dropped)
+4000847c 4000847c        4     1                 can_tx_dropped
+40008480 40008480        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.bss.can_rx_lost)
+40008480 40008480        4     1                 can_rx_lost
+40008484 40008484        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.bss.J1_04_led)
+40008484 40008484        1     1                 J1_04_led
+40008485 40008485        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.bss.J1_06_led)
+40008485 40008485        1     1                 J1_06_led
+40008486 40008486        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.bss.J1_08_led)
+40008486 40008486        1     1                 J1_08_led
+40008487 40008487        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.bss.J1_10_led)
+40008487 40008487        1     1                 J1_10_led
+40008488 40008488        1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.bss.J1_12_led)
+40008488 40008488        1     1                 J1_12_led
+4000848a 4000848a        2     2         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.bss.event_loop)
+4000848a 4000848a        2     1                 event_loop
+4000848c 4000848c        4     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.bss.lock)
+4000848c 4000848c        4     1                 lock
+40008490 40008490        0     1         __BSS_END = .
+50800000 50800000     1004    16 .stack
+50800000 50800000        0     1         __HEAP = . 
+50800000 50800000        0     1         . += __HEAP_SIZE 
+50800000 50800000        0     1         __HEAP_END = . 
+50800000 50800000        0     1         _stack_end = . 
+50800000 50800000     1000     1         . += __STACK_SIZE 
+50801000 50801000        0     1         _stack_addr = . 
+50801000 50801000        0     1         __SP_INIT = . 
+50801000 50801000        4     1         . += 4
+50801004 50801004        0     1 __DATA_SRAM_ADDR = ADDR(.data)
+50801004 50801004        0     1 __SDATA_SRAM_ADDR = ADDR(.sdata)
+50801004 50801004        0     1 __DATA_SIZE = SIZEOF(.data)
+50801004 50801004        0     1 __SDATA_SIZE = SIZEOF(.sdata)
+50801004 50801004        0     1 __DATA_ROM_ADDR = LOADADDR(.data)
+50801004 50801004        0     1 __SDATA_ROM_ADDR = LOADADDR(.sdata)
+50801004 50801004        0     1 __SRAM_SIZE = SRAM_SIZE
+50801004 50801004        0     1 __SRAM_BASE_ADDR = SRAM_BASE_ADDR
+50801004 50801004        0     1 __LOCAL_DMEM_SIZE = LOCALDMEM_SIZE
+50801004 50801004        0     1 __LOCAL_DMEM_BASE_ADDR = LOCALDMEM_BASE_ADDR
+50801004 50801004        0     1 __BSS_SIZE = __BSS_END - __BSS_START
+50801004 50801004        0     1 _SDA_BASE_ = ADDR(.sdata) + 0x8000
+50801004 50801004        0     1 _SDA2_BASE_ = ADDR(.sdata2) + 0x8000
+       0        0     1306     1 .debug_abbrev
+       0        0      1b1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.debug_abbrev)
+     1b1      1b1       f6     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.debug_abbrev)
+     2a7      2a7       a5     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.debug_abbrev)
+     34c      34c      152     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.debug_abbrev)
+     49e      49e      19d     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_abbrev)
+     63b      63b      1e4     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.debug_abbrev)
+     81f      81f       c7     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.debug_abbrev)
+     8e6      8e6       74     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
+     95a      95a       40     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/flashrchw.o:(.debug_abbrev)
+     99a      99a      107     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
+     aa1      aa1      160     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.debug_abbrev)
+     c01      c01       e1     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.debug_abbrev)
+     ce2      ce2      223     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.debug_abbrev)
+     f05      f05      127     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.debug_abbrev)
+    102c     102c       21     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_abbrev)
+    104d     104d       21     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/startup.o:(.debug_abbrev)
+    106e     106e       ae     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
+    111c     111c       86     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
+    11a2     11a2       74     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
+    1216     1216       78     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
+    128e     128e       78     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
+       0        0    11dc0     1 .debug_info
+       0        0     16f5     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.debug_info)
+    16f5     16f5      cf3     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.debug_info)
+    23e8     23e8      22b     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.debug_info)
+    2613     2613      3f8     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.debug_info)
+    2a0b     2a0b      97a     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_info)
+    3385     3385      c64     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.debug_info)
+    3fe9     3fe9      185     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.debug_info)
+    416e     416e       75     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
+    41e3     41e3       58     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/flashrchw.o:(.debug_info)
+    423b     423b      551     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.debug_info)
+    478c     478c     2857     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.debug_info)
+    6fe3     6fe3     3464     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.debug_info)
+    a447     a447     6ef8     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.debug_info)
+   1133f    1133f      30a     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.debug_info)
+   11649    11649      130     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_info)
+   11779    11779      22d     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/startup.o:(.debug_info)
+   119a6    119a6       fc     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   11aa2    11aa2       c1     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   11b63    11b63       f5     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   11c58    11c58       c8     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   11d20    11d20       a0     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+       0        0      5a8     1 .debug_ranges
+       0        0      1a0     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.debug_ranges)
+     1a0      1a0       e0     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.debug_ranges)
+     280      280       30     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.debug_ranges)
+     2b0      2b0       60     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.debug_ranges)
+     310      310       70     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_ranges)
+     380      380       d0     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.debug_ranges)
+     450      450       18     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.debug_ranges)
+     468      468       28     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
+     490      490       30     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.debug_ranges)
+     4c0      4c0       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.debug_ranges)
+     4e0      4e0       80     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.debug_ranges)
+     560      560       48     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.debug_ranges)
+       0        0     65ca     1 .debug_str
+       0        0     65ca     1         <internal>:(.debug_str)
+       0        0       e8     1 .comment
+       0        0       e8     1         <internal>:(.comment)
+       0        0       18     4 .PPC.EMB.apuinfo
+       0        0       18     4         <internal>:(.PPC.EMB.apuinfo)
+       0        0     1328     4 .debug_frame
+       0        0      560     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.debug_frame)
+     560      560      2f0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.debug_frame)
+     850      850       8c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.debug_frame)
+     8dc      8dc      12c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.debug_frame)
+     a08      a08      160     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_frame)
+     b68      b68      290     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.debug_frame)
+     df8      df8       48     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.debug_frame)
+     e40      e40       2c     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
+     e6c      e6c       78     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
+     ee4      ee4       a0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.debug_frame)
+     f84      f84       60     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.debug_frame)
+     fe4      fe4      198     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.debug_frame)
+    117c     117c       f0     4         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.debug_frame)
+    126c     126c       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
+    1290     1290       2c     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
+    12bc     12bc       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
+    12e0     12e0       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
+    1304     1304       24     4         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
+       0        0     651b     1 .debug_line
+       0        0     1e0e     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/tasks.o:(.debug_line)
+    1e0e     1e0e     10b8     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/queue.o:(.debug_line)
+    2ec6     2ec6      2bd     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/list.o:(.debug_line)
+    3183     3183      70b     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/MemMang/heap_4.o:(.debug_line)
+    388e     388e      2de     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/port.o:(.debug_line)
+    3b6c     3b6c     13bc     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_core.o:(.debug_line)
+    4f28     4f28      194     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/xcp/xcp_symbols.o:(.debug_line)
+    50bc     50bc       af     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    516b     516b       83     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/flashrchw.o:(.debug_line)
+    51ee     51ee      12b     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    5319     5319      368     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/can.o:(.debug_line)
+    5681     5681      11b     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/mode_entry.o:(.debug_line)
+    579c     579c      4df     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/main.o:(.debug_line)
+    5c7b     5c7b      261     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/src/xcp_port.o:(.debug_line)
+    5edc     5edc       83     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_line)
+    5f5f     5f5f      102     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/startup.o:(.debug_line)
+    6061     6061       ea     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    614b     614b       d8     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    6223     6223      148     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    636b     636b       e5     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    6450     6450       cb     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0       40     1 .debug_aranges
+       0        0       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/FreeRTOS/portable/GCC/MPC5744P/portasm.o:(.debug_aranges)
+      20       20       20     1         /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/startup.o:(.debug_aranges)
+       0        0      290     1 .debug_loc
+       0        0       a0     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loc)
+      a0       a0       44     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loc)
+      e4       e4      13a     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loc)
+     21e      21e       4c     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loc)
+     26a      26a       26     1         /projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loc)
+       0        0     1290     4 .symtab
+       0        0     1290     4         <internal>:(.symtab)
+       0        0      130     1 .shstrtab
+       0        0      130     1         <internal>:(.shstrtab)
+       0        0     111f     1 .strtab
+       0        0     111f     1         <internal>:(.strtab)
