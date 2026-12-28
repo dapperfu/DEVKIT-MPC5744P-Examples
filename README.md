@@ -76,16 +76,16 @@ Each works as a make command-line variable, an environment variable, or a CMake 
 |----------|-------------|---------|
 | `TOOLCHAIN` | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC: directory holding `bin/powerpc-eabivle-gcc` | Auto-detected (`PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`) |
-| `LLVM_TOOLCHAIN_DIR` | LLVM: directory holding `bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld` and the other `powerpc-unknown-eabi-` tools | `/opt/e200-toolchain`, then the directory of the `powerpc-unknown-eabi-clang` in `PATH` |
+| `LLVM_TOOLCHAIN_DIR` | LLVM: directory holding `bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld` and the other `powerpc-unknown-eabi-` tools | `/opt/e200-toolchain` (Windows: `C:/e200-toolchain`), then the directory of the `powerpc-unknown-eabi-clang` in `PATH` |
 | `VLE_EWL_DIR` | A built EWL C library (`e200_ewl2`), used by both toolchains | Not set: the build compiles the EWL from the `third_party/e200_ewl2` submodule |
 | `RAM` | When set, link to run from RAM instead of flash | Not set |
 | `SPECS` | EWL specs file | `ewl_c9x_noio.specs` |
 | `SYSROOT` | System root (GCC) | `${VLE_EWL_DIR}` |
-| `OPENSDA` | The `opensda` client that `make flash` runs | `opensda` in `PATH`, then `/opt/e200-toolchain/bin/opensda` |
+| `OPENSDA` | The `opensda` client that `make flash` runs | `opensda` in `PATH`, then `bin/opensda` in the default toolchain directory |
 | `WARNINGS` | Warning level | `all` |
 | `DEBUG_LVL` | Debug level (1-3) | `3` |
 
-Stock clang has no e200 or VLE support. The build looks for one in `/opt/e200-toolchain`; anywhere else, `LLVM_TOOLCHAIN_DIR` must point at an LLVM build that has it. [docs/BUILDING.md](docs/BUILDING.md#llvm) says how to build one.
+Stock clang has no e200 or VLE support. The build looks for one in `/opt/e200-toolchain`, or `C:\e200-toolchain` on Windows ([Windows](docs/BUILDING.md#windows)); anywhere else, `LLVM_TOOLCHAIN_DIR` must point at an LLVM build that has it. [docs/BUILDING.md](docs/BUILDING.md#llvm) says how to build one.
 
 ### Make targets
 
