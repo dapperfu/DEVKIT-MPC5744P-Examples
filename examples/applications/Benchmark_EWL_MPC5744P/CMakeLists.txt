@@ -85,8 +85,8 @@ if(TOOLCHAIN STREQUAL "gcc")
     set(BENCH_LD "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}ld")
     set(BENCH_NM "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}nm")
 else()
-    set(BENCH_LD "${LLVM_TOOL_PREFIX}ld.lld")
-    set(BENCH_NM "${LLVM_TOOL_PREFIX}llvm-nm")
+    set(BENCH_LD "${LLVM_TOOL_PREFIX}ld.lld${HOST_EXE}")
+    set(BENCH_NM "${LLVM_TOOL_PREFIX}llvm-nm${HOST_EXE}")
 endif()
 
 # ewl/kern_ewl.c is compiled hard-float and soft-float (the later -m option

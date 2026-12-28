@@ -77,12 +77,12 @@ endif()
 if(TOOLCHAIN STREQUAL "gcc")
     set(NM "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}nm")
 else()
-    set(NM "${LLVM_TOOL_PREFIX}llvm-nm")
+    set(NM "${LLVM_TOOL_PREFIX}llvm-nm${HOST_EXE}")
 endif()
 
 add_custom_command(TARGET ${PROJ_NAME}.elf POST_BUILD
-    COMMAND sh -c "found=$(\"$1\" \"$2\" | awk '{ print $NF }' | grep -x -E 'malloc|calloc|realloc|free|pvPortMalloc|vPortFree' || true); if [ -n \"$found\" ]; then echo \"error: dynamic allocation linked: $found\" >&2; rm -f \"$2\"; exit 1; fi"
-            sh "${NM}" $<TARGET_FILE:${PROJ_NAME}.elf>
+    COMMAND sh "${E200MK_DIR}/cmake/check-no-alloc.sh"
+            "${NM}" $<TARGET_FILE:${PROJ_NAME}.elf>
     COMMENT "Checking that no allocator is linked"
     VERBATIM
 )

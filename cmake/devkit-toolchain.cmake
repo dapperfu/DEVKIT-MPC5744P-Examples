@@ -13,7 +13,9 @@
 #                        bin/powerpc-unknown-eabi-clang and the other
 #                        powerpc-unknown-eabi- tools (defaults to
 #                        /opt/e200-toolchain, then the
-#                        powerpc-unknown-eabi-clang in PATH)
+#                        powerpc-unknown-eabi-clang in PATH). On Windows the
+#                        default is C:/e200-toolchain, and the tools may have
+#                        their plain names (bin/clang.exe)
 #   VLE_EWL_DIR        - Path to a built Embedded Wrapper Library. When not
 #                        set, the EWL is built from the e200_ewl2 submodule
 #                        (third_party/e200_ewl2) in the build directory
@@ -24,6 +26,24 @@
 
 # The repository root, one level above this file
 get_filename_component(E200MK_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+
+########################################################################
+# Host Differences
+########################################################################
+
+# As in make/common.mk: where the e200 LLVM toolchain is installed, the
+# suffix of the host's programs and the null device
+if(CMAKE_HOST_WIN32)
+    set(E200_TOOLCHAIN_DEFAULT "C:/e200-toolchain")
+    set(HOST_EXE ".exe")
+    set(HOST_NULL "NUL")
+    # Bare metal: without it CMake adds the options of Windows programs
+    set(CMAKE_SYSTEM_NAME Generic)
+else()
+    set(E200_TOOLCHAIN_DEFAULT "/opt/e200-toolchain")
+    set(HOST_EXE "")
+    set(HOST_NULL "/dev/null")
+endif()
 
 ########################################################################
 # Toolchain Selection
@@ -74,7 +94,7 @@ if(TOOLCHAIN STREQUAL "gcc")
 else()
     # The tools go by their target triplet names (${LLVM_TARGET}-clang,
     # ${LLVM_TARGET}-ld.lld, ${LLVM_TARGET}-llvm-objcopy). A plain clang is
-    # not looked for: it is usually the host's compiler
+    # not looked for in PATH: it is usually the host's compiler
     set(LLVM_TARGET "powerpc-unknown-eabi")
     set(LLVM_CLANG "${LLVM_TARGET}-clang")
 
@@ -82,8 +102,9 @@ else()
         set(LLVM_TOOLCHAIN_DIR "$ENV{LLVM_TOOLCHAIN_DIR}")
     elseif(NOT DEFINED LLVM_TOOLCHAIN_DIR)
         # The default location, then the ${LLVM_CLANG} in PATH
-        set(LLVM_DEFAULT "/opt/e200-toolchain")
-        if(EXISTS "${LLVM_DEFAULT}/bin/${LLVM_CLANG}")
+        set(LLVM_DEFAULT "${E200_TOOLCHAIN_DEFAULT}")
+        if(EXISTS "${LLVM_DEFAULT}/bin/${LLVM_CLANG}${HOST_EXE}" OR
+           (CMAKE_HOST_WIN32 AND EXISTS "${LLVM_DEFAULT}/bin/clang.exe"))
             set(LLVM_TOOLCHAIN_DIR "${LLVM_DEFAULT}")
         else()
             find_program(CLANG_IN_PATH "${LLVM_CLANG}")
@@ -96,14 +117,21 @@ else()
         endif()
     endif()
 
+    # The Windows toolchain has the plain names (clang.exe) only
+    file(TO_CMAKE_PATH "${LLVM_TOOLCHAIN_DIR}" LLVM_TOOLCHAIN_DIR)
+    set(LLVM_PREFIX "${LLVM_TARGET}-")
+    if(CMAKE_HOST_WIN32 AND NOT EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}.exe")
+        set(LLVM_PREFIX "")
+    endif()
+
     foreach(LLVM_TOOL clang ld.lld llvm-objcopy)
-        if(NOT EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_TARGET}-${LLVM_TOOL}")
-            message(FATAL_ERROR "LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_TARGET}-clang, bin/${LLVM_TARGET}-ld.lld and bin/${LLVM_TARGET}-llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable")
+        if(NOT EXISTS "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}${LLVM_TOOL}${HOST_EXE}")
+            message(FATAL_ERROR "LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_PREFIX}clang${HOST_EXE}, bin/${LLVM_PREFIX}ld.lld${HOST_EXE} and bin/${LLVM_PREFIX}llvm-objcopy${HOST_EXE}. Please set LLVM_TOOLCHAIN_DIR environment variable")
         endif()
     endforeach()
     get_filename_component(LLVM_TOOLCHAIN_DIR "${LLVM_TOOLCHAIN_DIR}" REALPATH)
-    # Full path of an LLVM tool: ${LLVM_TOOL_PREFIX}<tool>
-    set(LLVM_TOOL_PREFIX "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_TARGET}-")
+    # Full path of an LLVM tool: ${LLVM_TOOL_PREFIX}<tool>${HOST_EXE}
+    set(LLVM_TOOL_PREFIX "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}")
 endif()
 
 # Embedded Wrapper Library (EWL), used by both toolchains: the built one
@@ -142,10 +170,10 @@ if(TOOLCHAIN STREQUAL "gcc")
     set(CMAKE_ASM_COMPILER "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}gcc")
     set(OBJCOPY "${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}objcopy")
 else()
-    set(CMAKE_C_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}")
-    set(CMAKE_CXX_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}++")
-    set(CMAKE_ASM_COMPILER "${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_CLANG}")
-    set(OBJCOPY "${LLVM_TOOL_PREFIX}llvm-objcopy")
+    set(CMAKE_C_COMPILER "${LLVM_TOOL_PREFIX}clang${HOST_EXE}")
+    set(CMAKE_CXX_COMPILER "${LLVM_TOOL_PREFIX}clang++${HOST_EXE}")
+    set(CMAKE_ASM_COMPILER "${LLVM_TOOL_PREFIX}clang${HOST_EXE}")
+    set(OBJCOPY "${LLVM_TOOL_PREFIX}llvm-objcopy${HOST_EXE}")
     # CMake passes --target=<triple> to clang for each language
     set(CMAKE_C_COMPILER_TARGET "${LLVM_TARGET}")
     set(CMAKE_CXX_COMPILER_TARGET "${LLVM_TARGET}")

@@ -122,7 +122,7 @@ endforeach()
 if(TOOLCHAIN STREQUAL "llvm")
     # Check that this clang supports the CPU and machine options
     execute_process(
-        COMMAND ${CMAKE_C_COMPILER} --target=${LLVM_TARGET} ${MACH_FLAGS} -fsyntax-only -x c /dev/null
+        COMMAND ${CMAKE_C_COMPILER} --target=${LLVM_TARGET} ${MACH_FLAGS} -fsyntax-only -x c ${HOST_NULL}
         RESULT_VARIABLE LLVM_PROBE_RESULT OUTPUT_QUIET ERROR_QUIET)
     if(NOT LLVM_PROBE_RESULT EQUAL 0)
         message(FATAL_ERROR "${CMAKE_C_COMPILER} does not accept --target=${LLVM_TARGET} ${MACH_FLAGS}. Point LLVM_TOOLCHAIN_DIR at an LLVM build with e200 and VLE support")
@@ -132,6 +132,7 @@ if(TOOLCHAIN STREQUAL "llvm")
     execute_process(
         COMMAND ${CMAKE_C_COMPILER} --target=${LLVM_TARGET} ${MACH_FLAGS} -rtlib=compiler-rt -print-libgcc-file-name
         OUTPUT_VARIABLE LLVM_RTLIB OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    file(TO_CMAKE_PATH "${LLVM_RTLIB}" LLVM_RTLIB)
     if(NOT EXISTS "${LLVM_RTLIB}")
         message(FATAL_ERROR "compiler-rt builtins not found for --target=${LLVM_TARGET} ${MACH_FLAGS} (clang reports '${LLVM_RTLIB}'). Build compiler-rt for this target")
     endif()
@@ -202,7 +203,7 @@ function(devkit_ewl_libraries TARGET VARIANT)
             set(EWL_PATH "${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin")
         else()
             set(EWL_TOOL_FLAGS "--target=${LLVM_TARGET}")
-            set(EWL_AR "${LLVM_TOOL_PREFIX}llvm-ar")
+            set(EWL_AR "${LLVM_TOOL_PREFIX}llvm-ar${HOST_EXE}")
             set(EWL_PATH "")
         endif()
         string(REPLACE ";" " " EWL_FLAGS "${EWL_TOOL_FLAGS};${EWL_MACH_FLAGS};${EWL_FLOAT}")
@@ -278,7 +279,7 @@ if(TOOLCHAIN STREQUAL "gcc")
     list(APPEND LINKER_FLAGS "-B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin")
 endif()
 list(APPEND LINKER_FLAGS
-    "-Wl,-Map,${PROJ_NAME}.map"
+    "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.map"
     "-Xlinker"
     "--gc-sections"
 )
@@ -408,9 +409,10 @@ add_custom_target(${DEVKIT_TARGET_PREFIX}extract_all
 
 # Flash target: programs the HEX file with the opensda client
 # (https://github.com/dapperfu/opensda), which starts opensda-server itself.
-# OPENSDA is the client: the one in PATH, then /opt/e200-toolchain/bin/opensda,
+# OPENSDA is the client: the one in PATH, then the one in the default
+# toolchain directory (/opt/e200-toolchain, C:/e200-toolchain on Windows),
 # or -DOPENSDA=/path/to/opensda when configuring.
-find_program(OPENSDA "opensda" HINTS "/opt/e200-toolchain/bin")
+find_program(OPENSDA "opensda" HINTS "${E200_TOOLCHAIN_DEFAULT}/bin")
 if(OPENSDA)
     add_custom_target(${DEVKIT_TARGET_PREFIX}flash
         COMMAND ${OPENSDA} flash --verify "${PROJ_DIR}/${PROJ_NAME}.hex"
