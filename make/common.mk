@@ -22,19 +22,60 @@ dir_if_exists = ${if ${wildcard ${1}${2}},${1}}
 ########################################################################
 
 # Detect the host operating system for cross-platform compatibility
-# Sets CURRENT_OS and RM (remove command) appropriately
-ifeq (${OS},Windows_NT)
+# Sets CURRENT_OS. On Windows, uname prints MSYS_NT-*, MINGW64_NT-* or
+# CYGWIN_NT-*; the OS variable of Windows does not reach every MSYS2 make.
+UNAME_S := ${shell uname -s}
+ifneq "${findstring _NT,${UNAME_S}}${filter Windows_NT,${OS}}" ""
     CURRENT_OS := WINDOWS
-    RM := del /F
+    # The recipes are written for bash and the POSIX tools of MSYS2. Started
+    # from PowerShell or cmd, PATH has the find.exe and sort.exe of Windows
+    # first, which are other programs.
+    ifeq "${filter /usr/bin:%,${firstword ${PATH}}}" ""
+        export PATH := /usr/bin:${PATH}
+    endif
+    # clang assembles through a temporary file. An MSYS2 make started from
+    # Git Bash gets neither TMP nor TEMP.
+    ifeq "${TMP}${TEMP}" ""
+        export TMP := ${shell cygpath -m /tmp}
+        export TEMP := ${TMP}
+    endif
 else
-    # Use uname to detect Unix-like systems
-    UNAME_S := ${shell uname -s}
     ifeq (${UNAME_S},Linux)
         CURRENT_OS := LINUX
     endif
     ifeq (${UNAME_S},Darwin)
         CURRENT_OS := MAC
     endif
-    # Default to rm -f for Unix-like systems (Linux, macOS, BSD, etc.)
-    RM := rm -f
 endif
+
+# Every recipe runs in a POSIX shell, on Windows too
+RM := rm -f
+
+########################################################################
+# Host Differences
+########################################################################
+
+# E200_TOOLCHAIN_DEFAULT - where the e200 LLVM toolchain is installed
+# EXE                    - suffix of the host's programs
+# host_paths             - the paths in ${1} as the compiler reads them. MSYS2
+#                          converts /c/dir to C:/dir on a command line, but
+#                          not inside an argument file (@file).
+ifeq (${CURRENT_OS},WINDOWS)
+    E200_TOOLCHAIN_DEFAULT := C:/e200-toolchain
+    EXE := .exe
+    host_paths = ${if ${strip ${1}},${shell cygpath -m ${1}}}
+else
+    E200_TOOLCHAIN_DEFAULT := /opt/e200-toolchain
+    EXE :=
+    host_paths = ${1}
+endif
+
+# The target triplet of the LLVM toolchain: clang's --target, and the prefix
+# of its tools' names (${LLVM_TRIPLE}-clang, ${LLVM_TRIPLE}-ld.lld,
+# ${LLVM_TRIPLE}-llvm-objcopy)
+LLVM_TRIPLE := powerpc-unknown-eabi
+
+# llvm_prefix - what the tools' names in the LLVM toolchain ${1} start with:
+# the triplet, or nothing for the Windows toolchain, which has the plain names
+# (clang.exe, ld.lld.exe, llvm-objcopy.exe) only
+llvm_prefix = ${if ${and ${filter WINDOWS,${CURRENT_OS}},${if ${wildcard ${1}/bin/${LLVM_TRIPLE}-clang${EXE}},,plain}},,${LLVM_TRIPLE}-}

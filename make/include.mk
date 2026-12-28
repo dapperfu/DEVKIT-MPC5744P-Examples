@@ -24,7 +24,9 @@
 #                       bin/powerpc-unknown-eabi-clang and the other
 #                       powerpc-unknown-eabi- tools (defaults to
 #                       /opt/e200-toolchain, then the
-#                       powerpc-unknown-eabi-clang in PATH)
+#                       powerpc-unknown-eabi-clang in PATH). On Windows the
+#                       default is C:/e200-toolchain, and the tools may have
+#                       their plain names (bin/clang.exe)
 #   VLE_EWL_DIR       - Path to a built Embedded Wrapper Library. When not set,
 #                       the EWL is built from the e200_ewl2 submodule
 #                       (third_party/e200_ewl2) into build/e200_ewl2
@@ -88,12 +90,6 @@ ifeq (${TOOLCHAIN_VALID},)
 ${error TOOLCHAIN must be gcc or llvm, not '${TOOLCHAIN}'}
 endif
 
-# The target triplet of the LLVM toolchain: clang's --target, and the prefix
-# of its tools' names (${LLVM_TRIPLE}-clang, ${LLVM_TRIPLE}-ld.lld,
-# ${LLVM_TRIPLE}-llvm-objcopy)
-LLVM_TRIPLE := powerpc-unknown-eabi
-LLVM_PREFIX := ${LLVM_TRIPLE}-
-
 ########################################################################
 # Toolchain Detection and Validation
 ########################################################################
@@ -149,14 +145,14 @@ ${error VLE_TOOLCHAIN_DIR not found: ${VLE_TOOLCHAIN_DIR}. Please install the to
 	export PATH := ${TOOLCHAIN_PATH}
 	else
 	# The tools go by their target triplet names. A plain clang is not
-	# looked for: it is usually the host's compiler
-	LLVM_CLANG := ${LLVM_PREFIX}clang
+	# looked for in PATH: it is usually the host's compiler
+	LLVM_CLANG := ${LLVM_TRIPLE}-clang
 
 	# Determine the LLVM toolchain directory: the default location, then
 	# the ${LLVM_CLANG} in PATH
 	ifndef LLVM_TOOLCHAIN_DIR
-		LLVM_DEFAULT := /opt/e200-toolchain
-		ifneq (${wildcard ${LLVM_DEFAULT}/bin/${LLVM_CLANG}},)
+		LLVM_DEFAULT := ${E200_TOOLCHAIN_DEFAULT}
+		ifneq "${wildcard ${LLVM_DEFAULT}/bin/${call llvm_prefix,${LLVM_DEFAULT}}clang${EXE}}" ""
 			LLVM_TOOLCHAIN_DIR := ${LLVM_DEFAULT}
 		else
 			CLANG_IN_PATH := ${shell which ${LLVM_CLANG} 2>/dev/null}
@@ -168,10 +164,16 @@ ${error LLVM toolchain not found in ${LLVM_DEFAULT}. Please set LLVM_TOOLCHAIN_D
 		endif
 	endif
 
+	# A Windows path from the environment may have backslashes
+	ifeq (${CURRENT_OS},WINDOWS)
+		override LLVM_TOOLCHAIN_DIR := ${subst \,/,${LLVM_TOOLCHAIN_DIR}}
+	endif
+	LLVM_PREFIX := ${call llvm_prefix,${LLVM_TOOLCHAIN_DIR}}
+
 	# Validate the LLVM tools exist before resolving path
-	LLVM_TOOLS_CHECK := ${wildcard ${addprefix ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX},clang ld.lld llvm-objcopy}}
+	LLVM_TOOLS_CHECK := ${wildcard ${addsuffix ${EXE},${addprefix ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX},clang ld.lld llvm-objcopy}}}
 	ifneq (${words ${LLVM_TOOLS_CHECK}},3)
-${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_PREFIX}clang, bin/${LLVM_PREFIX}ld.lld and bin/${LLVM_PREFIX}llvm-objcopy. Please set LLVM_TOOLCHAIN_DIR environment variable}
+${error LLVM_TOOLCHAIN_DIR=${LLVM_TOOLCHAIN_DIR} needs bin/${LLVM_PREFIX}clang${EXE}, bin/${LLVM_PREFIX}ld.lld${EXE} and bin/${LLVM_PREFIX}llvm-objcopy${EXE}. Please set LLVM_TOOLCHAIN_DIR environment variable}
 	endif
 	LLVM_TOOLCHAIN_DIR := ${realpath ${LLVM_TOOLCHAIN_DIR}}
 	endif
@@ -244,13 +246,13 @@ else ifeq (${TOOLCHAIN},gcc)
 	TOOLCHAIN_FLAGS := -B${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin
 else
 	# Full paths to the LLVM tools (clang assembles; ld.lld links)
-	CC      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}clang
-	CXX     := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}clang++
-	LD      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}ld.lld
-	OBJCOPY := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-objcopy
-	OBJDUMP := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-objdump
-	SIZE    := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-size
-	NM      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-nm
+	CC      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}clang${EXE}
+	CXX     := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}clang++${EXE}
+	LD      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}ld.lld${EXE}
+	OBJCOPY := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-objcopy${EXE}
+	OBJDUMP := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-objdump${EXE}
+	SIZE    := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-size${EXE}
+	NM      := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-nm${EXE}
 	CC_ENV  :=
 	TOOLCHAIN_FLAGS := --target=${LLVM_TRIPLE}
 
@@ -261,7 +263,7 @@ ${error ${CC} does not accept ${TOOLCHAIN_FLAGS} ${MACH_FLAGS}. Point LLVM_TOOLC
 	endif
 
 	# compiler-rt builtins (in place of libgcc) for this CPU, VLE and float ABI
-	LLVM_RTLIB := ${shell ${CC} ${TOOLCHAIN_FLAGS} ${MACH_FLAGS} -rtlib=compiler-rt -print-libgcc-file-name 2>/dev/null}
+	LLVM_RTLIB := ${shell ${CC} ${TOOLCHAIN_FLAGS} ${MACH_FLAGS} -rtlib=compiler-rt -print-libgcc-file-name 2>/dev/null | tr '\\' '/'}
 	ifeq (${wildcard ${LLVM_RTLIB}},)
 ${error compiler-rt builtins not found for ${TOOLCHAIN_FLAGS} ${MACH_FLAGS} (clang reports '${LLVM_RTLIB}'). Build compiler-rt for this target}
 	endif
@@ -436,7 +438,7 @@ else
 C_FLAGS += -nostdinc -include ${EWL_PREFIX}                  # What the EWL specs file adds
 C_FLAGS += -D__PPC_EABI__                                    # GCC predefines it; EWL headers need it
 endif
-C_FLAGS += ${foreach d,${INCLUDE},-I"${d}"}                  # Include directories
+C_FLAGS += ${foreach d,${call host_paths,${INCLUDE}},-I"${d}"}                  # Include directories
 
 ########################################################################
 # Linker Flags
@@ -493,8 +495,9 @@ all: ${ELF} ${HEX} ${BIN} ${S19}
 
 # Flash target: programs the HEX file with the opensda client
 # (https://github.com/dapperfu/opensda), which starts opensda-server itself.
-# OPENSDA is the client: the one in PATH, then /opt/e200-toolchain/bin/opensda.
-OPENSDA ?= ${or ${shell command -v opensda 2>/dev/null},/opt/e200-toolchain/bin/opensda}
+# OPENSDA is the client: the one in PATH, then the one in the default
+# toolchain directory (/opt/e200-toolchain, C:/e200-toolchain on Windows).
+OPENSDA ?= ${or ${shell command -v opensda 2>/dev/null},${E200_TOOLCHAIN_DEFAULT}/bin/opensda${EXE}}
 
 flash: ${HEX}
 	${OPENSDA} flash --verify "${HEX}"
@@ -514,7 +517,7 @@ ifeq (${TOOLCHAIN},gcc)
 EWL_AR := ${VLE_TOOLCHAIN_DIR}/bin/${CROSS_PREFIX}ar
 EWL_PATH := ${VLE_TOOLCHAIN_DIR}/powerpc-eabivle/bin:${VLE_TOOLCHAIN_DIR}/bin
 else
-EWL_AR := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-ar
+EWL_AR := ${LLVM_TOOLCHAIN_DIR}/bin/${LLVM_PREFIX}llvm-ar${EXE}
 EWL_PATH :=
 endif
 EWL_FLOCK := ${shell command -v flock 2>/dev/null}
@@ -598,20 +601,20 @@ ${CC_STAMP}: CC_FORCE
 # Generates dependency files (.d) for incremental builds
 %.o: %.c ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	${CC_ENV} ${CC} -MMD -MP -MF "${@:%.o=%.d}" -MT "${@}" -o "$@" -c "$<" @$@.args
 
 # Compile Assembly source files to object files
 # Same approach as C files for consistency
 %.o: %.S ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	${CC_ENV} ${CC} -MMD -MP -MF "${@:%.o=%.d}" -MT "${@}" -o "$@" -c "$<" @$@.args
 
 # Compile sources from outside the project (found through vpath) into the
 # project directory
 ${PROJ_DIR}/%.o: %.c ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	${CC_ENV} ${CC} -MMD -MP -MF "${@:%.o=%.d}" -MT "${@}" -o "$@" -c "$<" @$@.args
 
 ${PROJ_DIR}/%.o: %.S ${CC_STAMP}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args
+	${CC_ENV} ${CC} -MMD -MP -MF "${@:%.o=%.d}" -MT "${@}" -o "$@" -c "$<" @$@.args

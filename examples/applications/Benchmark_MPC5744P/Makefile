@@ -86,7 +86,7 @@ endif
 
 ${F32_OBJS}: ${F32_SRC}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args ${F32_FLAGS}
+	${CC_ENV} ${CC} -MMD -MP -MF "${@:%.o=%.d}" -MT "${@}" -o "$@" -c "$<" @$@.args ${F32_FLAGS}
 
 OBJS += ${F32_OBJS}
 ${ELF}: ${F32_OBJS}

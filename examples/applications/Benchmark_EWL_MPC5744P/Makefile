@@ -103,7 +103,7 @@ endif
 
 ${KERN_OBJS}: ${EWL_SRC}
 	${file >$@.args} ${foreach O,${C_FLAGS},${file >>$@.args,${O}}}
-	${CC_ENV} ${CC} -MMD -MP -MF"${@:%.o=%.d}" -MT"${@}" -o "$@" -c "$<" @$@.args -fno-builtin ${KERN_FLAGS}
+	${CC_ENV} ${CC} -MMD -MP -MF "${@:%.o=%.d}" -MT "${@}" -o "$@" -c "$<" @$@.args -fno-builtin ${KERN_FLAGS}
 
 # The common symbols of the library (errno) stay global: a partial link
 # gives them no place yet, and a local symbol without a place cannot be
