@@ -26,8 +26,8 @@ below it.
 | CMake, environment variables | `cmake -B build-llvm`, then `cmake --build build-llvm` | `export TOOLCHAIN=gcc`, then `cmake -B build-gcc` and `cmake --build build-gcc` |
 
 LLVM is the default, and the build looks for it in
-`/opt/e200-toolchain`, so it needs no variable when the toolchain is
-installed there. Installed anywhere else, add
+`/opt/e200-toolchain` (`C:\e200-toolchain` on [Windows](#windows)), so it
+needs no variable when the toolchain is installed there. Installed anywhere else, add
 `LLVM_TOOLCHAIN_DIR=/path/to/llvm` (see [Toolchains](#toolchains)).
 
 ## Variables
@@ -40,12 +40,12 @@ environment variables (`NAME=value make`, or `export NAME=value`) and as CMake
 | --- | --- | --- | --- |
 | `TOOLCHAIN` | both | `llvm` or `gcc` | `llvm` |
 | `VLE_TOOLCHAIN_DIR` | GCC | Directory holding `bin/powerpc-eabivle-gcc` | Found in `PATH`, then `/usr/local/s32ds-power-linux/powerpc-eabivle-4_9`, `third_party/powerpc-eabivle-4_9`, `/usr/local/gcc-4.9.4-vle` |
-| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld` and the other `powerpc-unknown-eabi-` tools | `/opt/e200-toolchain`, then the directory of the `powerpc-unknown-eabi-clang` in `PATH` |
+| `LLVM_TOOLCHAIN_DIR` | LLVM | Directory holding `bin/powerpc-unknown-eabi-clang`, `bin/powerpc-unknown-eabi-ld.lld` and the other `powerpc-unknown-eabi-` tools | `/opt/e200-toolchain` (Windows: `C:/e200-toolchain`), then the directory of the `powerpc-unknown-eabi-clang` in `PATH` |
 | `VLE_EWL_DIR` | both | A built EWL C library, `e200_ewl2` (headers and `lib/e200z4/fp/*.a`) | not set: the EWL is built from the `third_party/e200_ewl2` submodule (see [EWL](#ewl)) |
 | `RAM` | both | When set, link with `57xx_ram.ld` to run from SRAM | Not set: flash |
 | `SPECS` | both | EWL specs file (clang has no specs files; the build applies what the file does) | `ewl_c9x_noio.specs` |
 | `SYSROOT` | GCC | System root | `VLE_EWL_DIR` |
-| `OPENSDA` | both | The `opensda` client that the `flash` target runs | `opensda` in `PATH`, then `/opt/e200-toolchain/bin/opensda` |
+| `OPENSDA` | both | The `opensda` client that the `flash` target runs | `opensda` in `PATH`, then `bin/opensda` in the default toolchain directory |
 | `WARNINGS` | both | Warning level, passed as `-W<value>` | `all` |
 | `DEBUG_LVL` | both | Debug level 1 to 3, passed as `-g<value>` | `3` |
 
@@ -127,6 +127,23 @@ the board's e200z4251n3 core (VLE only, no SPE, core MPU); NXP GCC has no
 `-mcpu` for it and uses `-mcpu=e200z4`, as do the EWL libraries
 (`lib/e200z4/fp`). The LLVM build compiles the [EWL](#ewl) with clang and
 needs nothing of GCC.
+
+### Windows
+
+The same Makefiles and CMake files build on Linux and on Windows. On Windows:
+
+- The LLVM toolchain is looked for in `C:\e200-toolchain`. Its programs have
+  the plain names (`bin\clang.exe`, `bin\ld.lld.exe`,
+  `bin\llvm-objcopy.exe`), which the build accepts there or in
+  `LLVM_TOOLCHAIN_DIR`. A plain `clang` in `PATH` is still not used.
+- [MSYS2](https://www.msys2.org/) provides `make`, `bash` and the POSIX tools
+  the recipes run. `C:\msys64\usr\bin` has to be in `PATH`; `make` can then be
+  started from PowerShell, cmd or an MSYS2 shell.
+- CMake needs the Ninja generator (`cmake -G Ninja -B build-llvm`), and the
+  same MSYS2 `make` for the [EWL](#ewl).
+
+The Rust examples and the QEMU tests of some examples (`make sil-test`) need
+Linux.
 
 ## Building with make
 
