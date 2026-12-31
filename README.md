@@ -116,7 +116,7 @@ DEVKIT-MPC5744P-Examples/
 │   ├── safety/             # FCCU, FLASH_ECC_Error_Injection, SIUL_RegisterProtection, XBIC_DMA
 │   ├── llvm-ir/            # RGB_LED_Blink: the programs are LLVM IR (.ll), not C
 │   └── applications/       # Benchmark, Benchmark_EWL, Buttons_Pot_CAN, FreeRTOS_XCP,
-│                           # Turn_Signal, Fault_Manager, LED_Blink_XCP
+│                           # Turn_Signal, Fault_Manager, LED_Blink_XCP, XCP_CanFlash
 ├── make/                   # Shared Makefiles
 │   ├── include.mk          # Build rules, included by every project Makefile
 │   ├── MPC5744P.mk         # Board configuration
@@ -172,6 +172,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `applications` | `Benchmark_MPC5744P` | Times integer and floating-point operations, built with GCC or LLVM, and prints them on the UART ([results on the board](examples/applications/Benchmark_MPC5744P/BENCHMARK_RESULTS.md)) |
 | `applications` | `Benchmark_EWL_MPC5744P` | Times the EWL math functions with the `fp` and the `soft` library of the e200z4 in one image, and prints them on the UART |
 | `applications` | `Buttons_Pot_CAN_MPC5744P` | Buttons and potentiometer drive the RGB LED and go out in a CAN message, with a DBC file, an XCP server on CAN and its A2L file |
+| `applications` | `XCP_CanFlash` | Flash programming over CAN with XCP: a bootloader, an application that hands over to it, and a flash tool for the PC. Programs any other example too |
 | `applications` | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
 | `applications` | `Turn_Signal_MPC5744P` | Turn signal and hazard stalk on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
 | `applications` | `Fault_Manager_MPC5744P` | Sensor fault and limp-home manager on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
