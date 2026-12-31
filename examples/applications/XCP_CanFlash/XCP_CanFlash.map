@@ -1,0 +1,407 @@
+     VMA      LMA     Size Align Out     In      Symbol
+       0        0        0     1 __HEAP_SIZE = 0 
+       0        0        0     1 __STACK_SIZE = 4096 
+       0        0        0     1 SRAM_SIZE = 384K
+       0        0        0     1 SRAM_BASE_ADDR = 0x40000000
+       0        0        0     1 LOCALDMEM_SIZE = 64K
+       0        0        0     1 LOCALDMEM_BASE_ADDR = 0x50800000
+  fa0000   fa0000        4     4 .rchw
+  fa0000   fa0000        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flashrchw.o:(.rchw)
+  fa0000   fa0000        4     1                 RCHW1
+  fa0004   fa0004        4     4 .cpu0_reset_vector
+  fa0004   fa0004        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flashrchw.o:(.cpu0_reset_vector)
+  fa0004   fa0004        4     1                 RCHW2
+ 1000000  1000000      212  1024 .startup
+ 1000000  1000000        0     1         __start = . 
+ 1000000  1000000      212     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/startup.o:(.startup)
+ 1000000  1000000        0     1                 _start
+ 1000106  1000106        0     1                 sram_loop
+ 100012a  100012a        0     1                 ldmem_loop
+ 1000136  1000136        0     1                 DATACOPY
+ 100016a  100016a        0     1                 DATACPYLOOP
+ 1000176  1000176        0     1                 SDATACOPY
+ 10001aa  10001aa        0     1                 SDATACPYLOOP
+ 10001b6  10001b6        0     1                 ROMCPYEND
+ 10001c2  10001c2        0     1                 bss_Init
+ 10001e6  10001e6        0     1                 bss_Init_loop
+ 10001ee  10001ee        0     1                 bss_Init_end
+ 100020e  100020e        0     1                 _fini
+ 1001000  1001000       f4  4096 .core_exceptions_table
+ 1001000  1001000        0     1         __IVPR_VALUE = . 
+ 1001000  1001000       f4    16         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/Vector.o:(.core_exceptions_table)
+ 1001000  1001000        0     1                 VTABLE
+ 1001000  1001000        0     1                 IVOR0_Vector
+ 1001010  1001010        0     1                 IVOR1_Vector
+ 1001020  1001020        0     1                 IVOR2_Vector
+ 1001030  1001030        0     1                 IVOR3_Vector
+ 1001040  1001040        0     1                 IVOR4_Vector
+ 1001050  1001050        0     1                 IVOR5_Vector
+ 1001060  1001060        0     1                 IVOR6_Vector
+ 1001070  1001070        0     1                 IVOR7_Vector
+ 1001080  1001080        0     1                 IVOR8_Vector
+ 1001090  1001090        0     1                 IVOR9_Vector
+ 10010a0  10010a0        0     1                 IVOR10_Vector
+ 10010b0  10010b0        0     1                 IVOR11_Vector
+ 10010c0  10010c0        0     1                 IVOR12_Vector
+ 10010d0  10010d0        0     1                 IVOR13_Vector
+ 10010e0  10010e0        0     1                 IVOR14_Vector
+ 10010f0  10010f0        0     1                 IVOR15_Vector
+ 1002000  1002000      b78  4096 .intc_vector_table
+ 1002000  1002000      b78     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.intc_vector_table)
+ 1002000  1002000      b78     1                 IntcIsrVectorTable
+ 1002b80  1002b80     2dc0    16 .text
+ 1002b80  1002b80      140     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.text)
+ 1002b80  1002b80      140     1                 main
+ 1002cc0  1002cc0       48    16         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_sw_handlers.o:(.text)
+ 1002cc0  1002cc0        0     1                 prologue
+ 1002cc0  1002cc0        0     1                 IVOR4_Handler
+ 1002ce4  1002ce4        0     1                 epilogue
+ 1002d08  1002d08       42     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_init)
+ 1002d08  1002d08       42     1                 xcp_init
+ 1002d4c  1002d4c       9a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_event_by_name)
+ 1002d4c  1002d4c       9a     1                 xcp_event_by_name
+ 1002de8  1002de8       26     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_set_events)
+ 1002de8  1002de8       26     1                 xcp_set_events
+ 1002e10  1002e10       18     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_is_connected)
+ 1002e10  1002e10       18     1                 xcp_is_connected
+ 1002e28  1002e28       26     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_disconnect)
+ 1002e28  1002e28       26     1                 xcp_disconnect
+ 1002e50  1002e50       52     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.daq_stop_all)
+ 1002e50  1002e50       52     1                 daq_stop_all
+ 1002ea4  1002ea4      190     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_event)
+ 1002ea4  1002ea4      190     1                 xcp_event
+ 1003034  1003034       18     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.put32)
+ 1003034  1003034       18     1                 put32
+ 100304c  100304c     1684     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_command)
+ 100304c  100304c     1684     1                 xcp_command
+ 10046d0  10046d0       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.daq_free)
+ 10046d0  10046d0       24     1                 daq_free
+ 10046f4  10046f4       1a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.big_endian)
+ 10046f4  10046f4       1a     1                 big_endian
+ 1004710  1004710       18     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.put16)
+ 1004710  1004710       18     1                 put16
+ 1004728  1004728       18     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.get32)
+ 1004728  1004728       18     1                 get32
+ 1004740  1004740       18     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.get16)
+ 1004740  1004740       18     1                 get16
+ 1004758  1004758       30     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.daq_stop)
+ 1004758  1004758       30     1                 daq_stop
+ 1004788  1004788       b4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.daq_valid)
+ 1004788  1004788       b4     1                 daq_valid
+ 100483c  100483c       34     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.daq_start)
+ 100483c  100483c       34     1                 daq_start
+ 1004870  1004870       48     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_can_init)
+ 1004870  1004870       48     1                 xcp_can_init
+ 10048b8  10048b8       4c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.can_send)
+ 10048b8  10048b8       4c     1                 can_send
+ 1004904  1004904       26     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.text.xcp_can_rx)
+ 1004904  1004904       26     1                 xcp_can_rx
+ 100492c  100492c       58     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.text.xcp_symbol_count)
+ 100492c  100492c       58     1                 xcp_symbol_count
+ 1004984  1004984      10a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.text.xcp_symbols_bind)
+ 1004984  1004984      10a     1                 xcp_symbols_bind
+ 1004a90  1004a90       be     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.text.adc_init)
+ 1004a90  1004a90       be     1                 adc_init
+ 1004b50  1004b50       1a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.text.adc_read)
+ 1004b50  1004b50       1a     1                 adc_read
+ 1004b6c  1004b6c       62     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.text.buttons_init)
+ 1004b6c  1004b6c       62     1                 buttons_init
+ 1004bd0  1004bd0       a2     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.text.buttons_sample)
+ 1004bd0  1004bd0       a2     1                 buttons_sample
+ 1004c74  1004c74       1e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.text.button_is_down)
+ 1004c74  1004c74       1e     1                 button_is_down
+ 1004c94  1004c94       1e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.text.button_was_pressed)
+ 1004c94  1004c94       1e     1                 button_was_pressed
+ 1004cb4  1004cb4       7e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_init)
+ 1004cb4  1004cb4       7e     1                 led_init
+ 1004d34  1004d34       1e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_toggle_red)
+ 1004d34  1004d34       1e     1                 led_toggle_red
+ 1004d54  1004d54       1e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_toggle_blue)
+ 1004d54  1004d54       1e     1                 led_toggle_blue
+ 1004d74  1004d74       1c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_red_is_on)
+ 1004d74  1004d74       1c     1                 led_red_is_on
+ 1004d90  1004d90       1c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_blue_is_on)
+ 1004d90  1004d90       1c     1                 led_blue_is_on
+ 1004dac  1004dac       1a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_set_green_duty)
+ 1004dac  1004dac       1a     1                 led_set_green_duty
+ 1004dc8  1004dc8       16     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.led_ticks)
+ 1004dc8  1004dc8       16     1                 led_ticks
+ 1004de0  1004de0       82     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.text.PIT0_isr)
+ 1004de0  1004de0       82     1                 PIT0_isr
+ 1004e64  1004e64        a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.text.dummy)
+ 1004e64  1004e64        a     1                 dummy
+ 1004e70  1004e70       16     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.text.SetIVPR)
+ 1004e70  1004e70       16     1                 SetIVPR
+ 1004e88  1004e88       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.text.InitINTC)
+ 1004e88  1004e88       24     1                 InitINTC
+ 1004eac  1004eac       1a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.text.enableIrq)
+ 1004eac  1004eac       1a     1                 enableIrq
+ 1004ec8  1004ec8       2a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.text.xcptn_xmpl)
+ 1004ec8  1004ec8       2a     1                 xcptn_xmpl
+ 1004ef4  1004ef4       f4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.text.can_init)
+ 1004ef4  1004ef4       f4     1                 can_init
+ 1004fe8  1004fe8      110     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.text.can_send)
+ 1004fe8  1004fe8      110     1                 can_send
+ 10050f8  10050f8       5e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.text.can_flush)
+ 10050f8  10050f8       5e     1                 can_flush
+ 1005158  1005158       8c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.text.can_receive)
+ 1005158  1005158       8c     1                 can_receive
+ 10051e4  10051e4       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.text.xcp_pgm_processor_info)
+ 10051e4  10051e4       24     1                 xcp_pgm_processor_info
+ 1005208  1005208       f4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.text.xcp_pgm_sector_info)
+ 1005208  1005208       f4     1                 xcp_pgm_sector_info
+ 10052fc  10052fc       76     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.text.chip_reset)
+ 10052fc  10052fc       76     1                 chip_reset
+ 1005374  1005374       ba     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.text.PLL_160MHz)
+ 1005374  1005374       ba     1                 PLL_160MHz
+ 1005430  1005430       38     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.text.system160mhz)
+ 1005430  1005430       38     1                 system160mhz
+ 1005468  1005468       4a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.text.peri_clock_gating)
+ 1005468  1005468       4a     1                 peri_clock_gating
+ 10054b4  10054b4       16     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.text.duty_from_adc)
+ 10054b4  10054b4       16     1                 duty_from_adc
+ 10054cc  10054cc       38     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.text.pack_devkit_io)
+ 10054cc  10054cc       38     1                 pack_devkit_io
+ 1005504  1005504       1e     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.xcp_port_timestamp)
+ 1005504  1005504       1e     1                 xcp_port_timestamp
+ 1005524  1005524       6c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.xcp_mem_ok)
+ 1005524  1005524       6c     1                 xcp_mem_ok
+ 1005590  1005590       4a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.in_range)
+ 1005590  1005590       4a     1                 in_range
+ 10055dc  10055dc       58     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.xcp_port_init)
+ 10055dc  10055dc       58     1                 xcp_port_init
+ 1005634  1005634       94     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.xcp_can_tx)
+ 1005634  1005634       94     1                 xcp_can_tx
+ 10056c8  10056c8       6a     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.xcp_port_poll)
+ 10056c8  10056c8       6a     1                 xcp_port_poll
+ 1005734  1005734       fc     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.text.program_command)
+ 1005734  1005734       fc     1                 program_command
+ 1005830  1005830       3a     2         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.text.memcpy)
+ 1005830  1005830       3a     1                 memcpy
+ 100586a  100586a       1c     2         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.text.memset)
+ 100586a  100586a       1c     1                 memset
+ 1005886  1005886       7a     2         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.text.__fill_mem)
+ 1005886  1005886       7a     1                 __fill_mem
+ 1005900  1005900       28     2         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.text.strcmp)
+ 1005900  1005900       28     1                 strcmp
+ 1005928  1005928       10     2         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.text.strlen)
+ 1005928  1005928       10     1                 strlen
+ 1005938  1005938        8     1         . = ALIGN(16)
+ 1005940  1005940        0     1 .ctors
+ 1005940  1005940        0     1         __CTOR_LIST__ = .
+ 1005940  1005940        0     1         __CTOR_END__ = .
+ 1005940  1005940        0     1 .dtors
+ 1005940  1005940        0     1         __DTOR_LIST__ = .
+ 1005940  1005940        0     1         __DTOR_END__ = .
+ 1005940  1005940       fd     4 .rodata
+ 1005940  1005940        d     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.rodata.station_id)
+ 1005940  1005940        d     1                 station_id
+ 100594d  100594d        2     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.rodata.pin)
+ 100594d  100594d        2     1                 pin
+ 1005950  1005950       a8     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flash_map.o:(.rodata.flash_sectors)
+ 1005950  1005950       a8     1                 flash_sectors
+ 10059f8  10059f8       43     1         <internal>:(.rodata.str1.1)
+ 1005a3b  1005a3b        2     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.rodata.program_command.pending)
+ 1005a3b  1005a3b        2     1                 program_command.pending
+ 1005a40  1005a40       60     4 xcp_symbols
+ 1005a40  1005a40       60     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(xcp_symbols)
+ 1005a40  1005a40       10     1                 xcp_sym_button1
+ 1005a50  1005a50       10     1                 xcp_sym_button2
+ 1005a60  1005a60       10     1                 xcp_sym_led_blue
+ 1005a70  1005a70       10     1                 xcp_sym_led_red
+ 1005a80  1005a80       10     1                 xcp_sym_potentiometer
+ 1005a90  1005a90       10     1                 xcp_sym_led_green_duty
+40000000  1005aa0        8     4 .data
+40000000  1005aa0        8     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.data.rel.ro.events)
+40000000  1005aa0        8     1                 events
+40000008  1005aa8        0     4         <internal>:(.got2)
+40000008  1005aa8        0     1         . = ALIGN(4)
+40000008 40000008        0     1 .sdata2
+40000008 40000008        0     1 .sdata
+40000008 40000008      2ba     4 .bss
+40000008 40000008        0     1         __BSS_START = .
+40000008 40000008      288     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.bss.x)
+40000008 40000008      288     1                 x
+40000290 40000290        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.bss.can_tx)
+40000290 40000290        4     1                 can_tx
+40000294 40000294        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.bss.can_ctx)
+40000294 40000294        4     1                 can_ctx
+40000298 40000298        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.bss.can_id)
+40000298 40000298        4     1                 can_id
+4000029c 4000029c        8     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.bss.sym_events)
+4000029c 4000029c        8     1                 sym_events
+400002a4 400002a4        2     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.bss.pressed)
+400002a4 400002a4        2     1                 pressed
+400002a6 400002a6        2     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.bss.last)
+400002a6 400002a6        2     1                 last
+400002a8 400002a8        2     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.bss.down)
+400002a8 400002a8        2     1                 down
+400002aa 400002aa        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.bss.duty_next)
+400002aa 400002aa        1     1                 duty_next
+400002ac 400002ac        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.bss.ticks)
+400002ac 400002ac        4     1                 ticks
+400002b0 400002b0        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.bss.PIT0_isr.step)
+400002b0 400002b0        1     1                 PIT0_isr.step
+400002b1 400002b1        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.bss.PIT0_isr.duty)
+400002b1 400002b1        1     1                 PIT0_isr.duty
+400002b4 400002b4        4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.bss.can_tx_dropped)
+400002b4 400002b4        4     1                 can_tx_dropped
+400002b8 400002b8        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.bss.button1)
+400002b8 400002b8        1     1                 button1
+400002b9 400002b9        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.bss.button2)
+400002b9 400002b9        1     1                 button2
+400002ba 400002ba        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.bss.led_blue)
+400002ba 400002ba        1     1                 led_blue
+400002bb 400002bb        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.bss.led_red)
+400002bb 400002bb        1     1                 led_red
+400002bc 400002bc        2     2         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.bss.potentiometer)
+400002bc 400002bc        2     1                 potentiometer
+400002be 400002be        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.bss.led_green_duty)
+400002be 400002be        1     1                 led_green_duty
+400002bf 400002bf        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.bss.bootloader)
+400002bf 400002bf        1     1                 bootloader
+400002c0 400002c0        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.bss.tx_failed)
+400002c0 400002c0        1     1                 tx_failed
+400002c1 400002c1        1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.bss.connecting)
+400002c1 400002c1        1     1                 connecting
+400002c2 400002c2        0     1         __BSS_END = .
+50800000 50800000     1004    16 .stack
+50800000 50800000        0     1         __HEAP = . 
+50800000 50800000        0     1         . += __HEAP_SIZE 
+50800000 50800000        0     1         __HEAP_END = . 
+50800000 50800000        0     1         _stack_end = . 
+50800000 50800000     1000     1         . += __STACK_SIZE 
+50801000 50801000        0     1         _stack_addr = . 
+50801000 50801000        0     1         __SP_INIT = . 
+50801000 50801000        4     1         . += 4
+50801004 50801004        0     1 __DATA_SRAM_ADDR = ADDR(.data)
+50801004 50801004        0     1 __SDATA_SRAM_ADDR = ADDR(.sdata)
+50801004 50801004        0     1 __DATA_SIZE = SIZEOF(.data)
+50801004 50801004        0     1 __SDATA_SIZE = SIZEOF(.sdata)
+50801004 50801004        0     1 __DATA_ROM_ADDR = LOADADDR(.data)
+50801004 50801004        0     1 __SDATA_ROM_ADDR = LOADADDR(.sdata)
+50801004 50801004        0     1 __SRAM_SIZE = SRAM_SIZE
+50801004 50801004        0     1 __SRAM_BASE_ADDR = SRAM_BASE_ADDR
+50801004 50801004        0     1 __LOCAL_DMEM_SIZE = LOCALDMEM_SIZE
+50801004 50801004        0     1 __LOCAL_DMEM_BASE_ADDR = LOCALDMEM_BASE_ADDR
+50801004 50801004        0     1 __BSS_SIZE = __BSS_END - __BSS_START
+50801004 50801004        0     1 _SDA_BASE_ = ADDR(.sdata) + 0x8000
+50801004 50801004        0     1 _SDA2_BASE_ = ADDR(.sdata2) + 0x8000
+       0        0     115d     1 .debug_abbrev
+       0        0      1e4     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.debug_abbrev)
+     1e4      1e4       c7     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.debug_abbrev)
+     2ab      2ab       eb     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.debug_abbrev)
+     396      396      11f     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.debug_abbrev)
+     4b5      4b5       ae     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flash_map.o:(.debug_abbrev)
+     563      563      12b     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.debug_abbrev)
+     68e      68e       74     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_abbrev)
+     702      702       40     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flashrchw.o:(.debug_abbrev)
+     742      742      107     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.debug_abbrev)
+     849      849      148     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.debug_abbrev)
+     991      991      107     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.debug_abbrev)
+     a98      a98       e1     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.debug_abbrev)
+     b79      b79      179     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.debug_abbrev)
+     cf2      cf2      191     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.debug_abbrev)
+     e83      e83       21     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_sw_handlers.o:(.debug_abbrev)
+     ea4      ea4       21     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/startup.o:(.debug_abbrev)
+     ec5      ec5       ae     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_abbrev)
+     f73      f73       86     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_abbrev)
+     ff9      ff9       74     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_abbrev)
+    106d     106d       78     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_abbrev)
+    10e5     10e5       78     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_abbrev)
+       0        0    13aef     1 .debug_info
+       0        0      c64     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.debug_info)
+     c64      c64      185     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.debug_info)
+     de9      de9     443f     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.debug_info)
+    5228     5228     13b3     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.debug_info)
+    65db     65db       ed     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flash_map.o:(.debug_info)
+    66c8     66c8     1ac4     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.debug_info)
+    818c     818c       75     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_info)
+    8201     8201       58     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flashrchw.o:(.debug_info)
+    8259     8259      551     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.debug_info)
+    87aa     87aa     235b     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.debug_info)
+    ab05     ab05     23f6     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.debug_info)
+    cefb     cefb     3464     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.debug_info)
+   1035f    1035f     2613     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.debug_info)
+   12972    12972      9e9     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.debug_info)
+   1335b    1335b      139     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_sw_handlers.o:(.debug_info)
+   13494    13494      241     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/startup.o:(.debug_info)
+   136d5    136d5       fc     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_info)
+   137d1    137d1       c1     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_info)
+   13892    13892       f5     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_info)
+   13987    13987       c8     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_info)
+   13a4f    13a4f       a0     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_info)
+       0        0      268     1 .debug_ranges
+       0        0       d0     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.debug_ranges)
+      d0       d0       18     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.debug_ranges)
+      e8       e8       18     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.debug_ranges)
+     100      100       28     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.debug_ranges)
+     128      128       48     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.debug_ranges)
+     170      170       28     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.debug_ranges)
+     198      198       28     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.debug_ranges)
+     1c0      1c0       20     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.debug_ranges)
+     1e0      1e0       20     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.debug_ranges)
+     200      200       28     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.debug_ranges)
+     228      228       40     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.debug_ranges)
+       0        0     522c     1 .debug_str
+       0        0     522c     1         <internal>:(.debug_str)
+       0        0       e8     1 .comment
+       0        0       e8     1         <internal>:(.comment)
+       0        0       18     4 .PPC.EMB.apuinfo
+       0        0       18     4         <internal>:(.PPC.EMB.apuinfo)
+       0        0      874     4 .debug_frame
+       0        0      290     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.debug_frame)
+     290      290       48     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.debug_frame)
+     2d8      2d8       44     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.debug_frame)
+     31c      31c       74     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.debug_frame)
+     390      390       2c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flash_map.o:(.debug_frame)
+     3bc      3bc       d4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.debug_frame)
+     490      490       2c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_frame)
+     4bc      4bc       78     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.debug_frame)
+     534      534       7c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.debug_frame)
+     5b0      5b0       5c     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.debug_frame)
+     60c      60c       60     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.debug_frame)
+     66c      66c       78     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.debug_frame)
+     6e4      6e4       d4     4         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.debug_frame)
+     7b8      7b8       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_frame)
+     7dc      7dc       2c     4         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_frame)
+     808      808       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_frame)
+     82c      82c       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_frame)
+     850      850       24     4         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_frame)
+       0        0     2db3     1 .debug_line
+       0        0     13af     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_core.o:(.debug_line)
+    13af     13af      198     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/xcp/xcp_symbols.o:(.debug_line)
+    1547     1547      104     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/adc.o:(.debug_line)
+    164b     164b      1b7     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/buttons.o:(.debug_line)
+    1802     1802       f5     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flash_map.o:(.debug_line)
+    18f7     18f7      1b0     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/led.o:(.debug_line)
+    1aa7     1aa7       b3     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_SW_mode_isr_vectors_MPC5744P.o:(.debug_line)
+    1b5a     1b5a       87     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/flashrchw.o:(.debug_line)
+    1be1     1be1      12f     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/MPC57xx__Interrupt_Init.o:(.debug_line)
+    1d10     1d10      2b6     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/can.o:(.debug_line)
+    1fc6     1fc6      1f5     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_pgm.o:(.debug_line)
+    21bb     21bb      11f     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/mode_entry.o:(.debug_line)
+    22da     22da      1f2     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/main.o:(.debug_line)
+    24cc     24cc      2cc     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/xcp_port.o:(.debug_line)
+    2798     2798       5b     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_sw_handlers.o:(.debug_line)
+    27f3     27f3      106     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/startup.o:(.debug_line)
+    28f9     28f9       ea     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_line)
+    29e3     29e3       d8     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_line)
+    2abb     2abb      148     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_line)
+    2c03     2c03       e5     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_line)
+    2ce8     2ce8       cb     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_line)
+       0        0       40     1 .debug_aranges
+       0        0       20     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/src/intc_sw_handlers.o:(.debug_aranges)
+      20       20       20     1         /keg/projects/DEVKIT-MPC5744P-Examples/examples/applications/XCP_CanFlash/startup.o:(.debug_aranges)
+       0        0      290     1 .debug_loc
+       0        0       a0     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memcpy.o):(.debug_loc)
+      a0       a0       44     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(memset.o):(.debug_loc)
+      e4       e4      13a     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(__filll_mem.o):(.debug_loc)
+     21e      21e       4c     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strcmp.o):(.debug_loc)
+     26a      26a       26     1         /keg/projects/DEVKIT-MPC5744P-Examples/build/e200_ewl2/llvm/lib/e200z4/fp/libc99.a(strlen.o):(.debug_loc)
+       0        0      c10     4 .symtab
+       0        0      c10     4         <internal>:(.symtab)
+       0        0      130     1 .shstrtab
+       0        0      130     1         <internal>:(.shstrtab)
+       0        0      906     1 .strtab
+       0        0      906     1         <internal>:(.strtab)
