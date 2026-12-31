@@ -44,8 +44,13 @@ SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/platform/${MCU}/Linker_Files/libs.
 # Determine memory layout based on RAM environment variable
 # Default: Flash memory (normal operation)
 # If RAM is set: RAM memory (for debugging/testing)
+# A project sets FLASH_LD before including include.mk to use a flash layout of
+# its own
+ifndef FLASH_LD
+	FLASH_LD := ${realpath ${wildcard ${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_flash.ld}}
+endif
 ifndef RAM
-	SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_flash.ld}}
+	SRC_LD += ${FLASH_LD}
 	SYMBOLS += START_FROM_FLASH
 else
 	SRC_LD += ${realpath ${wildcard ${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_ram.ld}}

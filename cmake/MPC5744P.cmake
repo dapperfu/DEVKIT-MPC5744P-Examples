@@ -36,12 +36,17 @@ endif()
 list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/platform/${MCU}/Linker_Files/libs.ld")
 
 # Memory layout: flash by default, RAM if RAM is set (environment or CMake)
+# A project sets FLASH_LD before including devkit.cmake to use a flash layout
+# of its own
+if(NOT DEFINED FLASH_LD)
+    set(FLASH_LD "${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_flash.ld")
+endif()
 if(DEFINED ENV{RAM} OR DEFINED RAM)
     # Reading RAM here also keeps CMake from calling -DRAM=1 unused
     message(STATUS "${MCU}: linking to run from RAM (RAM=${RAM}$ENV{RAM})")
     list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_ram.ld")
 else()
-    list(APPEND LINKER_SCRIPTS "${E200MK_DIR}/platform/${MCU}/Linker_Files/57xx_flash.ld")
+    list(APPEND LINKER_SCRIPTS "${FLASH_LD}")
     list(APPEND SYMBOLS START_FROM_FLASH)
 endif()
 
