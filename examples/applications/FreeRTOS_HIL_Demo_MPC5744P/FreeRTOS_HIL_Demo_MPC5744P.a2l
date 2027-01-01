@@ -1,0 +1,1203 @@
+ASAP2_VERSION 1 71
+/begin PROJECT FreeRTOS_HIL_Demo_MPC5744P "generated from map and ELF"
+  /begin MODULE FreeRTOS_HIL_Demo_MPC5744P "generated from map and ELF"
+    /begin A2ML
+      /* IF_DATA XCP with the layout of XCP 1.0. A master reads the values by
+         their place in it, so the parts that are not written stay here. */
+      struct Protocol_Layer {
+        uint;  /* protocol layer version, 0x0100 */
+        uint;  /* T1, ms */
+        uint;  /* T2 */
+        uint;  /* T3 */
+        uint;  /* T4 */
+        uint;  /* T5 */
+        uint;  /* T6 */
+        uint;  /* T7 */
+        uchar;  /* MAX_CTO */
+        uint;  /* MAX_DTO */
+        enum {
+          "BYTE_ORDER_MSB_LAST" = 0,
+          "BYTE_ORDER_MSB_FIRST" = 1
+        };
+        enum {
+          "ADDRESS_GRANULARITY_BYTE" = 1,
+          "ADDRESS_GRANULARITY_WORD" = 2,
+          "ADDRESS_GRANULARITY_DWORD" = 4
+        };
+        taggedstruct {
+          ("OPTIONAL_CMD" enum {
+            "GET_COMM_MODE_INFO" = 251,
+            "GET_ID" = 250,
+            "SET_REQUEST" = 249,
+            "GET_SEED" = 248,
+            "UNLOCK" = 247,
+            "SET_MTA" = 246,
+            "UPLOAD" = 245,
+            "SHORT_UPLOAD" = 244,
+            "BUILD_CHECKSUM" = 243,
+            "TRANSPORT_LAYER_CMD" = 242,
+            "USER_CMD" = 241,
+            "DOWNLOAD" = 240,
+            "DOWNLOAD_NEXT" = 239,
+            "DOWNLOAD_MAX" = 238,
+            "SHORT_DOWNLOAD" = 237,
+            "MODIFY_BITS" = 236,
+            "SET_CAL_PAGE" = 235,
+            "GET_CAL_PAGE" = 234,
+            "GET_PAG_PROCESSOR_INFO" = 233,
+            "GET_SEGMENT_INFO" = 232,
+            "GET_PAGE_INFO" = 231,
+            "SET_SEGMENT_MODE" = 230,
+            "GET_SEGMENT_MODE" = 229,
+            "COPY_CAL_PAGE" = 228,
+            "CLEAR_DAQ_LIST" = 227,
+            "SET_DAQ_PTR" = 226,
+            "WRITE_DAQ" = 225,
+            "SET_DAQ_LIST_MODE" = 224,
+            "GET_DAQ_LIST_MODE" = 223,
+            "START_STOP_DAQ_LIST" = 222,
+            "START_STOP_SYNCH" = 221,
+            "GET_DAQ_CLOCK" = 220,
+            "READ_DAQ" = 219,
+            "GET_DAQ_PROCESSOR_INFO" = 218,
+            "GET_DAQ_RESOLUTION_INFO" = 217,
+            "GET_DAQ_LIST_INFO" = 216,
+            "GET_DAQ_EVENT_INFO" = 215,
+            "FREE_DAQ" = 214,
+            "ALLOC_DAQ" = 213,
+            "ALLOC_ODT" = 212,
+            "ALLOC_ODT_ENTRY" = 211,
+            "PROGRAM_START" = 210,
+            "PROGRAM_CLEAR" = 209,
+            "PROGRAM" = 208,
+            "PROGRAM_RESET" = 207,
+            "GET_PGM_PROCESSOR_INFO" = 206,
+            "GET_SECTOR_INFO" = 205,
+            "PROGRAM_PREPARE" = 204,
+            "PROGRAM_FORMAT" = 203,
+            "PROGRAM_NEXT" = 202,
+            "PROGRAM_MAX" = 201,
+            "PROGRAM_VERIFY" = 200
+          })*;
+          "COMMUNICATION_MODE_SUPPORTED" taggedunion {
+            "BLOCK" taggedstruct {
+              "SLAVE";
+              "MASTER" struct {
+                uchar;  /* MAX_BS */
+                uchar;  /* MIN_ST */
+              };
+            };
+            "INTERLEAVED" uchar;  /* QUEUE_SIZE */
+          };
+          "SEED_AND_KEY_EXTERNAL_FUNCTION" char[256];
+        };
+      };
+      struct Daq {
+        enum {
+          "STATIC" = 0,
+          "DYNAMIC" = 1
+        };
+        uint;  /* MAX_DAQ */
+        uint;  /* MAX_EVENT_CHANNEL */
+        uchar;  /* MIN_DAQ */
+        enum {
+          "OPTIMISATION_TYPE_DEFAULT" = 0,
+          "OPTIMISATION_TYPE_ODT_TYPE_16" = 1,
+          "OPTIMISATION_TYPE_ODT_TYPE_32" = 2,
+          "OPTIMISATION_TYPE_ODT_TYPE_64" = 3,
+          "OPTIMISATION_TYPE_ODT_TYPE_ALIGNMENT" = 4,
+          "OPTIMISATION_TYPE_MAX_ENTRY_SIZE" = 5
+        };
+        enum {
+          "ADDRESS_EXTENSION_FREE" = 0,
+          "ADDRESS_EXTENSION_ODT" = 1,
+          "ADDRESS_EXTENSION_DAQ" = 3
+        };
+        enum {
+          "IDENTIFICATION_FIELD_TYPE_ABSOLUTE" = 0,
+          "IDENTIFICATION_FIELD_TYPE_RELATIVE_BYTE" = 1,
+          "IDENTIFICATION_FIELD_TYPE_RELATIVE_WORD" = 2,
+          "IDENTIFICATION_FIELD_TYPE_RELATIVE_WORD_ALIGNED" = 3
+        };
+        enum {
+          "GRANULARITY_ODT_ENTRY_SIZE_DAQ_BYTE" = 1,
+          "GRANULARITY_ODT_ENTRY_SIZE_DAQ_WORD" = 2,
+          "GRANULARITY_ODT_ENTRY_SIZE_DAQ_DWORD" = 4,
+          "GRANULARITY_ODT_ENTRY_SIZE_DAQ_DLONG" = 8
+        };
+        uchar;  /* MAX_ODT_ENTRY_SIZE_DAQ */
+        enum {
+          "NO_OVERLOAD_INDICATION" = 0,
+          "OVERLOAD_INDICATION_PID" = 1,
+          "OVERLOAD_INDICATION_EVENT" = 2
+        };
+        taggedstruct {
+          "PRESCALER_SUPPORTED";
+          "RESUME_SUPPORTED";
+          block "STIM" struct {
+            enum {
+          "GRANULARITY_ODT_ENTRY_SIZE_STIM_BYTE" = 1,
+          "GRANULARITY_ODT_ENTRY_SIZE_STIM_WORD" = 2,
+          "GRANULARITY_ODT_ENTRY_SIZE_STIM_DWORD" = 4,
+          "GRANULARITY_ODT_ENTRY_SIZE_STIM_DLONG" = 8
+        };
+            uchar;  /* MAX_ODT_ENTRY_SIZE_STIM */
+            taggedstruct {
+              "BIT_STIM_SUPPORTED";
+            };
+          };
+          block "TIMESTAMP_SUPPORTED" struct {
+            uint;  /* TIMESTAMP_TICKS */
+            enum {
+          "NO_TIME_STAMP" = 0,
+          "SIZE_BYTE" = 1,
+          "SIZE_WORD" = 2,
+          "SIZE_DWORD" = 4
+        };
+            enum {
+          "UNIT_1NS" = 0,
+          "UNIT_10NS" = 1,
+          "UNIT_100NS" = 2,
+          "UNIT_1US" = 3,
+          "UNIT_10US" = 4,
+          "UNIT_100US" = 5,
+          "UNIT_1MS" = 6,
+          "UNIT_10MS" = 7,
+          "UNIT_100MS" = 8,
+          "UNIT_1S" = 9
+        };
+            taggedstruct {
+              "TIMESTAMP_FIXED";
+            };
+          };
+          "PID_OFF_SUPPORTED";
+          (block "DAQ_LIST" struct {
+            uint;  /* DAQ_LIST_NUMBER */
+            taggedstruct {
+              "DAQ_LIST_TYPE" enum {
+                "DAQ" = 1,
+                "STIM" = 2,
+                "DAQ_STIM" = 3
+              };
+              "MAX_ODT" uchar;
+              "MAX_ODT_ENTRIES" uchar;
+              "FIRST_PID" uchar;
+              "EVENT_FIXED" uint;
+              block "PREDEFINED" taggedstruct {
+                (block "ODT" struct {
+                  uchar;  /* ODT number */
+                  taggedstruct {
+                    ("ODT_ENTRY" struct {
+                      uchar;  /* ODT_ENTRY number */
+                      ulong;  /* address */
+                      uchar;  /* address extension */
+                      uchar;  /* size */
+                      uchar;  /* BIT_OFFSET */
+                    })*;
+                  };
+                })*;
+              };
+            };
+          })*;
+          (block "EVENT" struct {
+            char[101];  /* name */
+            char[9];  /* short name */
+            uint;  /* channel number */
+            enum {
+              "DAQ" = 1,
+              "STIM" = 2,
+              "DAQ_STIM" = 3
+            };
+            uchar;  /* MAX_DAQ_LIST */
+            uchar;  /* time cycle */
+            uchar;  /* time unit */
+            uchar;  /* priority */
+          })*;
+        };
+      };
+      taggedunion Daq_Event {
+        "FIXED_EVENT_LIST" taggedstruct {
+          ("EVENT" uint)*;
+        };
+        "VARIABLE" taggedstruct {
+          block "AVAILABLE_EVENT_LIST" taggedstruct {
+            ("EVENT" uint)*;
+          };
+          block "DEFAULT_EVENT_LIST" taggedstruct {
+            ("EVENT" uint)*;
+          };
+        };
+      };
+      struct Pag {
+        uchar;  /* MAX_SEGMENTS */
+        taggedstruct {
+          "FREEZE_SUPPORTED";
+        };
+      };
+      struct Pgm {
+        enum {
+          "PGM_MODE_ABSOLUTE" = 1,
+          "PGM_MODE_FUNCTIONAL" = 2,
+          "PGM_MODE_ABSOLUTE_AND_FUNCTIONAL" = 3
+        };
+        uchar;  /* MAX_SECTORS */
+        uchar;  /* MAX_CTO_PGM */
+        taggedstruct {
+          (block "SECTOR" struct {
+            char[101];  /* name */
+            uchar;  /* number */
+            ulong;  /* address */
+            ulong;  /* length */
+            uchar;  /* clear sequence number */
+            uchar;  /* program sequence number */
+            uchar;  /* program method */
+          })*;
+          "COMMUNICATION_MODE_SUPPORTED" taggedunion {
+            "BLOCK" taggedstruct {
+              "SLAVE";
+              "MASTER" struct {
+                uchar;  /* MAX_BS_PGM */
+                uchar;  /* MIN_ST_PGM */
+              };
+            };
+            "INTERLEAVED" uchar;  /* QUEUE_SIZE_PGM */
+          };
+        };
+      };
+      struct Segment {
+        uchar;  /* number */
+        uchar;  /* number of pages */
+        uchar;  /* address extension */
+        uchar;  /* compression method */
+        uchar;  /* encryption method */
+        taggedstruct {
+          block "CHECKSUM" struct {
+            enum {
+              "XCP_ADD_11" = 1,
+              "XCP_ADD_12" = 2,
+              "XCP_ADD_14" = 3,
+              "XCP_ADD_22" = 4,
+              "XCP_ADD_24" = 5,
+              "XCP_ADD_44" = 6,
+              "XCP_CRC_16" = 7,
+              "XCP_CRC_16_CITT" = 8,
+              "XCP_CRC_32" = 9,
+              "XCP_USER_DEFINED" = 255
+            };
+            taggedstruct {
+              "MAX_BLOCK_SIZE" ulong;
+              "EXTERNAL_FUNCTION" char[256];
+            };
+          };
+          (block "PAGE" struct {
+            uchar;  /* number */
+            enum {
+              "ECU_ACCESS_NOT_ALLOWED" = 0,
+              "ECU_ACCESS_WITHOUT_XCP_ONLY" = 1,
+              "ECU_ACCESS_WITH_XCP_ONLY" = 2,
+              "ECU_ACCESS_DONT_CARE" = 3
+            };
+            enum {
+              "XCP_READ_ACCESS_NOT_ALLOWED" = 0,
+              "XCP_READ_ACCESS_WITHOUT_ECU_ONLY" = 1,
+              "XCP_READ_ACCESS_WITH_ECU_ONLY" = 2,
+              "XCP_READ_ACCESS_DONT_CARE" = 3
+            };
+            enum {
+              "XCP_WRITE_ACCESS_NOT_ALLOWED" = 0,
+              "XCP_WRITE_ACCESS_WITHOUT_ECU_ONLY" = 1,
+              "XCP_WRITE_ACCESS_WITH_ECU_ONLY" = 2,
+              "XCP_WRITE_ACCESS_DONT_CARE" = 3
+            };
+            taggedstruct {
+              "INIT_SEGMENT" uchar;
+            };
+          })*;
+          (block "ADDRESS_MAPPING" struct {
+            ulong;  /* source address */
+            ulong;  /* destination address */
+            ulong;  /* length */
+          })*;
+          "PGM_VERIFY" ulong;
+        };
+      };
+      taggedstruct Common_Parameters {
+        block "PROTOCOL_LAYER" struct Protocol_Layer;
+        block "SEGMENT" struct Segment;
+        block "DAQ" struct Daq;
+        block "PAG" struct Pag;
+        block "PGM" struct Pgm;
+        block "DAQ_EVENT" taggedunion Daq_Event;
+      };
+      struct CAN_Parameters {
+        uint;  /* XCP on CAN version, 0x0100 */
+        taggedstruct {
+          "CAN_ID_BROADCAST" ulong;
+          "CAN_ID_MASTER" ulong;  /* bit 31: extended */
+          "CAN_ID_SLAVE" ulong;
+          "BAUDRATE" ulong;  /* bit/s */
+          "SAMPLE_POINT" uchar;
+          "SAMPLE_RATE" enum {
+            "SINGLE" = 1,
+            "TRIPLE" = 3
+          };
+          "BTL_CYCLES" uchar;
+          "SJW" uchar;
+          "SYNC_EDGE" enum {
+            "SINGLE" = 1,
+            "DUAL" = 2
+          };
+          "MAX_DLC_REQUIRED";
+          (block "DAQ_LIST_CAN_ID" struct {
+            uint;  /* DAQ_LIST_NUMBER */
+            taggedstruct {
+              "VARIABLE";
+              "FIXED" ulong;
+            };
+          })*;
+        };
+      };
+      /* Written by xcp-a2l only, not a block of the standard. */
+      struct SCI_Parameters {
+        uint;  /* version */
+        ulong;  /* baud rate */
+        uint;  /* sample point */
+        enum {
+          "SINGLE" = 1,
+          "TRIPLE" = 3
+        };
+        enum {
+          "HEADER_LEN_CTR_WORD" = 4
+        };
+        enum {
+          "NO_CHECKSUM" = 0
+        };
+      };
+      block "IF_DATA" taggedunion if_data {
+        "XCP" struct {
+          taggedstruct Common_Parameters;
+          taggedstruct {
+            block "XCP_ON_CAN" struct {
+              struct CAN_Parameters;
+              taggedstruct Common_Parameters;
+            };
+            block "XCP_ON_SCI" struct {
+              struct SCI_Parameters;
+              taggedstruct Common_Parameters;
+            };
+          };
+        };
+      };
+    /end A2ML
+    /begin MOD_COMMON ""
+      BYTE_ORDER MSB_FIRST
+    /end MOD_COMMON
+    /begin IF_DATA XCP
+      /begin DAQ DYNAMIC 0 2 0 OPTIMISATION_TYPE_DEFAULT ADDRESS_EXTENSION_FREE IDENTIFICATION_FIELD_TYPE_ABSOLUTE GRANULARITY_ODT_ENTRY_SIZE_DAQ_BYTE 0xF8 NO_OVERLOAD_INDICATION
+        /begin EVENT "DAQ_10ms" "DAQ_10ms" 0 DAQ 0xFF 0 6 0 /end EVENT
+        /begin EVENT "DAQ_Fast" "DAQ_Fast" 1 DAQ 0xFF 0 6 0 /end EVENT
+        /begin EVENT "DAQ_100ms" "DAQ_100m" 2 DAQ 0xFF 0 6 0 /end EVENT
+        /begin EVENT "DAQ_1s" "DAQ_1s" 3 DAQ 0xFF 0 6 0 /end EVENT
+      /end DAQ
+    /end IF_DATA
+    /begin RECORD_LAYOUT RL_UBYTE FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT
+    /begin RECORD_LAYOUT RL_ULONG FNC_VALUES 1 ULONG ROW_DIR DIRECT /end RECORD_LAYOUT
+    /begin RECORD_LAYOUT RL_FLOAT32_IEEE FNC_VALUES 1 FLOAT32_IEEE ROW_DIR DIRECT /end RECORD_LAYOUT
+    /begin MEASUREMENT HIL_State "HIL_State" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x40000428
+      SYMBOL_LINK "HIL_State" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_Armed "HIL_Armed" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x40000429
+      SYMBOL_LINK "HIL_Armed" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_GroundSense "HIL_GroundSense" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x4000042A
+      SYMBOL_LINK "HIL_GroundSense" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_HarnessPresent "HIL_HarnessPresent" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x4000042B
+      SYMBOL_LINK "HIL_HarnessPresent" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_CurrentTest "HIL_CurrentTest" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x4000042C
+      SYMBOL_LINK "HIL_CurrentTest" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_GroundVoltage_V "HIL_GroundVoltage_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000430
+      SYMBOL_LINK "HIL_GroundVoltage_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_TestPassedCount "HIL_TestPassedCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000434
+      SYMBOL_LINK "HIL_TestPassedCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_TestFailedCount "HIL_TestFailedCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000438
+      SYMBOL_LINK "HIL_TestFailedCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_TestStatusMask "HIL_TestStatusMask" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x4000043C
+      SYMBOL_LINK "HIL_TestStatusMask" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_TestDoneMask "HIL_TestDoneMask" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000440
+      SYMBOL_LINK "HIL_TestDoneMask" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_RunCount "HIL_RunCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000444
+      SYMBOL_LINK "HIL_RunCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_DisarmLatency_us "HIL_DisarmLatency_us" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000448
+      SYMBOL_LINK "HIL_DisarmLatency_us" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_CommRejected "HIL_CommRejected" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x4000044C
+      SYMBOL_LINK "HIL_CommRejected" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_TestResult "HIL_TestResult" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x40000450
+      MATRIX_DIM 32
+      SYMBOL_LINK "HIL_TestResult" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT HIL_TestValue "HIL_TestValue" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000470
+      MATRIX_DIM 32
+      SYMBOL_LINK "HIL_TestValue" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PWM_CommandedFrequency_Hz "PWM_CommandedFrequency_Hz" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x400004F0
+      MATRIX_DIM 6
+      SYMBOL_LINK "PWM_CommandedFrequency_Hz" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PWM_CommandedDuty_pct "PWM_CommandedDuty_pct" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000508
+      MATRIX_DIM 6
+      SYMBOL_LINK "PWM_CommandedDuty_pct" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PWM_FrequencyError_Hz "PWM_FrequencyError_Hz" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000520
+      MATRIX_DIM 6
+      SYMBOL_LINK "PWM_FrequencyError_Hz" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PWM_DutyError_pct "PWM_DutyError_pct" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000538
+      MATRIX_DIM 6
+      SYMBOL_LINK "PWM_DutyError_pct" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PWM_FaultCount "PWM_FaultCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000550
+      MATRIX_DIM 3
+      SYMBOL_LINK "PWM_FaultCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PWM_FaultLatency_ns "PWM_FaultLatency_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x4000055C
+      MATRIX_DIM 3
+      SYMBOL_LINK "PWM_FaultLatency_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_MeasuredFrequency_Hz "ETIMER_MeasuredFrequency_Hz" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000568
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_MeasuredFrequency_Hz" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_MeasuredDuty_pct "ETIMER_MeasuredDuty_pct" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000580
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_MeasuredDuty_pct" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_HighTime_ns "ETIMER_HighTime_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000598
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_HighTime_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_LowTime_ns "ETIMER_LowTime_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400005B0
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_LowTime_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_Latency_ns "ETIMER_Latency_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400005C8
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_Latency_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_OverrunCount "ETIMER_OverrunCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400005E0
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_OverrunCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_MissingCount "ETIMER_MissingCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400005F8
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_MissingCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_Valid "ETIMER_Valid" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x40000610
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_Valid" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ETIMER_EdgeCount "ETIMER_EdgeCount" A_UINT64 NO_COMPU_METHOD 0 0 0 1.8446744073709552e19
+      ECU_ADDRESS 0x40000618
+      MATRIX_DIM 6
+      SYMBOL_LINK "ETIMER_EdgeCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC0_Raw "ADC0_Raw" UWORD NO_COMPU_METHOD 0 0 0 65535
+      ECU_ADDRESS 0x40000648
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC0_Raw" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC1_Raw "ADC1_Raw" UWORD NO_COMPU_METHOD 0 0 0 65535
+      ECU_ADDRESS 0x4000064E
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC1_Raw" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC0_Voltage_V "ADC0_Voltage_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000654
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC0_Voltage_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC1_Voltage_V "ADC1_Voltage_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000660
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC1_Voltage_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_ExpectedVoltage_V "ADC_ExpectedVoltage_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x4000066C
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC_ExpectedVoltage_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_VoltageError_V "ADC_VoltageError_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000678
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC_VoltageError_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_Average_V "ADC_Average_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000684
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC_Average_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_Min_V "ADC_Min_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000690
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC_Min_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_Max_V "ADC_Max_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x4000069C
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC_Max_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_StdDev_V "ADC_StdDev_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x400006A8
+      MATRIX_DIM 3
+      SYMBOL_LINK "ADC_StdDev_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_Potentiometer_V "ADC_Potentiometer_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x400006B4
+      SYMBOL_LINK "ADC_Potentiometer_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_TauMeasured_ms "ADC_TauMeasured_ms" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x400006B8
+      SYMBOL_LINK "ADC_TauMeasured_ms" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT ADC_ConversionTime_ns "ADC_ConversionTime_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006BC
+      MATRIX_DIM 2
+      SYMBOL_LINK "ADC_ConversionTime_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CTU_TriggerCount "CTU_TriggerCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006C4
+      SYMBOL_LINK "CTU_TriggerCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CTU_ResultCount "CTU_ResultCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006C8
+      SYMBOL_LINK "CTU_ResultCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CTU_ErrorCount "CTU_ErrorCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006CC
+      SYMBOL_LINK "CTU_ErrorCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_CommandedMask "GPIO_CommandedMask" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006D0
+      SYMBOL_LINK "GPIO_CommandedMask" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_MeasuredMask "GPIO_MeasuredMask" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006D4
+      SYMBOL_LINK "GPIO_MeasuredMask" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_Mismatches "GPIO_Mismatches" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006D8
+      SYMBOL_LINK "GPIO_Mismatches" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_InterruptCount "GPIO_InterruptCount" A_UINT64 NO_COMPU_METHOD 0 0 0 1.8446744073709552e19
+      ECU_ADDRESS 0x400006E0
+      MATRIX_DIM 3
+      SYMBOL_LINK "GPIO_InterruptCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_InterruptLatency_ns "GPIO_InterruptLatency_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400006F8
+      MATRIX_DIM 3
+      SYMBOL_LINK "GPIO_InterruptLatency_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_EdgeTime_us "GPIO_EdgeTime_us" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000704
+      MATRIX_DIM 3
+      SYMBOL_LINK "GPIO_EdgeTime_us" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_MissedEdges "GPIO_MissedEdges" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000710
+      SYMBOL_LINK "GPIO_MissedEdges" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT GPIO_ExtraEdges "GPIO_ExtraEdges" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000714
+      SYMBOL_LINK "GPIO_ExtraEdges" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT Wave_Sine_Value "Wave_Sine_Value" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000718
+      SYMBOL_LINK "Wave_Sine_Value" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT Wave_Square_Value "Wave_Square_Value" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x4000071C
+      SYMBOL_LINK "Wave_Square_Value" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT Wave_Saw_Value "Wave_Saw_Value" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000720
+      SYMBOL_LINK "Wave_Saw_Value" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT Wave_Time_ms "Wave_Time_ms" UWORD NO_COMPU_METHOD 0 0 0 65535
+      ECU_ADDRESS 0x40000724
+      SYMBOL_LINK "Wave_Time_ms" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT Wave_Sequence "Wave_Sequence" UWORD NO_COMPU_METHOD 0 0 0 65535
+      ECU_ADDRESS 0x40000726
+      SYMBOL_LINK "Wave_Sequence" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN0_TxCount "CAN0_TxCount" A_UINT64 NO_COMPU_METHOD 0 0 0 1.8446744073709552e19
+      ECU_ADDRESS 0x40000728
+      SYMBOL_LINK "CAN0_TxCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN0_RxCount "CAN0_RxCount" A_UINT64 NO_COMPU_METHOD 0 0 0 1.8446744073709552e19
+      ECU_ADDRESS 0x40000730
+      SYMBOL_LINK "CAN0_RxCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN1_TxCount "CAN1_TxCount" A_UINT64 NO_COMPU_METHOD 0 0 0 1.8446744073709552e19
+      ECU_ADDRESS 0x40000738
+      SYMBOL_LINK "CAN1_TxCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN1_RxCount "CAN1_RxCount" A_UINT64 NO_COMPU_METHOD 0 0 0 1.8446744073709552e19
+      ECU_ADDRESS 0x40000740
+      SYMBOL_LINK "CAN1_RxCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN_BusOffCount "CAN_BusOffCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000748
+      MATRIX_DIM 2
+      SYMBOL_LINK "CAN_BusOffCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN_ErrorCount "CAN_ErrorCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000750
+      MATRIX_DIM 2
+      SYMBOL_LINK "CAN_ErrorCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN_DroppedCount "CAN_DroppedCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000758
+      MATRIX_DIM 2
+      SYMBOL_LINK "CAN_DroppedCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT CAN_LostCount "CAN_LostCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000760
+      MATRIX_DIM 2
+      SYMBOL_LINK "CAN_LostCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT UART_PacketCount "UART_PacketCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000768
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_PacketCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT UART_CRCErrorCount "UART_CRCErrorCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000770
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_CRCErrorCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT UART_LoopbackLatency_us "UART_LoopbackLatency_us" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000778
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_LoopbackLatency_us" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT UART_TimeoutCount "UART_TimeoutCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000780
+      SYMBOL_LINK "UART_TimeoutCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT UART_OverflowCount "UART_OverflowCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000784
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_OverflowCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT SENT_ValidFrameCount "SENT_ValidFrameCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x4000078C
+      MATRIX_DIM 3
+      SYMBOL_LINK "SENT_ValidFrameCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT SENT_CRCErrorCount "SENT_CRCErrorCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x40000798
+      MATRIX_DIM 3
+      SYMBOL_LINK "SENT_CRCErrorCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT SENT_LastData "SENT_LastData" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007A4
+      MATRIX_DIM 3
+      SYMBOL_LINK "SENT_LastData" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PIT_MinPeriod_ns "PIT_MinPeriod_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007B0
+      SYMBOL_LINK "PIT_MinPeriod_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT PIT_MaxPeriod_ns "PIT_MaxPeriod_ns" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007B4
+      SYMBOL_LINK "PIT_MaxPeriod_ns" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT LED_RGB_ActualMask "LED_RGB_ActualMask" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x400007B8
+      SYMBOL_LINK "LED_RGB_ActualMask" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT Heartbeat "Heartbeat" UBYTE NO_COMPU_METHOD 0 0 0 255
+      ECU_ADDRESS 0x400007B9
+      SYMBOL_LINK "Heartbeat" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT RTOS_CPU_Load_pct "RTOS_CPU_Load_pct" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x400007BC
+      SYMBOL_LINK "RTOS_CPU_Load_pct" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 3 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT RTOS_OverrunCount "RTOS_OverrunCount" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007C0
+      SYMBOL_LINK "RTOS_OverrunCount" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 3 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT RTOS_TickIrqRate_Hz "RTOS_TickIrqRate_Hz" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007C4
+      SYMBOL_LINK "RTOS_TickIrqRate_Hz" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 3 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT RTOS_TicksSuppressed "RTOS_TicksSuppressed" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007C8
+      SYMBOL_LINK "RTOS_TicksSuppressed" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 3 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT SYS_CoreClock_Hz "SYS_CoreClock_Hz" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007CC
+      SYMBOL_LINK "SYS_CoreClock_Hz" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 3 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT RTOS_StackFree_pct "RTOS_StackFree_pct" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x400007D0
+      MATRIX_DIM 12
+      SYMBOL_LINK "RTOS_StackFree_pct" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 3 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_Lpf_V "MODEL_Lpf_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000800
+      SYMBOL_LINK "MODEL_Lpf_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 1 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_Butterworth_V "MODEL_Butterworth_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000804
+      SYMBOL_LINK "MODEL_Butterworth_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_Pid "MODEL_Pid" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000808
+      SYMBOL_LINK "MODEL_Pid" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_Observer_V "MODEL_Observer_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x4000080C
+      SYMBOL_LINK "MODEL_Observer_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_Rms "MODEL_Rms" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000810
+      SYMBOL_LINK "MODEL_Rms" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_SpectrumPeak_Hz "MODEL_SpectrumPeak_Hz" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000814
+      SYMBOL_LINK "MODEL_SpectrumPeak_Hz" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_SpectrumAmplitude_V "MODEL_SpectrumAmplitude_V" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x40000818
+      SYMBOL_LINK "MODEL_SpectrumAmplitude_V" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT MODEL_MatrixTrace "MODEL_MatrixTrace" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -3.4028234663852886e38 3.4028234663852886e38
+      ECU_ADDRESS 0x4000081C
+      SYMBOL_LINK "MODEL_MatrixTrace" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 2 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin CHARACTERISTIC HIL_Enable "HIL_Enable" VALUE 0x40000000 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "HIL_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_TestSelect "HIL_TestSelect" VALUE 0x40000004 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "HIL_TestSelect" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_SettleTime_ms "HIL_SettleTime_ms" VALUE 0x40000008 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "HIL_SettleTime_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_FreqTolerance_pct "HIL_FreqTolerance_pct" VALUE 0x4000000C RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "HIL_FreqTolerance_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_DutyTolerance_pct "HIL_DutyTolerance_pct" VALUE 0x40000010 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "HIL_DutyTolerance_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_AdcTolerance_V "HIL_AdcTolerance_V" VALUE 0x40000014 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "HIL_AdcTolerance_V" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_AdcMatchTolerance_V "HIL_AdcMatchTolerance_V" VALUE 0x40000018 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "HIL_AdcMatchTolerance_V" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Enable "Blink6_Enable" VALUE 0x4000001C RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "Blink6_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Mode "Blink6_Mode" VALUE 0x4000001D RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "Blink6_Mode" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_ChannelEnable "Blink6_ChannelEnable" VAL_BLK 0x4000001E RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 6
+      SYMBOL_LINK "Blink6_ChannelEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_WaveformSource "Blink6_WaveformSource" VAL_BLK 0x40000024 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 6
+      SYMBOL_LINK "Blink6_WaveformSource" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Frequency_Hz "Blink6_Frequency_Hz" VAL_BLK 0x4000002C RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      MATRIX_DIM 3
+      SYMBOL_LINK "Blink6_Frequency_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Duty_pct "Blink6_Duty_pct" VAL_BLK 0x40000038 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      MATRIX_DIM 6
+      SYMBOL_LINK "Blink6_Duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_BlinkFrequency_Hz "Blink6_BlinkFrequency_Hz" VAL_BLK 0x40000050 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      MATRIX_DIM 6
+      SYMBOL_LINK "Blink6_BlinkFrequency_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC GPIO_Settle_ms "GPIO_Settle_ms" VALUE 0x40000068 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "GPIO_Settle_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ETIMER_Timeout_ms "ETIMER_Timeout_ms" VALUE 0x4000006C RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "ETIMER_Timeout_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_SampleClocks "ADC_SampleClocks" VALUE 0x40000070 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "ADC_SampleClocks" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_Vref_V "ADC_Vref_V" VAL_BLK 0x40000074 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      MATRIX_DIM 2
+      SYMBOL_LINK "ADC_Vref_V" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_Gain "ADC_Gain" VAL_BLK 0x4000007C RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      MATRIX_DIM 2
+      SYMBOL_LINK "ADC_Gain" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_Vio_V "ADC_Vio_V" VALUE 0x40000084 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "ADC_Vio_V" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_Tau_ms "ADC_Tau_ms" VALUE 0x40000088 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "ADC_Tau_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_TestCarrier_Hz "ADC_TestCarrier_Hz" VALUE 0x4000008C RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "ADC_TestCarrier_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CTU_Delay_ns "CTU_Delay_ns" VALUE 0x40000090 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "CTU_Delay_ns" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN0_WaveEnable "CAN0_WaveEnable" VALUE 0x40000094 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "CAN0_WaveEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN0_StatusEnable "CAN0_StatusEnable" VALUE 0x40000095 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "CAN0_StatusEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN0_BitRate_kbps "CAN0_BitRate_kbps" VALUE 0x40000098 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "CAN0_BitRate_kbps" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN1_BitRate_kbps "CAN1_BitRate_kbps" VALUE 0x4000009C RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "CAN1_BitRate_kbps" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN0_DaqBudget_pct "CAN0_DaqBudget_pct" VALUE 0x400000A0 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "CAN0_DaqBudget_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_Baud "UART_Baud" VAL_BLK 0x400000A4 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_Baud" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_Period_ms "UART_Period_ms" VALUE 0x400000AC RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "UART_Period_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_Timeout_ms "UART_Timeout_ms" VALUE 0x400000B0 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "UART_Timeout_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_StopBits "UART_StopBits" VAL_BLK 0x400000B4 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_StopBits" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_LoopEnable "UART_LoopEnable" VALUE 0x400000B6 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "UART_LoopEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_PacketSize "UART_PacketSize" VALUE 0x400000B7 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "UART_PacketSize" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_Pattern "UART_Pattern" VALUE 0x400000B8 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "UART_Pattern" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Sine_Enable "Wave_Sine_Enable" VALUE 0x400000B9 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "Wave_Sine_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Square_Enable "Wave_Square_Enable" VALUE 0x400000BA RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "Wave_Square_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Saw_Enable "Wave_Saw_Enable" VALUE 0x400000BB RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "Wave_Saw_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Sine_Frequency_Hz "Wave_Sine_Frequency_Hz" VALUE 0x400000BC RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Sine_Frequency_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Sine_Amplitude "Wave_Sine_Amplitude" VALUE 0x400000C0 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Sine_Amplitude" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Square_Frequency_Hz "Wave_Square_Frequency_Hz" VALUE 0x400000C4 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Square_Frequency_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Square_Amplitude "Wave_Square_Amplitude" VALUE 0x400000C8 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Square_Amplitude" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Square_Duty_pct "Wave_Square_Duty_pct" VALUE 0x400000CC RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Square_Duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Saw_Frequency_Hz "Wave_Saw_Frequency_Hz" VALUE 0x400000D0 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Saw_Frequency_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Saw_Amplitude "Wave_Saw_Amplitude" VALUE 0x400000D4 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Saw_Amplitude" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_RGB_Enable "LED_RGB_Enable" VALUE 0x400000D8 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_RGB_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Red_Enable "LED_Red_Enable" VALUE 0x400000D9 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Red_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Green_Enable "LED_Green_Enable" VALUE 0x400000DA RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Green_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Blue_Enable "LED_Blue_Enable" VALUE 0x400000DB RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Blue_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Red_Source "LED_Red_Source" VALUE 0x400000DC RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Red_Source" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Green_Source "LED_Green_Source" VALUE 0x400000DD RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Green_Source" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Blue_Source "LED_Blue_Source" VALUE 0x400000DE RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Blue_Source" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Blink5_Enable "LED_Blink5_Enable" VALUE 0x400000DF RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Blink5_Enable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Blink5_Period_ms "LED_Blink5_Period_ms" VAL_BLK 0x400000E0 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      MATRIX_DIM 3
+      SYMBOL_LINK "LED_Blink5_Period_ms" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC SENT_Tick_us "SENT_Tick_us" VALUE 0x400000EC RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "SENT_Tick_us" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC SENT_Data "SENT_Data" VAL_BLK 0x400000F0 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      MATRIX_DIM 3
+      SYMBOL_LINK "SENT_Data" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC PIT_TestPeriod_us "PIT_TestPeriod_us" VALUE 0x400000FC RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "PIT_TestPeriod_us" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC FAULT_ActiveHigh "FAULT_ActiveHigh" VAL_BLK 0x40000100 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 3
+      SYMBOL_LINK "FAULT_ActiveHigh" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC FAULT_ResponseLimit_us "FAULT_ResponseLimit_us" VALUE 0x40000104 RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "FAULT_ResponseLimit_us" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_FastEnable "RTOS_FastEnable" VALUE 0x40000108 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "RTOS_FastEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_SlowEnable "RTOS_SlowEnable" VALUE 0x40000109 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "RTOS_SlowEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_MatrixRepeat "RTOS_MatrixRepeat" VALUE 0x4000010C RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      SYMBOL_LINK "RTOS_MatrixRepeat" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_LpfCutoff_Hz "RTOS_LpfCutoff_Hz" VALUE 0x40000110 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "RTOS_LpfCutoff_Hz" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_PidKp "RTOS_PidKp" VALUE 0x40000114 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "RTOS_PidKp" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_PidKi "RTOS_PidKi" VALUE 0x40000118 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "RTOS_PidKi" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_AutoStart "HIL_AutoStart" VALUE 0x400003C0 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "HIL_AutoStart" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_Command "HIL_Command" VALUE 0x400003C1 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "HIL_Command" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC HIL_GroundSenseRequired "HIL_GroundSenseRequired" VALUE 0x400003C2 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "HIL_GroundSenseRequired" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Polarity "Blink6_Polarity" VAL_BLK 0x400003C3 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 6
+      SYMBOL_LINK "Blink6_Polarity" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Deadtime_ns "Blink6_Deadtime_ns" VAL_BLK 0x400003CC RL_ULONG 0 NO_COMPU_METHOD 0 4294967295
+      MATRIX_DIM 3
+      SYMBOL_LINK "Blink6_Deadtime_ns" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Blink6_Phase_deg "Blink6_Phase_deg" VAL_BLK 0x400003D8 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      MATRIX_DIM 6
+      SYMBOL_LINK "Blink6_Phase_deg" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC GPIO_Polarity "GPIO_Polarity" VAL_BLK 0x400003F0 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 3
+      SYMBOL_LINK "GPIO_Polarity" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ETIMER_FilterPeriod "ETIMER_FilterPeriod" VALUE 0x400003F3 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "ETIMER_FilterPeriod" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ETIMER_FilterCount "ETIMER_FilterCount" VALUE 0x400003F4 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "ETIMER_FilterCount" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC ADC_Offset_V "ADC_Offset_V" VAL_BLK 0x400003F8 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      MATRIX_DIM 2
+      SYMBOL_LINK "ADC_Offset_V" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN1_WaveEnable "CAN1_WaveEnable" VALUE 0x40000400 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "CAN1_WaveEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC CAN1_StatusEnable "CAN1_StatusEnable" VALUE 0x40000401 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "CAN1_StatusEnable" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC UART_Parity "UART_Parity" VAL_BLK 0x40000402 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      MATRIX_DIM 2
+      SYMBOL_LINK "UART_Parity" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Saw_Reverse "Wave_Saw_Reverse" VALUE 0x40000404 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "Wave_Saw_Reverse" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Sine_Offset "Wave_Sine_Offset" VALUE 0x40000408 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Sine_Offset" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Sine_Phase_deg "Wave_Sine_Phase_deg" VALUE 0x4000040C RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Sine_Phase_deg" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Square_Offset "Wave_Square_Offset" VALUE 0x40000410 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Square_Offset" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Square_Phase_deg "Wave_Square_Phase_deg" VALUE 0x40000414 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Square_Phase_deg" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Saw_Offset "Wave_Saw_Offset" VALUE 0x40000418 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Saw_Offset" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC Wave_Saw_Phase_deg "Wave_Saw_Phase_deg" VALUE 0x4000041C RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "Wave_Saw_Phase_deg" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Red_Manual "LED_Red_Manual" VALUE 0x40000420 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Red_Manual" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Green_Manual "LED_Green_Manual" VALUE 0x40000421 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Green_Manual" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC LED_Blue_Manual "LED_Blue_Manual" VALUE 0x40000422 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "LED_Blue_Manual" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC FAULT_Filter "FAULT_Filter" VALUE 0x40000423 RL_UBYTE 0 NO_COMPU_METHOD 0 255
+      SYMBOL_LINK "FAULT_Filter" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC RTOS_PidKd "RTOS_PidKd" VALUE 0x40000424 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD -3.4028234663852886e38 3.4028234663852886e38
+      SYMBOL_LINK "RTOS_PidKd" 0
+    /end CHARACTERISTIC
+  /end MODULE
+/end PROJECT
