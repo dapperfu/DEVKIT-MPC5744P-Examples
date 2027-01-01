@@ -2,8 +2,8 @@
 
 Twenty concurrent square waves on the **DEVKIT-MPC5744P Rev E**: ten autonomous
 FlexPWM outputs (4 MHz down to 125 kHz) and ten CPU-driven GPIO outputs
-(1 Hz to 512 Hz at stage 0). The same ELF runs on the board and in the QEMU
-`devkit-mpc5744p` SIL machine.
+(1 Hz to 512 Hz at stage 0). The same ELF runs on the board and on the
+emulator e200-rs.
 
 FlexPWM is the hardware timing reference. GPIO modes A–E compare bare-metal,
 PIT-ISR, FreeRTOS, and parallel-write software paths under measured CPU load.
@@ -23,12 +23,14 @@ FreeRTOS heap object appears in the image.
 
 ```bash
 make unit-test                  # FlexPWM maths, PIT quantise, jitter
-make check QEMU_SRC=/path/to/qemu-powerpc-e200-eabi
+make check                      # also mypy and the test on e200-rs
 make bench                      # illustrative report skeleton (long matrix later)
 ```
 
-`make sil-test` skips with an explicit reason until the QEMU tree exposes
-20Square pin-capture support (`plans/20square-pin-capture.md`).
+`make sil-test` runs the image on e200-rs: the period of every FlexPWM output,
+the ten GPIOs as a binary counter, and the two LEDs, all at the pins. It needs
+`e200-sim` (<https://github.com/dapperfu/e200-emu-rs>) in `PATH` or
+`E200_SIM=/path/to/e200-sim`, and skips with a reason without it.
 
 ## Pins
 
@@ -63,10 +65,9 @@ Something runs at 1 kHz behind it:
 - **Mode A** has no scheduler and runs with interrupts off. Its busy-wait
   loop polls PIT_0 channel 3, a 1 kHz timer with no interrupt.
 
-In QEMU, modes A and C both give red pulses of exactly 70.0 ms and a
-beat of exactly 1000 ms. With the machine's potentiometer at 1229 of 4095
-(3 ms), blue is lit 3 ms of every 10 ms (30.05 %); at 0 it stays dark and
-at 4095 fully lit. Requirements `SQ-LED-001`, `SQ-LED-003` and
+On e200-rs, mode A gives red pulses of exactly 70.0 ms and a
+beat of exactly 1000 ms. With the potentiometer at 1229 of 4095
+(3 ms), blue is lit 3 ms of every 10 ms . Requirements `SQ-LED-001`, `SQ-LED-003` and
 `SQ-LED-004`.
 
 ## Modes
