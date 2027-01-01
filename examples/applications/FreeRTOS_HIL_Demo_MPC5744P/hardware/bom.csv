@@ -1,0 +1,15 @@
+quantity,part,for
+1,DEVKIT-MPC5744P Rev E or E1,
+1,12 V power supply,CAN and LIN transceivers of the board
+30,Jumper wires 2.54 mm female/male,harness
+1,Solderless breadboard,
+1,SN65HVD230 CAN transceiver module (3.3 V),CAN1
+3,Resistor 47 kohm 1 %,RC filters
+3,Capacitor 220 nF 5 % film or C0G,RC filters
+1,Resistor 10 kohm,pull-up of the ground sense
+1,74HC244 (or six 2N7000),LED buffer
+6,LED,Blink6
+6,Resistor 1 kohm,LEDs
+2,USB-CAN interface with SocketCAN driver,can0 and can1 of the host
+4,Resistor 120 ohm,CAN termination as each bus needs it
+1,Logic analyzer 8 channels (optional),
