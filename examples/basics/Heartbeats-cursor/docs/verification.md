@@ -1,7 +1,7 @@
 # Heartbeats verification
 
 The physical board gate is open. No board log has been pasted below. The
-host checks and the QEMU run are the evidence collected with this tree.
+host checks and the runs on e200-rs are the evidence collected with this tree.
 
 ## Gates
 
@@ -9,14 +9,14 @@ host checks and the QEMU run are the evidence collected with this tree.
 | --- | --- | --- |
 | Host codec and DBC | `make host-test` | Pass. Unsigned wrap at 255, 0, 65535 and 4294967295, including the count one before each boundary. cantools decodes `Heartbeats-cursor.dbc` to the same integers. |
 | Static allocation and RAM | `make` and `make TOOLCHAIN=gcc` | Pass. Both images link. Neither ELF contains `malloc`, `calloc`, `realloc`, `free`, `pvPortMalloc`, `vPortFree` or `ucHeap`. The startup stack in the map is `0x1000` (4096) bytes. |
-| QEMU SIL | `make qemu-test` | Pass, 6 tests, guest tick as the time base. |
+| SIL on e200-rs | `make sil-test` | Pass, 6 tests, guest tick as the time base. |
 | DEVKIT-MPC5744P | Procedure below | Open. Do not treat this file as a board result. |
 
-`make qemu-test` uses `unshare -Urn`, `vcan0`, and
-`qemu-system-ppc -M devkit-mpc5744p`. Wall-clock `time.time()` is only a
-hang timeout. The acceptance window is guest ticks `(0, 60000]`.
+`make sil-test` needs `e200-sim` of [e200-rs](https://github.com/dapperfu/e200-emu-rs), in `PATH`
+or named by `E200_SIM`.
+It takes about five minutes and uses virtual time only. The acceptance window is guest ticks `(0, 60000]`.
 
-## QEMU results
+## Results on e200-rs
 
 Stopped with `heartbeat_diag.tick` in `[60000, 60010)`.
 
@@ -28,26 +28,25 @@ Stopped with `heartbeat_diag.tick` in `[60000, 60010)`.
 | 0x105 frames | 30, DLC 1, from 255 downward | Match |
 | Total | 6690 | Match |
 | Missed releases, queue drops, aborts | 0 | Match |
-| Release phase before the final single-step | within 1 tick | Match |
+| Release phase | within 1 tick | Match |
 | Stack free words | at least 64 of 256 | Match |
 | Rollover ELF | counters start at 4294967294, 65534, 254 and 1, then wrap | Match |
-| CAN fault | LEDs keep releasing and the abort count rises | Match. With no peer the model still completes a transmit, so the test also clears INTC PSR[522], clears `IMASK1`, and sets `MCR[FRZ,HALT]`. |
+| CAN fault | LEDs keep releasing and the abort count rises | Match. e200-rs acknowledges every frame, so the test lets another node fill the bus with identifier 0: no frame of the program gets through. |
 
 The first release of a period-P task is tick P, so the half-open window
 holds 6000, 600, 60 and 30 frames.
 
-SIUL2.GPDO at `0xFFFC132B`, `0xFFFC132C` and `0xFFFC132D` returned the
-active-low level implied by each colour's release count (off is 1, and an
-even release count is off). The run that passed compared 85 samples. Pin
-duty on a scope is still part of the board procedure. `docs/simulator.html`
-says the machine does not model pins; these three addresses did follow the
-latch in this QEMU.
+PC11, PC12 and PC13 and their copies on PA0, PA1 and PA2 were recorded at the
+pins over the whole run. Every edge belongs to a release of its task.
 
-A separate stop at guest tick 4002, before the 60 s pauses, left these
-unused stack words: U32 144, U16 147, U8 inc 147, U8 dec 146, red 172,
-green 173, blue 174, CAN TX 185, idle 181. Used words plus a 64-word margin
-are still below the port minimum of 256, so every depth in
-`include/heartbeat_config.h` stays 256.
+The first 60 s run on e200-rs found an error in `src/flexcan0.c`, since fixed.
+`find_free_mb()` took a mailbox whose transmit interrupt was still pending, and
+the new frame cleared its flag. Two of 6690 frames were sent but not counted,
+and each time `tx_sem` lost a token for good. After four of them every send
+would have timed out.
+
+The stack depths in `include/heartbeat_config.h` stay at the port minimum of
+256 words.
 
 ## What each column measures
 
