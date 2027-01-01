@@ -1,0 +1,29 @@
+DEVKIT-MPC5744P board: peripheral self-test through jumper wires
+
+The board makes PWM, GPIO, SENT, fault, UART and CAN signals, reads them back
+through jumpers between its headers, judges 26 tests and shows every value on
+CAN and XCP. README.md has the wiring and the use, requirements/ the
+requirements, design and tests.
+
+Connections
+  CAN    FlexCAN_0 on P111 (on-board transceiver, needs 12 V); FlexCAN_1 on
+         J5-15 TX, J5-13 RX (external 3.3 V transceiver); both 500 kbit/s
+  UART   LINFlexD_0 on the OpenSDA USB port: 115200 baud, 8N1, binary packets
+  Wires  hardware/harness.csv. The strap J1-12 to J2-13 arms the outputs.
+
+FreeRTOS
+  Kernel V11.2.0 of ../FreeRTOS_XCP_MPC5744P, static allocation only, tickless
+  idle. The tick is STM_0 channel 0 (1 kHz), the 1 ms tasks run from PIT_0
+  channel 0.
+
+Build
+  make            clang; make a2l also writes the A2L file
+  make test-unit  tests on the PC
+  make test-sil   the self-tests in QEMU, with a virtual harness
+  make test-hil   the self-tests on the board
+  CMake:
+  cmake -B build-llvm && cmake --build build-llvm
+
+Test HW: DEVKIT-MPC5744P Rev E/E1. Not yet run on a board; passes in QEMU.
+Fsys:    160 MHz PLL with 40 MHz crystal reference
+Target:  FLASH
