@@ -1,0 +1,25 @@
+requirement,source,tests
+HIL-SRS-001,firmware/drivers/flexpwm/flexpwm.c firmware/drivers/flexpwm/pwm_math.c,HIL-PWM-001 HIL-PWM-003 test_core.py
+HIL-SRS-002,firmware/drivers/flexpwm/pwm_math.c firmware/application/stimulus.c,HIL-PWM-002 HIL-PWM-004 HIL-XCP-002 test_core.py
+HIL-SRS-003,firmware/drivers/etimer/etimer.c firmware/drivers/etimer/capture_math.c,HIL-ETM-001 HIL-ETM-003 test_core.py
+HIL-SRS-004,firmware/drivers/etimer/etimer.c firmware/application/hil_manager.c,HIL-ETM-002
+HIL-SRS-005,firmware/drivers/flexpwm/flexpwm.c firmware/application/hil_manager.c,HIL-PWM-005
+HIL-SRS-006,firmware/drivers/adc/adc.c firmware/application/measurements.c,HIL-ADC-001 HIL-ADC-002 HIL-ADC-004 HIL-ADC-005 HIL-ADC-006 HIL-ADC-007
+HIL-SRS-007,firmware/drivers/ctu/ctu.c firmware/application/hil_manager.c,HIL-CTU-001
+HIL-SRS-008,firmware/application/waveform.c firmware/application/stimulus.c,HIL-WAVE-001 HIL-WAVE-002 HIL-ADC-006 test_core.py
+HIL-SRS-009,firmware/application/packet.c firmware/application/comms.c,HIL-WAVE-001 test_core.py
+HIL-SRS-010,firmware/drivers/gpio/gpio.c firmware/application/stimulus.c,HIL-GPIO-001 HIL-GPIO-003
+HIL-SRS-011,firmware/drivers/gpio/gpio.c,HIL-GPIO-002
+HIL-SRS-012,firmware/drivers/flexcan/flexcan.c,HIL-CAN-001 HIL-CAN-002 HIL-CAN-004
+HIL-SRS-013,firmware/drivers/flexcan/flexcan.c firmware/application/comms.c,HIL-CAN-003 HIL-CAN-004 test_hardware.py
+HIL-SRS-014,firmware/drivers/linflexd/linflexd.c firmware/application/packet.c,HIL-UART-001 HIL-UART-002 HIL-UART-003 HIL-UART-004 test_core.py
+HIL-SRS-015,firmware/drivers/sent/sent.c firmware/drivers/sent/sent_frame.c,HIL-SENT-001 HIL-SENT-002 test_core.py
+HIL-SRS-016,firmware/xcp/xcp_port.c firmware/application/calibration.c,HIL-XCP-001 HIL-XCP-002 HIL-XCP-003
+HIL-SRS-017,firmware/xcp/daq_budget.c firmware/xcp/xcp_port.c,HIL-XCP-005 test_core.py
+HIL-SRS-018,firmware/drivers/pit/pit.c src/main.c,HIL-PIT-001 HIL-RTOS-001
+HIL-SRS-019,firmware/application/hil_manager.c firmware/application/stimulus.c,HIL-GPIO-004
+HIL-SRS-020,firmware/application/models.c src/main.c,HIL-RTOS-001 test_core.py
+HIL-SRS-021,firmware/application/hil_manager.c,HIL-SYS-001 test_hardware.py
+HIL-SRS-022,src/main.c,HIL-XCP-004
+HIL-SRS-023,src/main.c firmware/freertos/FreeRTOSConfig.h,HIL-RTOS-002 test_hardware.py
+HIL-SRS-024,firmware/freertos/port.c firmware/freertos/portasm.S,HIL-RTOS-001 test_hardware.py
