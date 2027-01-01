@@ -157,7 +157,7 @@ footer p { margin: 0 auto .6rem; }
 <section id="start">
 <h2>Before you start</h2>
 <p>You should be able to read C and hexadecimal. You do not need to know CAN, XCP or any automotive tool.</p>
-<p><strong>SIL</strong> means software in the loop. The simulator executes the same ELF file you would flash to an NXP DEVKIT-MPC5744P board, instruction by instruction, with models of the pins, the analog converter and the CAN controller around it. The firmware and its XCP slave are the real thing. The hardware is a model that was written from the manuals and not compared with a board, so repeat important measurements on the real one.</p>
+<p><strong>SIL</strong> means software in the loop. The simulator executes the same ELF file you would flash to an NXP DEVKIT-MPC5744P board, instruction by instruction, with models of the pins, the analog converter and the CAN controller around it. The firmware and its XCP server are the real thing. The hardware is a model that was written from the manuals and not compared with a board, so repeat important measurements on the real one.</p>
 
 <h3>Find your way around the SIL</h3>
 <div class="wide"><table>
@@ -224,11 +224,11 @@ footer p { margin: 0 auto .6rem; }
 <h2>XCP in five ideas</h2>
 <p>XCP is the Universal Measurement and Calibration Protocol, standardized by ASAM as MCD-1 XCP. It succeeded CCP, the CAN Calibration Protocol. The X stands for the exchangeable transport: the same commands travel over CAN, CAN FD, Ethernet, FlexRay, USB or a serial line.</p>
 
-<h3>1. A master asks, a slave answers</h3>
-<p>The <strong>master</strong> is the tool on your PC. The <strong>slave</strong> is a small piece of code in the control unit. Here they use two CAN identifiers: commands go out on <code>0x7E0</code>, and everything comes back on <code>0x7E1</code>.</p>
+<h3>1. A client asks, a server answers</h3>
+<p>The <strong>client</strong> is the tool on your PC. The <strong>server</strong> is a small piece of code in the control unit. Here they use two CAN identifiers: commands go out on <code>0x7E0</code>, and everything comes back on <code>0x7E1</code>.</p>
 
 <h3>2. It works on memory addresses</h3>
-<p>The slave knows nothing about turn signals. It can read bytes at an address and write bytes at an address. That makes it small and generic, and it puts all the meaning into a file on the PC side.</p>
+<p>The server knows nothing about turn signals. It can read bytes at an address and write bytes at an address. That makes it small and generic, and it puts all the meaning into a file on the PC side.</p>
 
 <h3>3. The A2L file gives addresses their meaning</h3>
 <p>The A2L file (ASAM MCD-2 MC) lists each variable with its name, address, type, limits and conversion to physical units. It is generated from the ELF file of one particular build.</p>
@@ -246,15 +246,15 @@ footer p { margin: 0 auto .6rem; }
 <p>A <strong>measurement</strong> is a value the software computes, and you read it. A <strong>characteristic</strong>, usually called a calibration, is a value the software obeys, and you write it.</p>
 
 <h3>5. Two kinds of traffic</h3>
-<p><strong>Commands</strong> are a dialogue: one request, one response. <strong>DAQ</strong> (data acquisition) is a stream. You configure a list of variables once and tie it to an event. From then on the slave sends the values each time the event fires, without being asked.</p>
+<p><strong>Commands</strong> are a dialogue: one request, one response. <strong>DAQ</strong> (data acquisition) is a stream. You configure a list of variables once and tie it to an event. From then on the server sends the values each time the event fires, without being asked.</p>
 
 <figure>
 <div class="chain">
 <div><b>Source code</b>Declares variables and marks them for XCP</div>
 <div><b>ELF file</b>Fixes every address</div>
-<div><b>A2L file</b>Maps names to addresses, for the master</div>
-<div><b>Master</b>Turns your click into an address and bytes</div>
-<div><b>Slave</b>Reads or writes the memory</div>
+<div><b>A2L file</b>Maps names to addresses, for the client</div>
+<div><b>Client</b>Turns your click into an address and bytes</div>
+<div><b>Server</b>Reads or writes the memory</div>
 </div>
 <figcaption>From a name in C to a byte in the running controller.</figcaption>
 </figure>
@@ -273,7 +273,7 @@ footer p { margin: 0 auto .6rem; }
 <tr><td><code>cal_tap_ms</code></td><td class="n">300</td><td>A shorter press is a tap, a longer one a hold</td></tr>
 </table></div>
 <p>The default rates are not arbitrary. UN Regulation No. 48 asks for 90 ± 30 flashes per minute, which is the range from 60 to 120. So one parameter here carries a <em>legal</em> limit, and another, the three flashes of a lane change, is about comfort. You calibrate both kinds the same way, but you do not release them the same way.</p>
-<p>Two more values, <code>sim_enable</code> and <code>sim_buttons</code>, are test hooks. They let the master press the buttons. This is called a <strong>bypass</strong>: you replace an input to stimulate the function behind it.</p>
+<p>Two more values, <code>sim_enable</code> and <code>sim_buttons</code>, are test hooks. They let the client press the buttons. This is called a <strong>bypass</strong>: you replace an input to stimulate the function behind it.</p>
 
 <h3>How it looks in C</h3>
 <pre>volatile uint8_t cal_on_percent = 50U;   /* an ordinary variable  */
@@ -290,12 +290,12 @@ lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
 
 <section id="lab1" class="lab">
 <h2><span>Lab 1</span>Connect</h2>
-<p>Use the SIL's built-in XCP master. Work in the <span class="ui">XCP</span> or <span class="ui">Both</span> view.</p>
+<p>Use the SIL's built-in XCP client. Work in the <span class="ui">XCP</span> or <span class="ui">Both</span> view.</p>
 <ol class="steps">
 <li>Open the <span class="ui">Connect</span> tab. Check the two identifiers: CTO is <code>0x7E0</code>, for commands. DTO is <code>0x7E1</code>, for responses and data.</li>
 <li>Click <span class="ui">Connect</span>.</li>
 <li>Read the bar at the bottom. It turns green and shows <code>CTO 8 DTO 8</code>: no packet is longer than 8 bytes, because a classic CAN frame holds no more.</li>
-<li>Open the <span class="ui">Log</span> tab. <code>resource 0x05</code> means that this slave offers calibration (bit 0) and DAQ (bit 2). Flash programming (bit 4) is not offered.</li>
+<li>Open the <span class="ui">Log</span> tab. <code>resource 0x05</code> means that this server offers calibration (bit 0) and DAQ (bit 2). Flash programming (bit 4) is not offered.</li>
 </ol>
 <div class="seen"><b>Check</b>
 <label><input type="checkbox">The bar shows the station name Turn_Signal_MPC5744P.</label>
@@ -373,7 +373,7 @@ lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
 <h2><span>Lab 4</span>Speak XCP by hand</h2>
 <p>Every click so far became a few CAN frames. Now send them yourself.</p>
 <ol class="steps">
-<li>In the XCP view, click <span class="ui">Disconnect</span>. A slave serves one master at a time, and now that is you.</li>
+<li>In the XCP view, click <span class="ui">Disconnect</span>. The server accepts only one client at a time. In this lab, you are the client.</li>
 <li>Click <span class="ui">Reset</span>, and check that <span class="ui">RV1</span> is at 0.</li>
 <li>In the Board view, choose <span class="ui">Frames</span> in the <span class="ui">vcan0</span> panel. Copy a frame from below into its text box and click <span class="ui">Send</span>.</li>
 <li>Click <span class="ui">Stop</span> to freeze the list and find the answer on <code>7E1</code>. Click <span class="ui">Run</span> before you send the next one.</li>
@@ -391,7 +391,7 @@ lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
 <li><div class="f tx"><i>Send</i><code>7E0#F4 02 00 00 40 00 84 0C</code></div><div class="f"><i>Answer</i><code>FF 03 E8</code></div>
 <p><strong>SHORT_UPLOAD.</strong> Read <code>02</code> bytes at <code>0x4000840C</code>, the address of <code>flash_period_ms</code>. <code>03E8</code> is 1000.</p></li>
 </ol>
-<p>The names look at the traffic from the slave: <strong>upload</strong> is slave to master, <strong>download</strong> is master to slave.</p>
+<p>Watch the direction. In XCP, <strong>upload</strong> moves data from the server to the client, and <strong>download</strong> moves it from the client to the server. That is the opposite of what the words mean on the web.</p>
 
 <h3>Write a calibration</h3>
 <p>A write takes two commands. The address alone needs four bytes, so there is no room for the data in the same 8-byte frame.</p>
@@ -451,17 +451,17 @@ lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
 <p>You learn a protocol faster from its refusals. Stay connected from Lab 4 and send these. None of them harms the program.</p>
 <ol class="trace">
 <li><div class="f tx"><i>Send</i><code>7E0#F4 01 00 00 00 00 00 00</code></div><div class="f"><i>Answer</i><code>FE 24</code></div>
-<p><strong>Access denied.</strong> Address 0 is outside the RAM and the flash. Without this check in the slave, the read could stop the processor with an exception. In a moving car that would be your fault.</p></li>
+<p><strong>Access denied.</strong> Address 0 is outside the RAM and the flash. Without this check in the server, the read could stop the processor with an exception. In a moving car that would be your fault.</p></li>
 <li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 01 00 00 00</code></div><div class="f"><i>Answer</i><code>FF</code></div>
 <p>Point at the flash memory. Setting the address is allowed.</p></li>
 <li><div class="f tx"><i>Send</i><code>7E0#F0 01 00</code></div><div class="f"><i>Answer</i><code>FE 23</code></div>
-<p><strong>Write protected.</strong> The write is where the slave refuses.</p></li>
+<p><strong>Write protected.</strong> The write is where the server refuses.</p></li>
 <li><div class="f tx"><i>Send</i><code>7E0#F4 08 00 00 40 00 00 14</code></div><div class="f"><i>Answer</i><code>FE 22</code></div>
 <p><strong>Out of range.</strong> Eight bytes of data and the <code>FF</code> would need nine.</p></li>
 <li><div class="f tx"><i>Send</i><code>7E0#C0</code></div><div class="f"><i>Answer</i><code>FE 20</code></div>
 <p><strong>Unknown command.</strong></p></li>
 </ol>
-<p>Now the error that the slave does <em>not</em> report. The left signal is still on from Lab 4. Write 0 to <code>cal_on_percent</code>:</p>
+<p>Now the error that the server does <em>not</em> report. The left signal is still on from Lab 4. Write 0 to <code>cal_on_percent</code>:</p>
 <ol class="trace">
 <li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 00 18</code></div><div class="f"><i>Answer</i><code>FF</code></div></li>
 <li><div class="f tx"><i>Send</i><code>7E0#F0 01 00</code></div><div class="f"><i>Answer</i><code>FF</code></div>
@@ -472,7 +472,7 @@ lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
 
 <section id="lab6" class="lab">
 <h2><span>Lab 6</span>Build a DAQ list by hand</h2>
-<p>A DAQ list is a table in the slave. Each row, called an <strong>ODT</strong> (object descriptor table), becomes one packet. Each entry in a row is an address and a size. Seven bytes of data and one packet number fill a CAN frame exactly.</p>
+<p>A DAQ list is a table in the server. Each row, called an <strong>ODT</strong> (object descriptor table), becomes one packet. Each entry in a row is an address and a size. Seven bytes of data and one packet number fill a CAN frame exactly.</p>
 <p>Lab 5 left the lamp dark, so first restore the defaults with the two frames at the end of Lab 4. Keep the left signal on and RV1 at 0. Send these in order. Each answer is <code>FF</code> unless shown.</p>
 <ol class="trace">
 <li><div class="f tx"><i>Send</i><code>7E0#D6</code></div><p><strong>FREE_DAQ.</strong> Clear the old configuration.</p></li>
@@ -493,7 +493,7 @@ lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
 <tr><th>Bytes</th><td><code>00</code></td><td><code>01</code></td><td><code>01</code></td><td><code>00</code></td><td><code>01 A4</code></td><td><code>03 E8</code></td></tr>
 <tr><th>Means</th><td>ODT 0</td><td>left</td><td>red on</td><td>blue off</td><td>420 ms</td><td>1000 ms</td></tr>
 </table></div>
-<p>The packet contains no names, addresses or types. That makes it compact, and only a master that knows the configuration can read it. All five values come from the same run of the task, so they belong together. Reading them one by one with SHORT_UPLOAD could not promise that.</p>
+<p>The packet contains no names, addresses or types. That makes it compact, and only a client that knows the configuration can read it. All five values come from the same run of the task, so they belong together. Reading them one by one with SHORT_UPLOAD could not promise that.</p>
 <ol class="trace">
 <li><div class="f tx"><i>Send</i><code>7E0#DD 00</code></div><p><strong>START_STOP_SYNCH.</strong> Stop all lists.</p></li>
 <li><div class="f tx"><i>Send</i><code>7E0#FE</code></div><p><strong>DISCONNECT.</strong></p></li>
@@ -556,18 +556,18 @@ cal_on_percent       0 255     becomes   for example 30 70</pre></details>
 <section id="glossary">
 <h2>Glossary</h2>
 <dl>
-<dt>A2L</dt><dd>File that describes the variables of one build for the master. The format is ASAM MCD-2 MC, also called ASAP2.</dd>
+<dt>A2L</dt><dd>File that describes the variables of one build for the client. The format is ASAM MCD-2 MC, also called ASAP2.</dd>
 <dt>Characteristic</dt><dd>The A2L word for a calibration. It can be a single value, a curve or a map.</dd>
 <dt>CTO</dt><dd>Command transfer object: a command, a response, an error or an event message.</dd>
-<dt>DAQ</dt><dd>Data acquisition: measurements that the slave sends by itself, triggered by an event.</dd>
+<dt>DAQ</dt><dd>Data acquisition: measurements that the server sends by itself, triggered by an event.</dd>
 <dt>DBC</dt><dd>File that describes the ordinary CAN messages and their signals. It is to CAN messages what the A2L file is to memory.</dd>
 <dt>DTO</dt><dd>Data transfer object: a packet with measured data.</dd>
 <dt>ECU</dt><dd>Electronic control unit. Here, the DEVKIT-MPC5744P board.</dd>
-<dt>Event</dt><dd>A point in the program where the slave takes a sample, usually at the end of a task.</dd>
+<dt>Event</dt><dd>A point in the program where the server takes a sample, usually at the end of a task.</dd>
 <dt>MTA</dt><dd>Memory transfer address: the pointer that DOWNLOAD and UPLOAD use and move forward.</dd>
 <dt>ODT</dt><dd>Object descriptor table: the layout of one DAQ packet.</dd>
 </dl>
-<p style="margin-top:1.5rem">Go deeper: <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/tree/main/examples/applications/Turn_Signal_MPC5744P">the source code, A2L and DBC files of this example</a>. Start with <code>src/main.c</code> for the turn signal and <code>xcp/xcp_core.c</code> for the slave.</p>
+<p style="margin-top:1.5rem">Go deeper: <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/tree/main/examples/applications/Turn_Signal_MPC5744P">the source code, A2L and DBC files of this example</a>. Start with <code>src/main.c</code> for the turn signal and <code>xcp/xcp_core.c</code> for the server.</p>
 </section>
 
 </main>
