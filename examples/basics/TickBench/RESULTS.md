@@ -2,7 +2,7 @@
 
 Does a tickless FreeRTOS kernel time periodic tasks better than a ticking
 one on the MPC5744P? These are the measurements from the five TickBench
-variants in QEMU, with what they mean for the claims commonly made for a
+variants on the emulator e200-rs, with what they mean for the claims commonly made for a
 fully tickless kernel. [README.md](README.md) describes how the benchmark
 works.
 
@@ -11,7 +11,7 @@ thread of its own, at the lowest priority, that beats the red LED like a
 heart at 1 Hz and sets the blue LED's brightness from the potentiometer.
 It is not one of the measured tasks; its LEDs are checked from outside.
 
-**Status:** measured in QEMU only. The board run is still open (see
+**Status:** measured on e200-rs only. The board run is still open (see
 [On the board](#on-the-board)).
 
 ## Contents
@@ -36,12 +36,11 @@ It is not one of the measured tasks; its LEDs are checked from outside.
 
 | Item | Value |
 | --- | --- |
-| Target | DEVKIT-MPC5744P (`devkit-mpc5744p` machine of the e200 QEMU fork) |
+| Target | DEVKIT-MPC5744P on e200-rs (`e200-sim` 0.1.2) |
 | Kernel | FreeRTOS V11.2.0 and the MPC5744P port of `Hello_World_FreeRTOS`, unchanged |
 | Allocation | static only, no heap |
 | Compiler | LLVM (`/opt/e200-toolchain`), project default flags: no optimisation |
-| QEMU timing | strict lockstep, `-icount shift=4,sleep=off`: 16 ns of virtual time per instruction |
-| Lockstep quantum | 10 ms |
+| Timing of the emulator | instruction-timed, strict, in virtual time |
 | Run length | 12.5 s of virtual time per variant |
 | Measurement window | 10 s, from 1 s after the epoch (tick 0) |
 | Pin window | 9.9 s (from 1.05 s to 10.95 s of virtual time) |
@@ -49,7 +48,7 @@ It is not one of the measured tasks; its LEDs are checked from outside.
 | Deadline timer | PIT_0 channel 2, one-shot |
 | Tick | PIT_0 channel 0 |
 | Work per release | 100 passes of a busy loop |
-| Potentiometer | machine option `potentiometer=1229` (of 4095) |
+| Potentiometer | RV1 at 1229 of 4095 |
 
 ### Workload
 
@@ -104,47 +103,44 @@ program runs, and blue following the pot shows that its I/O works.
 
 | Variant | Interrupts/s | Busy | T3000 latency, mean / max | T1024 pin jitter (p2p) | Heartbeat edge jitter (p2p) | Missed releases |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| `tick1k` | 1,000 | 14.0 % | 368.7 / 682.1 µs | 969.2 µs | 55.2 µs | 21,120 |
-| `tick10k` | 10,000 | 24.0 % | 42.9 / 79.2 µs | 129.7 µs | 69.7 µs | 0 |
-| `idle1k` | 1,000 | 14.1 % | 368.9 / 682.4 µs | 969.4 µs | 55.3 µs | 21,120 |
-| `timer1k` | 5,000 | 24.3 % | 24.9 / 46.3 µs | 59.6 µs | 71.2 µs | 0 |
-| `tickless` | 4,048 | 24.6 % | 34.1 / 59.7 µs | 69.3 µs | 73.0 µs | 0 |
+| `tick1k` | 1,000 | 24.0 % | 393.1 / 692.9 µs | 969.9 µs | 94.2 µs | 21,760 |
+| `tick10k` | 10,000 | 41.8 % | 50.2 / 88.2 µs | 152.9 µs | 119.2 µs | 0 |
+| `idle1k` | 1,000 | 24.3 % | 394.5 / 694.2 µs | 969.6 µs | 93.8 µs | 21,760 |
+| `timer1k` | 4,976 | 41.8 % | 43.9 / 86.5 µs | 109.7 µs | 122.1 µs | 0 |
+| `tickless` | 4,072 | 37.8 % | 61.1 / 107.0 µs | 131.8 µs | 124.9 µs | 0 |
 
 - **Best timing for rates that don't fit the tick:** `timer1k`, which keeps
   its 1 kHz tick and releases tasks from a hardware deadline timer.
 - **Best timing for a rate that fits the tick** (`T100`, and the 1 kHz
   smoke test): the plain 1 kHz tick (`tick1k`).
-- **Fewest tick interrupts:** `tickless`, with 48 per second. It times a
-  little worse than `timer1k` and costs about the same CPU.
+- **Fewest tick interrupts:** `tickless`, with 88 per second. It times a
+  little worse than `timer1k`, and the CPU is busy for 4 points less.
 - **Cheapest:** `tick1k`, but it cannot time `T3000` or `T1024`. `idle1k`
   behaves the same, because with this workload it never sleeps.
-- **The smoke test works in every variant**, from the lowest priority:
-  red beats with 70 ms pulses, a 180 ms gap and a 1000.000 ms beat, each
-  to within 0.08 ms; blue is lit 29.6 % of the time for a 30 % setting.
+- **The smoke test works in every variant**, from the lowest priority.
 
 ## Interrupts, CPU and simulation speed
 
 | Variant | Interrupts/s | Tick/s | Deadline timer/s | Time in handlers | Idle | Busy | Sleeps/s | Host s for the run | Host s per virtual s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `tick1k` | 1,000 | 1,000 | 0 | 0.74 % | 86.0 % | 14.0 % | 0 | 2.92 | 0.233 |
-| `tick10k` | 10,000 | 10,000 | 0 | 2.96 % | 76.0 % | 24.0 % | 0 | 4.40 | 0.352 |
-| `idle1k` | 1,000 | 1,000 | 0 | 0.77 % | 85.9 % | 14.1 % | 0 | 2.81 | 0.225 |
-| `timer1k` | 5,000 | 1,000 | 4,000 | 6.24 % | 75.7 % | 24.3 % | 0 | 3.80 | 0.304 |
-| `tickless` | 4,048 | 48 | 4,000 | 5.83 % | 75.4 % | 24.6 % | 3,588 | 3.58 | 0.286 |
+| `tick1k` | 1,000 | 1,000 | 0 | 1.24 % | 76.0 % | 24.0 % | 0 | 37.51 | 3.001 |
+| `tick10k` | 10,000 | 10,000 | 0 | 5.24 % | 58.2 % | 41.8 % | 0 | 41.51 | 3.321 |
+| `idle1k` | 1,000 | 1,000 | 0 | 1.34 % | 75.7 % | 24.3 % | 0 | 37.40 | 2.992 |
+| `timer1k` | 4,976 | 1,000 | 3,976 | 10.58 % | 58.2 % | 41.8 % | 0 | 40.17 | 3.214 |
+| `tickless` | 4,072 | 88 | 3,984 | 10.15 % | 62.2 % | 37.8 % | 3,248 | 24.68 | 1.974 |
 
-- **Interrupts** are counted in the window. There are 4,000 deadline-timer
-  interrupts per second for 5,252 releases (4,252 of the workload, 1,000
-  of the smoke test). One interrupt handles every release that is due by
-  the time its handler runs: releases due at the same instant (every
-  smoke-test and `T100` release falls on a `T3000` release), and releases
-  that come due while the handler is still running.
+- **Interrupts** are counted in the window. One deadline-timer interrupt
+  handles every release that is due by the time its handler runs, so there
+  are fewer interrupts than the 5,252 releases per second (4,252 of the
+  workload, 1,000 of the smoke test).
 - **Time in handlers** runs from a handler's entry to its exit. It leaves
   out the port's entry and exit code and any task switch, so it is a lower
   bound on what an interrupt costs.
 - **Idle** is the idle task looping (each pass no longer than twice the
   shortest), plus the time in `wait` less the handlers that ran during it.
   **Busy** is 100 % minus idle, and includes the smoke test.
-- **Host time** is the wall-clock time to simulate the 12.5 s run.
+- **Host time** is the wall-clock time to simulate the 12.5 s run, one
+  variant after the other (`TB_JOBS=1`), on a computer that had other work too.
 
 ## Release latency
 
@@ -155,37 +151,36 @@ variant was early: every minimum is above zero.
 
 | Variant | T3000 | T1024 | T128 | T100 |
 | --- | --- | --- | --- | --- |
-| `tick1k` | 57.9 / 368.7 / 682.1 | 110.6 / 585.7 / 1081.2 | 141.8 / 591.6 / 1060.6 | 121.4 / 127.6 / 177.1 |
-| `tick10k` | 10.4 / 42.9 / 79.2 | 10.3 / 68.3 / 140.0 | 41.5 / 97.6 / 161.8 | 43.1 / 48.5 / 113.3 |
-| `idle1k` | 58.2 / 368.9 / 682.4 | 110.8 / 585.9 / 1081.7 | 142.0 / 591.8 / 1060.9 | 121.6 / 127.9 / 177.7 |
-| `timer1k` | 21.8 / 24.9 / 46.3 | 21.7 / 29.6 / 81.3 | 57.6 / 69.2 / 108.2 | 64.8 / 70.1 / 136.4 |
-| `tickless` | 22.3 / 34.1 / 59.7 | 22.3 / 40.4 / 91.6 | 59.5 / 82.8 / 126.0 | 74.4 / 79.9 / 148.3 |
+| `tick1k` | 97.7 / 393.1 / 692.9 | 173.7 / 648.0 / 1143.6 | 240.5 / 677.5 / 1146.8 | 206.2 / 216.9 / 301.0 |
+| `tick10k` | 18.0 / 50.2 / 88.2 | 17.1 / 82.3 / 170.0 | 71.4 / 139.6 / 223.9 | 74.0 / 84.1 / 194.0 |
+| `idle1k` | 99.3 / 394.5 / 694.2 | 175.3 / 649.6 / 1144.9 | 243.1 / 679.0 / 1148.5 | 207.8 / 218.4 / 302.4 |
+| `timer1k` | 37.8 / 43.9 / 86.5 | 37.5 / 59.9 / 147.2 | 99.2 / 135.8 / 201.8 | 112.2 / 126.4 / 234.7 |
+| `tickless` | 39.2 / 61.1 / 107.0 | 39.2 / 81.7 / 171.0 | 103.5 / 159.6 / 223.7 | 129.6 / 148.0 / 255.5 |
 
 ### Standard deviation
 
 | Variant | T3000 | T1024 | T128 | T100 |
 | --- | ---: | ---: | ---: | ---: |
-| `tick1k` | 253.4 | 287.8 | 285.8 | 14.4 |
-| `tick10k` | 26.5 | 32.5 | 32.6 | 15.8 |
-| `idle1k` | 253.4 | 287.8 | 285.8 | 14.4 |
-| `timer1k` | 4.5 | 15.6 | 18.8 | 16.5 |
-| `tickless` | 5.1 | 17.4 | 22.5 | 16.9 |
+| `tick1k` | 240.7 | 287.2 | 284.4 | 24.5 |
+| `tick10k` | 26.1 | 38.6 | 42.4 | 28.3 |
+| `idle1k` | 240.5 | 287.2 | 284.3 | 24.6 |
+| `timer1k` | 8.9 | 32.3 | 38.7 | 32.5 |
+| `tickless` | 10.8 | 36.9 | 42.3 | 36.0 |
 
 ### Spread (maximum minus minimum)
 
 | Variant | T3000 | T1024 | T128 | T100 |
 | --- | ---: | ---: | ---: | ---: |
-| `tick1k` | 624.2 | 970.7 | 918.9 | 55.8 |
-| `tick10k` | 68.8 | 129.7 | 120.3 | 70.2 |
-| `idle1k` | 624.3 | 970.8 | 918.9 | 56.1 |
-| `timer1k` | 24.5 | 59.6 | 50.6 | 71.7 |
-| `tickless` | 37.4 | 69.3 | 66.4 | 73.9 |
+| `tick1k` | 595.2 | 969.9 | 906.3 | 94.8 |
+| `tick10k` | 70.3 | 153.0 | 152.5 | 120.0 |
+| `idle1k` | 594.9 | 969.6 | 905.4 | 94.6 |
+| `timer1k` | 48.7 | 109.7 | 102.5 | 122.6 |
+| `tickless` | 67.8 | 131.8 | 120.3 | 125.9 |
 
 `T100` is the task whose period is a whole number of 1 ms ticks. At a
-1 kHz tick it is the only task timed well, and it is timed best there
-(14.4 µs standard deviation, against 15.8 µs at 10 kHz and 16.5 µs with
-the deadline timer). Its release shares a tick or an interrupt with
-releases of every faster task and runs after them.
+1 kHz tick it is the only task timed well, and it is timed best there. Its
+release shares a tick or an interrupt with releases of every faster task
+and runs after them.
 
 ## Release periods
 
@@ -193,14 +188,14 @@ Time from one release of a task to the next, in µs (minimum / maximum).
 
 | Variant | T3000 (333.3) | T1024 (976.6) | T128 (7812.5) | T100 (10000.0) |
 | --- | --- | --- | --- | --- |
-| `tick1k` | 21.4 / 957.5 | 21.7 / 1003.3 | 6998.2 / 8002.0 | 9944.2 / 10057.7 |
-| `tick10k` | 296.2 / 402.2 | 864.4 / 1002.2 | 7765.8 / 7932.8 | 9929.8 / 10071.9 |
-| `idle1k` | 21.4 / 957.6 | 21.7 / 1003.4 | 6998.0 / 8002.0 | 9944.0 / 10057.8 |
-| `timer1k` | 308.8 / 357.4 | 917.1 / 1003.1 | 7762.0 / 7863.1 | 9928.6 / 10073.9 |
-| `tickless` | 305.2 / 361.5 | 916.7 / 1006.7 | 7755.0 / 7870.0 | 9926.1 / 10076.2 |
+| `tick1k` | 36.1 / 928.5 | 36.6 / 1005.2 | 6997.0 / 8003.5 | 9905.3 / 10096.5 |
+| `tick10k` | 293.9 / 403.5 | 839.8 / 1003.5 | 7732.8 / 7965.0 | 9880.1 / 10122.5 |
+| `idle1k` | 36.3 / 928.2 | 36.7 / 1005.5 | 6996.4 / 8003.1 | 9905.4 / 10097.7 |
+| `timer1k` | 284.7 / 382.0 | 874.0 / 1013.4 | 7714.7 / 7915.1 | 9877.5 / 10125.8 |
+| `tickless` | 282.6 / 384.1 | 870.6 / 1011.6 | 7707.9 / 7925.6 | 9874.1 / 10129.5 |
 
-At 1 kHz, `T3000` runs in bursts. Three releases come back to back in the
-same tick (21.4 µs apart, the time one release takes), then nothing until
+At 1 kHz, `T3000` runs in bursts: three releases come back to back in the
+same tick (36 µs apart, the time one release takes), then nothing until
 the next tick. `T1024` and `T128` alternate between a whole number of ticks
 below and above their period.
 
@@ -209,13 +204,13 @@ below and above their period.
 A release is missed when it comes more than one period after its due time,
 or when the deadline timer has to skip it.
 
-| Variant | T3000 | T1024 | T128 | T100 | Total | Share of 42,520 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `tick1k` | 20,000 | 1,120 | 0 | 0 | 21,120 | 49.7 % |
-| `tick10k` | 0 | 0 | 0 | 0 | 0 | 0 % |
-| `idle1k` | 20,000 | 1,120 | 0 | 0 | 21,120 | 49.7 % |
-| `timer1k` | 0 | 0 | 0 | 0 | 0 | 0 % |
-| `tickless` | 0 | 0 | 0 | 0 | 0 | 0 % |
+| Variant | T3000 | T1024 | T128 | T100 | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `tick1k` | 20,000 | 1,760 | 0 | 0 | 21,760 |
+| `tick10k` | 0 | 0 | 0 | 0 | 0 |
+| `idle1k` | 20,000 | 1,760 | 0 | 0 | 21,760 |
+| `timer1k` | 0 | 0 | 0 | 0 | 0 |
+| `tickless` | 0 | 0 | 0 | 0 | 0 |
 
 At 1 kHz, two of every three `T3000` releases come a third or two thirds of
 a tick after they are due, which is more than its 333 µs period. Every
@@ -225,74 +220,55 @@ it differs.
 
 ## Pin timing
 
-The QEMU harness reports every change of the RGB LED with its virtual
-time, which measures from outside the firmware. Green toggles at every
-release of `T1024`. Each edge's phase is taken against the first edge plus
-n periods, over the 9.9 s pin window. Red and blue belong to the smoke
-test (next section).
+The emulator reports every change of the RGB LED with its virtual time,
+which measures from outside the firmware. Green toggles at every release of
+`T1024`. Each edge's phase is taken against the first edge plus n periods,
+over the 9.9 s pin window, in µs. The spread agrees with that of the
+firmware's own `T1024` latency.
 
 | Variant | T1024 p2p | T1024 std | T1024 edges |
 | --- | ---: | ---: | ---: |
-| `tick1k` | 969.2 | 287.5 | 10,137 |
-| `tick10k` | 129.7 | 32.5 | 10,138 |
-| `idle1k` | 969.4 | 287.5 | 10,137 |
-| `timer1k` | 59.6 | 15.7 | 10,138 |
-| `tickless` | 69.3 | 18.0 | 10,138 |
-
-Peak-to-peak (p2p) and standard deviation (std) are in µs. The pin
-figures agree with the firmware's own `T1024` latency figures to within a
-fraction of a microsecond, so the two measurements check each other.
+| `tick1k` | 969.9 | 287.1 | 10,137 |
+| `tick10k` | 152.9 | 38.6 | 10,138 |
+| `idle1k` | 969.6 | 287.1 | 10,137 |
+| `timer1k` | 109.7 | 33.3 | 10,138 |
+| `tickless` | 131.8 | 38.2 | 10,138 |
 
 ## The smoke test: heartbeat and potentiometer
 
 ### Red: the heartbeat
 
-From the red LED's edges in the pin window: whole beats, whether the edges
-follow on/off/on/off, the measured widths (ms, minimum / maximum, with the
-ideal in brackets), and each edge's phase against the ideal pattern.
+Whole beats in the pin window, whether the edges follow on/off/on/off, the
+measured widths (ms, minimum / maximum, with the ideal in brackets), and
+each edge's phase against the ideal pattern.
 
 | Variant | Beats | Pattern | Lub ms (70) | Gap ms (180) | Dub ms (70) | Beat ms (1000) | Edge phase p2p µs | Edge phase std µs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `tick1k` | 9 | yes | 69.945 / 69.945 | 180.055 / 180.055 | 69.945 / 69.945 | 1000.000 / 1000.000 | 55.2 | 27.4 |
-| `tick10k` | 9 | yes | 69.930 / 69.931 | 180.069 / 180.070 | 69.930 / 69.931 | 1000.000 / 1000.000 | 69.7 | 34.7 |
-| `idle1k` | 9 | yes | 69.945 / 69.946 | 180.055 / 180.055 | 69.945 / 69.946 | 1000.000 / 1000.000 | 55.3 | 27.4 |
-| `timer1k` | 9 | yes | 69.929 / 69.929 | 180.071 / 180.071 | 69.929 / 69.930 | 999.999 / 1000.001 | 71.2 | 35.3 |
-| `tickless` | 9 | yes | 69.927 / 69.927 | 180.073 / 180.073 | 69.927 / 69.927 | 1000.000 / 1000.000 | 73.0 | 36.4 |
+| `tick1k` | 9 | yes | 69.906 / 69.907 | 180.093 / 180.094 | 69.906 / 69.907 | 999.999 / 1000.001 | 94.2 | 46.7 |
+| `tick10k` | 9 | yes | 69.881 / 69.882 | 180.118 / 180.119 | 69.881 / 69.881 | 1000.000 / 1000.001 | 119.2 | 59.3 |
+| `idle1k` | 9 | yes | 69.906 / 69.908 | 180.093 / 180.094 | 69.907 / 69.907 | 999.999 / 1000.000 | 93.8 | 46.6 |
+| `timer1k` | 9 | yes | 69.878 / 69.879 | 180.121 / 180.122 | 69.878 / 69.879 | 1000.000 / 1000.000 | 122.1 | 60.7 |
+| `tickless` | 9 | yes | 69.875 / 69.875 | 180.125 / 180.125 | 69.875 / 69.875 | 1000.000 / 1000.000 | 124.9 | 62.4 |
 
-- **The beat period is exact** (1000.000 ms) in every variant: each beat
-  starts on the same millisecond of the release grid, and that release's
-  latency repeats from beat to beat.
-- **The pulses are 55 to 73 µs short of 70 ms.** The `on` edges fall at
-  0 and 250 ms, which are also whole periods of `T1024` (1024 and 256
-  periods) and `T128` (128 and 32): those tasks are released in the same
-  tick or interrupt and run first, at higher priority. The `off` edges at
-  70 and 320 ms share less, so they come sooner after their due time.
-- **The 9.9 s window holds 9 whole beats.** It starts 50 ms into a beat,
-  so the first beat counted is the next one.
-
-At the lowest priority, below a workload that keeps the CPU 14 to 25 %
-busy, the LED shows the Linux heartbeat pattern to within 0.1 ms, far
-below what an eye can see.
+The beat period is exact in every variant. The pulses are 93 to 125 µs short
+of 70 ms: the `on` edges at 0 and 250 ms share their release with `T1024` and
+`T128`, which run first, and the `off` edges share less.
 
 ### Blue: the potentiometer
 
-The machine's potentiometer is at 1229 of 4095, so blue should be lit
-3 ms of every 10 ms (30 %).
+The potentiometer is at 1229 of 4095, so blue should be lit 3 ms of every
+10 ms (30 %).
 
 | Variant | Lit | Pulse ms min / max | Period ms min / max | Edges |
 | --- | ---: | ---: | ---: | ---: |
-| `tick1k` | 29.65 % | 2.912 / 3.000 | 9.944 / 10.056 | 1,980 |
-| `tick10k` | 29.64 % | 2.929 / 3.000 | 9.930 / 10.070 | 1,980 |
-| `idle1k` | 29.65 % | 2.911 / 3.000 | 9.944 / 10.056 | 1,980 |
-| `timer1k` | 29.62 % | 2.893 / 3.013 | 9.929 / 10.071 | 1,980 |
-| `tickless` | 29.61 % | 2.891 / 3.012 | 9.927 / 10.073 | 1,980 |
+| `tick1k` | 29.40 % | 2.849 / 3.000 | 9.905 / 10.094 | 1,980 |
+| `tick10k` | 29.27 % | 2.876 / 2.959 | 9.880 / 10.120 | 1,980 |
+| `idle1k` | 29.40 % | 2.849 / 3.000 | 9.905 / 10.094 | 1,980 |
+| `timer1k` | 29.30 % | 2.836 / 2.940 | 9.877 / 10.122 | 1,980 |
+| `tickless` | 29.28 % | 2.836 / 2.940 | 9.875 / 10.125 | 1,980 |
 
-- **Every period is 10 ms** to within the release jitter, and every pulse
-  is 3 ms to within 0.11 ms: the ADC reads the pot and the duty follows.
-- **Blue is lit 29.6 % rather than 30 %.** The `on` edges fall on whole
-  10 ms, where the thread also reads the ADC and shares its release with
-  `T100` (every 10 ms) and every thirtieth `T3000`; the `off` edges, 3 ms
-  later, share less, so the pulse is a little short.
+Blue is lit a little less than 30 %, because its `on` edges share their release
+with `T100` and every thirtieth `T3000`, and its `off` edges share less.
 
 ## Raw counters
 
@@ -300,52 +276,44 @@ The machine's potentiometer is at 1229 of 4095, so blue should be lit
 over the 10 s window, which is 400,000,000 counts long. The epoch is in
 PIT counts since the time stamp timer started.
 
-| Variant | Epoch | Idle hook calls | Idle spinning | Idle in `wait` | In handlers |
+| Variant | Epoch | Idle hook calls | Idle spinning | Idle in wait | In handlers |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `tick1k` | 4,215 | 2,737,508 | 343,826,586 | 0 | 2,974,838 |
-| `tick10k` | 4,215 | 2,514,292 | 303,891,871 | 0 | 11,839,838 |
-| `idle1k` | 4,215 | 2,294,124 | 343,474,632 | 0 | 3,084,620 |
-| `timer1k` | 4,371 | 2,439,123 | 302,701,688 | 0 | 24,954,734 |
-| `tickless` | 4,371 | 36,050 | 10,987,941 | 290,458,876 | 23,302,145 |
+| `tick1k` | 7,479 | 1,356,720 | 303,939,497 | 0 | 4,940,480 |
+| `tick10k` | 7,479 | 1,129,524 | 232,826,720 | 0 | 20,966,952 |
+| `idle1k` | 7,491 | 1,093,139 | 302,925,669 | 0 | 5,375,972 |
+| `timer1k` | 7,760 | 1,066,805 | 232,870,026 | 0 | 42,335,478 |
+| `tickless` | 7,800 | 32,640 | 37,390,154 | 211,565,002 | 40,580,849 |
 
 ## Findings
 
 1. **The deadline timer, not stopping the tick, is what times releases
    precisely.** `timer1k` keeps its 1 kHz tick and has the lowest jitter
-   for every rate that does not fit the tick: `T3000` 4.5 µs standard
-   deviation, against 26.5 µs at 10 kHz and 253 µs at 1 kHz.
+   for every rate that does not fit the tick: `T3000` has a standard
+   deviation of 8.9 µs, against 26.1 µs at 10 kHz and 241 µs at 1 kHz.
 2. **For a rate that fits the tick, the tick is best.** `T100` has a
-   14.4 µs standard deviation at a 1 kHz tick, against 16.5 µs with the
-   deadline timer and 15.8 µs at 10 kHz. The smoke test's heartbeat edges
-   agree: 55 µs peak-to-peak at 1 kHz, 70 to 73 µs otherwise.
-3. **A low-priority 1 kHz thread is enough for a smoke test.** Below every
-   measured task, it keeps the heartbeat's beat at 1000.000 ms and its
-   worst edge within 73 µs of the ideal, and blue's 10 ms PWM within
-   0.11 ms, with any of the five kernels.
-4. **A 1 kHz tick cannot time rates that are not multiples of 1 ms.**
-   `T3000` releases in bursts of three per tick, up to two thirds of a
-   tick late. `T1024` and `T128` drift up to one tick late. In `tick1k`,
-   21,120 of the 42,520 releases (49.7 %) came more than a period late.
+   standard deviation of 24.5 µs at a 1 kHz tick, against 32.5 µs with the
+   deadline timer and 28.3 µs at 10 kHz. The heartbeat's edges agree.
+3. **A low-priority 1 kHz thread is enough for a smoke test.** Its worst
+   edge is 125 µs off the ideal, and blue's pulses are 3 ms to within 0.17 ms.
+4. **A 1 kHz tick cannot time rates that are not multiples of 1 ms.** In
+   `tick1k`, 21,760 of the 42,520 releases (51.2 %) came more than a period
+   late.
 5. **A faster tick buys precision with overhead.** `tick10k` misses
-   nothing, but its 10,000 interrupts per second raise CPU use from 14.0 %
-   to 24.0 %. That is as much as the deadline timer costs, with about six
-   times the deadline timer's jitter on `T3000`.
-6. **The deadline timer is not free.** It takes 4,000 interrupts per
-   second here instead of 1,000 ticks. Time in handlers goes from 0.74 %
-   to 6.24 % with unoptimised code.
+   nothing, but raises CPU use from 24.0 % to 41.8 %. That is as much as the
+   deadline timer costs, with about three times its jitter on `T3000`.
+6. **The deadline timer is not free.** It takes about 4,000 interrupts per
+   second. Time in handlers goes from 1.2 % to 10.6 % with unoptimised code.
 7. **Tickless idle does nothing for this workload.** In `idle1k` some task
    is always due within one tick, so the kernel never has the two idle
    ticks it needs before it sleeps. Its results match `tick1k`.
-8. **Stopping the tick costs wake-up latency.** `tickless` takes 95 % fewer
-   tick interrupts than `timer1k` (48 per second, against 1,000) and
-   sleeps 3,588 times a second. Every wake-up goes through the sleep exit
-   (tick step, tick restart) before the task runs. That adds about 9 µs to
-   the mean latency (`T3000`: 34.1 against 24.9 µs) and a little jitter.
-   CPU use barely changes (24.6 % against 24.3 %).
-9. **Sleeping made the simulation only a little faster.** QEMU runs the
-   spinning idle loop cheaply, and interrupts cost the most. `tickless`
-   simulates 6 % faster than `timer1k` (0.286 against 0.304 host seconds
-   per virtual second), but `tick1k` is fastest (0.233).
+8. **Stopping the tick costs wake-up latency.** `tickless` takes 91 % fewer
+   tick interrupts than `timer1k` (88 per second, against 1,000) and
+   sleeps 3,248 times a second. Every wake-up goes through the sleep exit
+   before the task runs, which adds about 17 µs to the mean latency
+   (`T3000`: 61.1 against 43.9 µs). CPU use is 37.8 % against 41.8 %.
+9. **Sleeping makes the simulation faster.** e200-rs skips the time in
+   `wait`, and has to execute a spinning idle loop. `tickless` took 1.97 host
+   seconds per virtual second, `timer1k` 3.21 and `tick1k` 3.00.
 
 ## The claims for a fully tickless kernel
 
@@ -354,11 +322,11 @@ FreeRTOS on the MPC5744P.
 
 | Claim | What TickBench shows |
 | --- | --- |
-| Removing the periodic tick makes timing more deterministic | The deadline timer gives the determinism, and works with the tick running (`timer1k`). Stopping the tick then added about 9 µs of mean latency and some jitter (`tickless`). For a tick-aligned rate such as `T100`, the plain tick timed best. |
-| Recovered CPU bandwidth | The 1 kHz tick costs about 0.7 % in handlers. Hardware-timed releases cost more (6 %), because releases get their own interrupts. CPU use rose from 14 % to 24 %. |
+| Removing the periodic tick makes timing more deterministic | The deadline timer gives the determinism, and works with the tick running (`timer1k`). Stopping the tick then added about 17 µs of mean latency and some jitter (`tickless`). For a tick-aligned rate such as `T100`, the plain tick timed best. |
+| Recovered CPU bandwidth | The 1 kHz tick costs about 1.2 % in handlers. Hardware-timed releases cost more (11 %), because releases get their own interrupts. CPU use rose from 24 % to 42 %, or 38 % without the tick. |
 | Arbitrary task rates | Confirmed: 128, 1024 and 3000 Hz run with no missed release and microsecond jitter. That comes from the deadline timer, which a ticking kernel can use as well. |
 | Tickless idle saves interrupts | Only when tasks leave two whole ticks idle. With tasks at or above the tick rate, standard tickless idle never sleeps (`idle1k`). |
-| Faster SIL simulation | Only slightly: `tickless` simulated 6 % faster than `timer1k`, and the ticking `tick1k` was fastest of all. It can help more with long idle gaps. |
+| Faster SIL simulation | Yes: `tickless` took 39 % less host time than `timer1k`, because the emulator skips the time the core waits. |
 | "80,000-fold" timing resolution (1 ms tick against a 12.5 ns timer) | That is what the timer can count, not how precisely tasks run. The measured release spread is microseconds to tens of microseconds, set by interrupt and switch latency and by priorities. |
 
 Corrections to points often made in that argument:
@@ -369,8 +337,7 @@ Corrections to points often made in that argument:
 - **STM_0 is a 32-bit counter.** At 80 MHz it wraps every 53.7 s, so a
   64-bit monotonic clock needs a software extension. TickBench extends
   PIT_0 channel 1, which wraps every 107 s, and makes sure no sleep lasts
-  longer than one second. STM_0 is also not modelled in the QEMU fork,
-  which is why the PIT is used.
+  longer than one second.
 - **Mainline FreeRTOS has no fully tickless mode.** The kernel counts time
   in ticks throughout, so a fully tickless kernel is a fork that has to be
   maintained and verified. FreeRTOS is not ISO 26262 qualified in any case;
@@ -379,18 +346,18 @@ Corrections to points often made in that argument:
 ## Related measurement: Heartbeat
 
 The Heartbeat example (`../Heartbeat`) runs eight tasks whose periods are
-all whole milliseconds, at a 1 kHz tick, in the same QEMU set-up. Over 60 s:
+all whole milliseconds, at a 1 kHz tick, on the same emulator. Over 60 s:
 
 | Task | Period | Period spread (p2p) | Worst phase error |
 | --- | ---: | ---: | ---: |
-| `HeartbeatU32Task` | 10 ms | 18.6 µs | -7.8 µs |
-| `HeartbeatU16Task` | 100 ms | 15.7 µs | -4.9 µs |
-| `LedRedTask` | 500 ms | 20.9 µs | -17.7 µs |
-| `LedGreenTask` | 250 ms | 132.0 µs | -60.4 µs |
-| `LedBlueTask` | 125 ms | 258.7 µs | -103.9 µs |
+| `HeartbeatU32Task` | 10 ms | 29.8 µs | -15.0 µs |
+| `HeartbeatU16Task` | 100 ms | 24.6 µs | -10.0 µs |
+| `LedRedTask` | 500 ms | 39.0 µs | -34.1 µs |
+| `LedGreenTask` | 250 ms | 224.9 µs | -105.4 µs |
+| `LedBlueTask` | 125 ms | 460.9 µs | -177.8 µs |
 
 The tick does not round any of those periods. The largest jitter, about
-130 µs for blue, comes from the order in which tasks released on the same
+231 µs for blue, comes from the order in which tasks released on the same
 tick run, not from the tick interrupt. A tickless kernel would release
 those tasks at the same instants, so they would compete in the same way.
 TickBench's `T100` shows the same thing: at a rate that fits the tick, the
@@ -398,12 +365,10 @@ tick times it best.
 
 ## Limits of these results
 
-- **QEMU, not silicon.** Every instruction takes 16 ns of virtual time;
-  the 160 MHz e200z4 runs most instructions faster. The code is
-  unoptimised. Absolute latencies and CPU percentages are several times
-  what the board will show. The ranking between variants is the result.
-- **No caches, pipelines or bus contention** are modelled, so their effect
-  on interrupt cost does not appear.
+- **An emulator, not silicon.** In [Benchmark](../../applications/Benchmark_MPC5744P/BENCHMARK_RESULTS.md),
+  e200-rs needs 1.2 to 2.7 times as long as the board for the same `-O2`
+  loops, so the board should show lower latencies and CPU percentages. The
+  code is unoptimised as well. The ranking between variants is the result.
 - **One workload.** A workload with long idle gaps (rates well below the
   tick) would let `idle1k` and `tickless` sleep longer, and save more.
 - **The smoke test is in every variant.** Its 1 kHz releases are part of
@@ -412,11 +377,7 @@ tick times it best.
   `tickless` from sleeping longer than 1 ms.
 - **Handler time is a lower bound**: it leaves out the port's interrupt
   entry and exit and the task switch.
-- **The `wait` instruction:** QEMU leaves `wait` on any pending interrupt.
-  On the board the firmware enables interrupts before `wait` and lets a
-  handler step over it, so it does not depend on that behaviour, but this
-  is not yet confirmed on hardware.
-- **The ADC in QEMU** returns the pot setting at once and exactly; on the
+- **The ADC of the emulator** returns the pot setting at once and exactly; on the
   board the reading is noisy, so blue may flicker by 1 ms of duty at the
   edge of a step.
 
@@ -446,16 +407,16 @@ Not yet run. For each variant:
 From `examples/basics/TickBench`:
 
 ```bash
-make bench QEMU_SRC=/path/to/qemu-powerpc-e200-eabi
+make bench
 ```
 
-That builds the five variants into `bench/`, runs each in QEMU and writes
+That builds the five variants into `bench/`, runs each on e200-rs and writes
 `bench/results.json` and `bench/results.md`. `results.md` holds every
-table of this document's sections 3 to 9. QEMU runs in lockstep, so the
+table of this document's sections 3 to 9. Time is virtual, so the
 same build gives the same figures; the host times vary with the machine.
 
 ```bash
-make sil-test QEMU_SRC=/path/to/qemu-powerpc-e200-eabi
+make sil-test
 ```
 
 runs the 46 checks behind these figures.
