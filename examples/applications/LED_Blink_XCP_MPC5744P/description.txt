@@ -2,7 +2,8 @@ DEVKIT-MPC5744P board: LED Blink Example with FreeRTOS and XCP on CAN
 
 The three colours of the RGB LED blink, each at its own rate. An XCP master
 sets the rates and switches each LED on or off while the program runs, and
-reads the two buttons and the potentiometer.
+reads the two buttons and the potentiometer. The program also makes a sine, a
+square and a sawtooth wave, each at a frequency the master sets in Hz.
 
 Red LED (PC11)        changes every 250 ms
 Green LED (PC12)      changes every 500 ms
@@ -18,6 +19,8 @@ Connections
          The LEDs blink without a bus.
 
 CAN messages (LED_Blink_XCP_MPC5744P.dbc describes them)
+  0x170         Sine, square and sawtooth, every 10 ms: three signed 16 bit
+                numbers, most significant byte first, 0.0001 per count
   0x7E0         XCP commands, master to board
   0x7E1         XCP responses and DAQ packets, board to master
 
@@ -39,6 +42,9 @@ XCP
     green_enabled   bool        true
     red_rate        TickType_t  250
     red_enabled     bool        true
+    sine_freq       float       1.0
+    square_freq     float       1.0
+    sawtooth_freq   float       1.0
 
   A rate is the time from one change of the LED to the next, in ticks: the
   LED is on for that long, then off for that long. One tick is 1 ms
@@ -47,8 +53,16 @@ XCP
   A LED that is not enabled is off; it lights as soon as it is enabled.
   A new value acts within one tick, also on a LED that waits out a long rate.
 
+  A frequency is in Hz, from 0 (the wave stands still) to 50, half the rate of
+  the XCP loop. A negative one, or a NaN, is taken as 0 and one above 50 as 50.
+  The wave goes on from where it is when its frequency changes. There are
+  100 / frequency samples in a period: above about 10 Hz the shape is coarse.
+
   Read only objects (A2L: MEASUREMENT), written by the program:
     Name            Type        Value
+    sine            float       -1.0..1.0
+    square          float       1.0 for half a period, then -1.0
+    sawtooth        float       rises from -1.0 to 1.0
     button1         bool        true while SW1 is pressed
     button2         bool        true while SW2 is pressed
     potentiometer   uint16_t    ADC raw value, 0..4095
@@ -60,11 +74,14 @@ XCP
 
   The XCP loop
     The task "loop" runs at a nominal rate of 10 ms (XCP_LOOP_PERIOD_MS in
-    include/board.h). Each run reads the buttons and the potentiometer and
-    then samples the DAQ lists of the event "10ms", the only event channel.
+    include/board.h). Each run reads the buttons and the potentiometer,
+    computes the waves, samples the DAQ lists of the event "10ms", the only
+    event channel, and sends CAN message 0x170.
     A button changes after three equal readings (30 ms). Every read only
     object can be measured on that event, or polled (SHORT_UPLOAD).
     With another period, name the event to match: XCP_EVENT_LOOP.
+    DAQ packets carry no timestamp: it would leave 3 bytes of a frame for
+    data, too few for a float. The packets come every 10 ms.
     XCP commands are not part of that loop: the task "xcp" answers each one
     as it arrives.
 
@@ -90,8 +107,8 @@ FreeRTOS
   Task   Priority  Period   Work
   xcp    3         -        XCP commands, as they arrive
   blink  2         1 tick   the three LEDs
-  loop   1         10 ms    the XCP loop: buttons, potentiometer, XCP event
-                            "10ms"
+  loop   1         10 ms    the XCP loop: buttons, potentiometer, waves, XCP
+                            event "10ms", CAN message 0x170
 
 Build
   make                    clang (LLVM in /opt/e200-toolchain, or
@@ -104,10 +121,11 @@ Build
 
 Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
   make sil-test [E200_SIM=/path/to/e200-sim]
-  Runs the ELF on e200-rs (sil_test.py). It checks the six parameters, a
+  Runs the ELF on e200-rs (sil_test.py). It checks the nine parameters, a
   DAQ list on the event "10ms", the rate of each LED over XCP and at its
   pin, a new red_rate, green_enabled cleared and set, the potentiometer,
-  and SW1 and SW2.
+  SW1 and SW2, and the shape and the frequency of the waves on CAN and in a
+  DAQ list.
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference
