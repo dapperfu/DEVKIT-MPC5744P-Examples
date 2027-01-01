@@ -64,10 +64,10 @@ file as for the C example:
 make out/buttons_pot_can.a2l
 ```
 
-The C example's QEMU test runs on the Rust image too:
+The C example's test on e200-rs runs on the Rust image too:
 
 ```bash
-python3 ../examples/applications/Buttons_Pot_CAN_MPC5744P/qemu_test.py --qemu /path/to/qemu-system-ppc --nm /opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-nm out/buttons_pot_can.elf
+python3 ../examples/applications/Buttons_Pot_CAN_MPC5744P/sil_test.py out/buttons_pot_can.elf
 ```
 
 (run from `rust/`, where `out/` is.)
