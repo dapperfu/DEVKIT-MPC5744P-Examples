@@ -1,0 +1,2 @@
+# The tests need Python 3.11 and nothing else. Only waveform_plot.py does:
+matplotlib
