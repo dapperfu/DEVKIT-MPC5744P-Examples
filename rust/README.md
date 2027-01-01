@@ -14,10 +14,9 @@ the examples share.
 **Status:** every example builds, and the images have the C examples'
 memory layout (boot header at 0x00FA0000, code from 0x01000000, stack in the
 local data memory). Only `rgb_led_blink` has been run on a board (checked
-with GDB, see [Checking an example on the board](#checking-an-example-on-the-board)), and the QEMU fork
-cannot execute VLE code yet, so behaviour has been checked by construction
-(see [Matching the C examples](#matching-the-c-examples)) and by inspecting
-the images, not by running them.
+with GDB, see [Checking an example on the board](#checking-an-example-on-the-board)). Every image has been run on
+the emulator [e200-rs](https://github.com/dapperfu/e200-emu-rs), with the results in the
+[SIL reports](../SIL_BLOCKING.md). See also [Matching the C examples](#matching-the-c-examples).
 
 ## Requirements
 
