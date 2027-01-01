@@ -98,7 +98,7 @@ Heartbeat
   heart_task() runs 1000 times a second. 1 ms is 1.6 ticks at 1600 Hz, so
   release n is at tick ceil(n x 1.6): it waits 1 or 2 ticks, 1.6 on
   average. The LED follows the millisecond count, not the number of waits,
-  so the beat keeps exact time. In QEMU the pulses are 69.99 ms and every
+  so the beat keeps exact time. On e200-rs the pulses are 70.00 ms and every
   beat is 1000 ms.
 
   A beating red LED means FreeRTOS is running. Steady red, with the J1
@@ -116,7 +116,7 @@ Potentiometer
   So with nothing plugged into J1, a beating red LED shows that the
   program runs, and blue following the pot shows that its I/O works.
 
-  In QEMU, with the pot at 1229 of 4095 (3 ms), blue is lit 3.125 ms of
+  On e200-rs, with the pot at 1229 of 4095 (3 ms), blue is lit 3.12 ms of
   every 10 ms: 3 ms is 4.8 ticks, so 5 ticks.
 
 FreeRTOS
@@ -142,11 +142,11 @@ Things to try
   - Set the tick in include/FreeRTOSConfig.h to 1000 Hz: the build stops,
     because 15.625 ms is not a whole number of 1 ms ticks.
 
-Test in QEMU
-  make qemu-test QEMU=/path/to/qemu-system-e200
-  runs qemu_test.py: it checks the defaults, a new frequency, a duty
-  cycle, 0 and 100 %, and an enable cleared and set, over XCP on a
-  virtual CAN interface of its own.
+Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
+  make sil-test [E200_SIM=/path/to/e200-sim]
+  Runs the ELF on e200-rs (sil_test.py). It checks the defaults, a new
+  frequency, a duty cycle, 0 and 100 %, and an enable cleared and set over
+  XCP; and at the pins the five default rates, the heart beat and blue.
 
 Build
   make                    clang (LLVM in /opt/e200-toolchain, or

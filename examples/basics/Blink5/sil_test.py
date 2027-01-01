@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Run Blink5 in QEMU and check its XCP calibrations.
+"""Run Blink5 on e200-rs and check its XCP calibrations.
 
-Needs the e200 QEMU fork, which has the devkit-mpc5744p machine, and Linux:
-the test makes a virtual CAN interface in a user and network namespace of
-its own, so it needs no root and leaves nothing behind.
+Needs e200-sim, the emulator of the board, in PATH or named by E200_SIM:
+github.com/dapperfu/e200-emu-rs.
 
-  ./qemu_test.py --qemu /path/to/qemu-system-e200 [--nm llvm-nm] [Blink5.elf]
+  ./sil_test.py [--nm llvm-nm] [Blink5.elf]
 
 The LEDs are read from the measurements J1_04_led .. J1_12_led in a DAQ
 list on the "10ms" event, so a check resolves 10 ms: J1-04 to J1-08 at
-their defaults change too fast for it and are checked by duty cycle only.
+their defaults change too fast for it and are checked at their pins.
 
 Checks: the fifteen parameters as the program sets them; J1-12 and J1-10
 on and off for 250 and 125 ms; J1_12_freq_hz 5 (100 ms each); 1 Hz at
 J1_12_duty_pct 20 (200 ms on, 800 ms off); J1_08_duty_pct 100 and 0;
-J1_10_enabled cleared and set. Exit status 0 when every check passes.
+J1_10_enabled cleared and set; at the pins, the five default rates, the
+heart beat of the red LED and the blue LED with the potentiometer at 1229.
+Exit status 0 when every check passes.
 """
 import argparse
 import os
@@ -22,13 +23,15 @@ import socket
 import struct
 import subprocess
 import sys
-import tempfile
-import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "../../../tests"))
+from e200_board import Board  # noqa: E402
 
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
-IFACE = "vcan0"
-TIMEOUT = 60     # seconds, for each thing the test waits for
+HEADER = ("J1-4", "J1-6", "J1-8", "J1-10", "J1-12")
+TIMEOUT = 60     # seconds of the board, for each thing the test waits for
 LOOP_MS = 10     # nominal period of the XCP loop
 
 PINS = ("J1_04", "J1_06", "J1_08", "J1_10", "J1_12")
@@ -65,12 +68,11 @@ class Test:
     def rx(self, done, timeout=TIMEOUT):
         """Collect (id, data) frames until done(frames) or the timeout.
 
-        The guest can run far behind wall time on a busy host, so the test
-        waits for what it expects instead of for a fixed time.
+        The time is that of the emulator.
         """
         out = []
-        end = time.time() + timeout
-        while not done(out) and time.time() < end:
+        end = self.board.now() + timeout
+        while not done(out) and self.board.now() < end:
             try:
                 raw = self.can.recv(16)
             except socket.timeout:
@@ -191,6 +193,11 @@ class Test:
         runs = runs[1:]          # the first run is not whole
         return ([n for v, n in runs if v], [n for v, n in runs if not v])
 
+    def edge_times(self, pin):
+        """The times between the edges of a pin, in ms"""
+        edges = [t for t, _ in self.board.edges[pin]]
+        return [(b - a) / 1e9 for a, b in zip(edges, edges[1:])]
+
     def check_on_off(self, led, on_ms, off_ms):
         on, off = self.on_off(led)
         print("  %s: on %s, off %s packets" % (led, on, off))
@@ -208,29 +215,11 @@ class Test:
                    len(lengths) >= 4 and
                    all(abs(n - want) <= 1 for n in lengths))
 
-    def run(self, qemu, elf, tmp):
-        qmp_path = os.path.join(tmp, "qmp.sock")
-
-        subprocess.check_call(["ip", "link", "add", IFACE, "type", "vcan"])
-        subprocess.check_call(["ip", "link", "set", IFACE, "up"])
-        proc = subprocess.Popen([
-            qemu, "-M", "devkit-mpc5744p,canbus0=canbus0",
-            "-display", "none", "-monitor", "none",
-            "-object", "can-bus,id=canbus0",
-            "-object", "can-host-socketcan,id=can0,if=%s,canbus=canbus0"
-            % IFACE,
-            "-qmp", "unix:%s,server=on,wait=off" % qmp_path,
-            "-serial", "null", "-serial", "null",
-            "-kernel", elf])
-        try:
-            self.can = socket.socket(socket.AF_CAN, socket.SOCK_RAW,
-                                     socket.CAN_RAW)
-            self.can.bind((IFACE,))
+    def run(self, elf):
+        with Board(elf) as self.board:
+            self.can = self.board.can
             self.can.settimeout(0.2)
-            for _ in range(int(TIMEOUT * 10)):
-                if os.path.exists(qmp_path):
-                    break
-                time.sleep(0.1)
+            self.board.pot(0)
 
             res = self.xcp([0xFF, 0x00])
             self.check("XCP CONNECT, Motorola byte order",
@@ -253,6 +242,26 @@ class Test:
             # Defaults: 2 Hz and 4 Hz at 50 %
             self.check_on_off("J1_12_led", 250, 250)
             self.check_on_off("J1_10_led", 125, 125)
+
+            # The same at the pins, and the two LEDs of the board
+            self.board.pot(1229)                # blue: 3 ms of 10 ms
+            self.board.watch(*HEADER, "LED_RED", "LED_BLUE")
+            self.board.run(3 * 10**12)
+            for pin, hz in zip(HEADER, (32, 16, 8, 4, 2)):
+                times = self.edge_times(pin)
+                self.check("%s changes every %.3f ms, within 0.1 ms"
+                           % (pin, 500 / hz), len(times) >= 10 and
+                           all(abs(t - 500 / hz) < 0.1 for t in times))
+            times = self.edge_times("LED_RED")
+            beats = [sum(times[i:i + 4]) for i in range(len(times) - 3)]
+            self.check("red LED: two pulses of 70 ms in a beat of 1000 ms",
+                       beats and sum(abs(t - 70) < 0.1 for t in times) >= 4
+                       and all(abs(b - 1000) < 0.1 for b in beats))
+            times = self.edge_times("LED_BLUE")[-20:]
+            self.check("blue LED: on for 5 ticks (3.125 ms) of every 10 ms",
+                       len(times) == 20 and
+                       all(min(abs(t - 3.125), abs(t - 6.875)) < 0.1
+                           for t in times))
 
             # Frequency
             self.download_float("J1_12_freq_hz", 5.0)
@@ -286,30 +295,19 @@ class Test:
             self.check_on_off("J1_10_led", 125, 125)
 
             self.xcp_ok([0xDD, 0])                      # START_STOP_SYNCH: stop
-        finally:
-            proc.terminate()
-            proc.wait()
         return self.ok
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("elf", nargs="?", default="Blink5.elf")
-    parser.add_argument("--qemu", default="qemu-system-ppc")
     parser.add_argument("--nm", default="nm",
                         help="an nm that reads the ELF (any binutils or "
                              "llvm-nm)")
     args = parser.parse_args()
 
-    if os.environ.get("QEMU_TEST_IN_NS") != "1":
-        # Again, as root of a new user and network namespace
-        env = dict(os.environ, QEMU_TEST_IN_NS="1")
-        os.execvpe("unshare", ["unshare", "-Urn", sys.executable] + sys.argv,
-                   env)
-
     sym = symbols(args.nm, args.elf, SYMBOLS)
-    with tempfile.TemporaryDirectory() as tmp:
-        ok = Test(sym).run(args.qemu, args.elf, tmp)
+    ok = Test(sym).run(args.elf)
     sys.exit(0 if ok else 1)
 
 
