@@ -3,8 +3,7 @@
  * rates that an XCP master sets; a sine, a square and a sawtooth wave, the
  * buttons and the potentiometer can be read over XCP
  *
- * Each colour of the RGB LED has two XCP parameters: <colour>_rate, the
- * time from one change of the LED to the next in ticks (1 tick = 1 ms),
+ * Each colour of the RGB LED has two XCP parameters: <colour>_rate, in Hz,
  * and <colour>_enabled. Each wave has one: <wave>_freq, in Hz. See
  * description.txt.
  *
@@ -21,6 +20,7 @@
  */
 #include <math.h>
 #include <stdbool.h>
+#include <string.h>
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -37,11 +37,11 @@
 #define XCP_LOOP_RATE       pdMS_TO_TICKS(XCP_LOOP_PERIOD_MS)
 
 #define BLINK_RATE          ((TickType_t)1U)    /* the blink task: every tick */
+#define BLINK_DT            (1.0f / (float)configTICK_RATE_HZ)      /* s */
 #define TASK_STACK_WORDS    512U
 
-/* The waves: one sample per run of the XCP loop, so at most half its rate */
+/* The waves: one sample per run of the XCP loop, so at most 50 Hz */
 #define WAVE_DT             ((float)XCP_LOOP_PERIOD_MS / 1000.0f)   /* s */
-#define WAVE_FREQ_MAX       (0.5f / WAVE_DT)                        /* Hz */
 #define WAVE_CAN_SCALE      10000.0f    /* counts per 1.0 in message 0x170 */
 #define TWO_PI              6.28318531f
 
@@ -55,27 +55,27 @@ extern void VTABLE(void);
  * RAM: they are these values again after a reset). Each is defined with
  * its value and then named to XCP_CAL.
  *
- * A rate is the time from one change of the LED to the next, in ticks: the
- * LED is on for that long, then off for that long. A rate of 0 is taken as
- * 1. A LED that is not enabled is off.
+ * A rate is in blinks per second (Hz), 0 (the LED stays as it is) to 500. The
+ * LED is on for half of each period: at 1 Hz on for 0.5 s, off for 0.5 s. A
+ * LED that is not enabled is off.
  */
-volatile TickType_t blue_rate = pdMS_TO_TICKS(1000U);
+volatile float      blue_rate = 0.5f;
 volatile bool       blue_enabled = true;
-volatile TickType_t green_rate = pdMS_TO_TICKS(500U);
+volatile float      green_rate = 1.0f;
 volatile bool       green_enabled = true;
-volatile TickType_t red_rate = pdMS_TO_TICKS(250U);
+volatile float      red_rate = 2.0f;
 volatile bool       red_enabled = true;
 
-/* Frequency of each wave in Hz, 0 (the wave stands still) to WAVE_FREQ_MAX */
+/* Frequency of each wave in Hz, 0 (the wave stands still) to 50 */
 volatile float      sine_freq = 1.0f;
 volatile float      square_freq = 1.0f;
 volatile float      sawtooth_freq = 1.0f;
 
-volatile TickType_t XCP_CAL(blue_rate);
+volatile float      XCP_CAL(blue_rate);
 volatile bool       XCP_CAL(blue_enabled);
-volatile TickType_t XCP_CAL(green_rate);
+volatile float      XCP_CAL(green_rate);
 volatile bool       XCP_CAL(green_enabled);
-volatile TickType_t XCP_CAL(red_rate);
+volatile float      XCP_CAL(red_rate);
 volatile bool       XCP_CAL(red_enabled);
 volatile float      XCP_CAL(sine_freq);
 volatile float      XCP_CAL(square_freq);
@@ -104,17 +104,17 @@ volatile bool     XCP_MEAS(red_led, XCP_EVENT_LOOP);
 
 /* One colour of the RGB LED */
 typedef struct {
-    volatile TickType_t *rate;
+    volatile float      *rate;      /* Hz */
     volatile bool       *enabled;
     volatile bool       *led;       /* its state, for XCP */
     uint8_t              color;     /* LED_... */
-    TickType_t           changed;   /* tick of its last change */
+    float                phase;     /* in periods, 0 to 1 */
 } blink_t;
 
 static blink_t blinks[] = {
-    { &blue_rate,  &blue_enabled,  &blue_led,  LED_BLUE,  0 },
-    { &green_rate, &green_enabled, &green_led, LED_GREEN, 0 },
-    { &red_rate,   &red_enabled,   &red_led,   LED_RED,   0 },
+    { &blue_rate,  &blue_enabled,  &blue_led,  LED_BLUE,  0.0f },
+    { &green_rate, &green_enabled, &green_led, LED_GREEN, 0.0f },
+    { &red_rate,   &red_enabled,   &red_led,   LED_RED,   0.0f },
 };
 
 #define BLINK_COUNT    (sizeof blinks / sizeof blinks[0])
@@ -122,58 +122,58 @@ static blink_t blinks[] = {
 static uint16_t event_loop;
 
 /*
+ * Advance a phase, in periods (0 to 1), by dt seconds. It only moves on from
+ * where it is, so a new frequency makes no jump. A frequency (Hz) that is
+ * negative or no number is taken as 0, one above half the rate of the calls
+ * as that.
+ */
+static float advance(float phase, float freq, float dt)
+{
+    uint32_t bits;
+    float step;
+
+    /* By its bits: the float unit of the core computes with a NaN as if it
+     * were a large number. Above infinity are the NaNs and the sign bit. */
+    memcpy(&bits, &freq, sizeof bits);
+    step = (bits > 0x7F800000U) ? 0.0f : (freq * dt);
+    if (step > 0.5f) {
+        step = 0.5f;
+    }
+    phase += step;
+    return (phase >= 1.0f) ? (phase - 1.0f) : phase;
+}
+
+/*
  * The parameters are read every tick, so a new rate or a cleared enable
- * acts at once, also on a LED that waits out a long rate.
+ * acts at once, also on a LED that blinks slowly.
  */
 static void blink_task(void *arg)
 {
     TickType_t wake = xTaskGetTickCount();
-    TickType_t now;
-    TickType_t rate;
     blink_t *b;
-    uint8_t color = 0;
+    uint8_t color;
     uint32_t i;
 
     (void)arg;
     for (;;) {
-        now = wake;
+        color = 0;
         for (i = 0; i < BLINK_COUNT; i++) {
             b = &blinks[i];
-            rate = *b->rate;
-            if (rate == 0U) {
-                rate = 1U;
-            }
-
             if (!*b->enabled) {
-                color &= (uint8_t)~b->color;
-                b->changed = now - rate;    /* lights when it is enabled */
-            } else if ((now - b->changed) >= rate) {
-                color ^= b->color;
-                b->changed = now;
+                b->phase = 0.0f;            /* lights when it is enabled */
+                *b->led = false;
+                continue;
             }
-            *b->led = (color & b->color) != 0U;
+            *b->led = b->phase < 0.5f;      /* on for the first half */
+            if (b->phase < 0.5f) {
+                color |= b->color;
+            }
+            b->phase = advance(b->phase, *b->rate, BLINK_DT);
         }
         io_leds(color);
 
         vTaskDelayUntil(&wake, BLINK_RATE);
     }
-}
-
-/*
- * Advance a phase, in periods (0 to 1), by one run of the XCP loop. It only
- * moves on from where it is, so a new frequency makes no jump in the wave. A
- * frequency that is negative or no number is taken as 0, one above
- * WAVE_FREQ_MAX as WAVE_FREQ_MAX.
- */
-static float wave_phase(float phase, float freq)
-{
-    if (!(freq > 0.0f)) {
-        freq = 0.0f;
-    } else if (freq > WAVE_FREQ_MAX) {
-        freq = WAVE_FREQ_MAX;
-    }
-    phase += freq * WAVE_DT;
-    return (phase >= 1.0f) ? (phase - 1.0f) : phase;
 }
 
 /* A wave as a signed 16 bit number, most significant byte first */
@@ -207,9 +207,9 @@ static void xcp_loop_task(void *arg)
         sine_now = sinf(TWO_PI * sine_phase);
         square_now = (square_phase < 0.5f) ? 1.0f : -1.0f;
         sawtooth_now = (2.0f * sawtooth_phase) - 1.0f;
-        sine_phase = wave_phase(sine_phase, sine_freq);
-        square_phase = wave_phase(square_phase, square_freq);
-        sawtooth_phase = wave_phase(sawtooth_phase, sawtooth_freq);
+        sine_phase = advance(sine_phase, sine_freq, WAVE_DT);
+        square_phase = advance(square_phase, square_freq, WAVE_DT);
+        sawtooth_phase = advance(sawtooth_phase, sawtooth_freq, WAVE_DT);
 
         /* The values change together for XCP */
         taskENTER_CRITICAL();

@@ -11,8 +11,8 @@ blue_led and from their pins, and presses SW1 and SW2 of the board.
 
 Checks: the nine parameters as the program sets them; a DAQ list on the
 event of the XCP loop with the LEDs, the buttons and the potentiometer;
-each LED changing at its rate, counted in runs of the XCP loop (10 ms); a
-new red_rate; green_enabled cleared and set; the potentiometer following
+each LED blinking at its rate in Hz, counted in runs of the XCP loop (10 ms); a
+new red_rate; green_enabled cleared and set; a blue_rate of 0; the potentiometer following
 the ADC input; the period of the sine, square and sawtooth wave in CAN message
 0x170 at 1 Hz and at new frequencies, and frequencies out of range; the waves
 in a DAQ list. Exit status 0 when every check passes.
@@ -249,12 +249,13 @@ class Test:
                 length = 1
         return lengths[2:]      # without the empty and the partial first run
 
-    def check_rate(self, led, rate_ms):
-        want = rate_ms // LOOP_MS
+    def check_rate(self, led, hz):
+        half_ms = 500 / hz      # on for half a period, off for the other
+        want = half_ms / LOOP_MS
         lengths = self.runs(led, 4)
         print("  %s: runs of %s packets" % (led, lengths))
-        self.check("%s changes every %d ms (%d runs of the XCP loop)"
-                   % (led, rate_ms, want),
+        self.check("%s blinks at %g Hz: changes every %g runs of the "
+                   "XCP loop" % (led, hz, want),
                    len(lengths) >= 4 and
                    all(abs(n - want) <= 1 for n in lengths))
 
@@ -268,10 +269,10 @@ class Test:
             self.check("XCP CONNECT, Motorola byte order",
                        res and res[0] == 0xFF and res[2] & 1)
 
-            rates = [self.upload(name, 4) for name in RATES]
+            rates = [self.upload_float(name) for name in RATES]
             enables = [self.upload(name, 1) for name in ENABLES]
-            self.check("parameters: rates blue 1000, green 500, red 250 "
-                       "ticks", rates == [1000, 500, 250])
+            self.check("parameters: rates blue 0.5, green 1, red 2 Hz",
+                       rates == [0.5, 1, 2])
             self.check("parameters: every LED enabled", enables == [1, 1, 1])
 
             self.check("parameters: every wave at 1 Hz",
@@ -288,9 +289,9 @@ class Test:
                            s["potentiometer"] == 0 for s in samples))
 
             self.board.watch("LED_RED", "LED_GREEN", "LED_BLUE")
-            self.check_rate("red_led", 250)
-            self.check_rate("green_led", 500)
-            self.check_rate("blue_led", 1000)
+            self.check_rate("red_led", 2)
+            self.check_rate("green_led", 1)
+            self.check_rate("blue_led", 0.5)
             for led, rate in (("RED", 250), ("GREEN", 500), ("BLUE", 1000)):
                 edges = [t for t, _ in self.board.edges["LED_" + led]]
                 times = [(b - a) / 1e9 for a, b in zip(edges, edges[1:])]
@@ -299,10 +300,10 @@ class Test:
                            all(abs(t - rate) <= 2 for t in times))
 
             # A new rate
-            self.download("red_rate", 4, 100)
-            self.check("XCP DOWNLOAD red_rate reads back 100",
-                       self.upload("red_rate", 4) == 100)
-            self.check_rate("red_led", 100)
+            self.set_freq("red_rate", 5)
+            self.check("XCP DOWNLOAD red_rate reads back 5 Hz",
+                       self.upload_float("red_rate") == 5)
+            self.check_rate("red_led", 5)
 
             # Enable: off at once, on again at once
             self.wait("green LED on", lambda s: s["green_led"])
@@ -318,7 +319,16 @@ class Test:
             samples = self.sample(5)
             self.check("green_enabled 1: the green LED is on",
                        samples and samples[-1]["green_led"] == 1)
-            self.check_rate("green_led", 500)
+            self.check_rate("green_led", 1)
+
+            # A rate of 0: the LED stays as it is
+            self.wait("blue LED on", lambda s: s["blue_led"])
+            self.set_freq("blue_rate", 0)
+            samples = self.sample(120)
+            self.check("blue_rate 0: the blue LED stays on",
+                       len(samples) == 120 and
+                       all(s["blue_led"] for s in samples))
+            self.set_freq("blue_rate", 0.5)
 
             # Potentiometer: ADC_1 channel 6
             self.board.pot(3000)
