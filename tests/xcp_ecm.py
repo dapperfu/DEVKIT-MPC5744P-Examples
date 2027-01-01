@@ -1,22 +1,22 @@
-"""Run ECM1 and ECM2 of examples/applications/XCP in two QEMU instances on one
+"""Run ECM1 and ECM2 of examples/applications/XCP on two emulated boards on one
 CAN bus, and measure and calibrate them over XCP with pyxcp.
 
 Used by ``test_xcp_ecm.py`` (pytest) and by the notebooks
 ``xcp_ecm1_sine.ipynb`` and ``xcp_ecm2_square.ipynb``.
 
-Both QEMU instances join one SocketCAN interface (``vcan0`` by default, or
-``XCP_QEMU_CAN_IF``). Create it once, as root::
+Both boards join one SocketCAN interface (``vcan0`` by default, or
+``XCP_CAN_IF``). Create it once, as root::
 
     ip link add vcan0 type vcan && ip link set vcan0 up
 
-The QEMU binary is the e200 fork (``XCP_QEMU``, default
-``/opt/e200-toolchain/bin/qemu-system-ppc``). The ELF and A2L files are the
+The emulator is e200-rs: ``e200-sim``, in PATH or named by ``E200_SIM``
+(https://github.com/dapperfu/e200-emu-rs). It keeps to real time. The ELF and A2L files are the
 committed ones in each ECM directory, or those of ``XCP_ELF_DIR`` (for
 example ``examples/applications/XCP/build``) when it is set.
 
 Example::
 
-    with QemuPair() as pair, pair.session("ECM1") as ecm1, pair.session("ECM2") as ecm2:
+    with BoardPair() as pair, pair.session("ECM1") as ecm1, pair.session("ECM2") as ecm2:
         ecm1.download("sineFrequency", 1.0)
         data = measure([ecm1, ecm2], 10.0)
 """
@@ -37,14 +37,15 @@ from pyxcp import Master
 from pyxcp.config import create_application_from_config
 from pyxcp.daq_stim import DaqList, DaqOnlinePolicy
 
+from e200_board import find_sim
+
 REPO = Path(__file__).resolve().parent.parent
 XCP_DIR = REPO / "examples" / "applications" / "XCP"
 
 logging.getLogger("pyxcp").setLevel(logging.ERROR)
 
-QEMU = os.environ.get("XCP_QEMU", "/opt/e200-toolchain/bin/qemu-system-ppc")
-CAN_IF = os.environ.get("XCP_QEMU_CAN_IF", "vcan0")
-BOOT_S = 1.5  # QEMU start-up until the XCP task answers
+CAN_IF = os.environ.get("XCP_CAN_IF", "vcan0")
+BOOT_S = 1.5  # start-up until the XCP task answers
 
 
 @dataclass(frozen=True)
@@ -200,32 +201,31 @@ def measure(sessions: list[Session], duration: float) -> dict[str, Measurement]:
     return result
 
 
-class QemuPair:
-    """ECM1 and ECM2, each in its own QEMU, on one SocketCAN interface."""
+class BoardPair:
+    """ECM1 and ECM2, each on its own board, on one SocketCAN interface."""
 
-    def __init__(self, channel: str = CAN_IF, qemu: str = QEMU):
+    def __init__(self, channel: str = CAN_IF):
         self.channel = channel
-        self.qemu = qemu
         self.procs: dict[str, subprocess.Popen] = {}
 
-    def __enter__(self) -> "QemuPair":
+    def __enter__(self) -> "BoardPair":
         if not Path(f"/sys/class/net/{self.channel}").exists():
             raise RuntimeError(f"no CAN interface {self.channel}: "
                                f"ip link add {self.channel} type vcan && ip link set {self.channel} up")
+        sim = find_sim()
+        if sim is None:
+            raise RuntimeError("e200-sim is not in PATH, and E200_SIM is not set")
         for name, ecm in ECMS.items():
             self.procs[name] = subprocess.Popen([
-                self.qemu, "-M", "devkit-mpc5744p,canbus0=canbus0",
-                "-display", "none", "-monitor", "none",
-                "-object", "can-bus,id=canbus0",
-                "-object", f"can-host-socketcan,id=can0,if={self.channel},canbus=canbus0",
-                "-serial", "null", "-serial", "null",
-                "-kernel", str(ecm.file(".elf")),
-            ])
+                sim, "run", str(ecm.file(".elf")), "--board", "DEVKIT-MPC5744P",
+                "--timing", "instruction-timed", "--can", f"dut.CAN0={self.channel}",
+                "--pace", "wall", "--time", "3600s",
+            ], stdout=subprocess.DEVNULL)
         time.sleep(BOOT_S)
         for name, proc in self.procs.items():
             if proc.poll() is not None:
                 self.__exit__(None, None, None)
-                raise RuntimeError(f"QEMU of {name} exited with {proc.returncode}")
+                raise RuntimeError(f"e200-sim of {name} exited with {proc.returncode}")
         return self
 
     def __exit__(self, *exc):

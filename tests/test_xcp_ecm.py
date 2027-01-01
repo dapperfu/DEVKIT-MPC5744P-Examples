@@ -1,27 +1,27 @@
-"""QEMU test of examples/applications/XCP: ECM1 and ECM2 in two QEMU instances
+"""Test of examples/applications/XCP: ECM1 and ECM2 on two emulated boards
 on one CAN bus, measured and calibrated over XCP with pyxcp.
 
     tests/.venv/bin/pytest tests/test_xcp_ecm.py
 
-Needs the e200 QEMU fork and a vcan interface (see xcp_ecm.py). One 10 s DAQ
+Needs e200-sim and a vcan interface (see xcp_ecm.py). One 10 s DAQ
 of both ECMs, after calibrating each, is shared by the measurement checks.
 """
 
 from __future__ import annotations
 
 import math
-import shutil
 from pathlib import Path
 
 import pytest
 
-from xcp_ecm import CAN_IF, ECMS, QEMU, SIGNAL_PERIOD_S, QemuPair, measure
+from e200_board import find_sim
+from xcp_ecm import CAN_IF, ECMS, SIGNAL_PERIOD_S, BoardPair, measure
 
 DURATION_S = 10.0
 
 pytestmark = pytest.mark.skipif(
-    not (shutil.which(QEMU) or Path(QEMU).exists()) or not Path(f"/sys/class/net/{CAN_IF}").exists(),
-    reason=f"needs {QEMU} and the CAN interface {CAN_IF}",
+    find_sim() is None or not Path(f"/sys/class/net/{CAN_IF}").exists(),
+    reason=f"needs e200-sim and the CAN interface {CAN_IF}",
 )
 
 # Calibration written before the measurement
@@ -33,7 +33,7 @@ CAL = {
 
 @pytest.fixture(scope="module")
 def ecms():
-    with QemuPair() as pair, pair.session("ECM1") as ecm1, pair.session("ECM2") as ecm2:
+    with BoardPair() as pair, pair.session("ECM1") as ecm1, pair.session("ECM2") as ecm2:
         yield {"ECM1": ecm1, "ECM2": ecm2}
 
 
