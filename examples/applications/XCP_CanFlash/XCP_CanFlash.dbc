@@ -45,22 +45,54 @@ BO_ 288 DEVKIT_IO: 4 DEVKIT
  SG_ LED_Green_Duty : 31|8@0+ (1,0) [0|255] "" Tester
 
 BO_ 2016 XCP_CMD: 8 Tester
+ SG_ Command : 0|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param1 : 8|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param2 : 16|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param3 : 24|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param4 : 32|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param5 : 40|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param6 : 48|8@1+ (1,0) [0|255] "" DEVKIT
+ SG_ Param7 : 56|8@1+ (1,0) [0|255] "" DEVKIT
 
 BO_ 2017 XCP_RES: 8 DEVKIT
+ SG_ PID : 0|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data1 : 8|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data2 : 16|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data3 : 24|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data4 : 32|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data5 : 40|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data6 : 48|8@1+ (1,0) [0|255] "" Tester
+ SG_ Data7 : 56|8@1+ (1,0) [0|255] "" Tester
 
 
 CM_ "XCP_CanFlash example for the DEVKIT-MPC5744P: 500 kbit/s, FlexCAN_0 on the board's CAN connector.";
 CM_ BU_ DEVKIT "DEVKIT-MPC5744P board running XCP_CanFlash";
 CM_ BU_ Tester "Any other node on the bus, or the XCP master; one must be there to acknowledge the frames";
 CM_ BO_ 288 "User buttons, potentiometer and RGB LED of the board, sent every 10 ms";
-CM_ BO_ 2016 "XCP commands, master to board. Use the A2L file (make a2l), not this database, to read XCP";
-CM_ BO_ 2017 "XCP responses and DAQ packets, board to master";
+CM_ BO_ 2016 "XCP commands, master to board, 1 to 8 bytes long. The A2L file of the build gives the variables behind the addresses";
+CM_ BO_ 2017 "XCP responses and DAQ packets, board to master, 1 to 8 bytes long";
 CM_ SG_ 288 Button1 "User button SW1 (PF12), debounced. Each press toggles the blue LED";
 CM_ SG_ 288 Button2 "User button SW2 (PF13), debounced. Each press toggles the red LED";
 CM_ SG_ 288 LED_Blue "Blue LED (PC13), toggled by Button1";
 CM_ SG_ 288 LED_Red "Red LED (PC11), toggled by Button2";
 CM_ SG_ 288 Potentiometer "Potentiometer (ADC1_AN6, PE12), 12 bit ADC result";
 CM_ SG_ 288 LED_Green_Duty "Duty cycle of the green LED (PC12): the top 8 bits of Potentiometer. 0 is off, 255 is fully on";
+CM_ SG_ 2016 Command "XCP command code";
+CM_ SG_ 2016 Param1 "Byte 1 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2016 Param2 "Byte 2 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2016 Param3 "Byte 3 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2016 Param4 "Byte 4 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2016 Param5 "Byte 5 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2016 Param6 "Byte 6 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2016 Param7 "Byte 7 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
+CM_ SG_ 2017 PID "Packet identifier: 255 response, 254 error, 253 event; 0 to 15 is a DAQ packet, the number of its ODT";
+CM_ SG_ 2017 Data1 "Byte 1 of the packet: the error code when PID is ERR, the event code when PID is EV, else data";
+CM_ SG_ 2017 Data2 "Byte 2 of the packet; its meaning depends on the command answered or on the DAQ list";
+CM_ SG_ 2017 Data3 "Byte 3 of the packet; its meaning depends on the command answered or on the DAQ list";
+CM_ SG_ 2017 Data4 "Byte 4 of the packet; its meaning depends on the command answered or on the DAQ list";
+CM_ SG_ 2017 Data5 "Byte 5 of the packet; its meaning depends on the command answered or on the DAQ list";
+CM_ SG_ 2017 Data6 "Byte 6 of the packet; its meaning depends on the command answered or on the DAQ list";
+CM_ SG_ 2017 Data7 "Byte 7 of the packet; its meaning depends on the command answered or on the DAQ list";
 
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
 BA_DEF_ BO_ "GenMsgSendType" ENUM "Cyclic","Event";
@@ -74,8 +106,12 @@ BA_ "BusType" "CAN";
 BA_ "Baudrate" 500000;
 BA_ "GenMsgCycleTime" BO_ 288 10;
 BA_ "GenMsgSendType" BO_ 288 0;
+BA_ "GenMsgSendType" BO_ 2016 1;
+BA_ "GenMsgSendType" BO_ 2017 1;
 
 VAL_ 288 Button1 0 "Released" 1 "Pressed" ;
 VAL_ 288 Button2 0 "Released" 1 "Pressed" ;
 VAL_ 288 LED_Blue 0 "Off" 1 "On" ;
 VAL_ 288 LED_Red 0 "Off" 1 "On" ;
+VAL_ 2016 Command 255 "CONNECT" 254 "DISCONNECT" 253 "GET_STATUS" 252 "SYNCH" 251 "GET_COMM_MODE_INFO" 250 "GET_ID" 249 "SET_REQUEST" 248 "GET_SEED" 247 "UNLOCK" 246 "SET_MTA" 245 "UPLOAD" 244 "SHORT_UPLOAD" 243 "BUILD_CHECKSUM" 242 "TRANSPORT_LAYER_CMD" 241 "USER_CMD" 240 "DOWNLOAD" 239 "DOWNLOAD_NEXT" 238 "DOWNLOAD_MAX" 237 "SHORT_DOWNLOAD" 236 "MODIFY_BITS" 235 "SET_CAL_PAGE" 234 "GET_CAL_PAGE" 233 "GET_PAG_PROCESSOR_INFO" 232 "GET_SEGMENT_INFO" 231 "GET_PAGE_INFO" 230 "SET_SEGMENT_MODE" 229 "GET_SEGMENT_MODE" 228 "COPY_CAL_PAGE" 227 "CLEAR_DAQ_LIST" 226 "SET_DAQ_PTR" 225 "WRITE_DAQ" 224 "SET_DAQ_LIST_MODE" 223 "GET_DAQ_LIST_MODE" 222 "START_STOP_DAQ_LIST" 221 "START_STOP_SYNCH" 220 "GET_DAQ_CLOCK" 219 "READ_DAQ" 218 "GET_DAQ_PROCESSOR_INFO" 217 "GET_DAQ_RESOLUTION_INFO" 216 "GET_DAQ_LIST_INFO" 215 "GET_DAQ_EVENT_INFO" 214 "FREE_DAQ" 213 "ALLOC_DAQ" 212 "ALLOC_ODT" 211 "ALLOC_ODT_ENTRY" 210 "PROGRAM_START" 209 "PROGRAM_CLEAR" 208 "PROGRAM" 207 "PROGRAM_RESET" 206 "GET_PGM_PROCESSOR_INFO" 205 "GET_SECTOR_INFO" 204 "PROGRAM_PREPARE" 203 "PROGRAM_FORMAT" 202 "PROGRAM_NEXT" 201 "PROGRAM_MAX" 200 "PROGRAM_VERIFY" 199 "WRITE_DAQ_MULTIPLE" 198 "TIME_CORRELATION_PROPERTIES" ;
+VAL_ 2017 PID 255 "RES" 254 "ERR" 253 "EV" ;
