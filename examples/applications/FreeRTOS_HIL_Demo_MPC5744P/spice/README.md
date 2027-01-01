@@ -34,9 +34,10 @@ cargo run --release -- cosim --elf ../FreeRTOS_HIL_Demo_MPC5744P.elf --a2l ../Fr
 | `--csv FILE` | Save the logic analyzer channels, the fault outputs and the ADC pads |
 | `--read HIL_GroundVoltage_V` | Print a variable of the A2L after the tests |
 | `--write FAULT_ResponseLimit_us=400` | Set a calibration before the tests |
+| `--whole` | Solve the board as one circuit: slow, to check the split below |
 | `--quantum 20` | Microseconds between two exchanges of signals |
 
-While all six PWM outputs run, one second of the board takes three to four minutes. Choose tests with `--select`, and start several runs side by side.
+One second of the board takes about half a minute with the PWM outputs at 1, 2 and 4 kHz, and about two minutes with all six at 10 kHz. Choose tests with `--select`, and start several runs side by side.
 
 To use a local copy of a simulator, add a `[patch]` section to `Cargo.toml`.
 
@@ -55,6 +56,7 @@ To use a local copy of a simulator, add a `[patch]` section to `Cargo.toml`.
 | `src/generate.rs` | Writes `mcu/pads.cir`, `board/connectors.cir` and `harness/*.cir` from their tables |
 | `src/scenario.rs`, `stimulus.rs`, `measure.rs` | `test` |
 | `src/cosim.rs`, `xcp.rs` | `cosim` |
+| `src/split.rs`, `parts.rs` | Split the circuit for `cosim`, and run its parts |
 
 After a change of `harness.csv`, `pinmux.csv`, `connectors.csv` or `spec.toml`, run `cargo run --release -- generate`. `generate --check` tells whether that is needed.
 
@@ -67,6 +69,14 @@ Both simulators run in turns of one quantum, 20 us by default:
 3. Where the input buffer of a pad crosses its threshold in the circuit, the MCU gets an edge one quantum later. The ADC pads get their voltage at the start of the next quantum.
 
 Nothing depends on the time of the host, so the same run gives the same waveforms.
+
+### Only what changes is solved
+
+`cosim` cuts the circuit at its supplies, where large capacitors hold the voltage. This gives about 95 parts: one for the power supplies, one for each PWM channel with its translator, wire, LED and filter, and so on. Each has time steps of its own, and sleeps while no node moves by more than 0.2 uV in a quantum. An edge of one PWM channel costs nothing in the others.
+
+The parts get the supply voltages, and the power circuit gets the mean supply current of the parts, one quantum late. A `--fault` line between two parts joins them.
+
+Compared with `--whole` in HIL-PWM-001, all edges on the PWM pins are within 0.1 ns, and the ADC pads within 0.03 mV. It takes 5 s in place of 22 s there, and 15 s in place of 77 s with all six outputs at 10 kHz.
 
 ## Nodes
 
@@ -113,7 +123,7 @@ Nothing has been compared with a real board yet.
 
 These follow from the circuit or the firmware, not from the coupling.
 
-- **HIL-ADC-004**, full scale: 0.19 V off, 0.075 V allowed. The weak pull-down of the eTimer input (modelled as 73 kohm) loads the 4 kohm output of the NTB0104, so a steady high level is 3.115 V. The data sheet allows 10 to 80 uA for the pull, which is 0.04 to 0.32 V.
+- **HIL-ADC-004, HIL-ADC-001 and HIL-ADC-006**: up to 0.19 V off at full scale, 0.075 V allowed. The weak pull-down of the eTimer input (modelled as 73 kohm) loads the 4 kohm output of the NTB0104, so a steady high level is 3.115 V. The data sheet allows 10 to 80 uA for the pull, which is 0.04 to 0.32 V. With `--write ADC_Vio_V=3.115` all three pass.
 - **HIL-PWM-005**: 182 us, 50 us allowed. The outputs are off within one quantum of the fault. The test task measures the time itself, and the 1 ms stimulus and measurement tasks interrupt it. With `--write FAULT_ResponseLimit_us=400` it passes.
 
 ## Limits
