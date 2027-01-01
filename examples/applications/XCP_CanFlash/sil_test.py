@@ -1,35 +1,32 @@
 #!/usr/bin/env python3
-"""Run XCP_CanFlash in QEMU and check its CAN and XCP output.
+"""Run XCP_CanFlash on e200-rs and check its CAN and XCP output.
 
-Needs the e200 QEMU fork (github.com/dapperfu/qemu, branch
-e200-vle-mpc5744p), which has the devkit-mpc5744p machine, and Linux: the
-test makes a virtual CAN interface in a user and network namespace of its
-own, so it needs no root and leaves nothing behind.
+Needs e200-sim, the emulator of the board, in PATH or named by E200_SIM:
+github.com/dapperfu/e200-emu-rs.
 
-  ./qemu_test.py --qemu /path/to/qemu-system-ppc [--nm powerpc-eabivle-nm]
-                 [XCP_CanFlash.elf]
+  ./sil_test.py [--nm powerpc-eabivle-nm] [XCP_CanFlash.elf]
 
 Checks: CAN frame 0x120 arrives, its potentiometer and green LED duty follow
 the ADC input, XCP CONNECT and SHORT_UPLOAD of potentiometer and
-led_green_duty on 0x7E0/0x7E1, and 0x120 keeps coming afterwards. The machine
-has no model of the SIUL2 pins, so the buttons and the LEDs are not checked.
+led_green_duty on 0x7E0/0x7E1, and 0x120 keeps coming afterwards;
+SW1 and SW2 pressed on the board, in 0x120 and on the blue and the red LED.
 Exit status 0 when every check passes.
 """
 import argparse
-import json
 import os
 import socket
 import struct
 import subprocess
 import sys
-import tempfile
-import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "../../../tests"))
+from e200_board import Board  # noqa: E402
 
 CAN_ID_DEVKIT_IO = 0x120
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
-IFACE = "vcan0"
-TIMEOUT = 60     # seconds, for each thing the test waits for
+TIMEOUT = 60     # seconds of the board, for each thing the test waits for
 
 
 def symbols(nm, elf, names):
@@ -57,12 +54,11 @@ class Test:
     def rx(self, done, timeout=TIMEOUT):
         """Collect (id, data) frames until done(frames) or the timeout.
 
-        The guest can run far behind wall time on a busy host, so the test
-        waits for what it expects instead of for a fixed time.
+        The time is that of the emulator.
         """
         out = []
-        end = time.time() + timeout
-        while not done(out) and time.time() < end:
+        end = self.board.now() + timeout
+        while not done(out) and self.board.now() < end:
             try:
                 raw = self.can.recv(16)
             except socket.timeout:
@@ -89,43 +85,11 @@ class Test:
                                   "big" if msb_first else "little")
         return None
 
-    def qmp(self, command, **arguments):
-        self.qmp_file.write(json.dumps({"execute": command,
-                                        "arguments": arguments}) + "\n")
-        self.qmp_file.flush()
-        while True:
-            reply = json.loads(self.qmp_file.readline())
-            if "return" in reply or "error" in reply:
-                return reply
-
-    def run(self, qemu, elf, sym, tmp):
-        qmp_path = os.path.join(tmp, "qmp.sock")
-
-        subprocess.check_call(["ip", "link", "add", IFACE, "type", "vcan"])
-        subprocess.check_call(["ip", "link", "set", IFACE, "up"])
-        proc = subprocess.Popen([
-            qemu, "-M", "devkit-mpc5744p,canbus0=canbus0",
-            "-display", "none", "-monitor", "none",
-            "-object", "can-bus,id=canbus0",
-            "-object", "can-host-socketcan,id=can0,if=%s,canbus=canbus0"
-            % IFACE,
-            "-qmp", "unix:%s,server=on,wait=off" % qmp_path,
-            "-serial", "null", "-serial", "null",
-            "-kernel", elf])
-        try:
-            self.can = socket.socket(socket.AF_CAN, socket.SOCK_RAW,
-                                     socket.CAN_RAW)
-            self.can.bind((IFACE,))
+    def run(self, elf, sym):
+        with Board(elf) as self.board:
+            self.can = self.board.can
             self.can.settimeout(0.2)
-            for _ in range(int(TIMEOUT * 10)):
-                if os.path.exists(qmp_path):
-                    break
-                time.sleep(0.1)
-            qmp_sock = socket.socket(socket.AF_UNIX)
-            qmp_sock.connect(qmp_path)
-            self.qmp_file = qmp_sock.makefile("rw")
-            self.qmp_file.readline()
-            self.qmp("qmp_capabilities")
+            self.board.pot(0)
 
             def io_seen(n):
                 return lambda f: sum(1 for i, d in f
@@ -138,8 +102,7 @@ class Test:
                        io and io[-1][1:] == bytes([0, 0, 0]))
 
             # ADC_1 channel 6: 3000 is duty 3000 >> 4 = 187
-            self.qmp("qom-set", path="/machine/soc/adc_1",
-                     property="input[6]", value=3000)
+            self.board.pot(3000)
             want = bytes([0x0B, 0xB8, 187])
             frames = self.rx(lambda f: f and f[-1][0] == CAN_ID_DEVKIT_IO
                              and f[-1][1][1:] == want)
@@ -156,8 +119,7 @@ class Test:
             self.check("XCP SHORT_UPLOAD button1 == 0",
                        self.upload(sym["button1"], 1, msb_first) == 0)
 
-            self.qmp("qom-set", path="/machine/soc/adc_1",
-                     property="input[6]", value=4095)
+            self.board.pot(4095)
             want = bytes([0x0F, 0xFF, 255])
             frames = self.rx(lambda f: f and f[-1][0] == CAN_ID_DEVKIT_IO
                              and f[-1][1][1:] == want)
@@ -166,9 +128,18 @@ class Test:
                        frames and frames[-1][1][1:] == want)
             self.check("XCP SHORT_UPLOAD potentiometer == 4095",
                        self.upload(sym["potentiometer"], 2, msb_first) == 4095)
-        finally:
-            proc.terminate()
-            proc.wait()
+
+            # Byte 0: SW1, SW2, blue LED, red LED
+            for sw, led, down, up in (("SW1", "LED_BLUE", 0x05, 0x04),
+                                      ("SW2", "LED_RED", 0x0E, 0x0C)):
+                for pressed, bits in ((True, down), (False, up)):
+                    self.board.button(sw, pressed)
+                    frames = self.rx(lambda f: f and f[-1][0] ==
+                                     CAN_ID_DEVKIT_IO and f[-1][1][0] == bits)
+                    self.check("%s %s: CAN 0x120 byte 0 is %02X, %s is lit"
+                               % (sw, "down" if pressed else "up", bits, led),
+                               frames and frames[-1][1][0] == bits and
+                               self.board.state(led) == "on")
 
         return self.ok
 
@@ -176,21 +147,13 @@ class Test:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("elf", nargs="?", default="XCP_CanFlash.elf")
-    parser.add_argument("--qemu", default="qemu-system-ppc")
     parser.add_argument("--nm", default="nm",
                         help="an nm that reads the ELF (any binutils or "
                              "llvm-nm)")
     args = parser.parse_args()
 
-    if os.environ.get("QEMU_TEST_IN_NS") != "1":
-        # Again, as root of a new user and network namespace
-        env = dict(os.environ, QEMU_TEST_IN_NS="1")
-        os.execvpe("unshare", ["unshare", "-Urn", sys.executable] + sys.argv,
-                   env)
-
     sym = symbols(args.nm, args.elf, ("potentiometer", "led_green_duty", "button1"))
-    with tempfile.TemporaryDirectory() as tmp:
-        ok = Test().run(args.qemu, args.elf, sym, tmp)
+    ok = Test().run(args.elf, sym)
     sys.exit(0 if ok else 1)
 
 
