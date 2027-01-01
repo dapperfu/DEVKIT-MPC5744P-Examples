@@ -1,4 +1,4 @@
-"""Decode Heartbeats frames with ``dbc/heartbeats.dbc``.
+"""Decode Heartbeats frames with ``Heartbeats-cursor.dbc``.
 
 The bytes here are the same vectors ``tests/test_serialization.c`` expects
 from the firmware codec.
@@ -11,7 +11,7 @@ import pathlib
 import cantools.database
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DBC_PATH = ROOT / "dbc" / "heartbeats.dbc"
+DBC_PATH = ROOT / "Heartbeats-cursor.dbc"
 
 CYCLE_MS = {
     0x101: 10,
@@ -27,7 +27,7 @@ def load_db() -> cantools.database.Database:
     Returns
     -------
     cantools.database.Database
-        Parsed ``heartbeats.dbc``.
+        Parsed ``Heartbeats-cursor.dbc``.
     """
     loaded = cantools.database.load_file(str(DBC_PATH))
     assert isinstance(loaded, cantools.database.Database)

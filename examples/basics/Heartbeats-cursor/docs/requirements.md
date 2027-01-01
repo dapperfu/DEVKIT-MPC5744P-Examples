@@ -110,7 +110,7 @@ References:
 
 | ID | Requirement |
 | --- | --- |
-| HB-DBC-001 | `dbc/heartbeats.dbc` shall describe the four messages, sender `MPC5744P`, one big-endian unsigned `Counter` each, and `GenMsgCycleTime`, so a CAN tool can decode the payloads. |
+| HB-DBC-001 | `Heartbeats-cursor.dbc` shall describe the four messages, sender `MPC5744P`, one big-endian unsigned `Counter` each, and `GenMsgCycleTime`, so a CAN tool can decode the payloads. |
 
 ## Board
 

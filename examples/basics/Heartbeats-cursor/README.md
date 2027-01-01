@@ -12,7 +12,7 @@ code that writes a transmit mailbox.
 | Heartbeat_U8_Inc | 0x104 | 1 | 1000 ms | `uint8_t` from 0, increment |
 | Heartbeat_U8_Dec | 0x105 | 1 | 2000 ms | `uint8_t` from 255, decrement |
 
-The payload is big-endian. `dbc/heartbeats.dbc` decodes it in Wireshark,
+The payload is big-endian. `Heartbeats-cursor.dbc` decodes it in Wireshark,
 SavvyCAN, cantools, or MATLAB Vehicle Network Toolbox.
 
 | LED | Pad | Wave | Toggle |
@@ -76,7 +76,7 @@ sudo ip link set can0 down
 sudo ip link set can0 type can bitrate 500000
 sudo ip link set can0 up
 timeout 60s candump -L can0 > heartbeats.log
-cantools decode dbc/heartbeats.dbc heartbeats.log
+cantools decode Heartbeats-cursor.dbc heartbeats.log
 ```
 
 Rev B uses a separate transceiver on the same FlexCAN_0 pads. This
@@ -99,7 +99,7 @@ src/heartbeat_codec.c        big-endian store and unsigned step
 src/can_tx_task.c            queue owner
 src/flexcan0.c               FlexCAN_0 mailboxes and interrupts
 src/heartbeat_diag.c         release, latency and stack marks
-dbc/heartbeats.dbc           decode database
+Heartbeats-cursor.dbc        decode database
 ```
 
 Requirements are in `docs/requirements.md`.

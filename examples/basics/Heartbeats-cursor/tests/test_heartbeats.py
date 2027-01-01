@@ -29,7 +29,7 @@ IDS = {
 
 
 def _database() -> cantools.database.Database:
-    loaded = cantools.database.load_file(str(ROOT / "dbc" / "heartbeats.dbc"))
+    loaded = cantools.database.load_file(str(ROOT / "Heartbeats-cursor.dbc"))
     assert isinstance(loaded, cantools.database.Database)
     return loaded
 

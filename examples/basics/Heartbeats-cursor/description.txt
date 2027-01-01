@@ -21,7 +21,7 @@ levels for a logic analyzer.
 
 Nothing is allocated with malloc. See docs/requirements.md and README.md.
 
-Decode the bus with dbc/heartbeats.dbc.
+Decode the bus with Heartbeats-cursor.dbc.
 
 Test HW: DEVKIT-MPC5744P Rev E1. Rev E needs 12 V at the barrel jack before
          the PowerSBC transceiver drives the CAN connector.

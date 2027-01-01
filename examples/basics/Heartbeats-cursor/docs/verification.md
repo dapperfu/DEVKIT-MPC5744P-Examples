@@ -7,7 +7,7 @@ host checks and the QEMU run are the evidence collected with this tree.
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Host codec and DBC | `make host-test` | Pass. Unsigned wrap at 255, 0, 65535 and 4294967295, including the count one before each boundary. cantools decodes `dbc/heartbeats.dbc` to the same integers. |
+| Host codec and DBC | `make host-test` | Pass. Unsigned wrap at 255, 0, 65535 and 4294967295, including the count one before each boundary. cantools decodes `Heartbeats-cursor.dbc` to the same integers. |
 | Static allocation and RAM | `make` and `make TOOLCHAIN=gcc` | Pass. Both images link. Neither ELF contains `malloc`, `calloc`, `realloc`, `free`, `pvPortMalloc`, `vPortFree` or `ucHeap`. The startup stack in the map is `0x1000` (4096) bytes. |
 | QEMU SIL | `make qemu-test` | Pass, 6 tests, guest tick as the time base. |
 | DEVKIT-MPC5744P | Procedure below | Open. Do not treat this file as a board result. |
@@ -59,7 +59,7 @@ wire.
 | Task release | `heartbeat_diag.task[].releases`, after `xTaskDelayUntil` | 6000, 600, 60, 30, and LED edges 120, 240, 480. A false return increments `missed`. |
 | GPIO write | `SIUL2.GPDO` for PC11, PC12, PC13, copied to PA0, PA1, PA2. `last_level` is the pad after the toggle. | Active low, 50 percent. Even release count reads as off (1). |
 | Mailbox submission | `heartbeat_diag.msg[].submitted` and `latency_*`, from queue time to the `CS` write | On a healthy bus, submitted equals released. Latency is PIT counts, not wire time. |
-| On-wire arbitration | `candump` order. `CTRL1[LBUF]` is 0, so the lowest identifier wins when mailboxes are both ready. | 6690 frames, no gap, DLC and big-endian counter per `dbc/heartbeats.dbc`. |
+| On-wire arbitration | `candump` order. `CTRL1[LBUF]` is 0, so the lowest identifier wins when mailboxes are both ready. | 6690 frames, no gap, DLC and big-endian counter per `Heartbeats-cursor.dbc`. |
 
 One tick is 1 ms (`configTICK_RATE_HZ` 1000). That is the resolution of the
 1 ms release target. Sub-tick intervals come from PIT_0 channel 1, which
@@ -78,7 +78,7 @@ sudo ip link set can0 down
 sudo ip link set can0 type can bitrate 500000
 sudo ip link set can0 up
 timeout 60s candump -L can0 > heartbeats.log
-cantools decode dbc/heartbeats.dbc heartbeats.log
+cantools decode Heartbeats-cursor.dbc heartbeats.log
 ```
 
 `timeout` ends the capture. The first 0x101 frame is at 10 ms, not at
