@@ -41,6 +41,14 @@ BO_ 368 WAVEFORMS: 6 DEVKIT
  SG_ Square : 23|16@0- (0.0001,0) [-1|1] "" Tester
  SG_ Sawtooth : 39|16@0- (0.0001,0) [-1|1] "" Tester
 
+BO_ 369 IO: 3 DEVKIT
+ SG_ LED_Red : 8|1@1+ (1,0) [0|1] "" Tester
+ SG_ LED_Green : 9|1@1+ (1,0) [0|1] "" Tester
+ SG_ LED_Blue : 10|1@1+ (1,0) [0|1] "" Tester
+ SG_ Button1 : 11|1@1+ (1,0) [0|1] "" Tester
+ SG_ Button2 : 16|1@1+ (1,0) [0|1] "" Tester
+ SG_ Potentiometer : 7|12@0+ (1,0) [0|4095] "counts" Tester
+
 BO_ 2016 XCP_CMD: 8 Tester
  SG_ Command : 0|8@1+ (1,0) [0|255] "" DEVKIT
  SG_ Param1 : 8|8@1+ (1,0) [0|255] "" DEVKIT
@@ -66,11 +74,18 @@ CM_ "LED_Blink_XCP_MPC5744P example for the DEVKIT-MPC5744P: 500 kbit/s, FlexCAN
 CM_ BU_ DEVKIT "DEVKIT-MPC5744P board running LED_Blink_XCP_MPC5744P";
 CM_ BU_ Tester "Any other node on the bus, or the XCP master; one must be there to acknowledge the frames";
 CM_ BO_ 368 "Sine, square and sawtooth wave, sent every 10 ms";
+CM_ BO_ 369 "RGB LED, user buttons and potentiometer of the board, packed in 17 bits, sent every 10 ms";
 CM_ BO_ 2016 "XCP commands, master to board, 1 to 8 bytes long. The A2L file of the build gives the variables behind the addresses";
 CM_ BO_ 2017 "XCP responses and DAQ packets, board to master, 1 to 8 bytes long";
 CM_ SG_ 368 Sine "Sine wave; its frequency is the XCP parameter sine_freq in Hz";
 CM_ SG_ 368 Square "Square wave, 1 or -1, duty cycle 50 %; its frequency is the XCP parameter square_freq in Hz";
 CM_ SG_ 368 Sawtooth "Sawtooth wave, rises from -1 to 1; its frequency is the XCP parameter sawtooth_freq in Hz";
+CM_ SG_ 369 LED_Red "Red LED (PC11)";
+CM_ SG_ 369 LED_Green "Green LED (PC12)";
+CM_ SG_ 369 LED_Blue "Blue LED (PC13)";
+CM_ SG_ 369 Button1 "User button SW1 (PF12), debounced";
+CM_ SG_ 369 Button2 "User button SW2 (PF13), debounced";
+CM_ SG_ 369 Potentiometer "Potentiometer (ADC1_AN6, PE12), 12 bit ADC result";
 CM_ SG_ 2016 Command "XCP command code";
 CM_ SG_ 2016 Param1 "Byte 1 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
 CM_ SG_ 2016 Param2 "Byte 2 of the command; its meaning depends on Command. Multi-byte fields are most significant byte first";
@@ -100,8 +115,15 @@ BA_ "BusType" "CAN";
 BA_ "Baudrate" 500000;
 BA_ "GenMsgCycleTime" BO_ 368 10;
 BA_ "GenMsgSendType" BO_ 368 0;
+BA_ "GenMsgCycleTime" BO_ 369 10;
+BA_ "GenMsgSendType" BO_ 369 0;
 BA_ "GenMsgSendType" BO_ 2016 1;
 BA_ "GenMsgSendType" BO_ 2017 1;
 
+VAL_ 369 LED_Red 0 "Off" 1 "On" ;
+VAL_ 369 LED_Green 0 "Off" 1 "On" ;
+VAL_ 369 LED_Blue 0 "Off" 1 "On" ;
+VAL_ 369 Button1 0 "Released" 1 "Pressed" ;
+VAL_ 369 Button2 0 "Released" 1 "Pressed" ;
 VAL_ 2016 Command 255 "CONNECT" 254 "DISCONNECT" 253 "GET_STATUS" 252 "SYNCH" 251 "GET_COMM_MODE_INFO" 250 "GET_ID" 249 "SET_REQUEST" 248 "GET_SEED" 247 "UNLOCK" 246 "SET_MTA" 245 "UPLOAD" 244 "SHORT_UPLOAD" 243 "BUILD_CHECKSUM" 242 "TRANSPORT_LAYER_CMD" 241 "USER_CMD" 240 "DOWNLOAD" 239 "DOWNLOAD_NEXT" 238 "DOWNLOAD_MAX" 237 "SHORT_DOWNLOAD" 236 "MODIFY_BITS" 235 "SET_CAL_PAGE" 234 "GET_CAL_PAGE" 233 "GET_PAG_PROCESSOR_INFO" 232 "GET_SEGMENT_INFO" 231 "GET_PAGE_INFO" 230 "SET_SEGMENT_MODE" 229 "GET_SEGMENT_MODE" 228 "COPY_CAL_PAGE" 227 "CLEAR_DAQ_LIST" 226 "SET_DAQ_PTR" 225 "WRITE_DAQ" 224 "SET_DAQ_LIST_MODE" 223 "GET_DAQ_LIST_MODE" 222 "START_STOP_DAQ_LIST" 221 "START_STOP_SYNCH" 220 "GET_DAQ_CLOCK" 219 "READ_DAQ" 218 "GET_DAQ_PROCESSOR_INFO" 217 "GET_DAQ_RESOLUTION_INFO" 216 "GET_DAQ_LIST_INFO" 215 "GET_DAQ_EVENT_INFO" 214 "FREE_DAQ" 213 "ALLOC_DAQ" 212 "ALLOC_ODT" 211 "ALLOC_ODT_ENTRY" 210 "PROGRAM_START" 209 "PROGRAM_CLEAR" 208 "PROGRAM" 207 "PROGRAM_RESET" 206 "GET_PGM_PROCESSOR_INFO" 205 "GET_SECTOR_INFO" 204 "PROGRAM_PREPARE" 203 "PROGRAM_FORMAT" 202 "PROGRAM_NEXT" 201 "PROGRAM_MAX" 200 "PROGRAM_VERIFY" 199 "WRITE_DAQ_MULTIPLE" 198 "TIME_CORRELATION_PROPERTIES" ;
 VAL_ 2017 PID 255 "RES" 254 "ERR" 253 "EV" ;

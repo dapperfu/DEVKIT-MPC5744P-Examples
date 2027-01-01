@@ -15,10 +15,12 @@ each LED blinking at its rate in Hz, counted in runs of the XCP loop (10 ms); a
 new red_rate; green_enabled cleared and set; a blue_rate of 0; the potentiometer following
 the ADC input; the period of the sine, square and sawtooth wave in CAN message
 0x170 at 1 Hz and at new frequencies, and frequencies out of range; the waves
-in a DAQ list. Exit status 0 when every check passes.
+in a DAQ list; the LEDs, the buttons and the potentiometer in CAN message 0x171,
+unpacked as the DBC file says. Exit status 0 when every check passes.
 """
 import argparse
 import os
+import re
 import socket
 import struct
 import subprocess
@@ -29,6 +31,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 from e200_board import Board  # noqa: E402
 
 CAN_ID_WAVEFORMS = 0x170
+CAN_ID_IO = 0x171
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
 TIMEOUT = 60     # seconds of the board, for each thing the test waits for
@@ -137,6 +140,54 @@ class Test:
         """SET_MTA and DOWNLOAD: write a calibration value."""
         self.xcp_ok([0xF6, 0, 0, 0] + list(struct.pack(">I", self.sym[name])))
         self.xcp_ok([0xF0, size] + list(value.to_bytes(size, "big")))
+
+    def io(self):
+        """The next message 0x171, by the signals of the DBC file."""
+        self.rx(lambda f: f and f[-1][0] == CAN_ID_IO)      # may be an old one
+        data = self.rx(lambda f: f and f[-1][0] == CAN_ID_IO)[-1][1]
+        out = {"dlc": len(data)}
+        for name, start, size, order in self.dbc:
+            start, size = int(start), int(size)
+            if order == "1":                                # Intel
+                raw = int.from_bytes(data, "little") >> start
+            else:                                           # Motorola
+                top = start // 8 * 8 + 7 - start % 8
+                raw = int.from_bytes(data, "big") >> (8 * len(data) - top - size)
+            out[name] = raw & ((1 << size) - 1)
+        return out
+
+    def check_io(self):
+        """Each signal of message 0x171 alone, then all of them."""
+        leds = ("LED_Red", "LED_Green", "LED_Blue")
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "LED_Blink_XCP_MPC5744P.dbc")) as f:
+            block = re.search(r"BO_ %d IO: 3 .*\n((?: SG_ .*\n)+)" % CAN_ID_IO,
+                              f.read()).group(1)
+        self.dbc = re.findall(r"SG_ (\w+) : (\d+)\|(\d+)@([01])\+", block)
+        for name in RATES:
+            self.set_freq(name, 0)          # an enabled LED stays on
+
+        def check(on, pot):
+            for led in leds:
+                self.download(led[4:].lower() + "_enabled", 1, int(led in on))
+            for n in (1, 2):
+                self.board.button("SW%d" % n, "Button%d" % n in on)
+            self.board.pot(pot)
+            self.waves(6)                   # the buttons are debounced
+            want = {name: int(name in on)
+                    for name in leds + ("Button1", "Button2")}
+            want.update(dlc=3, Potentiometer=pot)
+            got = self.io()
+            if got != want:
+                print("  want %s\n  got  %s" % (want, got))
+            self.check("message 0x171: %s, potentiometer %d"
+                       % (", ".join(on) or "all off", pot), got == want)
+
+        check((), 0)
+        for name in leds + ("Button1", "Button2"):
+            check((name,), 0)
+        check((), 0xA5C)
+        check(leds + ("Button1", "Button2"), 4095)
 
     def upload_float(self, name):
         value = self.upload(name, 4)
@@ -370,6 +421,8 @@ class Test:
             v = self.waves(50).get("square", ())
             self.check("square_freq 1000 is taken as 50 Hz",
                        len(v) >= 50 and all(a == -b for a, b in zip(v, v[1:])))
+
+            self.check_io()
         return self.ok
 
 

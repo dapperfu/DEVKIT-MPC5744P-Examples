@@ -11,7 +11,8 @@
  *  - blink: every tick, switches the LEDs as their parameters say
  *  - loop:  the XCP loop, every XCP_LOOP_PERIOD_MS (10 ms): reads the
  *           buttons and the potentiometer, computes the waves; XCP event
- *           "10ms"; sends the waves in CAN message 0x170
+ *           "10ms"; sends the waves in CAN message 0x170, the LEDs, the
+ *           buttons and the potentiometer in 0x171
  *  - xcp:   XCP server on CAN (commands 0x7E0, responses and DAQ 0x7E1)
  *
  * Test HW:   DEVKIT-MPC5744P
@@ -185,7 +186,22 @@ static void put_wave(uint8_t *data, float wave)
     data[1] = (uint8_t)counts;
 }
 
-/* The XCP loop: waves and inputs, the DAQ lists of its event, message 0x170 */
+/*
+ * Message 0x171 in 17 bits, so 3 bytes:
+ *   byte 0          potentiometer, bits 11..4
+ *   byte 1  7..4    potentiometer, bits 3..0
+ *           3       SW1
+ *           2..0    blue, green, red LED (LED_...)
+ *   byte 2  0       SW2
+ */
+static void put_io(uint8_t *data, uint16_t pot, uint8_t buttons, uint8_t leds)
+{
+    data[0] = (uint8_t)(pot >> 4);
+    data[1] = (uint8_t)((pot << 4) | ((buttons & IO_SW1) ? 0x08U : 0U) | leds);
+    data[2] = (buttons & IO_SW2) ? 1U : 0U;
+}
+
+/* The XCP loop: waves and inputs, the DAQ lists of its event, CAN messages */
 static void xcp_loop_task(void *arg)
 {
     TickType_t wake = xTaskGetTickCount();
@@ -197,7 +213,9 @@ static void xcp_loop_task(void *arg)
     float sine_now;
     float square_now;
     float sawtooth_now;
+    uint8_t leds;
     uint8_t data[6];
+    uint8_t io_data[3];
 
     (void)arg;
     for (;;) {
@@ -219,6 +237,8 @@ static void xcp_loop_task(void *arg)
         sine = sine_now;
         square = square_now;
         sawtooth = sawtooth_now;
+        leds = (uint8_t)((red_led ? LED_RED : 0U) | (green_led ? LED_GREEN : 0U) |
+                         (blue_led ? LED_BLUE : 0U));
         taskEXIT_CRITICAL();
 
         xcp_event(event_loop);
@@ -226,7 +246,13 @@ static void xcp_loop_task(void *arg)
         put_wave(&data[0], sine_now);
         put_wave(&data[2], square_now);
         put_wave(&data[4], sawtooth_now);
-        (void)can_send(CAN_MB_WAVEFORMS, CAN_ID_WAVEFORMS, data, sizeof data);
+        put_io(io_data, pot, buttons, leds);
+
+        /* Without a bus can_send() waits for 5 ms: only once, to keep the
+         * period of the loop */
+        if (can_send(CAN_MB_WAVEFORMS, CAN_ID_WAVEFORMS, data, sizeof data) == 0) {
+            (void)can_send(CAN_MB_IO, CAN_ID_IO, io_data, sizeof io_data);
+        }
         vTaskDelayUntil(&wake, XCP_LOOP_RATE);
     }
 }
