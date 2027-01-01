@@ -10,6 +10,7 @@ the programs run.
 | Signal | sine wave, `sineSignal` | square wave, `squareSignal` |
 | XCP command ID (client to board, CRO) | `0x7E0` | `0x7E2` |
 | XCP response/DAQ ID (board to client, DTO) | `0x7E1` | `0x7E3` |
+| CAN database | `ECM1/ECM1.dbc` | `ECM2/ECM2.dbc` |
 | Station ID (`GET_ID`) | `ECM1` | `ECM2` |
 | LED | green while the sine is above its offset | blue while the square is high |
 
