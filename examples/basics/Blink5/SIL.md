@@ -1,87 +1,33 @@
 # SIL report: Blink5
 
-**Result: PASS.** The five header LEDs PA4-PA8 blink at 32, 16, 8, 4 and 2 Hz and the red LED beats like a heart at 1 Hz, as the description says.
+**Result: PASS.** PA4 to PA8 blink at 32, 16, 8, 4 and 2 Hz, red beats at 1 Hz and blue follows the potentiometer.
 
-## Image
+## Run
 
-- Flash file: `Blink5.elf`, built by `make` in this directory (default LLVM toolchain) from commit b7af6f6
-- Simulator: `qemu-system-ppc` of the e200 fork, powerpc-vle-qemu 11.1.92 (git 29fba112da), `-M devkit-mpc5744p` with core e200z4251n3, `-icount shift=4` (16 ns per instruction), strict lockstep through the harness interface (`sil=`), 1 ms quantum, 3 s of virtual time
-- CAN: no CAN interface attached
-- Run: 2026-12-09, by [`tests/sil_survey.py`](../../../tests/sil_survey.py); every time below is virtual time from the first lockstep boundary
-
-## Peripherals
-
-| Peripheral | Used for | In the QEMU model | SIL result |
-| --- | --- | --- | --- |
-| MC_ME, MC_CGM, PLLDIG, XOSC | PLL0 at 160 MHz, mode change to DRUN/RUN0 | MC_CGM registers stored; MC_ME, PLLDIG and XOSC not ([B1](../../../SIL_BLOCKING.md#b1)) | runs on: the loops of this image wait for bits that read 0 |
-| PIT_0 | FreeRTOS tick | modelled | pass |
-| INTC_0 | software vector mode interrupts | modelled | pass |
-| SIUL2 | J1 LEDs PA4-PA8, PB6 common return, red LED | modelled | pass |
-
-## Stimulus
-
-| Virtual time | Stimulus |
-| --- | --- |
-| 0 ms | potentiometer RV1 at 0 (`part:RV1`) |
-| 1000 ms | SW1 pressed (`part:SW1` = 1) |
-| 1200 ms | SW1 released |
-| 1400 ms | SW2 pressed |
-| 1600 ms | SW2 released |
-| 1800 ms | potentiometer at 4095 |
-| 2000 ms | CAN frame 0x123 `01 02 03 04 05 06 07 08` on vcan0 (CAN examples only) |
-| 2200 ms | potentiometer at 2048 |
+- Image: `Blink5.elf`, built by `make` with LLVM
+- Emulator: e200-sim 0.1.2, board `DEVKIT-MPC5744P`, strict mode, instruction timing. It stops at everything it does not model, so a run to the end used nothing else.
+- Length: 3000 ms of virtual time, on 2027-01-01, by [`tests/sil_survey.py`](../../../tests/sil_survey.py)
+- Stimulus: 0 ms potentiometer at 0 of 4095, 1000 ms SW1 pressed, 1200 ms SW1 released, 1400 ms SW2 pressed, 1600 ms SW2 released, 1800 ms potentiometer at 4095 of 4095, 2000 ms CAN frame 0x123 `0102030405060708`, 2200 ms potentiometer at 2048 of 4095
 
 ## Observed
 
-- PA4 changes every 15.6 ms (32 Hz), PA5 every 31.3 ms, PA6 every 62.5 ms, PA7 every 125 ms, PA8 every 250 ms.
-- Red: on 70 ms, off 180 ms, on 70 ms, then dark to the next second (the 1 Hz heartbeat).
-- PB6 is driven low (common return).
+- `make sil-test` checks all of it: 22 checks pass.
 
-### Pins and LEDs
-
-| Signal | Changes in 3 s | Median time between changes | First changes (ms, level) |
-| --- | --- | --- | --- |
-| `led:D7-red` | 12 | 125.0 ms | 1.448 on, 71.453 off, 251.46 on, 321.453 off, 1001.46 on, 1071.453 off … |
-| `net:PA4` | 192 | 15.6 ms | 1.239 low, 17.077 high, 32.722 low, 48.327 high, 63.981 low, 79.588 high … |
-| `net:PA5` | 96 | 31.2 ms | 1.239 low, 32.714 high, 63.973 low, 95.204 high, 126.483 low, 157.714 high … |
-| `net:PA6` | 48 | 62.5 ms | 1.238 low, 63.965 high, 126.475 low, 188.966 high, 251.484 low, 313.966 high … |
-| `net:PA7` | 24 | 125.0 ms | 1.237 low, 126.467 high, 251.476 low, 376.467 high, 501.476 low, 626.467 high … |
-| `net:PA8` | 12 | 250.0 ms | 1.237 low, 251.469 high, 501.469 low, 751.469 high, 1001.468 low, 1251.469 high … |
-| `net:PB6` | 1 |  | 1.24 low |
-
-### UART
-
-Nothing was written on either LINFlexD.
-
-### CAN
-
-No CAN interface was attached for this run (the example does not use CAN).
-
-### Modules the model does not implement, as touched by the image
-
-| Module (unimplemented-device slot) | Reads | Writes | Offsets |
-| --- | --- | --- | --- |
-| `mc_cgm` | 6 | 6 | 0x108, 0x128 |
-| `mc_me` | 2 | 6 | 0x0, 0x4, 0x2c, 0x80, 0x84, 0xde |
-
-Other model messages (`-d unimp,guest_errors`):
-
-- `4x mpc5744p-cgm: register 0x… is stored but not modelled`
-
-### Where the program was at the end
-
-`prvIdleTask+0x1c` (PC 0x01003888), after 1.14 s of host time.
-
-## Blocking
-
-None: every peripheral this image uses is modelled.
+| Signal | Changes | Median gap | First changes (ms, level) |
+| --- | ---: | ---: | --- |
+| `PA4` | 186 | 15.625 ms | 96.453 high, 112.096 low, 127.703 high, 143.346 low, 158.971 high … |
+| `PA5` | 94 | 31.25 ms | 50.499 low, 112.1 high, 143.351 low, 174.582 high, 205.851 low … |
+| `PA6` | 47 | 62.5 ms | 50.5 low, 143.355 high, 205.855 low, 268.355 high, 330.873 low … |
+| `PA7` | 24 | 125.017 ms | 50.501 low, 205.859 high, 330.877 low, 455.859 high, 580.877 low … |
+| `PA8` | 12 | 250 ms | 50.502 low, 330.881 high, 580.881 low, 830.881 high, 1080.881 low … |
+| `PB6` | 1 | - | 50.503 low |
+| `LED_RED` | 12 | 70 ms | 80.84 on, 150.829 off, 330.829 on, 400.829 off, 1080.829 on … |
+| `LED_BLUE` | 160 | 5.003 ms | 1800.831 on, 2205.828 off, 2210.831 on, 2215.828 off, 2220.831 on … |
 
 ## Reproduce
 
-With the e200 QEMU fork's source tree in `$QEMU_SRC` and, for CAN, `vcan0` up:
+With `e200-sim` of [e200-rs](https://github.com/dapperfu/e200-emu-rs) in `PATH` or `E200_SIM`, from the repository root:
 
 ```bash
-python3 tests/sil_survey.py --qemu-src "$QEMU_SRC" --elf examples/basics/Blink5/Blink5.elf --ms 3000 --stimulus stimulus.json --out result.json
+python3 tests/sil_survey.py --elf examples/basics/Blink5/Blink5.elf --ms 3000 --pins PA4,PA5,PA6,PA7,PA8,PB6 --out result.json
 ```
-
-`stimulus.json` is the table above in the runner's format, for example `{"steps": [{"t_ms": 1000, "drive": "part:SW1", "value": 1}]}`.
