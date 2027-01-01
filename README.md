@@ -178,7 +178,7 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `applications` | `FreeRTOS_HIL_Demo_MPC5744P` | The board tests its own PWM, eTimer, ADC, CTU, GPIO, SENT, UART and CAN through jumper wires, on static, tickless FreeRTOS; results on CAN (with a DBC file) and XCP (with the A2L file), and a virtual harness to run the same tests on e200-rs |
 | `applications` | `Turn_Signal_MPC5744P` | Turn signal and hazard stalk on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
 | `applications` | `Fault_Manager_MPC5744P` | Sensor fault and limp-home manager on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
-| `applications` | `LED_Blink_XCP_MPC5744P` | The three LEDs blink on FreeRTOS at rates set over XCP on CAN, each with an enable; a sine, a square and a sawtooth wave at frequencies set over XCP go out in a CAN message (with a DBC file); the waves, the buttons and the potentiometer are read over XCP, with the A2L file |
+| `applications` | `LED_Blink_XCP_MPC5744P` | The three LEDs blink on FreeRTOS at rates set over XCP on CAN, each with an enable; a sine, a square and a sawtooth wave at frequencies set over XCP go out on CAN, and so do the LEDs, the buttons and the potentiometer (with a DBC file); the waves, the buttons and the potentiometer are read over XCP, with the A2L file |
 
 ## Creating a New Project
 
