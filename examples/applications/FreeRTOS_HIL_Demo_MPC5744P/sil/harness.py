@@ -11,6 +11,7 @@ import csv
 import math
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "tests"))
@@ -188,4 +189,8 @@ class SimPort:
 
 
 def connect(path, timeout=900):
-    return Client.unix(path, timeout)
+    while True:
+        try:
+            return Client.unix(path, timeout)
+        except ConnectionRefusedError:      # made, but it does not listen yet
+            time.sleep(0.01)
