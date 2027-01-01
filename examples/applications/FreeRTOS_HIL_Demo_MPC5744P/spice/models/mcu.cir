@@ -1,0 +1,56 @@
+* MPC5744P pads, MPC5744P Data Sheet Rev. 6.1 (11/2017)
+*
+* A pad has two control nodes, which the emulated MCU or a testbench drives:
+*   g   +1 drives high, -1 drives low, 0 high impedance
+*       (open drain: -1 low, 0 released)
+*   p   +1 weak pull-up, -1 weak pull-down, 0 none
+* and one result: q, 1 V while the input buffer reads high, else 0 V.
+* Global nodes: one (1 V), inrst (1 V while the MCU is in reset), ninrst
+* (the negative of it), ref_io (the input threshold). In reset every driver
+* is off, whatever g says.
+*
+* Table 20: VIL 0.40 VDD, VIH 0.55 VDD, hysteresis 0.1 VDD: here 0.475 VDD
+*   +/- 0.05 VDD. Weak pulls 10 to 80 uA: here 45 uA, 73 kohm.
+* Table 18: output impedance 35/50/65 ohm.
+
+.param rdrv=50 rpull=73k cpin=5p
+.model SW_DRV  SW(vt=0.5 vh=0.1 ron={rdrv}  roff=1e11)
+.model SW_PULL SW(vt=0.5 vh=0.1 ron={rpull} roff=1e11)
+.model SW_IN   SW(vt=0 vh=0.165 ron=1 roff=1e9)
+.model D_ESD   D(is=1e-14 n=1.05 rs=5 cjo=0.5p)
+
+* Schmitt receiver: q follows v(in) > v(ref), td later
+.subckt RX in ref q td=2n
+S1 one x in ref SW_IN
+R1 x 0 100
+R2 x q 1k
+C1 q 0 {td/690}
+.ends
+
+.subckt PAD_IO pin g p q vdd
+SH vdd pin g inrst SW_DRV
+SL pin 0 ninrst g SW_DRV
+SPU vdd pin p 0 SW_PULL
+SPD pin 0 0 p SW_PULL
+C1 pin 0 {cpin}
+R1 pin 0 1G
+D1 pin vdd D_ESD
+D2 0 pin D_ESD
+X1 pin ref_io q RX
+.ends
+
+* A pad this firmware leaves in its reset state: a load only
+.subckt PAD_HIZ pin
+C1 pin 0 {cpin}
+R1 pin 0 1G
+.ends
+
+* ADC input, Table 27 and Figure 7: CP1 5 pF is the pad's, RSW1 875 ohm,
+* CP2 0.8 pF, RAD 825 ohm, CS 5 pF (maximum). It samples while v(smp) is 1 V.
+.model SW_ADC SW(vt=0.5 vh=0.1 ron=875 roff=1e12)
+.subckt ADC_IN pin cs smp
+S1 pin a smp 0 SW_ADC
+C2 a 0 0.8p
+R1 a cs 825
+C3 cs 0 5p
+.ends
