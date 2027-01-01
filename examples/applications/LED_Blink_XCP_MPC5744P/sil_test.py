@@ -9,11 +9,13 @@ github.com/dapperfu/e200-emu-rs.
 The test reads the LEDs from the read only objects red_led, green_led and
 blue_led and from their pins, and presses SW1 and SW2 of the board.
 
-Checks: the six parameters as the program sets them; a DAQ list on the
+Checks: the nine parameters as the program sets them; a DAQ list on the
 event of the XCP loop with the LEDs, the buttons and the potentiometer;
 each LED changing at its rate, counted in runs of the XCP loop (10 ms); a
 new red_rate; green_enabled cleared and set; the potentiometer following
-the ADC input. Exit status 0 when every check passes.
+the ADC input; the period of the sine, square and sawtooth wave in CAN message
+0x170 at 1 Hz and at new frequencies, and frequencies out of range; the waves
+in a DAQ list. Exit status 0 when every check passes.
 """
 import argparse
 import os
@@ -26,6 +28,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "../../../tests"))
 from e200_board import Board  # noqa: E402
 
+CAN_ID_WAVEFORMS = 0x170
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
 TIMEOUT = 60     # seconds of the board, for each thing the test waits for
@@ -36,7 +39,10 @@ DAQ = (("red_led", 1), ("green_led", 1), ("blue_led", 1), ("button1", 1),
        ("button2", 1), ("potentiometer", 2))
 RATES = ("blue_rate", "green_rate", "red_rate")
 ENABLES = ("blue_enabled", "green_enabled", "red_enabled")
-SYMBOLS = tuple(name for name, size in DAQ) + RATES + ENABLES
+WAVES = ("sine", "square", "sawtooth")
+FREQS = ("sine_freq", "square_freq", "sawtooth_freq")
+SYMBOLS = (tuple(name for name, size in DAQ) + RATES + ENABLES + WAVES +
+           FREQS)
 
 
 def symbols(nm, elf, names):
@@ -132,6 +138,84 @@ class Test:
         self.xcp_ok([0xF6, 0, 0, 0] + list(struct.pack(">I", self.sym[name])))
         self.xcp_ok([0xF0, size] + list(value.to_bytes(size, "big")))
 
+    def upload_float(self, name):
+        value = self.upload(name, 4)
+        return None if value is None else struct.unpack(
+            ">f", value.to_bytes(4, "big"))[0]
+
+    def set_freq(self, name, hz):
+        self.download(name, 4, int.from_bytes(struct.pack(">f", hz), "big"))
+
+    def waves(self, count):
+        """count samples of message 0x170, as a list per wave."""
+        frames = self.rx(lambda f: sum(i == CAN_ID_WAVEFORMS
+                                       for i, d in f) >= count)
+        rows = [struct.unpack(">3h", d) for i, d in frames
+                if i == CAN_ID_WAVEFORMS and len(d) == 6]
+        return dict(zip(WAVES, zip(*rows))) if rows else {}
+
+    def check_waves(self, hz):
+        """Shape and period of each wave, for hz = {wave: frequency}."""
+        waves = self.waves(int(4 * 1000 / LOOP_MS / min(hz.values())))
+        for name, freq in hz.items():
+            v = waves.get(name, ())
+            # A period starts at a rise through 0, for the sawtooth at a fall
+            sign = -1 if name == "sawtooth" else 1
+            starts = [n for n, (a, b) in enumerate(zip(v, v[1:]))
+                      if sign * a < 0 <= sign * b]
+            periods = [b - a for a, b in zip(starts, starts[1:])]
+            want = 1000 / LOOP_MS / freq
+            self.check("%s: period %g samples at %g Hz" % (name, want, freq),
+                       len(periods) >= 2 and
+                       all(abs(n - want) <= 1 for n in periods))
+            if name == "square":
+                shape = set(v) == {-10000, 10000}
+            elif name == "sine":
+                shape = max(v, default=0) >= 9500 and min(v, default=0) <= -9500
+            else:
+                step = 20000 / want
+                shape = bool(v) and all(
+                    abs(b - a - step) <= 2 or b < a for a, b in zip(v, v[1:]))
+            self.check("%s: shape, -1 to 1" % name,
+                       shape and max(map(abs, v)) <= 10000)
+
+    def check_waves_daq(self):
+        """A DAQ list with one wave in each of its three ODTs."""
+        self.xcp_ok([0xD6])                             # FREE_DAQ
+        self.xcp_ok([0xD5, 0, 0, 1])                    # ALLOC_DAQ
+        self.xcp_ok([0xD4, 0, 0, 0, len(WAVES)])        # ALLOC_ODT
+        for odt, name in enumerate(WAVES):
+            self.xcp_ok([0xD3, 0, 0, 0, odt, 1])        # ALLOC_ODT_ENTRY
+        for odt, name in enumerate(WAVES):
+            self.xcp_ok([0xE2, 0, 0, 0, odt, 0])        # SET_DAQ_PTR
+            self.xcp_ok([0xE1, 0xFF, 4, 0] +            # WRITE_DAQ
+                        list(struct.pack(">I", self.sym[name])))
+        self.xcp_ok([0xE0, 0, 0, 0, 0, 0, 1, 0])        # SET_DAQ_LIST_MODE
+        self.xcp_ok([0xDE, 1, 0, 0])                    # START_STOP_DAQ_LIST
+        frames = self.rx(lambda f: sum(i == CAN_ID_WAVEFORMS
+                                       for i, d in f) >= 50)
+        self.xcp_ok([0xDD, 0])                          # START_STOP_SYNCH: stop
+        daq, can, row = [], [], {}
+        for can_id, data in frames:
+            if can_id == CAN_ID_WAVEFORMS:
+                can.append(struct.unpack(">3h", data))
+            elif data[0] < len(WAVES) and len(data) == 5:
+                row[data[0]] = struct.unpack(">f", data[1:])[0]
+                if data[0] == len(WAVES) - 1:
+                    daq.append([row.get(n, 9) for n in range(len(WAVES))])
+                    row = {}
+
+        def same(skip):
+            pairs = list(zip(daq, can[skip:]))
+            return len(pairs) >= 45 and all(
+                abs(x * 10000 - c) <= 1
+                for floats, counts in pairs for x, c in zip(floats, counts))
+
+        # Message 0x170 has the lower identifier and overtakes DAQ packets
+        # that wait, and the list may start after the first message
+        self.check("XCP DAQ: sine, square and sawtooth, as in message 0x170",
+                   any(same(skip) for skip in range(3)))
+
     def daq_start(self):
         """One DAQ list on event 0, the XCP loop: the read only objects."""
         self.xcp_ok([0xD6])                             # FREE_DAQ
@@ -189,6 +273,9 @@ class Test:
             self.check("parameters: rates blue 1000, green 500, red 250 "
                        "ticks", rates == [1000, 500, 250])
             self.check("parameters: every LED enabled", enables == [1, 1, 1])
+
+            self.check("parameters: every wave at 1 Hz",
+                       [self.upload_float(name) for name in FREQS] == [1.0] * 3)
 
             self.daq_start()
             samples = self.sample(20)
@@ -250,6 +337,29 @@ class Test:
                 self.wait("%s up: button%d is 0" % (name, n),
                           lambda s: s["button%d" % n] == 0)
             self.xcp_ok([0xDD, 0])                      # START_STOP_SYNCH: stop
+
+            # The waves: each frequency acts on its own wave only
+            self.check_waves({"sine": 1, "square": 1, "sawtooth": 1})
+            for name, hz in zip(FREQS, (2, 5, 4)):
+                self.set_freq(name, hz)
+            self.check("XCP DOWNLOAD of the frequencies reads back 2, 5, 4",
+                       [self.upload_float(n) for n in FREQS] == [2, 5, 4])
+            self.check_waves({"sine": 2, "square": 5, "sawtooth": 4})
+            self.check_waves_daq()
+
+            # Out of range: 0, negative and NaN stand still, above 50 Hz is 50
+            for name, hz in zip(FREQS, (0, -3, float("nan"))):
+                self.set_freq(name, hz)
+            self.waves(3)
+            waves = self.waves(50)
+            self.check("frequency 0, -3 and NaN: the wave stands still",
+                       len(waves) == 3 and
+                       all(len(set(v)) == 1 for v in waves.values()))
+            self.set_freq("square_freq", 1000)
+            self.waves(3)
+            v = self.waves(50).get("square", ())
+            self.check("square_freq 1000 is taken as 50 Hz",
+                       len(v) >= 50 and all(a == -b for a, b in zip(v, v[1:])))
         return self.ok
 
 

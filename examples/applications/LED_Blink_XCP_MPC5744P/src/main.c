@@ -1,22 +1,25 @@
 /*
  * main.c - the three LEDs of the DEVKIT-MPC5744P blink under FreeRTOS at
- * rates that an XCP master sets; the buttons and the potentiometer can be
- * read over XCP
+ * rates that an XCP master sets; a sine, a square and a sawtooth wave, the
+ * buttons and the potentiometer can be read over XCP
  *
  * Each colour of the RGB LED has two XCP parameters: <colour>_rate, the
  * time from one change of the LED to the next in ticks (1 tick = 1 ms),
- * and <colour>_enabled. See description.txt.
+ * and <colour>_enabled. Each wave has one: <wave>_freq, in Hz. See
+ * description.txt.
  *
  * FreeRTOS tasks:
  *  - blink: every tick, switches the LEDs as their parameters say
  *  - loop:  the XCP loop, every XCP_LOOP_PERIOD_MS (10 ms): reads the
- *           buttons and the potentiometer; XCP event "10ms"
+ *           buttons and the potentiometer, computes the waves; XCP event
+ *           "10ms"; sends the waves in CAN message 0x170
  *  - xcp:   XCP server on CAN (commands 0x7E0, responses and DAQ 0x7E1)
  *
  * Test HW:   DEVKIT-MPC5744P
  * CAN:       500 kbit/s on the board's CAN connector (FlexCAN_0, PB0/PB1)
  * Fsys:      160 MHz PLL with 40 MHz crystal reference
  */
+#include <math.h>
 #include <stdbool.h>
 
 #include "FreeRTOS.h"
@@ -35,6 +38,12 @@
 
 #define BLINK_RATE          ((TickType_t)1U)    /* the blink task: every tick */
 #define TASK_STACK_WORDS    512U
+
+/* The waves: one sample per run of the XCP loop, so at most half its rate */
+#define WAVE_DT             ((float)XCP_LOOP_PERIOD_MS / 1000.0f)   /* s */
+#define WAVE_FREQ_MAX       (0.5f / WAVE_DT)                        /* Hz */
+#define WAVE_CAN_SCALE      10000.0f    /* counts per 1.0 in message 0x170 */
+#define TWO_PI              6.28318531f
 
 /* MPC57xx__Interrupt_Init.c */
 extern void SetIVPR(unsigned int x);
@@ -57,18 +66,31 @@ volatile bool       green_enabled = true;
 volatile TickType_t red_rate = pdMS_TO_TICKS(250U);
 volatile bool       red_enabled = true;
 
+/* Frequency of each wave in Hz, 0 (the wave stands still) to WAVE_FREQ_MAX */
+volatile float      sine_freq = 1.0f;
+volatile float      square_freq = 1.0f;
+volatile float      sawtooth_freq = 1.0f;
+
 volatile TickType_t XCP_CAL(blue_rate);
 volatile bool       XCP_CAL(blue_enabled);
 volatile TickType_t XCP_CAL(green_rate);
 volatile bool       XCP_CAL(green_enabled);
 volatile TickType_t XCP_CAL(red_rate);
 volatile bool       XCP_CAL(red_enabled);
+volatile float      XCP_CAL(sine_freq);
+volatile float      XCP_CAL(square_freq);
+volatile float      XCP_CAL(sawtooth_freq);
 
 /*
  * Read only objects: the XCP master can read them, by polling or as a DAQ
  * list on the event of the XCP loop. XCP_MEAS also records each one in the
  * xcp_symbols section with the name of that event.
  */
+
+/* The waves, -1.0 to 1.0, written by the XCP loop */
+volatile float    XCP_MEAS(sine, XCP_EVENT_LOOP);
+volatile float    XCP_MEAS(square, XCP_EVENT_LOOP);
+volatile float    XCP_MEAS(sawtooth, XCP_EVENT_LOOP);
 
 /* Inputs, written by the XCP loop */
 volatile bool     XCP_MEAS(button1, XCP_EVENT_LOOP);        /* SW1, debounced: true pressed */
@@ -137,26 +159,74 @@ static void blink_task(void *arg)
     }
 }
 
-/* The XCP loop: the inputs, then the DAQ lists of its event */
+/*
+ * Advance a phase, in periods (0 to 1), by one run of the XCP loop. It only
+ * moves on from where it is, so a new frequency makes no jump in the wave. A
+ * frequency that is negative or no number is taken as 0, one above
+ * WAVE_FREQ_MAX as WAVE_FREQ_MAX.
+ */
+static float wave_phase(float phase, float freq)
+{
+    if (!(freq > 0.0f)) {
+        freq = 0.0f;
+    } else if (freq > WAVE_FREQ_MAX) {
+        freq = WAVE_FREQ_MAX;
+    }
+    phase += freq * WAVE_DT;
+    return (phase >= 1.0f) ? (phase - 1.0f) : phase;
+}
+
+/* A wave as a signed 16 bit number, most significant byte first */
+static void put_wave(uint8_t *data, float wave)
+{
+    uint16_t counts = (uint16_t)(int16_t)(wave * WAVE_CAN_SCALE);
+
+    data[0] = (uint8_t)(counts >> 8);
+    data[1] = (uint8_t)counts;
+}
+
+/* The XCP loop: waves and inputs, the DAQ lists of its event, message 0x170 */
 static void xcp_loop_task(void *arg)
 {
     TickType_t wake = xTaskGetTickCount();
     uint8_t buttons;
     uint16_t pot;
+    float sine_phase = 0.0f;
+    float square_phase = 0.0f;
+    float sawtooth_phase = 0.0f;
+    float sine_now;
+    float square_now;
+    float sawtooth_now;
+    uint8_t data[6];
 
     (void)arg;
     for (;;) {
         buttons = io_debounce(io_buttons_raw());
         pot = io_pot();
 
+        sine_now = sinf(TWO_PI * sine_phase);
+        square_now = (square_phase < 0.5f) ? 1.0f : -1.0f;
+        sawtooth_now = (2.0f * sawtooth_phase) - 1.0f;
+        sine_phase = wave_phase(sine_phase, sine_freq);
+        square_phase = wave_phase(square_phase, square_freq);
+        sawtooth_phase = wave_phase(sawtooth_phase, sawtooth_freq);
+
         /* The values change together for XCP */
         taskENTER_CRITICAL();
         button1 = (buttons & IO_SW1) != 0U;
         button2 = (buttons & IO_SW2) != 0U;
         potentiometer = pot;
+        sine = sine_now;
+        square = square_now;
+        sawtooth = sawtooth_now;
         taskEXIT_CRITICAL();
 
         xcp_event(event_loop);
+
+        put_wave(&data[0], sine_now);
+        put_wave(&data[2], square_now);
+        put_wave(&data[4], sawtooth_now);
+        (void)can_send(CAN_MB_WAVEFORMS, CAN_ID_WAVEFORMS, data, sizeof data);
         vTaskDelayUntil(&wake, XCP_LOOP_RATE);
     }
 }

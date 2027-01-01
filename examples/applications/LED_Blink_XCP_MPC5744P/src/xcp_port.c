@@ -1,6 +1,6 @@
 /*
  * xcp_port.c - the XCP server (xcp/) on FlexCAN_0 under FreeRTOS: lock,
- * timestamp, memory ranges, CAN transmit and the command task.
+ * memory ranges, CAN transmit and the command task.
  */
 #include "FreeRTOS.h"
 #include "task.h"
@@ -36,12 +36,6 @@ void xcp_port_lock(void)
 void xcp_port_unlock(void)
 {
     xSemaphoreGive(lock);
-}
-
-/* DAQ timestamp in microseconds, from the 1 ms tick */
-uint32_t xcp_port_timestamp(void)
-{
-    return (uint32_t)xTaskGetTickCount() * (uint32_t)(1000000UL / configTICK_RATE_HZ);
 }
 
 static int in_range(unsigned long addr, unsigned long len, unsigned long base, unsigned long size)

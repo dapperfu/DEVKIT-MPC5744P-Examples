@@ -18,9 +18,10 @@
 #define XCP_MAX_EVENT         1
 
 /* xcp_port.c provides the lock (a mutex: commands and DAQ events run in
- * different tasks) and the DAQ timestamp (1 us units, tick resolution). */
+ * different tasks). No DAQ timestamp: it takes 4 of the 8 bytes of a frame,
+ * and the server then refuses the 4 byte waves in a DAQ list. */
 #define XCP_ENABLE_LOCK       1
-#define XCP_ENABLE_TIMESTAMP  1
+#define XCP_ENABLE_TIMESTAMP  0
 
 /* Memory the master may read and write. An address outside these ranges
  * gets an error response in place of a machine check exception. */
