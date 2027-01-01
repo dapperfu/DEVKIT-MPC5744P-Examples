@@ -5,7 +5,7 @@
 ## Set-up
 
 - Images: the committed [`XCP_CanFlash_Boot.elf`](XCP_CanFlash_Boot/XCP_CanFlash_Boot.elf) and [`XCP_CanFlash.hex`](XCP_CanFlash.hex), built with LLVM
-- Simulator: `e200-sim` of e200-rs, board `DEVKIT-MPC5744P-rev-E1`, strict mode. It models the flash controller (C55FMC) with read-while-write partitions and erase times, and the reset generation module. The QEMU fork has the flash as ROM and cannot test this.
+- Simulator: `e200-sim` of e200-rs, board `DEVKIT-MPC5744P-rev-E1`, strict mode. It models the flash controller (C55FMC) with read-while-write partitions and erase times, and the reset generation module.
 - Run: 2026-12-31, by [`sim_test.py`](sim_test.py) (`make sim-test E200_RS=...`)
 
 ## Checked
@@ -22,7 +22,7 @@ Also run once by hand:
 
 - `xcp_flash.py` over a virtual SocketCAN interface (`e200-sim run --can dut.CAN0=vcan0`), from the bootloader and from the running application
 - the CMake build, in the cases `flash` and `power-loss-half`
-- `qemu_test.py`: the application without a bootloader still sends 0x120, answers XCP, and offers no programming
+- `sil_test.py`: the application without a bootloader still sends 0x120, answers XCP, and offers no programming
 
 ## Not covered
 
