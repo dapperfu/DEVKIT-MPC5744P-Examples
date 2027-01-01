@@ -110,9 +110,9 @@ Then, for each connection: `CONNECT`, set up a DAQ list with
 plot both signals side by side. Changing a calibration (for example
 `squareDutyCycle = 25`) changes the plotted wave within one 50 ms period.
 
-## Test in QEMU with pyxcp
+## Test on e200-rs with pyxcp
 
-`tests/test_xcp_ecm.py` starts **two QEMU instances** (e200 fork), one per
+`tests/test_xcp_ecm.py` starts **two emulated boards** (e200-rs), one per
 ECM, on one SocketCAN interface, connects a pyxcp master to each, checks the
 station IDs and default calibrations, calibrates both, records a 10 s DAQ of
 both signals at once and checks the sine against its formula and the square's
@@ -126,8 +126,8 @@ python3 -m venv tests/.venv && tests/.venv/bin/pip install -r tests/requirements
 tests/.venv/bin/python -m pytest tests/test_xcp_ecm.py
 ```
 
-`XCP_QEMU` names the QEMU binary (default
-`/opt/e200-toolchain/bin/qemu-system-ppc`), `XCP_QEMU_CAN_IF` the CAN
+`e200-sim` (<https://github.com/dapperfu/e200-emu-rs>) has to be in `PATH`, or
+`E200_SIM` names it. It keeps to real time here. `XCP_CAN_IF` names the CAN
 interface (default `vcan0`), and `XCP_ELF_DIR` a directory with other ELF and
 A2L files (for example `build/`). Open the notebooks with the `tests/.venv`
 kernel. The shared code is `tests/xcp_ecm.py`.
