@@ -1,0 +1,192 @@
+* The harness of the specification, section 20. Not that of this firmware:
+* see README.md
+* sw_<id> is a switch in that part: 1 V closed, 0 V open circuit
+* Written by 'devkit-spice generate' from harness/spec.toml: change that
+
+* WIRE_PWM_A0_CAPTURE: PWM A0 to eTimer0 ETC0
+Vsw_wire_pwm_a0_capture sw_wire_pwm_a0_capture 0 DC 1
+X_wire_pwm_a0_capture j1_5 j5_1 sw_wire_pwm_a0_capture WIRE r=1000
+* WIRE_PWM_B0_CAPTURE: PWM B0 to eTimer0 ETC1
+Vsw_wire_pwm_b0_capture sw_wire_pwm_b0_capture 0 DC 1
+X_wire_pwm_b0_capture j1_7 j5_3 sw_wire_pwm_b0_capture WIRE r=1000
+* WIRE_PWM_A1_CAPTURE: PWM A1 to eTimer0 ETC2
+Vsw_wire_pwm_a1_capture sw_wire_pwm_a1_capture 0 DC 1
+X_wire_pwm_a1_capture j1_9 j5_5 sw_wire_pwm_a1_capture WIRE r=1000
+* WIRE_PWM_B1_CAPTURE: PWM B1 to eTimer0 ETC3
+Vsw_wire_pwm_b1_capture sw_wire_pwm_b1_capture 0 DC 1
+X_wire_pwm_b1_capture j1_11 j1_2 sw_wire_pwm_b1_capture WIRE r=1000
+* WIRE_PWM_A2_CAPTURE: PWM A2 to eTimer0 ETC4
+Vsw_wire_pwm_a2_capture sw_wire_pwm_a2_capture 0 DC 1
+X_wire_pwm_a2_capture j1_13 j1_4 sw_wire_pwm_a2_capture WIRE r=1000
+* WIRE_PWM_B2_CAPTURE: PWM B2 to eTimer0 ETC5
+Vsw_wire_pwm_b2_capture sw_wire_pwm_b2_capture 0 DC 1
+X_wire_pwm_b2_capture j1_15 j3_8 sw_wire_pwm_b2_capture WIRE r=1000
+* BUF_LED_0: DEVKIT.J1.05 to LED_0.DRIVE
+X_buf_led_0 j1_5 n_led_0_drive j5_10 ref_buf BUF
+* R_LED_0: LED_0.DRIVE to LED_0.ANODE
+Vsw_r_led_0 sw_r_led_0 0 DC 1
+X_r_led_0 n_led_0_drive n_led_0_anode sw_r_led_0 WIRE r=1000
+* LED_0: LED_0.ANODE to DEVKIT.J2.13
+Vsw_led_0 sw_led_0 0 DC 1
+S_led_0 n_led_0_anode led_0_m sw_led_0 0 SW_ON
+Vi_led_0 led_0_m led_0_a 0
+D_led_0 led_0_a j2_13 LED_RED
+* BUF_LED_1: DEVKIT.J1.07 to LED_1.DRIVE
+X_buf_led_1 j1_7 n_led_1_drive j5_10 ref_buf BUF
+* R_LED_1: LED_1.DRIVE to LED_1.ANODE
+Vsw_r_led_1 sw_r_led_1 0 DC 1
+X_r_led_1 n_led_1_drive n_led_1_anode sw_r_led_1 WIRE r=1000
+* LED_1: LED_1.ANODE to DEVKIT.J2.13
+Vsw_led_1 sw_led_1 0 DC 1
+S_led_1 n_led_1_anode led_1_m sw_led_1 0 SW_ON
+Vi_led_1 led_1_m led_1_a 0
+D_led_1 led_1_a j2_13 LED_RED
+* BUF_LED_2: DEVKIT.J1.09 to LED_2.DRIVE
+X_buf_led_2 j1_9 n_led_2_drive j5_10 ref_buf BUF
+* R_LED_2: LED_2.DRIVE to LED_2.ANODE
+Vsw_r_led_2 sw_r_led_2 0 DC 1
+X_r_led_2 n_led_2_drive n_led_2_anode sw_r_led_2 WIRE r=1000
+* LED_2: LED_2.ANODE to DEVKIT.J2.13
+Vsw_led_2 sw_led_2 0 DC 1
+S_led_2 n_led_2_anode led_2_m sw_led_2 0 SW_ON
+Vi_led_2 led_2_m led_2_a 0
+D_led_2 led_2_a j2_13 LED_RED
+* BUF_LED_3: DEVKIT.J1.11 to LED_3.DRIVE
+X_buf_led_3 j1_11 n_led_3_drive j5_10 ref_buf BUF
+* R_LED_3: LED_3.DRIVE to LED_3.ANODE
+Vsw_r_led_3 sw_r_led_3 0 DC 1
+X_r_led_3 n_led_3_drive n_led_3_anode sw_r_led_3 WIRE r=1000
+* LED_3: LED_3.ANODE to DEVKIT.J2.13
+Vsw_led_3 sw_led_3 0 DC 1
+S_led_3 n_led_3_anode led_3_m sw_led_3 0 SW_ON
+Vi_led_3 led_3_m led_3_a 0
+D_led_3 led_3_a j2_13 LED_RED
+* BUF_LED_4: DEVKIT.J1.13 to LED_4.DRIVE
+X_buf_led_4 j1_13 n_led_4_drive j5_10 ref_buf BUF
+* R_LED_4: LED_4.DRIVE to LED_4.ANODE
+Vsw_r_led_4 sw_r_led_4 0 DC 1
+X_r_led_4 n_led_4_drive n_led_4_anode sw_r_led_4 WIRE r=1000
+* LED_4: LED_4.ANODE to DEVKIT.J2.13
+Vsw_led_4 sw_led_4 0 DC 1
+S_led_4 n_led_4_anode led_4_m sw_led_4 0 SW_ON
+Vi_led_4 led_4_m led_4_a 0
+D_led_4 led_4_a j2_13 LED_RED
+* BUF_LED_5: DEVKIT.J1.15 to LED_5.DRIVE
+X_buf_led_5 j1_15 n_led_5_drive j5_10 ref_buf BUF
+* R_LED_5: LED_5.DRIVE to LED_5.ANODE
+Vsw_r_led_5 sw_r_led_5 0 DC 1
+X_r_led_5 n_led_5_drive n_led_5_anode sw_r_led_5 WIRE r=1000
+* LED_5: LED_5.ANODE to DEVKIT.J2.13
+Vsw_led_5 sw_led_5 0 DC 1
+S_led_5 n_led_5_anode led_5_m sw_led_5 0 SW_ON
+Vi_led_5 led_5_m led_5_a 0
+D_led_5 led_5_a j2_13 LED_RED
+* BUF_ADC_0: Sine
+X_buf_adc_0 j1_5 n_adc_0_drive j5_10 ref_buf BUF
+* R_ADC_0: ADC_0.DRIVE to DEVKIT.J4.05
+Vsw_r_adc_0 sw_r_adc_0 0 DC 1
+X_r_adc_0 n_adc_0_drive j4_5 sw_r_adc_0 WIRE r=10000
+* C_ADC_0: DEVKIT.J4.05 to DEVKIT.J2.13
+Vsw_c_adc_0 sw_c_adc_0 0 DC 1
+S_c_adc_0 j4_5 c_adc_0_m sw_c_adc_0 0 SW_ON
+C_c_adc_0 c_adc_0_m j2_13 1e-06
+R_c_adc_0 c_adc_0_m j2_13 1G
+* BUF_ADC_1: Square
+X_buf_adc_1 j1_9 n_adc_1_drive j5_10 ref_buf BUF
+* R_ADC_1: ADC_1.DRIVE to DEVKIT.J4.07
+Vsw_r_adc_1 sw_r_adc_1 0 DC 1
+X_r_adc_1 n_adc_1_drive j4_7 sw_r_adc_1 WIRE r=10000
+* C_ADC_1: DEVKIT.J4.07 to DEVKIT.J2.13
+Vsw_c_adc_1 sw_c_adc_1 0 DC 1
+S_c_adc_1 j4_7 c_adc_1_m sw_c_adc_1 0 SW_ON
+C_c_adc_1 c_adc_1_m j2_13 1e-06
+R_c_adc_1 c_adc_1_m j2_13 1G
+* BUF_ADC_2: Sawtooth
+X_buf_adc_2 j1_13 n_adc_2_drive j5_10 ref_buf BUF
+* R_ADC_2: ADC_2.DRIVE to DEVKIT.J4.09
+Vsw_r_adc_2 sw_r_adc_2 0 DC 1
+X_r_adc_2 n_adc_2_drive j4_9 sw_r_adc_2 WIRE r=10000
+* C_ADC_2: DEVKIT.J4.09 to DEVKIT.J2.13
+Vsw_c_adc_2 sw_c_adc_2 0 DC 1
+S_c_adc_2 j4_9 c_adc_2_m sw_c_adc_2 0 SW_ON
+C_c_adc_2 c_adc_2_m j2_13 1e-06
+R_c_adc_2 c_adc_2_m j2_13 1G
+* WIRE_GPIO_0: PA5 to PB6
+Vsw_wire_gpio_0 sw_wire_gpio_0 0 DC 1
+X_wire_gpio_0 j1_6 j1_16 sw_wire_gpio_0 WIRE r=1000
+* WIRE_GPIO_1: PA6 to PE14
+Vsw_wire_gpio_1 sw_wire_gpio_1 0 DC 1
+X_wire_gpio_1 j1_8 j3_10 sw_wire_gpio_1 WIRE r=1000
+* WIRE_GPIO_2: PA7 to PA8
+Vsw_wire_gpio_2 sw_wire_gpio_2 0 DC 1
+X_wire_gpio_2 j1_10 j1_12 sw_wire_gpio_2 WIRE r=1000
+* WIRE_UART: LINFlexD_1 TX to RX
+Vsw_wire_uart sw_wire_uart 0 DC 1
+X_wire_uart j3_14 j3_16 sw_wire_uart WIRE r=1000
+* WIRE_SENT_0: PF4 to SENT0 RX0
+Vsw_wire_sent_0 sw_wire_sent_0 0 DC 1
+X_wire_sent_0 j6_1 j5_2 sw_wire_sent_0 WIRE r=1000
+* WIRE_SENT_1: PF5 to SENT0 RX1
+Vsw_wire_sent_1 sw_wire_sent_1 0 DC 1
+X_wire_sent_1 j6_2 j5_19 sw_wire_sent_1 WIRE r=1000
+* WIRE_SENT_2: PF6 to SENT1 RX0
+Vsw_wire_sent_2 sw_wire_sent_2 0 DC 1
+X_wire_sent_2 j6_3 j5_6 sw_wire_sent_2 WIRE r=1000
+* WIRE_FAULT_0: PF7 to PA9, FAULT0
+Vsw_wire_fault_0 sw_wire_fault_0 0 DC 1
+X_wire_fault_0 j6_4 j6_17 sw_wire_fault_0 WIRE r=1000
+* WIRE_FAULT_1: PF11 to PD6, FAULT1
+Vsw_wire_fault_1 sw_wire_fault_1 0 DC 1
+X_wire_fault_1 j6_20 j5_4 sw_wire_fault_1 WIRE r=1000
+* WIRE_FAULT_3: PF10 to PC5, FAULT3: also the SPI clock of the PowerSBC
+Vsw_wire_fault_3 sw_wire_fault_3 0 DC 1
+X_wire_fault_3 j6_18 j2_11 sw_wire_fault_3 WIRE r=1000
+* WIRE_CTU: PWM A2 to PC14, CTU external trigger
+Vsw_wire_ctu sw_wire_ctu 0 DC 1
+X_wire_ctu j1_13 j2_4 sw_wire_ctu WIRE r=1000
+* WIRE_GROUND_SENSE: PE7 to ground
+Vsw_wire_ground_sense sw_wire_ground_sense 0 DC 1
+X_wire_ground_sense j1_14 j2_13 sw_wire_ground_sense WIRE r=0.05
+* WIRE_CAN1_TXD: DEVKIT.J5.15 to CAN1_TXD
+Vsw_wire_can1_txd sw_wire_can1_txd 0 DC 1
+X_wire_can1_txd j5_15 n_can1_txd sw_wire_can1_txd WIRE r=0.05
+* WIRE_CAN1_RXD: DEVKIT.J5.13 to CAN1_RXD
+Vsw_wire_can1_rxd sw_wire_can1_rxd 0 DC 1
+X_wire_can1_rxd j5_13 n_can1_rxd sw_wire_can1_rxd WIRE r=0.05
+* WIRE_CAN1_VCC: DEVKIT.J5.10 to CAN1_VCC
+Vsw_wire_can1_vcc sw_wire_can1_vcc 0 DC 1
+X_wire_can1_vcc j5_10 n_can1_vcc sw_wire_can1_vcc WIRE r=0.05
+* U_CAN1: External transceiver with 120 ohm; its GND is J5-12
+E_u_can1 ref_u_can1 0 n_can1_vcc 0 0.5
+X_u_can1 n_can1_txd n_can1_rxd n_can1_h n_can1_l n_can1_vcc n_can1_vcc ref_u_can1 one CAN_XCVR ron=9 kbias=0.7
+R_u_can1 n_can1_h n_can1_l 120
+C_u_can1 n_can1_vcc 0 0.1u
+* HOST1: can1 of the Linux test station, with the other 120 ohm
+Vsw_can1h sw_can1h 0 DC 1
+Vsw_can1l sw_can1l 0 DC 1
+Vsw_term1 sw_term1 0 DC 1
+Xcable1 n_can1_h n_can1_l host1_h host1_l sw_can1h sw_can1l CAN_CABLE
+Sterm1 host1_h host1_t sw_term1 0 SW_ON
+Rterm1 host1_t host1_l 120
+Vhost_can1 host_can1_txd 0 DC 3.3
+Xhost1 host_can1_txd host_can1_rxd host1_h host1_l v5_host v3_host ref_host one CAN_XCVR ron=22
+
+E_ref_buf ref_buf 0 j5_10 0 0.5
+
+* Logic analyzer: 1 Mohm and 10 pF on each channel, an estimate
+R_la0 j1_5 0 1Meg
+C_la0 j1_5 0 10p
+R_la1 j1_7 0 1Meg
+C_la1 j1_7 0 10p
+R_la2 j1_9 0 1Meg
+C_la2 j1_9 0 10p
+R_la3 j1_11 0 1Meg
+C_la3 j1_11 0 10p
+R_la4 j1_13 0 1Meg
+C_la4 j1_13 0 10p
+R_la5 j1_15 0 1Meg
+C_la5 j1_15 0 10p
+R_la6 j5_15 0 1Meg
+C_la6 j5_15 0 10p
+R_la7 j3_14 0 1Meg
+C_la7 j3_14 0 10p
