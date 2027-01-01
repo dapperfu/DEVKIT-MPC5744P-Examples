@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XCP on a turn signal | DEVKIT-MPC5744P-Examples</title>
+<meta name="description" content="A hands-on XCP tutorial: measure and calibrate the firmware of a turn signal in a simulator in your browser.">
+<style>
+:root {
+  color-scheme: light dark;
+  --red: #b70032; --red-deep: #8c0026; --red-text: #b70032;
+  --bg: #fff; --soft: #f3f3f4; --ink: #1c1c1f; --dim: #5a5a61; --line: #d3d3d7;
+  --tx: #b70032; --rx: #1c1c1f; --left: #e0202c; --right: #1f62d6; --ready: #17863f;
+  --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --red-text: #ff8099; --bg: #161618; --soft: #222226; --ink: #ececee; --dim: #a9a9b1; --line: #3b3b41;
+    --tx: #ff8099; --rx: #ececee; --left: #ff5a62; --right: #78a7ff; --ready: #4cc27a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--sans); }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 1.7rem; margin: 0 0 1rem; }
+h3 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+p, li { text-wrap: pretty; }
+p { margin: 0 0 1rem; }
+a { color: var(--red-text); }
+:focus-visible { outline: 3px solid var(--red-text); outline-offset: 2px; }
+code, pre, output { font-family: var(--mono); font-size: .9em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+pre { background: var(--soft); border: 1px solid var(--line); padding: .9rem 1rem; margin: 0 0 1rem; overflow-x: auto; line-height: 1.5; }
+
+/* Header */
+.top { background: var(--red); color: #fff; padding: 2.5rem 1.25rem; }
+.top > div, footer p { max-width: 43.5rem; }
+.top > div { margin: auto; }
+.top h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 1rem; letter-spacing: -.02em; }
+.top p { max-width: 42rem; font-size: 1.1rem; }
+.top :focus-visible { outline-color: #fff; }
+.go { display: inline-block; background: #fff; color: var(--red-deep); font-weight: 700; padding: .7rem 1.2rem; text-decoration: none; }
+.go:hover { background: #ffe3ea; }
+.top .small { font-size: .92rem; margin: .8rem 0 0; }
+
+/* Navigation: a list beside the text, or a menu above it in a narrow window */
+.jump { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: .5rem 1.25rem; display: flex; gap: .75rem; align-items: center; }
+.jump select { font: inherit; flex: 1; min-width: 0; padding: .35rem .5rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 0; }
+.rail { display: none; }
+.page { max-width: 46rem; margin: auto; padding: 0 1.25rem; }
+main > section { padding: 2.75rem 0 1.25rem; border-bottom: 1px solid var(--line); }
+main > section:last-child { border: 0; }
+@media (min-width: 68rem) {
+  html { scroll-padding-top: 1rem; }
+  .jump { display: none; }
+  .top > div, footer p { max-width: 66rem; }
+  .page { max-width: 68.5rem; display: grid; grid-template-columns: 14rem minmax(0, 46rem); gap: 4rem; }
+  .rail { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; padding: 2.75rem 0; font-size: .95rem; }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail a { display: block; padding: .3rem .6rem; color: var(--ink); text-decoration: none; }
+  .rail a:hover { text-decoration: underline; }
+  .rail a[aria-current] { background: var(--red); color: #fff; }
+}
+
+/* Tables */
+.wide { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .9rem .5rem 0; border-bottom: 1px solid var(--line); }
+th { border-bottom: 2px solid var(--red-text); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td > code { white-space: nowrap; }
+
+/* Labs */
+.lab > h2 span { display: inline-block; background: var(--red); color: #fff; font-size: 1rem; padding: .25rem .6rem; margin: 0 .6rem .3rem 0; vertical-align: middle; }
+.steps { padding-left: 1.5rem; margin: 0 0 1.25rem; }
+.steps > li { margin-bottom: .7rem; padding-left: .25rem; }
+.steps > li::marker { font-weight: 700; color: var(--red-text); }
+.ui { font-weight: 650; }
+.seen { background: var(--soft); padding: 1rem 1.1rem; margin: 1.25rem 0; }
+.seen > b { display: block; margin-bottom: .4rem; }
+.seen label { display: flex; gap: .65rem; padding: .25rem 0; cursor: pointer; }
+.seen input { accent-color: var(--red); width: 1.1rem; height: 1.1rem; flex: none; margin-top: .25rem; }
+.note { border: 1px solid var(--red-text); padding: .9rem 1.1rem; margin: 1.25rem 0; }
+.note > :last-child { margin: 0; }
+
+/* Frames */
+.trace { list-style: none; padding: 0; margin: 0 0 1.5rem; border-top: 1px solid var(--line); }
+.trace li { border-bottom: 1px solid var(--line); padding: .6rem 0; }
+.trace p { margin: .3rem 0 0; font-size: .95rem; }
+.f { display: flex; align-items: center; gap: .6rem; min-height: 1.9rem; }
+.f i { font: 700 .78rem var(--sans); width: 3.6rem; flex: none; color: var(--dim); }
+.f code { overflow-wrap: anywhere; font-size: .95rem; }
+.tx code, .tx output { color: var(--tx); font-weight: 600; }
+.f button { margin-left: auto; }
+button { font: inherit; font-size: .88rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: .2rem .7rem; cursor: pointer; }
+button:hover { border-color: var(--red-text); color: var(--red-text); }
+
+/* Figures */
+figure { margin: 1.5rem 0; }
+figcaption { color: var(--dim); font-size: .92rem; margin-top: .6rem; }
+.row { margin-bottom: .8rem; }
+.row > div { display: flex; justify-content: space-between; gap: 1rem; font-size: .92rem; }
+.row svg { display: block; width: 100%; height: 46px; background: var(--soft); }
+.row path { fill: none; vector-effect: non-scaling-stroke; }
+.w { stroke: var(--left); stroke-width: 2; }
+.c { stroke: var(--ink); stroke-width: 2; }
+.t { stroke: var(--line); stroke-width: 1; }
+.chain { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.chain div { background: var(--bg); padding: .9rem 1rem; font-size: .94rem; }
+.chain b { display: block; color: var(--red-text); }
+@media (min-width: 44rem) { .chain { grid-template-columns: repeat(5, 1fr); } .chain div { padding: .8rem; } }
+.lamp { display: inline-block; width: .75em; height: .75em; border-radius: 50%; margin-right: .35em; background: var(--k); }
+
+/* Bench */
+.bench { border: 1px solid var(--line); padding: 1.1rem; margin: 1.5rem 0; }
+.bench h3 { margin-top: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .9rem; margin: 0 0 1.1rem; }
+.fields label { font-size: .9rem; }
+.fields input { display: block; width: 100%; font: 1rem var(--mono); padding: .35rem .5rem; margin-top: .2rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 0; }
+.fields input[type=range] { padding: 0; height: 2.1rem; accent-color: var(--red); }
+.bench .say { font-weight: 600; }
+
+details { border-bottom: 1px solid var(--line); padding: .8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+details > :nth-child(2) { margin-top: .8rem; }
+dt { font-weight: 700; margin-top: .9rem; }
+dd { margin: 0; }
+footer { background: var(--soft); padding: 1.75rem 1.25rem; font-size: .9rem; color: var(--dim); }
+footer p { margin: 0 auto .6rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .jump, .rail, .f button { display: none; } .page { display: block; max-width: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>XCP on a turn signal</h1>
+    <p>Two buttons, two lamps, and the measurement and calibration protocol that engineers use on engines, brakes and inverters. You will read variables out of running firmware, change its behavior without compiling it, and then do the same by hand, one CAN frame at a time.</p>
+    <a class="go" href="https://dapperfu.github.io/DEVKIT-MPC5744P-SIL/sil/?view=Both&amp;can=frames#Turn_Signal" target="sil">Open the online SIL</a>
+    <p class="small">It opens in its own window with the Turn_Signal firmware running. Put it beside this page. Nothing to install.</p>
+  </div>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <label for="jump">Go to</label>
+  <select id="jump"></select>
+</nav>
+
+<div class="page">
+<nav class="rail" aria-label="Sections"><ol id="rail"></ol></nav>
+
+<main>
+
+<section id="start">
+<h2>Before you start</h2>
+<p>You should be able to read C and hexadecimal. You do not need to know CAN, XCP or any automotive tool.</p>
+<p><strong>SIL</strong> means software in the loop. The simulator executes the same ELF file you would flash to an NXP DEVKIT-MPC5744P board, instruction by instruction, with models of the pins, the analog converter and the CAN controller around it. The firmware and its XCP slave are the real thing. The hardware is a model that was written from the manuals and not compared with a board, so repeat important measurements on the real one.</p>
+
+<h3>Find your way around the SIL</h3>
+<div class="wide"><table>
+<tr><th>Where</th><th>What it is for</th></tr>
+<tr><td><span class="ui">Board / XCP / Both</span></td><td>Chooses what you see. The program keeps running when you switch.</td></tr>
+<tr><td><span class="ui">SW1</span>, <span class="ui">SW2</span></td><td>The turn signal stalk: left and right. One click presses and holds, the next click releases.</td></tr>
+<tr><td><span class="ui">RV1</span></td><td>The potentiometer, 0 to 4095. It sets the flash rate.</td></tr>
+<tr><td><span class="ui">vcan0</span></td><td>The CAN bus. It lists every frame, and its text box sends one.</td></tr>
+<tr><td><span class="ui">Reset</span></td><td>Power-on reset. It also brings back the original calibrations.</td></tr>
+<tr><td><span class="ui">× actual</span></td><td>Simulation speed. Below 1.00× the lamps look slow, but all times the SIL reports are still right.</td></tr>
+</table></div>
+
+<ol class="steps">
+<li>Set <span class="ui">RV1</span> to <strong>0</strong>. It starts in the middle, and the numbers on this page assume 0.</li>
+<li>Click <span class="ui">SW1</span>, wait a second, and click it again. The red lamp flashes: you signal left.</li>
+<li>Click <span class="ui">SW1</span> twice more to press and release it. The signal stops and green returns.</li>
+</ol>
+</section>
+
+<section id="firmware">
+<h2>The firmware you will work on</h2>
+<p>The board has one RGB LED. Its colors stand in for the lamps of the car.</p>
+<div class="wide"><table>
+<tr><th>Lamp</th><th>LED</th><th>Lit when</th></tr>
+<tr><td>Left</td><td><span class="lamp" style="--k:var(--left)"></span>Red</td><td>The left signal flashes</td></tr>
+<tr><td>Right</td><td><span class="lamp" style="--k:var(--right)"></span>Blue</td><td>The right signal flashes</td></tr>
+<tr><td>Ready</td><td><span class="lamp" style="--k:var(--ready)"></span>Green</td><td>No signal is on</td></tr>
+</table></div>
+<p>Even this small function has real requirements:</p>
+<ul>
+<li><strong>Hold</strong> the stalk and the signal stays on until you press the same side again.</li>
+<li><strong>Tap</strong> it and the signal flashes three times, for a lane change.</li>
+<li>Press <strong>both</strong> sides and the hazard lights come on, with priority over either side.</li>
+</ul>
+<p>How long is a tap? How fast is a flash? Those answers are not logic. They are numbers that someone has to choose, try and defend. That is what this tutorial is about.</p>
+
+<h3>How it runs</h3>
+<p>FreeRTOS runs five tasks. Two of them matter here, because XCP samples data at the end of each.</p>
+<div class="wide"><table>
+<tr><th>Task</th><th class="n">Period</th><th>Work</th><th>XCP event</th></tr>
+<tr><td><code>io</code></td><td class="n">1 ms</td><td>Reads and debounces the buttons, reads the potentiometer</td><td><code>1ms</code> (0)</td></tr>
+<tr><td><code>app</code></td><td class="n">10 ms</td><td>Turn signal state machine and lamps</td><td><code>10ms</code> (1)</td></tr>
+<tr><td><code>can</code></td><td class="n">100 ms</td><td>Sends CAN messages <code>0x140</code> and <code>0x141</code></td><td></td></tr>
+<tr><td><code>uart</code></td><td class="n">100 ms</td><td>Prints a line of text</td><td></td></tr>
+<tr><td><code>xcp</code></td><td class="n">on demand</td><td>Answers XCP commands, at the highest priority of the five</td><td></td></tr>
+</table></div>
+</section>
+
+<section id="why">
+<h2>Why CAN messages are not enough</h2>
+<p>The firmware already reports its lamps on CAN every 100 ms. Suppose you must prove the lamp timing. With RV1 in the middle, the lamp is on for 380 ms and off for 370 ms. Here is what each view of it shows:</p>
+<figure>
+<div class="row"><div><span>XCP, sampled every 10 ms</span><span>380, 370, 380 ms</span></div>
+<svg viewBox="0 0 1700 60" preserveAspectRatio="none" role="img" aria-label="Lamp on for 380 ms, off for 370 ms, on for 380 ms"><path class="w" d="M0 50H100V10H480V50H850V10H1230V50H1600V10H1700"/></svg></div>
+<div class="row"><div><span>CAN message, every 100 ms</span><span>400, 400, 300 ms</span></div>
+<svg viewBox="0 0 1700 60" preserveAspectRatio="none" role="img" aria-label="The same lamp seen every 100 ms appears on for 400 ms, off for 400 ms, on for 300 ms"><path class="t" d="M40 0V60M140 0V60M240 0V60M340 0V60M440 0V60M540 0V60M640 0V60M740 0V60M840 0V60M940 0V60M1040 0V60M1140 0V60M1240 0V60M1340 0V60M1440 0V60M1540 0V60M1640 0V60"/><path class="c" d="M0 50H140V10H540V50H940V10H1240V50H1640V10H1700"/></svg></div>
+<figcaption>The same 1.7 seconds. Gray lines mark the CAN messages. An edge can appear up to 100 ms late, so the reported times are wrong.</figcaption>
+</figure>
+<p>You could send the message faster, but then you would be changing the vehicle's network to debug one function. And the next question will need a variable that is in no message at all, such as the timer inside the flasher.</p>
+<p>CAN messages are an interface <em>between control units</em>, fixed early and agreed with others. XCP is an interface <em>for the engineer</em>. You choose at run time which variables to see, and how often.</p>
+</section>
+
+<section id="xcp">
+<h2>XCP in five ideas</h2>
+<p>XCP is the Universal Measurement and Calibration Protocol, standardized by ASAM as MCD-1 XCP. It succeeded CCP, the CAN Calibration Protocol. The X stands for the exchangeable transport: the same commands travel over CAN, CAN FD, Ethernet, FlexRay, USB or a serial line.</p>
+
+<h3>1. A master asks, a slave answers</h3>
+<p>The <strong>master</strong> is the tool on your PC. The <strong>slave</strong> is a small piece of code in the control unit. Here they use two CAN identifiers: commands go out on <code>0x7E0</code>, and everything comes back on <code>0x7E1</code>.</p>
+
+<h3>2. It works on memory addresses</h3>
+<p>The slave knows nothing about turn signals. It can read bytes at an address and write bytes at an address. That makes it small and generic, and it puts all the meaning into a file on the PC side.</p>
+
+<h3>3. The A2L file gives addresses their meaning</h3>
+<p>The A2L file (ASAM MCD-2 MC) lists each variable with its name, address, type, limits and conversion to physical units. It is generated from the ELF file of one particular build.</p>
+<pre>/begin CHARACTERISTIC cal_on_percent "cal_on_percent"
+  VALUE             <em>/* one number, not a curve or map   */</em>
+  0x40000018        <em>/* address in this build            */</em>
+  RL_UBYTE          <em>/* stored as one unsigned byte      */</em>
+  0 NO_COMPU_METHOD <em>/* raw value = physical value       */</em>
+  0 255             <em>/* limits the tool lets you enter   */</em>
+  SYMBOL_LINK "cal_on_percent" 0
+/end CHARACTERISTIC</pre>
+<div class="note"><p><strong>An A2L file belongs to one build.</strong> Compile again and the addresses can move. With an old A2L file, the tool writes your value into whatever variable lives there now, and nothing reports an error. Mature projects store an identifier in the firmware and have the tool compare it on connection.</p></div>
+
+<h3>4. Two kinds of variables</h3>
+<p>A <strong>measurement</strong> is a value the software computes, and you read it. A <strong>characteristic</strong>, usually called a calibration, is a value the software obeys, and you write it.</p>
+
+<h3>5. Two kinds of traffic</h3>
+<p><strong>Commands</strong> are a dialogue: one request, one response. <strong>DAQ</strong> (data acquisition) is a stream. You configure a list of variables once and tie it to an event. From then on the slave sends the values each time the event fires, without being asked.</p>
+
+<figure>
+<div class="chain">
+<div><b>Source code</b>Declares variables and marks them for XCP</div>
+<div><b>ELF file</b>Fixes every address</div>
+<div><b>A2L file</b>Maps names to addresses, for the master</div>
+<div><b>Master</b>Turns your click into an address and bytes</div>
+<div><b>Slave</b>Reads or writes the memory</div>
+</div>
+<figcaption>From a name in C to a byte in the running controller.</figcaption>
+</figure>
+</section>
+
+<section id="calibrations">
+<h2>What a calibration is</h2>
+<p>A calibration is a parameter of the software that is meant to be tuned after the software is written. The <strong>algorithm</strong> stays fixed. The <strong>data</strong> it uses changes from car to car, from market to market, and from one test drive to the next.</p>
+<p>An engine controller has tens of thousands of them, and teams of calibration engineers spend years on their values. The turn signal has five:</p>
+<div class="wide"><table>
+<tr><th>Calibration</th><th class="n">Default</th><th>Meaning</th></tr>
+<tr><td><code>cal_period_slow_ms</code></td><td class="n">1000</td><td>Flash period with RV1 at 0: 60 flashes per minute</td></tr>
+<tr><td><code>cal_period_fast_ms</code></td><td class="n">500</td><td>Flash period with RV1 at 4095: 120 per minute</td></tr>
+<tr><td><code>cal_on_percent</code></td><td class="n">50</td><td>Share of the period that the lamp is lit</td></tr>
+<tr><td><code>cal_lane_change_flashes</code></td><td class="n">3</td><td>Flashes after a tap</td></tr>
+<tr><td><code>cal_tap_ms</code></td><td class="n">300</td><td>A shorter press is a tap, a longer one a hold</td></tr>
+</table></div>
+<p>The default rates are not arbitrary. UN Regulation No. 48 asks for 90 ± 30 flashes per minute, which is the range from 60 to 120. So one parameter here carries a <em>legal</em> limit, and another, the three flashes of a lane change, is about comfort. You calibrate both kinds the same way, but you do not release them the same way.</p>
+<p>Two more values, <code>sim_enable</code> and <code>sim_buttons</code>, are test hooks. They let the master press the buttons. This is called a <strong>bypass</strong>: you replace an input to stimulate the function behind it.</p>
+
+<h3>How it looks in C</h3>
+<pre>volatile uint8_t cal_on_percent = 50U;   /* an ordinary variable  */
+volatile uint8_t XCP_CAL(cal_on_percent);/* listed for the A2L    */
+
+percent = cal_on_percent;                /* read on every run     */
+lit = (uint8_t)(timer &lt; ((period * percent) / 100U));</pre>
+<ul>
+<li><code>volatile</code> tells the compiler that the value can change behind its back. Without it, the compiler may build the 50 into the code, and your write would have no effect.</li>
+<li>The task reads the value again every 10 ms, so a change acts almost at once.</li>
+<li>The variable is in RAM. After a reset it is 50 again. <a href="#vehicle">A production control unit does more here.</a></li>
+</ul>
+</section>
+
+<section id="lab1" class="lab">
+<h2><span>Lab 1</span>Connect</h2>
+<p>Use the SIL's built-in XCP master. Work in the <span class="ui">XCP</span> or <span class="ui">Both</span> view.</p>
+<ol class="steps">
+<li>Open the <span class="ui">Connect</span> tab. Check the two identifiers: CTO is <code>0x7E0</code>, for commands. DTO is <code>0x7E1</code>, for responses and data.</li>
+<li>Click <span class="ui">Connect</span>.</li>
+<li>Read the bar at the bottom. It turns green and shows <code>CTO 8 DTO 8</code>: no packet is longer than 8 bytes, because a classic CAN frame holds no more.</li>
+<li>Open the <span class="ui">Log</span> tab. <code>resource 0x05</code> means that this slave offers calibration (bit 0) and DAQ (bit 2). Flash programming (bit 4) is not offered.</li>
+</ol>
+<div class="seen"><b>Check</b>
+<label><input type="checkbox">The bar shows the station name Turn_Signal_MPC5744P.</label>
+<label><input type="checkbox">The Log says that 7 of 7 characteristics were read.</label>
+</div>
+</section>
+
+<section id="lab2" class="lab">
+<h2><span>Lab 2</span>Calibrate</h2>
+<div class="note"><p><strong>A value is sent only when you click <span class="ui">Write</span>.</strong> Pressing Enter does nothing. In the Both view the button can be hidden off the right edge: use the <span class="ui">XCP</span> view or make the window wider. The text <code>read …</code> beside the button is the value in the controller.</p></div>
+
+<h3>Change how the lamp flashes</h3>
+<ol class="steps">
+<li>In the Board view, set <span class="ui">RV1</span> to 0. Press <span class="ui">SW1</span>, wait a second, and release it. The left signal stays on.</li>
+<li>Open <span class="ui">Calibrate</span>. Set <code>cal_on_percent</code> to <strong>20</strong> and click <span class="ui">Write</span>.</li>
+<li>Look at the lamp. Each flash is now a short blink, and the rate has not changed.</li>
+<li>Set <code>cal_period_slow_ms</code> to <strong>600</strong> and write it. Now the rate changes: 100 flashes per minute.</li>
+</ol>
+<p>You have just changed the behavior of firmware that never stopped running. There was no compiler, no flashing and no reset.</p>
+
+<h3>Change what the stalk does</h3>
+<ol class="steps">
+<li>Set <code>cal_lane_change_flashes</code> to <strong>5</strong> and <code>cal_tap_ms</code> to <strong>1000</strong>. Write both.</li>
+<li>Press <span class="ui">SW1</span> and release it to stop the left signal.</li>
+<li>Press <span class="ui">SW2</span> and release it after about half a second. That used to be a hold. Now it is a tap, and blue flashes five times.</li>
+</ol>
+<div class="seen"><b>Check</b>
+<label><input type="checkbox">The lamp changed while the program kept running.</label>
+<label><input type="checkbox">A press of half a second gives five flashes, then green.</label>
+<label><input type="checkbox">After Reset and a new Connect, all the defaults are back.</label>
+</div>
+
+<div class="bench" id="bench">
+<h3>Predict first, then measure</h3>
+<p>A calibration engineer knows what to expect before writing a value. This bench uses the integer arithmetic of the C code, including its 10 ms steps. Predict here, then compare with the SIL.</p>
+<div class="fields">
+<label>cal_period_slow_ms<input id="b-slow" type="number" min="0" max="65535" value="1000"></label>
+<label>cal_period_fast_ms<input id="b-fast" type="number" min="0" max="65535" value="500"></label>
+<label>cal_on_percent<input id="b-on" type="number" min="0" max="255" value="30"></label>
+<label>cal_lane_change_flashes<input id="b-lane" type="number" min="0" max="255" value="3"></label>
+<label>RV1: <output id="b-potv">0</output><input id="b-pot" type="range" min="0" max="4095" value="0"></label>
+</div>
+<div class="row"><div><span>Default calibrations, same RV1</span><span>3 s</span></div><svg viewBox="0 0 3000 60" preserveAspectRatio="none" aria-hidden="true"><path id="b-ref" class="c" d=""/></svg></div>
+<div class="row"><div><span>Yours</span><span id="b-num"></span></div><svg viewBox="0 0 3000 60" preserveAspectRatio="none" aria-hidden="true"><path id="b-wave" class="w" d=""/></svg></div>
+<p class="say" id="b-say" role="status"></p>
+<p>The same four values as CAN frames, for Lab 4:</p>
+<ol class="trace" style="margin-bottom:0">
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 00 14</code></div></li>
+<li><div class="f tx"><i>Send</i><code id="b-frame"></code></div></li>
+</ol>
+</div>
+</section>
+
+<section id="lab3" class="lab">
+<h2><span>Lab 3</span>Measure</h2>
+<p>Seeing a lamp blink is not evidence. In this lab you record the variables inside the flasher with DAQ.</p>
+<ol class="steps">
+<li>Click <span class="ui">Reset</span>, then <span class="ui">Connect</span>. You are back at the defaults.</li>
+<li>In the Board view, hold <span class="ui">SW1</span> for a second to signal left.</li>
+<li>In the XCP view, open <span class="ui">Measure</span>. Tick <span class="ui">L1</span> for <code>flash_timer_ms</code> and <span class="ui">R1</span> for <code>led_red</code>. They get separate axes, because one goes up to 1000 and the other to 1.</li>
+<li>Click <span class="ui">Start DAQ</span>.</li>
+</ol>
+<p>The timer draws a sawtooth: it climbs for 1000 ms and falls back to 0. The lamp is on during the first half of each tooth. No CAN message of this firmware contains that timer.</p>
+<ol class="steps" start="5">
+<li>Leave DAQ running. In <span class="ui">Calibrate</span>, write <code>cal_on_percent</code> = <strong>30</strong>. Return to <span class="ui">Measure</span> and watch the lamp's pulse get narrower under the same sawtooth.</li>
+</ol>
+<p>This is the working loop of calibration: <strong>measure, change one value, measure again</strong>.</p>
+<div class="seen"><b>Check</b>
+<label><input type="checkbox">The sawtooth has a period of 1000 ms.</label>
+<label><input type="checkbox">At 30 percent the lamp is on for 300 ms and off for 700 ms.</label>
+</div>
+</section>
+
+<section id="lab4" class="lab">
+<h2><span>Lab 4</span>Speak XCP by hand</h2>
+<p>Every click so far became a few CAN frames. Now send them yourself.</p>
+<ol class="steps">
+<li>In the XCP view, click <span class="ui">Disconnect</span>. A slave serves one master at a time, and now that is you.</li>
+<li>Click <span class="ui">Reset</span>, and check that <span class="ui">RV1</span> is at 0.</li>
+<li>In the Board view, choose <span class="ui">Frames</span> in the <span class="ui">vcan0</span> panel. Copy a frame from below into its text box and click <span class="ui">Send</span>.</li>
+<li>Click <span class="ui">Stop</span> to freeze the list and find the answer on <code>7E1</code>. Click <span class="ui">Run</span> before you send the next one.</li>
+</ol>
+<p>The first byte of a command is its code. The first byte of an answer is <code>FF</code> for success or <code>FE</code> for an error.</p>
+
+<h3>Connect</h3>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#FF 00</code></div><div class="f"><i>Answer</i><code>FF 05 01 08 00 08 01 01</code></div>
+<p><strong>CONNECT.</strong> The answer, byte by byte: success. <code>05</code> offers calibration and DAQ. <code>01</code> is Motorola byte order, most significant byte first. <code>08</code> is the longest command, <code>00 08</code> the longest data packet. The last two bytes are versions.</p></li>
+</ol>
+
+<h3>Read a measurement</h3>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#F4 02 00 00 40 00 84 0C</code></div><div class="f"><i>Answer</i><code>FF 03 E8</code></div>
+<p><strong>SHORT_UPLOAD.</strong> Read <code>02</code> bytes at <code>0x4000840C</code>, the address of <code>flash_period_ms</code>. <code>03E8</code> is 1000.</p></li>
+</ol>
+<p>The names look at the traffic from the slave: <strong>upload</strong> is slave to master, <strong>download</strong> is master to slave.</p>
+
+<h3>Write a calibration</h3>
+<p>A write takes two commands. The address alone needs four bytes, so there is no room for the data in the same 8-byte frame.</p>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 00 18</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p><strong>SET_MTA.</strong> Points the memory transfer address at <code>0x40000018</code>, which is <code>cal_on_percent</code>.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F0 01 14</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p><strong>DOWNLOAD.</strong> Writes <code>01</code> byte there: <code>14</code>, which is 20.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F4 01 00 00 40 00 00 18</code></div><div class="f"><i>Answer</i><code>FF 14</code></div>
+<p>Read it back. A careful tool always verifies a write.</p></li>
+</ol>
+
+<h3>Signal left without touching the stalk</h3>
+<p><code>sim_enable</code> and <code>sim_buttons</code> are neighbors in memory, so one DOWNLOAD sets both.</p>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 84 10</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Point at <code>sim_enable</code>.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F0 02 01 01</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Turn the bypass on and press SW1. The red lamp starts to flash.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F4 01 00 00 40 00 84 07</code></div><div class="f"><i>Answer</i><code>FF 01</code></div>
+<p>Read <code>turn_mode</code>: 0 is off, 1 left, 2 right, 3 hazard.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 84 11</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Point at <code>sim_buttons</code>.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F0 01 00</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Release the button. After a hold the signal stays on. While the bypass is on, the SIL's own SW1 and SW2 have no effect.</p></li>
+</ol>
+
+<h3>Restore the defaults in one frame</h3>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 00 14</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Point at the first calibration, <code>cal_period_slow_ms</code>.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F0 06 03 E8 01 F4 32 03</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Six bytes, four calibrations: 1000, 500, 50 and 3. Six is the most that fits beside the two bytes of the command.</p></li>
+</ol>
+
+<h3>The addresses of this build</h3>
+<div class="wide"><table>
+<tr><th>Variable</th><th>Address</th><th class="n">Bytes</th><th>Kind</th></tr>
+<tr><td><code>cal_period_slow_ms</code></td><td><code>0x40000014</code></td><td class="n">2</td><td>Calibration</td></tr>
+<tr><td><code>cal_period_fast_ms</code></td><td><code>0x40000016</code></td><td class="n">2</td><td>Calibration</td></tr>
+<tr><td><code>cal_on_percent</code></td><td><code>0x40000018</code></td><td class="n">1</td><td>Calibration</td></tr>
+<tr><td><code>cal_lane_change_flashes</code></td><td><code>0x40000019</code></td><td class="n">1</td><td>Calibration</td></tr>
+<tr><td><code>cal_tap_ms</code></td><td><code>0x4000001A</code></td><td class="n">2</td><td>Calibration</td></tr>
+<tr><td><code>led_red</code></td><td><code>0x40008404</code></td><td class="n">1</td><td>Measurement</td></tr>
+<tr><td><code>led_blue</code></td><td><code>0x40008406</code></td><td class="n">1</td><td>Measurement</td></tr>
+<tr><td><code>turn_mode</code></td><td><code>0x40008407</code></td><td class="n">1</td><td>Measurement</td></tr>
+<tr><td><code>flash_period_ms</code></td><td><code>0x4000840C</code></td><td class="n">2</td><td>Measurement</td></tr>
+<tr><td><code>flash_timer_ms</code></td><td><code>0x4000840E</code></td><td class="n">2</td><td>Measurement</td></tr>
+<tr><td><code>sim_enable</code></td><td><code>0x40008410</code></td><td class="n">1</td><td>Bypass</td></tr>
+<tr><td><code>sim_buttons</code></td><td><code>0x40008411</code></td><td class="n">1</td><td>Bypass</td></tr>
+</table></div>
+<p>They hold for the Turn_Signal program built into the SIL. If you compile and load your own, take the addresses from its A2L file.</p>
+</section>
+
+<section id="lab5" class="lab">
+<h2><span>Lab 5</span>Provoke the errors</h2>
+<p>You learn a protocol faster from its refusals. Stay connected from Lab 4 and send these. None of them harms the program.</p>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#F4 01 00 00 00 00 00 00</code></div><div class="f"><i>Answer</i><code>FE 24</code></div>
+<p><strong>Access denied.</strong> Address 0 is outside the RAM and the flash. Without this check in the slave, the read could stop the processor with an exception. In a moving car that would be your fault.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 01 00 00 00</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Point at the flash memory. Setting the address is allowed.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F0 01 00</code></div><div class="f"><i>Answer</i><code>FE 23</code></div>
+<p><strong>Write protected.</strong> The write is where the slave refuses.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F4 08 00 00 40 00 00 14</code></div><div class="f"><i>Answer</i><code>FE 22</code></div>
+<p><strong>Out of range.</strong> Eight bytes of data and the <code>FF</code> would need nine.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#C0</code></div><div class="f"><i>Answer</i><code>FE 20</code></div>
+<p><strong>Unknown command.</strong></p></li>
+</ol>
+<p>Now the error that the slave does <em>not</em> report. The left signal is still on from Lab 4. Write 0 to <code>cal_on_percent</code>:</p>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#F6 00 00 00 40 00 00 18</code></div><div class="f"><i>Answer</i><code>FF</code></div></li>
+<li><div class="f tx"><i>Send</i><code>7E0#F0 01 00</code></div><div class="f"><i>Answer</i><code>FF</code></div>
+<p>Accepted. <code>turn_mode</code> still says left, but no lamp is lit: not red, not green. The driver believes they are signaling.</p></li>
+</ol>
+<p>XCP protects memory. It does not protect <em>meaning</em>. Sensible limits belong in the A2L file, and again in the code for anything that matters to safety. This firmware does limit the period to at least 100 ms, but it accepts an on-time of 0 percent.</p>
+</section>
+
+<section id="lab6" class="lab">
+<h2><span>Lab 6</span>Build a DAQ list by hand</h2>
+<p>A DAQ list is a table in the slave. Each row, called an <strong>ODT</strong> (object descriptor table), becomes one packet. Each entry in a row is an address and a size. Seven bytes of data and one packet number fill a CAN frame exactly.</p>
+<p>Lab 5 left the lamp dark, so first restore the defaults with the two frames at the end of Lab 4. Keep the left signal on and RV1 at 0. Send these in order. Each answer is <code>FF</code> unless shown.</p>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#D6</code></div><p><strong>FREE_DAQ.</strong> Clear the old configuration.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#D5 00 00 01</code></div><p><strong>ALLOC_DAQ.</strong> One list.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#D4 00 00 00 01</code></div><p><strong>ALLOC_ODT.</strong> List 0 gets one ODT.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#D3 00 00 00 00 05</code></div><p><strong>ALLOC_ODT_ENTRY.</strong> That ODT gets five entries.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E2 00 00 00 00 00</code></div><p><strong>SET_DAQ_PTR.</strong> Start filling at the first entry.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E1 FF 01 00 40 00 84 07</code></div><p><strong>WRITE_DAQ.</strong> <code>turn_mode</code>, one byte. The pointer moves on by itself.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E1 FF 01 00 40 00 84 04</code></div><p><code>led_red</code></p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E1 FF 01 00 40 00 84 06</code></div><p><code>led_blue</code></p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E1 FF 02 00 40 00 84 0E</code></div><p><code>flash_timer_ms</code>, two bytes</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E1 FF 02 00 40 00 84 0C</code></div><p><code>flash_period_ms</code>, two bytes</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#E0 00 00 00 00 01 01 00</code></div><p><strong>SET_DAQ_LIST_MODE.</strong> Tie list 0 to event 1, which is <code>10ms</code>, and sample on every occurrence.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#DE 01 00 00</code></div><div class="f"><i>Answer</i><code>FF 00</code></div><p><strong>START_STOP_DAQ_LIST.</strong> Go. The answer says that the packets of this list start at number 0.</p></li>
+</ol>
+<p>Now <code>7E1</code> carries 100 packets per second. Here is one of them:</p>
+<div class="wide"><table>
+<tr><th>Bytes</th><td><code>00</code></td><td><code>01</code></td><td><code>01</code></td><td><code>00</code></td><td><code>01 A4</code></td><td><code>03 E8</code></td></tr>
+<tr><th>Means</th><td>ODT 0</td><td>left</td><td>red on</td><td>blue off</td><td>420 ms</td><td>1000 ms</td></tr>
+</table></div>
+<p>The packet contains no names, addresses or types. That makes it compact, and only a master that knows the configuration can read it. All five values come from the same run of the task, so they belong together. Reading them one by one with SHORT_UPLOAD could not promise that.</p>
+<ol class="trace">
+<li><div class="f tx"><i>Send</i><code>7E0#DD 00</code></div><p><strong>START_STOP_SYNCH.</strong> Stop all lists.</p></li>
+<li><div class="f tx"><i>Send</i><code>7E0#FE</code></div><p><strong>DISCONNECT.</strong></p></li>
+</ol>
+
+<h3>What does it cost?</h3>
+<p>With stuff bits, a CAN frame of 8 data bytes takes 111 to 135 bits. At 500 kbit/s, this list on the 10 ms event uses 2.2 to 2.7 percent of the bus. On the 1 ms event it would use 22 to 27 percent, for seven bytes of data. This is why larger measurements move to CAN FD or Ethernet, with the same XCP commands.</p>
+</section>
+
+<section id="vehicle">
+<h2>From this lab to a vehicle</h2>
+<p>The protocol you used is the real one. The example leaves out what a production control unit needs around it:</p>
+<div class="wide"><table>
+<tr><th>Topic</th><th>This example</th><th>Production</th></tr>
+<tr><td>Keeping values</td><td>Calibrations are in RAM and are lost at reset</td><td>A <strong>reference page</strong> in flash holds the released data. A <strong>working page</strong> in RAM takes your changes, and you can switch between them. The result goes back into flash.</td></tr>
+<tr><td>Access</td><td>Anyone on the bus can write</td><td><strong>Seed and key</strong> unlocks each resource, and XCP is often disabled in cars sold to customers. Write access to RAM is a serious attack surface.</td></tr>
+<tr><td>Limits and units</td><td>The A2L file allows the full range of the data type</td><td>Physical units, conversion rules and limits that engineers agreed on</td></tr>
+<tr><td>Matching files</td><td>Only the station name is checked</td><td>An identifier or checksum ties the A2L file to the exact build</td></tr>
+<tr><td>Changing several values</td><td>One after another</td><td>Related values take effect together, for example by switching the page. Otherwise the software runs for a moment on a mix of old and new.</td></tr>
+<tr><td>Traceability</td><td>None</td><td>Data sets are versioned, compared and released, with a record of who changed what and why</td></tr>
+</table></div>
+
+<h3>The tools you will meet</h3>
+<p>The SIL's XCP view is small, but its parts exist in every professional tool.</p>
+<div class="wide"><table>
+<tr><th>In the SIL</th><th>In industry</th></tr>
+<tr><td>Connect, Measure, Calibrate</td><td>Vector CANape or ETAS INCA</td></tr>
+<tr><td>vcan0 with Frames and Signals</td><td>Vector CANalyzer or CANoe</td></tr>
+<tr><td>A2L generated from the ELF</td><td>Vector ASAP2 Tool-Set</td></tr>
+<tr><td>Raw frames from Lab 4</td><td>Test scripts, for example with the open source pyXCP</td></tr>
+</table></div>
+<p>The ELF, A2L and DBC files of this example are in the repository. You can load them into those tools and repeat the labs on the real board.</p>
+</section>
+
+<section id="exercises">
+<h2>Exercises</h2>
+<p>Try each one in the SIL before you open the answer.</p>
+
+<details><summary>1. Write 755 to cal_period_slow_ms, with RV1 at 0. What period do you measure, and why?</summary>
+<p>760 ms. The task runs every 10 ms and adds 10 to its timer. It ends a flash when the timer reaches <em>at least</em> 755, and the first multiple of 10 to do so is 760. <code>flash_period_ms</code> still reports 755: it is the requested period, not the achieved one. A measured variable is only as true as its definition.</p></details>
+
+<details><summary>2. Write 1500 to cal_period_fast_ms and leave cal_period_slow_ms at 1000. What does RV1 do now?</summary>
+<p>Nothing. The code sees that fast is slower than slow and uses the slow value for both, so the period is always 1000 ms. That is a defensive check in the software. The tool would happily have let you create the contradiction.</p></details>
+
+<details><summary>3. In your DAQ data, the last packet with the lamp on shows a timer of 500, not 490. Is the lamp 10 ms late?</summary>
+<p>No. The task decides about the lamp first and then advances the timer. Both values are sampled at the end of the run, so the timer is already one step ahead: 500 in the packet means that the decision was made at 490. Always find out where in the cycle a value is written and where the event samples it.</p></details>
+
+<details><summary>4. Which limits would you put in the A2L file for the two periods and the on-time?</summary>
+<p>500 to 1000 ms for both periods keeps the rate between 60 and 120 per minute for every position of RV1. For the on-time, exclude 0 and 100, since neither one flashes, and then narrow the range with tests of how visible the lamp is. The limits in the file would change like this:</p>
+<pre>cal_period_slow_ms   0 65535   becomes   500 1000
+cal_on_percent       0 255     becomes   for example 30 70</pre></details>
+
+<details><summary>5. You must change both periods while the signal flashes. Can the software see one new value and one old value?</summary>
+<p>Yes, if you write them with two separate DOWNLOAD commands: the task runs several times in between. They are neighbors in memory, so you can write both with one four-byte DOWNLOAD. In this firmware that is safe, for two reasons you can find in the code: the <code>xcp</code> task has the higher priority, so <code>app</code> cannot run in the middle of the write, and <code>app</code> reads both values inside a critical section, so <code>xcp</code> cannot interrupt between the reads. Values that do not fit into one DOWNLOAD need another mechanism, such as a page switch.</p></details>
+
+<details><summary>6. Automate it</summary>
+<p>Write a script that connects, signals left, measures the lamp at on-times of 30, 50 and 70 percent, and reports pass or fail. The repository's <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/blob/main/examples/applications/Turn_Signal_MPC5744P/sil_test.py">sil_test.py</a> shows the pattern: the same frames you sent in Lab 4, in Python, run on every change. That step turns a demonstration into a regression test.</p></details>
+</section>
+
+<section id="glossary">
+<h2>Glossary</h2>
+<dl>
+<dt>A2L</dt><dd>File that describes the variables of one build for the master. The format is ASAM MCD-2 MC, also called ASAP2.</dd>
+<dt>Characteristic</dt><dd>The A2L word for a calibration. It can be a single value, a curve or a map.</dd>
+<dt>CTO</dt><dd>Command transfer object: a command, a response, an error or an event message.</dd>
+<dt>DAQ</dt><dd>Data acquisition: measurements that the slave sends by itself, triggered by an event.</dd>
+<dt>DBC</dt><dd>File that describes the ordinary CAN messages and their signals. It is to CAN messages what the A2L file is to memory.</dd>
+<dt>DTO</dt><dd>Data transfer object: a packet with measured data.</dd>
+<dt>ECU</dt><dd>Electronic control unit. Here, the DEVKIT-MPC5744P board.</dd>
+<dt>Event</dt><dd>A point in the program where the slave takes a sample, usually at the end of a task.</dd>
+<dt>MTA</dt><dd>Memory transfer address: the pointer that DOWNLOAD and UPLOAD use and move forward.</dd>
+<dt>ODT</dt><dd>Object descriptor table: the layout of one DAQ packet.</dd>
+</dl>
+<p style="margin-top:1.5rem">Go deeper: <a href="https://github.com/dapperfu/DEVKIT-MPC5744P-Examples/tree/main/examples/applications/Turn_Signal_MPC5744P">the source code, A2L and DBC files of this example</a>. Start with <code>src/main.c</code> for the turn signal and <code>xcp/xcp_core.c</code> for the slave.</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+<p>Part of <a href="../index.html">DEVKIT-MPC5744P-Examples</a>. This is teaching material, not a released automotive function.</p>
+<p>An independent project, not affiliated with or endorsed by Vector Informatik GmbH, ETAS, ASAM or NXP. CANape, CANoe and CANalyzer are products of Vector Informatik GmbH. INCA is a product of ETAS.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Navigation, from the headings
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
+  var links = {};
+  sections.forEach(function (s) {
+    var h = s.querySelector("h2"), tag = h.querySelector("span");
+    var name = tag ? tag.textContent + ": " + h.textContent.slice(tag.textContent.length) : h.textContent;
+    $("jump").add(new Option(name, s.id));
+    var a = document.createElement("a"), li = document.createElement("li");
+    a.href = "#" + s.id;
+    a.textContent = name;
+    li.appendChild(a);
+    $("rail").appendChild(li);
+    links[s.id] = a;
+  });
+  $("jump").onchange = function () { location.hash = this.value; };
+  function here() {
+    var now = sections[0];
+    sections.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight / 3) now = s; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) now = sections[sections.length - 1];
+    if (document.activeElement !== $("jump")) $("jump").value = now.id;
+    Object.keys(links).forEach(function (id) {
+      if (id === now.id) links[id].setAttribute("aria-current", "true");
+      else links[id].removeAttribute("aria-current");
+    });
+  }
+  var queued = false;
+  addEventListener("scroll", function () {
+    if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; here(); }); }
+  }, { passive: true });
+  here();
+
+  // A copy button for every frame to send
+  function copy(text) {
+    if (navigator.clipboard && isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (ok, no) {          // a page opened from disk
+      var t = document.createElement("textarea");
+      t.value = text;
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      var done = document.execCommand("copy");
+      t.remove();
+      if (done) ok(); else no();
+    });
+  }
+  document.querySelectorAll(".tx").forEach(function (row) {
+    var b = document.createElement("button"), code = row.querySelector("code");
+    b.type = "button";
+    b.textContent = "Copy";
+    b.onclick = function () {
+      var say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Copy"; }, 1500); };
+      copy(code.textContent).then(function () { say("Copied"); }, function () {
+        getSelection().selectAllChildren(code);
+        say("Selected");
+      });
+    };
+    row.appendChild(b);
+  });
+
+  // The checks stay ticked when the page is loaded again
+  document.querySelectorAll(".seen input").forEach(function (box, i) {
+    var key = "turn-signal-check-" + i;
+    try { box.checked = localStorage.getItem(key) === "1"; } catch (e) { /* no storage */ }
+    box.onchange = function () { try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (e) { /* no storage */ } };
+  });
+
+  // The bench: period_from_pot() and flasher() of main.c
+  var STEP = 10, ADC_MAX = 4095, PERIOD_MIN = 100;
+  function flash(slow, fast, percent, pot) {
+    if (fast > slow) fast = slow;
+    var period = Math.max(slow - Math.floor((slow - fast) * pot / ADC_MAX), PERIOD_MIN);
+    var limit = Math.floor(period * Math.min(percent, 100) / 100);
+    var real = Math.ceil(period / STEP) * STEP;
+    return { asked: period, period: real, on: Math.min(real, Math.ceil(limit / STEP) * STEP) };
+  }
+  function wave(f) {
+    var d = "M0 50";
+    for (var t = 0; t < 3000; t += f.period) {
+      if (f.on > 0) d += "H" + t + "V10H" + Math.min(t + f.on, 3000);
+      if (f.on < f.period && t + f.on < 3000) d += "V50";
+    }
+    return d + "H3000";
+  }
+  function value(id, max) {
+    var n = Math.floor(Number($(id).value));
+    return Math.min(Math.max(n || 0, 0), max);
+  }
+  function hex(n, size) {
+    var h = n.toString(16).toUpperCase().padStart(size * 2, "0");
+    return h.match(/../g).join(" ");
+  }
+  function bench() {
+    var slow = value("b-slow", 65535), fast = value("b-fast", 65535), on = value("b-on", 255), lane = value("b-lane", 255), pot = value("b-pot", 4095);
+    var f = flash(slow, fast, on, pot), rate = 60000 / f.period, say = [];
+    $("b-potv").textContent = pot;
+    $("b-ref").setAttribute("d", wave(flash(1000, 500, 50, pot)));
+    $("b-wave").setAttribute("d", wave(f));
+    $("b-num").textContent = f.on + " ms on, " + (f.period - f.on) + " ms off";
+    if (f.on === 0) say.push("The lamp never lights.");
+    else if (f.on === f.period) say.push("The lamp never goes off.");
+    else say.push(rate.toFixed(1) + " flashes per minute, " + (rate >= 60 && rate <= 120 ? "inside" : "outside") + " the range of 60 to 120.");
+    if (f.asked !== f.period) say.push("You asked for " + f.asked + " ms and get " + f.period + " ms, because the task runs every 10 ms.");
+    if (fast > slow) say.push("Fast is above slow, so the firmware uses the slow period for both.");
+    if (slow < PERIOD_MIN || (fast < PERIOD_MIN && f.asked === PERIOD_MIN)) say.push("The firmware does not go below 100 ms.");
+    $("b-say").textContent = say.join(" ");
+    $("b-frame").textContent = "7E0#F0 06 " + [hex(slow, 2), hex(fast, 2), hex(on, 1), hex(lane, 1)].join(" ");
+  }
+  $("bench").addEventListener("input", bench);
+  bench();
+})();
+</script>
+</body>
+</html>
