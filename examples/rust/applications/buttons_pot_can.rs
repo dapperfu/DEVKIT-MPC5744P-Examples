@@ -16,8 +16,8 @@
 //!   times per 10 ms period. The period also is the 10 ms tick of the main
 //!   loop.
 //! - Every 10 ms the buttons, the potentiometer and the LEDs are sent in CAN
-//!   message DEVKIT_IO (0x120, 4 bytes), which the C example's
-//!   `Buttons_Pot_CAN_MPC5744P.dbc` describes: byte 0 bit 0 Button1, bit 1
+//!   message DEVKIT_IO (0x120, 4 bytes), which
+//!   `buttons_pot_can.dbc` describes: byte 0 bit 0 Button1, bit 1
 //!   Button2, bit 2 LED_Blue, bit 3 LED_Red; bytes 1-2 Potentiometer, most
 //!   significant byte first; byte 3 LED_Green_Duty.
 //! - An XCP server (commands 0x7E0, responses and DAQ packets 0x7E1) lets an
