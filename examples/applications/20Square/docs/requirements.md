@@ -1,8 +1,8 @@
 # 20Square requirements
 
 Twenty concurrent square waves on the DEVKIT-MPC5744P Rev E: ten autonomous
-FlexPWM outputs and ten CPU-driven GPIO outputs, measured on the board and in
-QEMU with one analysis pipeline.
+FlexPWM outputs and ten CPU-driven GPIO outputs, measured on the board and on
+the emulator e200-rs with one analysis pipeline.
 
 Code that satisfies a requirement carries `Implements: <ID>`; a test that
 checks one carries `Verifies: <ID>`.
@@ -11,7 +11,7 @@ checks one carries `Verifies: <ID>`.
 
 | ID | Requirement |
 | --- | --- |
-| SQ-SYS-001 | One ELF image SHALL run unchanged on the board and in the QEMU `devkit-mpc5744p` machine. |
+| SQ-SYS-001 | One ELF image SHALL run unchanged on the board and on the emulator e200-rs (`e200-sim`, board `DEVKIT-MPC5744P`). |
 | SQ-SYS-002 | The image SHALL build with the LLVM e200 toolchain and with NXP GCC. |
 | SQ-SYS-003 | `main()` SHALL initialise vectors and INTC, clocks (160 MHz system and MOTC), STM, GPIO, FlexPWM, then the selected GPIO mode and optional FreeRTOS scheduler. |
 | SQ-CTL-001 | Mode, stage, workload and priority scheme SHALL live in an SRAM control block with defaults mode A, stage 0, idle. |
@@ -75,4 +75,4 @@ checks one carries `Verifies: <ID>`.
 | SQ-ANA-003 | Physical vs SIL correlation SHALL share channel names. |
 | SQ-ANA-004 | Deterministic SIL virtual-time captures SHALL be bit-identical across runs. |
 | SQ-ANA-005 | Reports SHALL be HTML, CSV and JSON. |
-| SQ-SIL-001 | `make sil-test` SHALL skip with an explicit reason when QEMU pin capture is absent. |
+| SQ-SIL-001 | `make sil-test` SHALL skip with an explicit reason when `e200-sim` is absent. |
