@@ -1,4 +1,4 @@
-"""Check dbc/heartbeats.dbc against the requirements with cantools.
+"""Check Heartbeat.dbc against the requirements with cantools.
 
 Verifies: HB-DBC-001, HB-CAN-002, HB-CAN-003, HB-CAN-004, HB-CAN-005,
 HB-CAN-006
@@ -12,7 +12,7 @@ import cantools
 import pytest
 from cantools.database.can.database import Database
 
-DBC = Path(__file__).resolve().parent.parent / "dbc" / "heartbeats.dbc"
+DBC = Path(__file__).resolve().parent.parent / "Heartbeat.dbc"
 
 # name: (identifier, length, signal bits, cycle time in ms)
 MESSAGES: dict[str, tuple[int, int, int, int]] = {

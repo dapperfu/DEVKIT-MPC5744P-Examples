@@ -15,7 +15,7 @@
 #   make BOARD_REV=B      - CAN for a Rev. B board (default E)
 #   make ram-report       - Print the RAM report
 #   make unit-test        - Host unit tests of the counters and serialisation
-#   make dbc-test         - Check dbc/heartbeats.dbc with cantools
+#   make dbc-test         - Check Heartbeat.dbc with cantools
 #   make tool-test        - Check tools/analyze_candump.py on synthetic logs
 #   make sil-test         - SIL tests in QEMU (QEMU=..., QEMU_SRC=...);
 #                           HB_WINDOW_S=N shortens the 60 s window

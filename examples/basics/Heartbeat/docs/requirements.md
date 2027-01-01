@@ -108,7 +108,7 @@ References:
 
 | ID | Requirement |
 | --- | --- |
-| HB-DBC-001 | `dbc/heartbeats.dbc` SHALL describe the four messages, sender node `MPC5744P`, one big-endian unsigned `Counter` signal each, and their `GenMsgCycleTime`. |
+| HB-DBC-001 | `Heartbeat.dbc` SHALL describe the four messages, sender node `MPC5744P`, one big-endian unsigned `Counter` signal each, and their `GenMsgCycleTime`. |
 
 ## Board
 

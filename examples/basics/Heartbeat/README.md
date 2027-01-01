@@ -7,7 +7,7 @@ image runs on the board and, unchanged, in the e200 QEMU.
 - Requirements: [docs/requirements.md](docs/requirements.md)
 - Verification, measured results and the hardware procedure:
   [docs/verification.md](docs/verification.md)
-- CAN database: [dbc/heartbeats.dbc](dbc/heartbeats.dbc)
+- CAN database: [Heartbeat.dbc](Heartbeat.dbc)
 
 ## What it does
 
