@@ -1,0 +1,136 @@
+* Power of the DEVKIT-MPC5744P Rev. E1, SCH-29333 sheets 3, 4, 6, 11
+*
+* Inputs: ext_pwr (12 V jack P108) and v5_usb (USB), from the sources below.
+* sbc_sel: where J43, J44 and J45 take 5V0_SR1, 3V3_SR1 and 3V3_SR2 from:
+*   0  the USB supply (pin 1, which is how the schematic draws the shunts)
+*   1  the PowerSBC (pin 3)
+* The note on sheet 3 says the opposite of its drawing; measure the board.
+* The regulators are averaged: no switching ripple and no current limit.
+* Drop-outs, efficiencies and soft-start times are estimates, not from a data
+* sheet.
+
+.param sbc_sel=0 vbat=12 vusb=5 i_core=0.25
+Vbat ext_src 0 DC {vbat}
+Vusb usb_src 0 DC {vusb}
+Rbat ext_src ext_pwr 0.05
+Rusb usb_src v5_usb 0.1
+
+* PowerSBC MC33FS6522LAE: VPRE, then VCORE, VCCA, VAUX and CAN_5V
+RL105 ext_pwr d104a 0.05
+D104 d104a vsup3 D_SCHOTTKY
+C112 vsup3 0 47u
+XVPRE vsup3 vpre REG vset=6.5 vdrop=0.5 uvlo=4.5 eff=0.9
+C102 vpre 0 44u
+XVCORE vpre sb_vcore REG vset=3.3 vdrop=0.3 uvlo=3.5 eff=0.9
+C106 sb_vcore 0 44u
+XVCCA vpre sb_vcca REG vset=3.3 vdrop=0.3 uvlo=3.5
+C137 sb_vcca 0 4.7u
+XVAUX vpre sb_vaux REG vset=5 vdrop=0.3 uvlo=3.5
+C126 sb_vaux 0 4.7u
+XVCAN vpre sb_can REG vset=5 vdrop=0.3 uvlo=3.5
+C120 sb_can 0 2.2u
+
+* USB: D3, U2 AP1509, set by R7/R6 to 1.23 V * (1 + 1.69/1.0) = 3.31 V
+C3 v5_usb 0 22u
+D3 v5_usb u2in D_SCHOTTKY
+XU2 u2in v3v3_usb REG vset=3.309 vdrop=0.3 uvlo=3.5 eff=0.85
+C4 v3v3_usb 0 22u
+
+* J43, J44, J45
+.param rsel1={sbc_sel > 0.5 ? 0.02 : 1e9} rsel0={sbc_sel > 0.5 ? 1e9 : 0.02}
+RJ43a v5_usb v5v0_sr1 {rsel0}
+RJ43b sb_vaux v5v0_sr1 {rsel1}
+RJ44a v3v3_usb v3v3_sr1 {rsel0}
+RJ44b sb_vcca v3v3_sr1 {rsel1}
+RJ45a v3v3_usb v3v3_sr2 {rsel0}
+RJ45b sb_vcore v3v3_sr2 {rsel1}
+C139 v3v3_sr2 0 0.3u
+C60 v3v3_sr1 0 0.3u
+C63 v5v0_sr1 0 0.3u
+
+* J19 1-2: the ADC reference is 3V3_SR1. J7, J9 to the two converters.
+RJ19 v3v3_sr1 vdd_aref 0.02
+C59 vdd_aref 0 2.2u
+
+* MCU supplies. Q1 makes VDD_LV from 3V3_SR2 (J14), a linear regulator.
+RJ16 v3v3_sr2 vdd_hv_io 0.01
+C164 vdd_hv_io 0 9.4u
+L106 v3v3_sr2 l106 1u
+RL106 l106 vdd_hv_adv 0.3
+C21 vdd_hv_adv 0 1.06u
+C86 v3v3_sr2 0 20.1u
+XQ1 v3v3_sr2 vdd_lv REG vset=1.25 vdrop=0.8 uvlo=2.4 tss=0.5m
+C7 vdd_lv 0 14.4u
+B_CORE vdd_lv 0 I={i_core}*max(min(v(vdd_lv)/1.25,1),0)
+
+* Power LEDs: DS1, DS2, D109, D111, D112
+RR94 v5_usb ds1 560
+DDS1 ds1 0 LED_PWR
+RR8 v3v3_usb ds2 270
+DDS2 ds2 0 LED_PWR
+RR228 vpre d109 1.5k
+DD109 d109 0 LED_PWR
+RR229 sb_vcca d111 1.5k
+DD111 d111 0 LED_PWR
+RR230 sb_vaux d112 1.5k
+DD112 d112 0 LED_PWR
+
+* Where the search for the operating point starts; the result does not depend
+* on it. From 0 V it can fail, and the run would start with a power-up.
+.nodeset v(ext_pwr)=12 v(vsup3)=11.8 v(vpre)=6.5 v(sb_vcore)=3.3 v(sb_vcca)=3.3
++ v(sb_vaux)=5 v(sb_can)=5 v(v5_usb)=5 v(u2in)=4.6 v(v3v3_usb)=3.3
++ v(v3v3_sr1)=3.3 v(v3v3_sr2)=3.3 v(v5v0_sr1)=5 v(vdd_aref)=3.3
++ v(vdd_hv_io)=3.3 v(vdd_hv_adv)=3.3 v(vdd_lv)=1.25 v(mcu_rstx)=3.3
++ v(mrx)=1 v(mrd)=1 v(run)=1 v(runf)=1 v(runs)=1
+
+* References of the receivers, and the constant of the logic
+Vone one 0 DC 1
+E_REFIO ref_io 0 vdd_hv_io 0 0.475
+E_REF33 ref_33 0 v3v3_sr2 0 0.5
+
+* ---- Reset, sheet 6 ------------------------------------------------------
+* SW3 and the supervisor U5 (STM6315) pull MCU_RSTx low. Its threshold
+* (2.93 V) and its time-out (trst) follow the suffix, which is not drawn.
+.param trst=100u
+Vsw3 sw3_ctl 0 DC 0
+RR16 v3v3_sr2 rst_switchx 10k
+C35 rst_switchx 0 0.1u
+SSW3 rst_switchx 0 sw3_ctl 0 SW_BTN
+B_MR mrx 0 V=0.25*(1+tanh(50*(v(v3v3_sr2)-2.93)))*(1+tanh(20*(v(rst_switchx)-0.5*v(v3v3_sr2))))
+R_MR mrx mrd 1k
+C_MR mrd 0 {trst/690}
+D_MR mrd mrx D_SCHOTTKY
+RR17 v3v3_sr2 mcu_rstx 1k
+SU5 mcu_rstx 0 one mrd SW_BUF
+C_RST mcu_rstx 0 20p
+RR14 v3v3_sr2 ds3 270
+DDS3 ds3 ds3k LED_YELLOW
+SU4 ds3k 0 one mrx SW_BUF
+
+* In reset: MCU_RSTx low, LVD_IO below 3.02 V (20 mV hysteresis) or LVD_CORE
+* below 1.15 V (10 mV), Table 17
+.model SW_LVDIO SW(vt=3.03 vh=0.01  ron=1 roff=1e9)
+.model SW_LVDLV SW(vt=1.155 vh=0.005 ron=1 roff=1e9)
+.model SW_RST   SW(vt=0 vh=0.165 ron=1 roff=1e9)
+S_LVD1 one lvd1 vdd_hv_io 0 SW_LVDIO
+R_LVD1 lvd1 0 10k
+S_LVD2 lvd1 lvd2 vdd_lv 0 SW_LVDLV
+R_LVD2 lvd2 0 10k
+S_LVD3 lvd2 run mcu_rstx ref_io SW_RST
+R_LVD3 run 0 10k
+* 2 us of filter: the pads load the supply that holds them in reset
+.model SW_RUN SW(vt=0.5 vh=0.2 ron=100 roff=1e9)
+R_RUN run runf 1k
+C_RUN runf 0 2n
+S_RUN one runs runf 0 SW_RUN
+R_RUNS runs 0 10k
+C_RUNS runs 0 1n
+E_RST inrst 0 one runs 1
+E_NRST ninrst 0 runs one 1
+
+* U26: while MCU_RSTx is low it puts the boot configuration on PA2, PA3, PA4.
+* J33 to J35 are shorted on the board: all low, boot from flash.
+.model SW_U26 SW(vt=0 vh=0.1 ron=25 roff=1e11)
+SU26a pa2 0 ref_33 mcu_rstx SW_U26
+SU26b pa3 0 ref_33 mcu_rstx SW_U26
+SU26c pa4 0 ref_33 mcu_rstx SW_U26
