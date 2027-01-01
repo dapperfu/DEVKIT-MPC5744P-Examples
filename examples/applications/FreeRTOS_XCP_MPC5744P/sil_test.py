@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""Run FreeRTOS_XCP_MPC5744P in QEMU and check its UART, CAN and XCP output.
+"""Run FreeRTOS_XCP_MPC5744P on e200-rs and check its UART, CAN and XCP output.
 
-Needs the e200 QEMU fork (github.com/dapperfu/qemu, branch
-e200-vle-mpc5744p), which has the devkit-mpc5744p machine, and Linux: the
-test makes a virtual CAN interface in a user and network namespace of its
-own, so it needs no root and leaves nothing behind.
+Needs e200-sim, the emulator of the board, in PATH or named by E200_SIM:
+github.com/dapperfu/e200-emu-rs.
 
-  ./qemu_test.py --qemu /path/to/qemu-system-ppc [--nm powerpc-eabivle-nm]
-                 [FreeRTOS_XCP_MPC5744P.elf]
+  ./sil_test.py [--nm powerpc-eabivle-nm] [FreeRTOS_XCP_MPC5744P.elf]
 
 Checks: the "counter=<n>" lines on the UART, CAN frame 0x100 counting up,
 CAN frame 0x101 ten times per 0x100 frame and its payload following the ADC
@@ -16,21 +13,21 @@ XCP CONNECT and SHORT_UPLOAD of counter, adc_raw and led_color on
 0x7E0/0x7E1. Exit status 0 when every check passes.
 """
 import argparse
-import json
 import os
 import socket
 import struct
 import subprocess
 import sys
-import tempfile
-import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "../../../tests"))
+from e200_board import Board  # noqa: E402
 
 CAN_ID_COUNTER = 0x100
 CAN_ID_ADC = 0x101
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
-IFACE = "vcan0"
-TIMEOUT = 60     # seconds, for each thing the test waits for
+TIMEOUT = 60     # seconds of the board, for each thing the test waits for
 
 
 def symbols(nm, elf, names):
@@ -58,12 +55,11 @@ class Test:
     def rx(self, done, timeout=TIMEOUT):
         """Collect (id, data) frames until done(frames) or the timeout.
 
-        The guest can run far behind wall time on a busy host, so the test
-        waits for what it expects instead of for a fixed time.
+        The time is that of the emulator.
         """
         out = []
-        end = time.time() + timeout
-        while not done(out) and time.time() < end:
+        end = self.board.now() + timeout
+        while not done(out) and self.board.now() < end:
             try:
                 raw = self.can.recv(16)
             except socket.timeout:
@@ -90,46 +86,11 @@ class Test:
                                   "big" if msb_first else "little")
         return None
 
-    def qmp(self, command, **arguments):
-        self.qmp_file.write(json.dumps({"execute": command,
-                                        "arguments": arguments}) + "\n")
-        self.qmp_file.flush()
-        while True:
-            reply = json.loads(self.qmp_file.readline())
-            if "return" in reply or "error" in reply:
-                return reply
-
-    def run(self, qemu, elf, sym, tmp):
-        uart_log = os.path.join(tmp, "uart.log")
-        qmp_path = os.path.join(tmp, "qmp.sock")
-
-        subprocess.check_call(["ip", "link", "add", IFACE, "type", "vcan"])
-        subprocess.check_call(["ip", "link", "set", IFACE, "up"])
-        proc = subprocess.Popen([
-            qemu, "-M", "devkit-mpc5744p,canbus0=canbus0",
-            "-display", "none", "-monitor", "none",
-            "-object", "can-bus,id=canbus0",
-            "-object", "can-host-socketcan,id=can0,if=%s,canbus=canbus0"
-            % IFACE,
-            "-qmp", "unix:%s,server=on,wait=off" % qmp_path,
-            # serial0 is LINFlexD_0, serial1 is LINFlexD_1 (PD9/PD12), the
-            # UART this example writes
-            "-serial", "null", "-serial", "file:" + uart_log,
-            "-kernel", elf])
-        try:
-            self.can = socket.socket(socket.AF_CAN, socket.SOCK_RAW,
-                                     socket.CAN_RAW)
-            self.can.bind((IFACE,))
+    def run(self, elf, sym):
+        with Board(elf, uart=("PD9", 19200)) as self.board:
+            self.can = self.board.can
             self.can.settimeout(0.2)
-            for _ in range(int(TIMEOUT * 10)):
-                if os.path.exists(qmp_path):
-                    break
-                time.sleep(0.1)
-            qmp_sock = socket.socket(socket.AF_UNIX)
-            qmp_sock.connect(qmp_path)
-            self.qmp_file = qmp_sock.makefile("rw")
-            self.qmp_file.readline()
-            self.qmp("qmp_capabilities")
+            self.board.pot(0)
 
             def counters_seen(n):
                 return lambda f: sum(1 for i, d in f
@@ -154,8 +115,7 @@ class Test:
                        adc and adc[-1] == bytes([0, 0, 0]))
 
             # ADC_1 channel 6: 3000 is colour 3000 >> 9 = 5
-            self.qmp("qom-set", path="/machine/soc/adc_1",
-                     property="input[6]", value=3000)
+            self.board.pot(3000)
             want = (CAN_ID_ADC, bytes([5, 0x0B, 0xB8]))
             frames = self.rx(lambda f: f and f[-1] == want)
             self.check("CAN 0x101 follows the ADC input (colour 5, 0x0BB8)",
@@ -174,12 +134,8 @@ class Test:
             print("counter over XCP: %s, on CAN: %s" % (value, counters))
             self.check("XCP SHORT_UPLOAD counter is a value seen on CAN",
                        value in counters[-3:])
-        finally:
-            proc.terminate()
-            proc.wait()
 
-        with open(uart_log, newline="") as f:
-            uart = f.read()
+        uart = self.board.uart.text
         print("UART:\n" + uart.replace("\r\n", "\n"))
         self.check("UART counter lines",
                    "counter=0\r\ncounter=1\r\ncounter=2\r\n" in uart)
@@ -189,21 +145,13 @@ class Test:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("elf", nargs="?", default="FreeRTOS_XCP_MPC5744P.elf")
-    parser.add_argument("--qemu", default="qemu-system-ppc")
     parser.add_argument("--nm", default="nm",
                         help="an nm that reads the ELF (any binutils or "
                              "llvm-nm)")
     args = parser.parse_args()
 
-    if os.environ.get("QEMU_TEST_IN_NS") != "1":
-        # Again, as root of a new user and network namespace
-        env = dict(os.environ, QEMU_TEST_IN_NS="1")
-        os.execvpe("unshare", ["unshare", "-Urn", sys.executable] + sys.argv,
-                   env)
-
     sym = symbols(args.nm, args.elf, ("counter", "adc_raw", "led_color"))
-    with tempfile.TemporaryDirectory() as tmp:
-        ok = Test().run(args.qemu, args.elf, sym, tmp)
+    ok = Test().run(args.elf, sym)
     sys.exit(0 if ok else 1)
 
 
