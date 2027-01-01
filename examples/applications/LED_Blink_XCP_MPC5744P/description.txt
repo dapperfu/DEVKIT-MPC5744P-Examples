@@ -5,9 +5,9 @@ sets the rates and switches each LED on or off while the program runs, and
 reads the two buttons and the potentiometer. The program also makes a sine, a
 square and a sawtooth wave, each at a frequency the master sets in Hz.
 
-Red LED (PC11)        changes every 250 ms
-Green LED (PC12)      changes every 500 ms
-Blue LED (PC13)       changes every 1000 ms
+Red LED (PC11)        blinks at 2 Hz
+Green LED (PC12)      blinks at 1 Hz
+Blue LED (PC13)       blinks at 0.5 Hz
 SW1 (PF12)            read over XCP
 SW2 (PF13)            read over XCP
 Potentiometer (PE12)  read over XCP
@@ -36,22 +36,22 @@ XCP
   Parameters (A2L: CHARACTERISTIC; DOWNLOAD writes them). Each is a volatile
   variable in the RAM: a reset brings back the values of the program.
     Name            Type        Value
-    blue_rate       TickType_t  1000
+    blue_rate       float       0.5
     blue_enabled    bool        true
-    green_rate      TickType_t  500
+    green_rate      float       1.0
     green_enabled   bool        true
-    red_rate        TickType_t  250
+    red_rate        float       2.0
     red_enabled     bool        true
     sine_freq       float       1.0
     square_freq     float       1.0
     sawtooth_freq   float       1.0
 
-  A rate is the time from one change of the LED to the next, in ticks: the
-  LED is on for that long, then off for that long. One tick is 1 ms
-  (configTICK_RATE_HZ 1000) and TickType_t has 32 bits. A rate of 0 is
-  taken as 1.
+  A rate is in Hz, with a duty cycle of 50 %: at 1 Hz the period is 1 s, and
+  the LED is on for 0.5 s, then off for 0.5 s. It goes from 0 (the LED stays
+  as it is) to 500. A negative one, or a NaN, is taken as 0 and one above 500
+  as 500. The LED switches on a 1 ms tick.
   A LED that is not enabled is off; it lights as soon as it is enabled.
-  A new value acts within one tick, also on a LED that waits out a long rate.
+  A new value acts within one tick, also on a LED that blinks slowly.
 
   A frequency is in Hz, from 0 (the wave stands still) to 50, half the rate of
   the XCP loop. A negative one, or a NaN, is taken as 0 and one above 50 as 50.
@@ -123,7 +123,7 @@ Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
   make sil-test [E200_SIM=/path/to/e200-sim]
   Runs the ELF on e200-rs (sil_test.py). It checks the nine parameters, a
   DAQ list on the event "10ms", the rate of each LED over XCP and at its
-  pin, a new red_rate, green_enabled cleared and set, the potentiometer,
+  pin, a new red_rate, green_enabled cleared and set, a blue_rate of 0, the potentiometer,
   SW1 and SW2, and the shape and the frequency of the waves on CAN and in a
   DAQ list.
 
