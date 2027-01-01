@@ -95,7 +95,7 @@ Exact refers to hardware timer representability, not guaranteed execution at the
 
 That is an **80,000-fold improvement in timer resolution**, without increasing the periodic interrupt frequency.
 
-## **5. Benefits for SIL and QEMU**
+## **5. Benefits for SIL**
 
 A fully tickless architecture is particularly attractive for your SIL environment.
 
@@ -108,7 +108,7 @@ A fully tickless architecture is particularly attractive for your SIL environmen
 | Event-driven execution             | Potential for virtual-time fast-forwarding |
 | Repeatable scheduling              | Improved deterministic regression testing  |
 
-If the processor is idle and the next deadline is 500 ms away, QEMU could potentially advance virtual time directly to that event, provided no intervening peripheral events require servicing.
+If the processor is idle and the next deadline is 500 ms away, the emulator could potentially advance virtual time directly to that event, provided no intervening peripheral events require servicing.
 
 Your high-frequency FlexPWM outputs would still require appropriate event modeling.
 
