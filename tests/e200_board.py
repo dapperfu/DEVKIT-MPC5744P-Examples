@@ -28,11 +28,24 @@ from e200_sil import HIGH, LOW, MS, Client, analog
 
 CAN_FRAME = struct.Struct("=IB3x8s")
 VREF_UV = 3_300_000
+SRAM, SRAM_SIZE, PAGE = 0x40000000, 0x60000, 0x1000
+SRAM_HEADER = bytes.fromhex("8080808004 808018")        # base and size in a snapshot
 
 
 def find_sim() -> str | None:
     """Path of ``e200-sim``, or None."""
     return os.environ.get("E200_SIM") or shutil.which("e200-sim")
+
+
+def _number(data: bytes, at: int) -> tuple[int, int]:
+    """A variable length number of a snapshot, and where it ends"""
+    value = shift = 0
+    while True:
+        value |= (data[at] & 0x7F) << shift
+        at += 1
+        if data[at - 1] < 0x80:
+            return value, at
+        shift += 7
 
 
 class Uart:
@@ -132,7 +145,8 @@ class Board:
                              "https://github.com/dapperfu/e200-emu-rs, or name it in E200_SIM")
         self.step, self.time = step, 0
         self.edges: dict[str, list[tuple[int, str]]] = {}
-        self.uart = Uart(uart[1]) if uart else None
+        if uart:
+            self.uart = Uart(uart[1])
         self._uart_pin = "dut." + uart[0] if uart else None
         self._captured: list[str] = []
         self._tmp = tempfile.TemporaryDirectory(prefix="e200_")
@@ -153,7 +167,8 @@ class Board:
             self.close()
             raise
         self.cans = {n: CanSocket(self, "dut." + n) for n in networks}
-        self.can = self.cans[networks[0]] if networks else None
+        if networks:
+            self.can = self.cans[networks[0]]
         if self._uart_pin:
             self._capture(self._uart_pin)
 
@@ -178,6 +193,25 @@ class Board:
             self.edges.setdefault(p, [])
         self._capture(*("dut." + p for p in pins))
 
+    def unwatch(self, *pins: str) -> None:
+        """Record no more edges of these pins. Those in .edges stay."""
+        gone = {"dut." + p for p in pins}
+        self._captured = [e for e in self._captured if e not in gone]
+        self.sim.capture(*self._captured)
+
+    def led_edges(self, led: str) -> list[tuple[int, str]]:
+        """The changes of an LED of the board so far, as (ps, "on" or "off")
+
+        watch() it first. The LEDs are active low, and dark before the
+        program drives their pins: that a pin goes high first is no change.
+        """
+        out: list[tuple[int, str]] = []
+        for when, level in self.edges[led]:
+            value = "on" if level == "low" else "off"
+            if value != (out[-1][1] if out else "off"):
+                out.append((when, value))
+        return out
+
     def now(self) -> float:
         """Virtual time in seconds"""
         return self.time * 1e-12
@@ -198,7 +232,7 @@ class Board:
                         self.edges[e.endpoint[4:]].append((e.time, e.state))
                 if self.sim.lost_edges:
                     raise RuntimeError("the emulator lost edges: use a shorter step")
-            if self.uart:
+            if self._uart_pin:
                 self.uart.decode(self.time)
             for can in self.cans.values():
                 can.poll()
@@ -210,6 +244,43 @@ class Board:
     def button(self, name: str, pressed: bool) -> None:
         """SW1 or SW2"""
         self.sim.drive("dut." + name, HIGH if pressed else LOW)
+
+    def read(self, address: int, size: int) -> bytes:
+        """Bytes of the SRAM. The program does not notice.
+
+        The protocol reads no memory, but a snapshot holds the SRAM: base and
+        size, the number of pages, then each page with its number, its length and
+        a map of its valid doublewords.
+        """
+        data = self.sim.snapshot()
+        at = data.find(SRAM_HEADER)
+        if at < 0 or data.find(SRAM_HEADER, at + 1) >= 0:
+            raise RuntimeError("the SRAM is not in the snapshot")
+        count, at = _number(data, at + len(SRAM_HEADER))
+        sram = bytearray(SRAM_SIZE)
+        for _ in range(count):
+            page, at = _number(data, at)
+            length, at = _number(data, at)
+            if length != PAGE or page * PAGE >= SRAM_SIZE:
+                raise RuntimeError("unknown layout of the snapshot")
+            sram[page * PAGE:(page + 1) * PAGE] = data[at:at + PAGE]
+            at += PAGE
+            words, at = _number(data, at)       # which doublewords are valid
+            for _ in range(words):
+                _, at = _number(data, at)
+        offset = address - SRAM
+        if not 0 <= offset <= SRAM_SIZE - size:
+            raise ValueError("0x%08x is not in the SRAM" % address)
+        return bytes(sram[offset:offset + size])
+
+    def occupy(self, duration: int, network: str = "CAN0") -> None:
+        """Another node keeps the bus busy for about this many ps.
+
+        It sends identifier 0 without a pause, so no frame of the program
+        wins the arbitration. At 500 kbit/s a frame takes 256 us.
+        """
+        for _ in range(duration // 256_000_000 + 1):
+            self.sim.can_send("dut." + network, 0, bytes(8))
 
     def state(self, pin: str) -> str:
         """low, high, ... of a pin; on or off of an LED of the board"""
