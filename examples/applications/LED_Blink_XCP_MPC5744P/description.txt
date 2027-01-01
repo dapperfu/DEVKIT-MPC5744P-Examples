@@ -17,9 +17,13 @@ Connections
          P5-01 CANH, P5-02 CANL, P5-03 not connected, P5-04 GND.
          The LEDs blink without a bus.
 
-CAN messages
+CAN messages (LED_Blink_XCP_MPC5744P.dbc describes them)
   0x7E0         XCP commands, master to board
   0x7E1         XCP responses and DAQ packets, board to master
+
+  With can-utils and cantools on a Linux PC:
+  candump can0 | cantools decode --no-strict LED_Blink_XCP_MPC5744P.dbc
+  (--no-strict: XCP frames may be shorter than 8 bytes)
 
 XCP
   The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
