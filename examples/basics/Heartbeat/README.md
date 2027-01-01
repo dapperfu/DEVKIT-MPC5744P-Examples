@@ -2,7 +2,7 @@
 
 DEVKIT-MPC5744P: four CAN heartbeat counters on FlexCAN_0 and the three
 colours of the RGB LED, from eight statically allocated FreeRTOS tasks. One
-image runs on the board and, unchanged, in the e200 QEMU.
+image runs on the board and, unchanged, on the emulator e200-rs.
 
 - Requirements: [docs/requirements.md](docs/requirements.md)
 - Verification, measured results and the hardware procedure:
@@ -93,8 +93,8 @@ make
 | `make unit-test` | Host tests of the counters and serialisation |
 | `make dbc-test` | The DBC against the firmware's encoding (cantools) |
 | `make tool-test` | The candump analysis of the hardware procedure |
-| `make sil-test QEMU_SRC=/path/to/qemu-src` | SIL tests in QEMU |
-| `make check QEMU_SRC=...` | All of the above, and mypy |
+| `make sil-test` | SIL tests on e200-rs, with `e200-sim` in `PATH` or `E200_SIM=` |
+| `make check` | All of the above, and mypy |
 
 CMake: `cmake -B build-llvm && cmake --build build-llvm`
 (`-DTOOLCHAIN=gcc`, `-DBOARD_REV=B`).
