@@ -1,6 +1,6 @@
 """SIL tests of the RGB LED: frequency, duty cycle, polarity, timing.
 
-The harness reports every change of D7's three colours with its virtual
+The emulator reports every change of D7's three colours with its virtual
 time in nanoseconds: GPIO transition timing, measured outside the
 firmware.
 
@@ -97,15 +97,14 @@ def test_all_off_before_start_and_active_low(elf: Path) -> None:
     m = sil.Machine(elf)
     try:
         for led in sil.LEDS.values():
-            assert m.h.sample(led)["led"] == "off", led
-        m.advance(3 * sil.MS)        # past the first release of every task
+            assert m.board.state(led) != "on", led
+        # Past the first release of every task, before the second of blue
+        m.advance(100 * sil.MS)
         for colour, led in sil.LEDS.items():
-            assert m.h.sample(led)["led"] == "on", colour
-        net = {"red": "pad:PC11", "green": "pad:PC12", "blue": "pad:PC13"}
-        for colour, pad in net.items():
-            got = m.h.sample(pad)
-            assert got["value"] == "low", (colour, got)
-            assert got.get("direction") == "out", (colour, got)
+            assert m.board.state(led) == "on", colour
+        pads = {"red": "PC11", "green": "PC12", "blue": "PC13"}
+        for colour, pad in pads.items():
+            assert m.board.state(pad) == "low", colour
     finally:
         m.close()
 

@@ -1,7 +1,7 @@
 """Shared fixtures of the Heartbeat SIL tests.
 
 The nominal run is made once per session and shared: the image runs in
-QEMU for the measurement window plus start-up, and the window is aligned
+e200-rs for the measurement window plus start-up, and the window is aligned
 on a common release of all four producers (see ``window``).
 """
 
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sil  # noqa: E402
+from e200_board import find_sim  # noqa: E402
 
 BUILD = Path(__file__).resolve().parent / "build"
 
@@ -44,14 +44,10 @@ def sil_available() -> str:
     str
         The reason, or ``""`` when everything is there.
     """
-    for name in ("HB_QEMU", "HB_QEMU_SRC", "HB_ELF"):
-        if not os.environ.get(name):
-            return f"{name} is not set (run through make sil-test)"
-    src = Path(os.environ["HB_QEMU_SRC"])
-    if not (src / "scripts" / "e200_sil.py").exists():
-        return f"{src}/scripts/e200_sil.py not found"
-    if shutil.which("ip") is None:
-        return "ip (iproute2) not found"
+    if not os.environ.get("HB_ELF"):
+        return "HB_ELF is not set (run through make sil-test)"
+    if find_sim() is None:
+        return "e200-sim is not in PATH, and E200_SIM is not set"
     return ""
 
 
@@ -121,28 +117,26 @@ def window(nominal: sil.Run) -> Window:
     """The acceptance window, aligned on a common release.
 
     Every 2 s all four producers and the three LEDs release on the same
-    tick. The window starts at the quantum that holds the second
-    Heartbeat_U8_Dec frame (t = 2 s, after start-up) and lasts
-    ``window_seconds()``; the common release at its end is outside it.
-    CAN frames are stamped with the end of their quantum, so a frame is in
-    the window when ``start < stamp <= end``; LED edges have exact times.
-    Both are expressed through ``Window.has`` with the bounds below.
+    tick. The window starts 1 ms before the end of the second
+    Heartbeat_U8_Dec frame (2 s after the first) and lasts
+    ``window_seconds()``. That frame has the lowest priority of the four,
+    so it ends about 0.6 ms after the release: the window holds the whole
+    release at its start and nothing of the one at its end.
 
     Returns
     -------
     Window
-        The window, on the quantum grid.
+        The window.
     """
     dec = nominal.ids(0x105)
     assert len(dec) >= 2, "no second Heartbeat_U8_Dec frame"
-    q = sil.MS
-    start = dec[1].t - q
+    start = dec[1].t - sil.MS
     w = window_seconds()
     return Window(start, start + w * sil.S, w)
 
 
 def frames_in(run: sil.Run, win: Window, can_id: int) -> list[sil.Frame]:
-    """Frames of an identifier whose quantum lies in a window.
+    """Frames of an identifier that end in a window.
 
     Parameters
     ----------
@@ -158,7 +152,7 @@ def frames_in(run: sil.Run, win: Window, can_id: int) -> list[sil.Frame]:
     list[sil.Frame]
         The frames, in order.
     """
-    return [f for f in run.ids(can_id) if win.has(f.t - sil.MS)]
+    return [f for f in run.ids(can_id) if win.has(f.t)]
 
 
 REPORT: dict[str, Any] = {}

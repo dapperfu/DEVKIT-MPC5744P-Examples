@@ -1,53 +1,39 @@
-"""Run the Heartbeat image in QEMU in lockstep and record what it does.
+"""Run the Heartbeat image on e200-rs and record what it does.
 
-The SIL runner of the Heartbeat tests. It starts the e200 fork's
-``devkit-mpc5744p`` machine with
+The SIL runner of the Heartbeat tests. ``tests/e200_board.py`` of this
+repository starts ``e200-sim``, the emulator of the DEVKIT-MPC5744P, and
+gives:
 
-- the harness interface (``sil=``, strict lockstep, ``-icount``), through
-  ``scripts/e200_sil.py`` of the QEMU source tree: the RGB LED changes,
-  each with its virtual time in nanoseconds;
-- FlexCAN_0 on a ``vcan0`` SocketCAN interface: the frames;
-- QMP: reads of ``heartbeat_diag`` in guest RAM, which the firmware fills.
+- the changes of the RGB LED, each with its virtual time;
+- the frames of FlexCAN_0, each with the virtual time of its end;
+- ``heartbeat_diag`` in the SRAM, which the firmware fills.
 
-Every time is virtual time (``QEMU_CLOCK_VIRTUAL`` with ``-icount``),
-never host time. A CAN frame carries no virtual time of its own: it is
-stamped with the end of the lockstep quantum in which it was read, so its
-resolution is one quantum (``quantum_ns``).
+Every time is virtual time, never host time.
 
 Environment
 -----------
-HB_QEMU
-    The e200 fork's ``qemu-system-ppc``.
-HB_QEMU_SRC
-    Its source tree, for ``scripts/e200_sil.py`` and
-    ``plans/devkit-mpc5744p-nets.tsv``.
+E200_SIM
+    ``e200-sim``, when it is not in PATH.
 HB_ELF, HB_NM
     The image and an nm that reads it.
-
-The tests run in a user and network namespace of their own
-(``unshare -Urn``, see the Makefile), where they create ``vcan0``.
 """
 
 from __future__ import annotations
 
-import errno
-import json
 import os
-import select
-import socket
 import struct
 import subprocess
 import sys
-import tempfile
-import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests"))
+from e200_board import Board  # noqa: E402
+
+PS_PER_NS = 1000
 MS = 1_000_000
 S = 1_000_000_000
-IFACE = "vcan0"
 DIAG_WORDS = 108          # sizeof(hb_diag_t) / 4, see include/heartbeats.h
 TASK_WORDS = 11           # hb_task_timing_t
 MSG_WORDS = 4             # hb_msg_stats_t
@@ -55,60 +41,17 @@ TASK_NAMES = ["HeartbeatU32Task", "HeartbeatU16Task", "HeartbeatU8IncTask",
               "HeartbeatU8DecTask", "LedRedTask", "LedGreenTask",
               "LedBlueTask"]
 MSG_NAMES = ["U32_Inc", "U16_Inc", "U8_Inc", "U8_Dec"]
-LEDS = {"red": "led:D7-red", "green": "led:D7-green", "blue": "led:D7-blue"}
-
-
-def env_path(name: str) -> Path:
-    """Read a path from the environment.
-
-    Parameters
-    ----------
-    name : str
-        Variable name.
-
-    Returns
-    -------
-    Path
-        Its value.
-
-    Raises
-    ------
-    RuntimeError
-        If the variable is not set.
-    """
-    value = os.environ.get(name, "")
-    if not value:
-        raise RuntimeError(f"{name} is not set (see tests/sil.py)")
-    return Path(value)
-
-
-def load_e200_sil(qemu_src: Path) -> ModuleType:
-    """Import ``scripts/e200_sil.py`` from the QEMU source tree.
-
-    Parameters
-    ----------
-    qemu_src : Path
-        The e200 fork's source tree.
-
-    Returns
-    -------
-    ModuleType
-        The ``e200_sil`` module.
-    """
-    sys.path.insert(0, str(qemu_src / "scripts"))
-    import e200_sil  # type: ignore[import-not-found]
-    mod: ModuleType = e200_sil
-    return mod
+LEDS = {"red": "LED_RED", "green": "LED_GREEN", "blue": "LED_BLUE"}
 
 
 @dataclass
 class Frame:
-    """A CAN frame read from ``vcan0``.
+    """A CAN frame of FlexCAN_0.
 
     Attributes
     ----------
     t : int
-        Virtual time, ns: the end of the quantum it was read in.
+        Virtual time of its end, ns.
     can_id : int
         Identifier.
     data : bytes
@@ -127,17 +70,15 @@ class Run:
     Attributes
     ----------
     start_t : int
-        Virtual time of the first SYNC, ns.
+        Virtual time of the start, ns.
     end_t : int
-        Virtual time of the last SYNC, ns.
+        Virtual time of the end, ns.
     frames : list[Frame]
         CAN frames, in the order read.
     led_edges : dict[str, list[tuple[int, str]]]
         Per colour, (virtual time ns, value) of every reported change.
     diag : dict[str, Any]
         ``heartbeat_diag`` decoded at the end.
-    messages : list[dict[str, Any]]
-        Every harness event (OBSERVE, ...), for determinism checks.
     """
 
     start_t: int
@@ -145,7 +86,6 @@ class Run:
     frames: list[Frame] = field(default_factory=list)
     led_edges: dict[str, list[tuple[int, str]]] = field(default_factory=dict)
     diag: dict[str, Any] = field(default_factory=dict)
-    messages: list[dict[str, Any]] = field(default_factory=list)
 
     def ids(self, can_id: int) -> list[Frame]:
         """Frames of one identifier.
@@ -169,7 +109,7 @@ def decode_diag(words: list[int]) -> dict[str, Any]:
     Parameters
     ----------
     words : list[int]
-        ``DIAG_WORDS`` big-endian words as read from guest RAM.
+        ``DIAG_WORDS`` big-endian words as read from the SRAM.
 
     Returns
     -------
@@ -211,153 +151,21 @@ def decode_diag(words: list[int]) -> dict[str, Any]:
     return out
 
 
-class Qmp:
-    """A minimal QMP client on a Unix socket."""
-
-    def __init__(self, path: Path) -> None:
-        """Connect and leave capabilities negotiation.
-
-        Parameters
-        ----------
-        path : Path
-            QMP socket.
-        """
-        self.sock = socket.socket(socket.AF_UNIX)
-        deadline = time.monotonic() + 10
-        while True:
-            try:
-                self.sock.connect(str(path))
-                break
-            except OSError:
-                if time.monotonic() > deadline:
-                    raise
-                time.sleep(0.05)
-        self.file = self.sock.makefile("rw")
-        self.file.readline()
-        self.command("qmp_capabilities")
-
-    def command(self, name: str, **args: Any) -> Any:
-        """Run a QMP command.
-
-        Parameters
-        ----------
-        name : str
-            Command.
-        **args : Any
-            Its arguments.
-
-        Returns
-        -------
-        Any
-            The ``return`` value.
-        """
-        self.file.write(json.dumps({"execute": name, "arguments": args}) + "\n")
-        self.file.flush()
-        while True:
-            reply = json.loads(self.file.readline())
-            if "return" in reply:
-                return reply["return"]
-            if "error" in reply:
-                raise RuntimeError(f"QMP {name}: {reply['error']}")
-
-    def read_words(self, addr: int, count: int) -> list[int]:
-        """Read 32-bit words of guest physical memory.
-
-        Parameters
-        ----------
-        addr : int
-            Address.
-        count : int
-            Number of words.
-
-        Returns
-        -------
-        list[int]
-            The words, as the guest (big-endian) sees them.
-        """
-        with tempfile.TemporaryDirectory(prefix="heartbeat-qmp-") as tmp:
-            dump = Path(tmp) / "mem"
-            self.command("pmemsave", val=addr, size=4 * count,
-                         filename=str(dump))
-            data = dump.read_bytes()
-        return list(struct.unpack(f">{count}I", data[:4 * count]))
-
-    def close(self) -> None:
-        """Close the connection."""
-        self.file.close()
-        self.sock.close()
-
-
-def ensure_vcan() -> None:
-    """Create and raise ``vcan0`` in this network namespace if missing."""
-    if subprocess.run(["ip", "link", "show", IFACE],
-                      capture_output=True).returncode != 0:
-        subprocess.run(["ip", "link", "add", IFACE, "type", "vcan"], check=True)
-    subprocess.run(["ip", "link", "set", IFACE, "up"], check=True)
-
-
-def set_vcan(up: bool) -> None:
-    """Take ``vcan0`` down (the bus is gone) or bring it back up.
-
-    Parameters
-    ----------
-    up : bool
-        True for up.
-    """
-    subprocess.run(["ip", "link", "set", IFACE, "up" if up else "down"],
-                   check=True)
-
-
 class Machine:
-    """One QEMU process with its harness, CAN socket and QMP connection."""
+    """One board with the image, running from reset."""
 
-    def __init__(self, elf: Path, *, quantum_ns: int = MS,
-                 ext_12v: bool = True) -> None:
-        """Start QEMU, stopped in strict lockstep until the first step.
+    def __init__(self, elf: Path) -> None:
+        """Start the emulator; its time stands until ``advance``.
 
         Parameters
         ----------
         elf : Path
             Image to run.
-        quantum_ns : int
-            Lockstep quantum, ns.
-        ext_12v : bool
-            12 V at the barrel jack (the SBC's CAN transceiver supply).
         """
-        self.qemu = env_path("HB_QEMU")
-        qemu_src = env_path("HB_QEMU_SRC")
-        self.sil = load_e200_sil(qemu_src)
-        nets = qemu_src / "plans" / "devkit-mpc5744p-nets.tsv"
-        self.tmp = tempfile.TemporaryDirectory(prefix="heartbeat-sil-")
-        sil_path = Path(self.tmp.name) / "sil"
-        qmp_path = Path(self.tmp.name) / "qmp"
-        ensure_vcan()
-        self.can = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
-        self.can.bind((IFACE,))
-        self.can.setblocking(False)
-        # QEMU's warnings go to a file: a pipe nobody reads would fill up
-        # (one warning per lost frame while vcan0 is down) and stop QEMU
-        self.stderr_path = Path(self.tmp.name) / "qemu.log"
-        self.stderr = open(self.stderr_path, "wb")
-        machine = "devkit-mpc5744p,sil=sil,sil-strict=on,canbus0=canbus0"
-        if not ext_12v:
-            machine += ",ext-12v=off"
-        self.proc = subprocess.Popen([
-            str(self.qemu), "-M", machine,
-            "-object", "can-bus,id=canbus0",
-            "-object", f"can-host-socketcan,id=canhost0,if={IFACE},canbus=canbus0",
-            "-chardev", f"socket,id=sil,path={sil_path},server=on,wait=off",
-            "-qmp", f"unix:{qmp_path},server=on,wait=off",
-            "-icount", "shift=4,sleep=off",
-            "-display", "none", "-monitor", "none", "-serial", "null",
-            "-kernel", str(elf)], stderr=self.stderr)
-        self.h: Any = self.sil.Harness(str(sil_path), timeout=120)
-        self.qmp = Qmp(qmp_path)
-        self.quantum = quantum_ns
-        self.h.hello(mode="lockstep", quantum_ns=quantum_ns,
-                     map_hash=self.sil.map_hash(str(nets)))
-        self.run = Run(start_t=self.h.sync["t"], end_t=self.h.sync["t"],
-                       led_edges={c: [] for c in LEDS})
+        self.board = Board(elf, step=10 * MS * PS_PER_NS)
+        self.board.pot(0)
+        self.board.watch(*LEDS.values())
+        self.run = Run(start_t=0, end_t=0)
         self.diag_addr = self._symbol(elf, "heartbeat_diag")
 
     @staticmethod
@@ -371,45 +179,26 @@ class Machine:
                 return int(parts[0], 16)
         raise RuntimeError(f"{name} not in {elf}")
 
-    def _drain_can(self, t: int) -> None:
-        while True:
-            ready, _, _ = select.select([self.can], [], [], 0)
-            if not ready:
-                return
-            try:
-                raw = self.can.recv(16)
-            except OSError as err:
-                if err.errno == errno.ENETDOWN:   # vcan0 taken down
-                    return
-                raise
-            can_id, dlc = struct.unpack("=IB", raw[:5])
-            self.run.frames.append(Frame(t, can_id & 0x1FFFFFFF,
-                                         bytes(raw[8:8 + dlc])))
-
-    def _collect_events(self) -> None:
-        by_id = {v: k for k, v in LEDS.items()}
-        for msg in self.h.events:
-            self.run.messages.append(msg)
-            edges = msg["edges"] if msg["type"] == "EDGE_BATCH" else [msg]
-            for e in edges:
-                if e.get("type", "OBSERVE") == "OBSERVE" and e.get("id") in by_id:
-                    self.run.led_edges[by_id[e["id"]]].append((e["t"], e["value"]))
-        self.h.events.clear()
-
     def advance(self, ns: int) -> None:
-        """Run the machine on for a time, one quantum at a time.
+        """Run on for a time.
 
         Parameters
         ----------
         ns : int
-            Virtual time to run, ns; a multiple of the quantum.
+            Virtual time to run, ns.
         """
-        until = self.h.sync["t"] + ns
-        while self.h.sync["t"] < until:
-            self.h.step()
-            self._drain_can(self.h.sync["t"])
-            self._collect_events()
-        self.run.end_t = self.h.sync["t"]
+        self.board.run(ns * PS_PER_NS)
+        frames = self.board.can.frames
+        while frames:
+            t, raw = frames.popleft()
+            can_id, dlc = struct.unpack("=IB", raw[:5])
+            self.run.frames.append(Frame(t // PS_PER_NS, can_id & 0x1FFFFFFF,
+                                         bytes(raw[8:8 + dlc])))
+        for colour, led in LEDS.items():
+            self.run.led_edges[colour] = [
+                (t // PS_PER_NS, value)
+                for t, value in self.board.led_edges(led)]
+        self.run.end_t = self.board.time // PS_PER_NS
 
     def read_diag(self) -> dict[str, Any]:
         """Read and decode ``heartbeat_diag`` now.
@@ -419,31 +208,21 @@ class Machine:
         dict[str, Any]
             The decoded record (also kept in ``run.diag``).
         """
-        self.run.diag = decode_diag(self.qmp.read_words(self.diag_addr,
-                                                        DIAG_WORDS))
+        raw = self.board.read(self.diag_addr, 4 * DIAG_WORDS)
+        self.run.diag = decode_diag(list(struct.unpack(f">{DIAG_WORDS}I", raw)))
         return self.run.diag
 
     def reset(self) -> None:
-        """Reset the machine through the harness (RESET)."""
-        self.h.reset()
+        """Reset the microcontroller."""
+        self.board.sim.reset()
 
     def close(self) -> None:
-        """Stop QEMU and release everything."""
-        try:
-            self.qmp.close()
-            self.h.close()
-        finally:
-            self.proc.kill()
-            self.proc.wait()
-            self.can.close()
-            self.stderr.close()
-            self.qemu_log = self.stderr_path.read_text(errors="replace")
-            self.tmp.cleanup()
+        """Stop the emulator."""
+        self.board.close()
 
 
-def run_for(elf: Path, seconds: float, *, quantum_ns: int = MS,
-            ext_12v: bool = True) -> Run:
-    """Start a machine, run it, read the diagnostics, stop it.
+def run_for(elf: Path, seconds: float) -> Run:
+    """Start a board, run it, read the diagnostics, stop it.
 
     Parameters
     ----------
@@ -451,19 +230,15 @@ def run_for(elf: Path, seconds: float, *, quantum_ns: int = MS,
         Image.
     seconds : float
         Virtual time to run.
-    quantum_ns : int
-        Lockstep quantum, ns.
-    ext_12v : bool
-        12 V at the barrel jack.
 
     Returns
     -------
     Run
         What was recorded.
     """
-    m = Machine(elf, quantum_ns=quantum_ns, ext_12v=ext_12v)
+    m = Machine(elf)
     try:
-        m.advance(int(seconds * S) // quantum_ns * quantum_ns)
+        m.advance(int(seconds * S))
         m.read_diag()
         return m.run
     finally:

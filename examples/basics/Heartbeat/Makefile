@@ -17,7 +17,7 @@
 #   make unit-test        - Host unit tests of the counters and serialisation
 #   make dbc-test         - Check Heartbeat.dbc with cantools
 #   make tool-test        - Check tools/analyze_candump.py on synthetic logs
-#   make sil-test         - SIL tests in QEMU (QEMU=..., QEMU_SRC=...);
+#   make sil-test         - SIL tests on e200-rs (e200-sim in PATH or E200_SIM);
 #                           HB_WINDOW_S=N shortens the 60 s window
 #   make check            - unit-test, dbc-test, tool-test, mypy, sil-test
 #   make clean            - Remove build artifacts
@@ -142,18 +142,14 @@ tool-test: ${VENV}/.installed
 	${VENV}/bin/pytest -q tests/test_analyze_candump.py
 
 mypy: ${VENV}/.installed
-	${VENV}/bin/mypy --strict tools tests
+	MYPYPATH=${E200MK_DIR}/tests ${VENV}/bin/mypy --strict tools tests
 
-# QEMU: the e200 fork's qemu-system-ppc. QEMU_SRC: its source tree, for
-# scripts/e200_sil.py and plans/devkit-mpc5744p-nets.tsv. The tests run in
-# a user and network namespace of their own (unshare -Urn) with a vcan
-# interface: no root, nothing left behind.
-QEMU     ?= ${or ${shell command -v qemu-system-ppc 2>/dev/null},/opt/e200-toolchain/bin/qemu-system-ppc}
-QEMU_SRC ?=
-SIL_ENV  := HB_QEMU="${QEMU}" HB_QEMU_SRC="${QEMU_SRC}" HB_ELF="${PROJ_DIR}/${ELF}" HB_NM="${NM}"
+# Needs e200-sim (github.com/dapperfu/e200-emu-rs) in PATH, or
+# E200_SIM=/path/to/e200-sim. The 60 s window takes some minutes.
+SIL_ENV  := HB_ELF="${PROJ_DIR}/${ELF}" HB_NM="${NM}"
 
 sil-test: ${ELF} ${VENV}/.installed
-	${SIL_ENV} unshare -Urn ${VENV}/bin/pytest -v tests/test_heartbeats.py tests/test_led_timing.py
+	${SIL_ENV} ${VENV}/bin/pytest -v tests/test_heartbeats.py tests/test_led_timing.py
 
 
 check: unit-test dbc-test tool-test mypy sil-test

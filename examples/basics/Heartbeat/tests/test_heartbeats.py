@@ -1,8 +1,8 @@
 """SIL tests of the CAN heartbeats, the scheduler and static memory.
 
-Runs the unchanged image in the e200 QEMU (``make sil-test``). Times are
-virtual. CAN frames are timed to one lockstep quantum (1 ms); task
-releases are timed by the firmware's own 25 ns time stamps
+Runs the unchanged image on e200-rs (``make sil-test``). Times are
+virtual. CAN frames are timed by their end on the bus; task releases are
+timed by the firmware's own 25 ns time stamps
 (``heartbeat_diag``), which is RTOS release timing, not bus timing.
 
 Verifies: HB-SYS-001, HB-CAN-001 .. HB-CAN-008, HB-CNT-001 .. HB-CNT-004,
@@ -104,7 +104,7 @@ def test_frame_counts_in_window(nominal: sil.Run, window: Window,
     report["can_frames_in_window"] = dict(counts, seconds=w)
     assert counts == {"0x101": 100 * w, "0x102": 10 * w, "0x104": w,
                       "0x105": w // 2}
-    total = sum(1 for f in nominal.frames if window.has(f.t - sil.MS))
+    total = sum(1 for f in nominal.frames if window.has(f.t))
     assert total == 6690 * w // 60
 
 
@@ -128,14 +128,14 @@ def test_counter_sequence(nominal: sil.Run, can_id: int) -> None:
 
 
 @pytest.mark.parametrize("can_id", sorted(MESSAGES))
-def test_frame_period_at_quantum_resolution(nominal: sil.Run,
+def test_frame_period(nominal: sil.Run,
                                             can_id: int,
                                             report: dict[str, Any]) -> None:
-    """Each message every period, to the 1 ms quantum, with no drift."""
+    """Each message every period, within 1 ms, with no drift."""
     period = MESSAGES[can_id][4] * sil.MS
     t = [f.t for f in nominal.ids(can_id)]
     gaps = [b - a for a, b in zip(t, t[1:])]
-    report.setdefault("can_period_quantum_ns", {})[hex(can_id)] = stats(
+    report.setdefault("can_period_ns", {})[hex(can_id)] = stats(
         [float(g) for g in gaps])
     assert all(abs(g - period) <= sil.MS for g in gaps), sorted(set(gaps))
     # No cumulative drift: the n-th frame is n periods after the first
@@ -310,36 +310,49 @@ def test_reset_restarts_counters(elf: Path) -> None:
 # CAN faults (HB-CNT-004, HB-LED-005, HB-TX-002)
 # --------------------------------------------------------------------------
 
-def test_bus_lost_and_back(elf: Path) -> None:
+def test_bus_taken_and_back(elf: Path) -> None:
     """Counters follow the releases, not the transmissions.
 
-    ``vcan0`` goes down for 2 s: the frames of that time are lost. When it
-    comes back, each counter has advanced by the releases it missed.
+    Another node keeps the bus busy for 2 s: the frames of that time are
+    lost, their mailboxes are aborted. When the bus is free again, each
+    counter has advanced by the releases it missed.
     """
     m = sil.Machine(elf)
     try:
         m.advance(3000 * sil.MS)
-        sil.set_vcan(False)
-        m.advance(2000 * sil.MS)
-        sil.set_vcan(True)
-        m.advance(3000 * sil.MS)
+        m.board.occupy(2000 * sil.MS * sil.PS_PER_NS)
+        m.advance(5000 * sil.MS)
         diag = m.read_diag()
     finally:
         m.close()
     u32 = m.run.ids(0x101)
     gap = max(zip(u32, u32[1:]), key=lambda p: p[1].t - p[0].t)
-    lost_periods = (gap[1].t - gap[0].t) // (10 * sil.MS)
-    assert lost_periods >= 150
-    assert value(gap[1]) - value(gap[0]) == lost_periods
+    assert gap[1].t - gap[0].t >= 1900 * sil.MS
+    # The frame after the gap is the oldest that was not aborted yet
+    waited = value(gap[1]) - value(gap[0])
+    periods = (gap[1].t - gap[0].t) / (10 * sil.MS)
+    assert periods - 16 <= waited <= periods + 1
+    # and the last frame is where it would have been without the gap
+    n = value(u32[-1]) - value(u32[0])
+    assert abs((u32[-1].t - u32[0].t) - n * 10 * sil.MS) <= sil.MS
+    assert diag["tx_timeouts"] > 0
+    assert diag["msg"]["U32_Inc"]["aborted"] >= 150
     for name, t in diag["task"].items():
         assert t["missed"] == 0, name
-    assert diag["msg"]["U32_Inc"]["overflow"] == 0
+    assert all(x["overflow"] == 0 for x in diag["msg"].values())
 
 
-def test_transceiver_unpowered(elf: Path) -> None:
-    """Without 12 V no frame reaches the bus; everything else runs on."""
-    run = sil.run_for(elf, 4.2, ext_12v=False)
-    assert run.frames == []
-    assert len(run.led_edges["blue"]) >= 33
-    assert run.diag["task"]["HeartbeatU32Task"]["releases"] >= 420
-    assert all(t["missed"] == 0 for t in run.diag["task"].values())
+def test_bus_never_free(elf: Path) -> None:
+    """With the bus taken from the start no frame gets out; everything
+    else runs on."""
+    m = sil.Machine(elf)
+    try:
+        m.board.occupy(4400 * sil.MS * sil.PS_PER_NS)
+        m.advance(4300 * sil.MS)
+        diag = m.read_diag()
+    finally:
+        m.close()
+    assert m.run.frames == []
+    assert len(m.run.led_edges["blue"]) >= 33
+    assert diag["task"]["HeartbeatU32Task"]["releases"] >= 420
+    assert all(t["missed"] == 0 for t in diag["task"].values())
