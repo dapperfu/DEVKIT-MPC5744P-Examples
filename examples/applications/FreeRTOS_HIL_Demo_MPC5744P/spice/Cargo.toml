@@ -1,0 +1,25 @@
+[package]
+name = "devkit-spice"
+version = "0.1.0"
+edition = "2024"
+description = "SPICE model of the DEVKIT-MPC5744P and its HIL harness, run by spice-rs"
+publish = false
+
+[dependencies]
+# The emulator of the MPC5744P
+e200-debug = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
+sim-board = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
+sim-kernel = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
+sim-mcu = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
+sim-nets = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
+# The circuit simulator
+spice-rs = { git = "https://github.com/dapperfu/spice-rs.git", rev = "167366da1273395fcee9b1fec2fc85d2e753acaf" }
+csv = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+toml = { version = "0.9", features = ["preserve_order"] }
+
+[profile.dev]
+opt-level = 2
+
+[workspace]
