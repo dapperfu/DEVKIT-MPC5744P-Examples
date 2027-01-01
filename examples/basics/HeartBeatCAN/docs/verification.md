@@ -23,12 +23,12 @@ The tick-advance contract is checked on the host in `test_timebase`. `xTaskAdvan
 
 ## SIL
 
-`make sil-test` prints **BLOCKED** and exits 0 so a script can record the status. The exit code is not a functional pass.
+`make sil-test` runs the unchanged image for 5 s of virtual time on the emulator e200-rs, which models STM_0 and eTimer_0. It needs `e200-sim` (<https://github.com/dapperfu/e200-emu-rs>) in `PATH` or in `E200_SIM`. It passes:
 
-- STM_0 is unimplemented (`SIL_BLOCKING.md` B3). The image waits on STM_0, so the guest cannot run the scheduler. There is no second image that swaps in PIT.
-- eTimer_0 is unimplemented (`SIL_BLOCKING.md` B4), so the PWM carrier cannot be checked.
+- All four identifiers come with their periods, and `tools/validate_heartbeat.py` accepts the 164 frames as a candump log.
+- The LED's PWM carrier is 20 kHz: every gap between rising edges is a whole number of 50 us periods.
 
-QEMU models PIT, FlexCAN_0, ADC_1, and GPIO. That does not help an image whose time base is STM_0. SIL jitter is not hardware jitter.
+SIL jitter is not hardware jitter.
 
 HBC-T011 on the host is the arming test plus vector 226 pointing at `dummy`, and PIT_0 being left without a clock. It is **NOT VERIFIED** on a board here.
 
@@ -50,4 +50,4 @@ python3 tools/validate_heartbeat.py candump-*.log
 python3 tools/validate_heartbeat.py can0 --seconds 5
 ```
 
-The 10 us release target, the mean frequency error, and the missed-deadline count stay engineering targets until that log exists. Read `hbc_diag` from a debugger for the on-target stamps. Do not treat a QEMU log as that measurement.
+The 10 us release target, the mean frequency error, and the missed-deadline count stay engineering targets until that log exists. Read `hbc_diag` from a debugger for the on-target stamps. Do not treat an emulator log as that measurement.
