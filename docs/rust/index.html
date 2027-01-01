@@ -219,7 +219,7 @@
     <h2 class="h3 mb-3">The repository says what it has not done, and that makes the scope cheaper to set</h2>
     <ul>
       <li>One board. Every hardware result comes from one DEVKIT-MPC5744P.</li>
-      <li>The Rust build depends on a pinned nightly and a separate e200 LLVM build. The QEMU fork cannot run VLE code yet, so most behaviour has been checked by construction and by reading the images.</li>
+      <li>The Rust build depends on a pinned nightly and a separate e200 LLVM build. All images have been run on the emulator e200-rs. On a board, only <code>rgb_led_blink</code> has.</li>
       <li>No assessor has reviewed the code or the process, and no structural coverage has been measured.</li>
     </ul>
     <p class="mb-0">None of these is a surprise to a certifier, and each one is a line item, not an unknown. That is the reason to start now.</p>
