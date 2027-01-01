@@ -119,12 +119,14 @@ Do not build fault 3 of the specification on a board whose PowerSBC is in use: P
 
 Nothing has been compared with a real board yet.
 
-## Tests that fail here, and why
+## Results
 
-These follow from the circuit or the firmware, not from the coupling.
+All 24 tests of the firmware that have a model pass, with its default calibrations. Opening or shorting a wire makes the test of that wire fail.
 
-- **HIL-ADC-004, HIL-ADC-001 and HIL-ADC-006**: up to 0.19 V off at full scale, 0.075 V allowed. The weak pull-down of the eTimer input (modelled as 73 kohm) loads the 4 kohm output of the NTB0104, so a steady high level is 3.115 V. The data sheet allows 10 to 80 uA for the pull, which is 0.04 to 0.32 V. With `--write ADC_Vio_V=3.115` all three pass.
-- **HIL-PWM-005**: 182 us, 50 us allowed. The outputs are off within one quantum of the fault. The test task measures the time itself, and the 1 ms stimulus and measurement tasks interrupt it. With `--write FAULT_ResponseLimit_us=400` it passes.
+Two values depend on the circuit:
+
+- **HIL-ADC-004**: 0.020 V off at full scale, 0.075 V allowed. The output of the NTB0104 has only 4 kohm, so any load on a PWM pin lowers its high level. The weak pull-down of an eTimer input (modelled as 73 kohm) alone takes 0.19 V. That is why the firmware turns the pull-downs of ETC0, ETC2 and ETC4 off during the ADC tests.
+- **HIL-PWM-005**: 41 us, of which 40 us are the two quanta of the coupling.
 
 ## Limits
 
