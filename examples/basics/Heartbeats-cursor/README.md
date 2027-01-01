@@ -58,10 +58,11 @@ Host checks of the codec and the DBC:
 make host-test
 ```
 
-QEMU, with the `devkit-mpc5744p` machine:
+On the emulator e200-rs, with `e200-sim` of [e200-rs](https://github.com/dapperfu/e200-emu-rs), in `PATH`
+or named by `E200_SIM`:
 
 ```text
-make qemu-test QEMU=/opt/e200-toolchain/bin/qemu-system-ppc
+make sil-test
 ```
 
 ## Board
