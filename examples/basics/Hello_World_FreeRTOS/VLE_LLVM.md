@@ -14,7 +14,7 @@ while FreeRTOS is creating its first task, and the LED tasks never run.
 
 The same application, compiled and linked with the VLE GCC Embedded Warrior
 Library, blinks the three colours of the RGB LED at their specified
-periods under QEMU. The C that blinks the LEDs is fine. The defect is the
+periods in simulation. The C that blinks the LEDs is fine. The defect is the
 encoding clang put in the VLE text section.
 
 ## Environment
@@ -26,8 +26,8 @@ encoding clang put in the VLE text section.
   `524473228142161c99b5f402e6b2a0df4ae5f954` (2026-12-11)
 - Compiler under discussion for the remaining hole: clang 24.0.0git
   `d486f3f669839f3e21fc13c6e4ade28e51912485`
-- Simulator: `powerpc-vle-qemu` 11.1.92, `-M devkit-mpc5744p`, strict
-  lockstep, `-icount shift=4`
+- Simulator: an earlier model of the board, which this repository no longer
+  uses. It is e200-rs today.
 
 The recorded compile line for the library that contains `memset` is:
 
@@ -49,7 +49,7 @@ fills the new task block with `memset` before any task runs.
 PC12 and PC13 driven high (the LEDs are active low, so they are off).
 No later edge occurs. After 4.2 s the three LEDs are still off.
 
-Stopped state, read from the QEMU gdbstub:
+Stopped state, read with GDB:
 
 | Register | Value | Meaning |
 | --- | --- | --- |
@@ -62,8 +62,7 @@ Stopped state, read from the QEMU gdbstub:
 never returns.
 
 ESR bit 36 is `ESR_PIL` and bit 58 is `ESR_VLEMI`
-(`llvm/lib/Target/PowerPC` uses the same `PPC_BIT` positions in
-`target/ppc/cpu.h` of the e200 QEMU). Together they name an illegal
+(`llvm/lib/Target/PowerPC` uses the same `PPC_BIT` positions). Together they name an illegal
 instruction while the core is in VLE mode.
 
 ## The object
@@ -212,5 +211,5 @@ the GCC EWL, passes: red every 1000 ms, green every 500 ms, blue every
 250 ms, each within 50 µs over 4.2 s of virtual time.
 
 That GCC result is the check that the task source and the LED wiring in
-the QEMU model are doing what the example specifies. The clang image
+the simulator are doing what the example specifies. The clang image
 stops in `memset` before those tasks exist.
