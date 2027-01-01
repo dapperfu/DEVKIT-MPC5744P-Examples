@@ -10,7 +10,7 @@
 #   cmake -B build-llvm && cmake --build build-llvm
 #   cmake -B build-tickless -DBENCH_VARIANT=tickless && cmake --build build-tickless
 #
-# The benchmark (all five variants in QEMU) runs from the Makefile.
+# The benchmark (all five variants on e200-rs) runs from the Makefile.
 ########################################################################
 
 cmake_minimum_required(VERSION 3.15)

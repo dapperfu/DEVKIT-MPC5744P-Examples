@@ -13,9 +13,9 @@
 #   make                      - Build VARIANT (default tick1k)
 #   make VARIANT=tickless     - tick1k tick10k idle1k timer1k tickless
 #   make bench-build          - Build all five into bench/
-#   make bench QEMU_SRC=...   - Build all five, run each in QEMU, write
+#   make bench                - Build all five, run each on e200-rs, write
 #                               bench/results.json and bench/results.md
-#   make sil-test QEMU_SRC=.. - The same runs, checked by pytest
+#   make sil-test             - The same runs, checked by pytest
 #   make mypy                 - Type-check tools/ and tests/
 #   make clean                - Remove build artifacts (bench/ too)
 #   make flash                - Flash VARIANT to the board (opensda)
@@ -95,15 +95,14 @@ empty :=
 space := ${empty} ${empty}
 
 ########################################################################
-# Benchmark in QEMU
+# Benchmark on e200-rs: needs e200-sim (github.com/dapperfu/e200-emu-rs)
+# in PATH, or E200_SIM=/path/to/e200-sim
 ########################################################################
 
 PYTHON3   ?= python3
 VENV      := venv_TickBench
 BENCH_DIR := bench
-QEMU      ?= ${or ${shell command -v qemu-system-ppc 2>/dev/null},/opt/e200-toolchain/bin/qemu-system-ppc}
-QEMU_SRC  ?=
-BENCH_ENV := TB_QEMU="${QEMU}" TB_QEMU_SRC="${QEMU_SRC}" TB_BENCH_DIR="${PROJ_DIR}/${BENCH_DIR}" TB_NM="${NM}"
+BENCH_ENV := TB_BENCH_DIR="${PROJ_DIR}/${BENCH_DIR}" TB_NM="${NM}"
 
 ${VENV}:
 	${PYTHON3} -m venv "$@"
@@ -129,7 +128,7 @@ sil-test: bench-build ${VENV}/.installed
 	${BENCH_ENV} ${VENV}/bin/pytest -v tests/test_bench.py
 
 mypy: ${VENV}/.installed
-	${VENV}/bin/mypy --strict tools tests
+	MYPYPATH=${E200MK_DIR}/tests ${VENV}/bin/mypy --strict tools tests
 
 clean: clean-bench
 clean-bench:

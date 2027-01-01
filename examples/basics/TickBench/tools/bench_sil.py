@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every TickBench variant in the e200 QEMU and compare them.
+"""Run every TickBench variant on e200-rs and compare them.
 
 Each ``bench/TickBench-<variant>.elf`` runs in the fork's
 ``devkit-mpc5744p`` machine, in strict lockstep with ``-icount
@@ -17,14 +17,13 @@ harness of ``scripts/e200_sil.py``. Two independent views are recorded:
   set by the potentiometer; both are checked against that. The machine's
   potentiometer is set to ``POT``.
 
-It also times each run on the host: with ``sleep=off`` QEMU jumps over
-time the core spends in ``wait``, so a kernel that sleeps more simulates
-faster.
+It also times each run on the host: the emulator jumps over the time the
+core spends in ``wait``, so a kernel that sleeps more simulates faster.
 
 Environment
 -----------
-TB_QEMU, TB_QEMU_SRC
-    The e200 fork's ``qemu-system-ppc`` and its source tree.
+E200_SIM
+    ``e200-sim``, the emulator of the board, when it is not in PATH.
 TB_BENCH_DIR
     Where ``TickBench-<variant>.elf`` are (``make bench-build``).
 TB_NM
@@ -38,16 +37,17 @@ from __future__ import annotations
 import json
 import math
 import os
-import socket
 import struct
 import subprocess
 import sys
-import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import ModuleType
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests"))
+from e200_board import Board  # noqa: E402
 
 VARIANTS = ["tick1k", "tick10k", "idle1k", "timer1k", "tickless"]
 DESCRIPTION = {
@@ -58,9 +58,9 @@ DESCRIPTION = {
     "tickless": "deadline-timer releases, tickless idle",
 }
 TASKS = [("T3000", 3000), ("T1024", 1024), ("T128", 128), ("T100", 100)]
-LED_OF_TASK = {"T1024": "led:D7-green"}
-HEART_LED = "led:D7-red"
-BLUE_LED = "led:D7-blue"
+LED_OF_TASK = {"T1024": "LED_GREEN"}
+HEART_LED = "LED_RED"
+BLUE_LED = "LED_BLUE"
 # The potentiometer's travel, 0..4095, and blue's duty from it
 # (bench_pot_duty in src/bench_heart.c): lit ms of every 10 ms
 POT = 1229
@@ -74,7 +74,7 @@ NS_PER_COUNT = 25
 MS = 1_000_000
 S = 1_000_000_000
 DIAG_BYTES = 256
-QUANTUM_NS = 10 * MS
+PS_PER_NS = 1000
 
 
 def env_path(name: str) -> Path:
@@ -101,32 +101,13 @@ def env_path(name: str) -> Path:
     return Path(value)
 
 
-def load_e200_sil(qemu_src: Path) -> ModuleType:
-    """Import ``scripts/e200_sil.py`` from the QEMU source tree.
-
-    Parameters
-    ----------
-    qemu_src : Path
-        The fork's source tree.
-
-    Returns
-    -------
-    ModuleType
-        The module.
-    """
-    sys.path.insert(0, str(qemu_src / "scripts"))
-    import e200_sil  # type: ignore[import-not-found]
-    mod: ModuleType = e200_sil
-    return mod
-
-
 def decode_diag(raw: bytes) -> dict[str, Any]:
     """Decode ``bench_diag`` (include/bench.h).
 
     Parameters
     ----------
     raw : bytes
-        ``DIAG_BYTES`` bytes of guest RAM, big-endian.
+        ``DIAG_BYTES`` bytes of the SRAM, big-endian.
 
     Returns
     -------
@@ -150,81 +131,6 @@ def decode_diag(raw: bytes) -> dict[str, Any]:
                             "idle_hook_calls"], tail):
         out[name] = value
     return out
-
-
-class Qmp:
-    """A minimal QMP client."""
-
-    def __init__(self, path: Path) -> None:
-        """Connect and leave capabilities negotiation.
-
-        Parameters
-        ----------
-        path : Path
-            QMP Unix socket.
-        """
-        self.sock = socket.socket(socket.AF_UNIX)
-        deadline = time.monotonic() + 10
-        while True:
-            try:
-                self.sock.connect(str(path))
-                break
-            except OSError:
-                if time.monotonic() > deadline:
-                    raise
-                time.sleep(0.05)
-        self.file = self.sock.makefile("rw")
-        self.file.readline()
-        self.command("qmp_capabilities")
-
-    def command(self, name: str, **args: Any) -> Any:
-        """Run a command.
-
-        Parameters
-        ----------
-        name : str
-            Command.
-        **args : Any
-            Arguments.
-
-        Returns
-        -------
-        Any
-            Its ``return`` value.
-        """
-        self.file.write(json.dumps({"execute": name, "arguments": args}) + "\n")
-        self.file.flush()
-        while True:
-            reply = json.loads(self.file.readline())
-            if "return" in reply:
-                return reply["return"]
-            if "error" in reply:
-                raise RuntimeError(f"QMP {name}: {reply['error']}")
-
-    def read(self, addr: int, size: int) -> bytes:
-        """Read guest physical memory.
-
-        Parameters
-        ----------
-        addr : int
-            Address.
-        size : int
-            Bytes.
-
-        Returns
-        -------
-        bytes
-            The memory.
-        """
-        with tempfile.TemporaryDirectory(prefix="tickbench-qmp-") as tmp:
-            dump = Path(tmp) / "mem"
-            self.command("pmemsave", val=addr, size=size, filename=str(dump))
-            return dump.read_bytes()[:size]
-
-    def close(self) -> None:
-        """Close the connection."""
-        self.file.close()
-        self.sock.close()
 
 
 def symbol(elf: Path, name: str) -> int:
@@ -277,9 +183,8 @@ class Run:
     host_s: float = 0.0
 
 
-def run_variant(variant: str, bench_dir: Path, qemu: Path, qemu_src: Path,
-                virtual_s: float) -> Run:
-    """Run one variant in QEMU.
+def run_variant(variant: str, bench_dir: Path, virtual_s: float) -> Run:
+    """Run one variant on e200-rs.
 
     Parameters
     ----------
@@ -287,10 +192,6 @@ def run_variant(variant: str, bench_dir: Path, qemu: Path, qemu_src: Path,
         Variant name.
     bench_dir : Path
         Directory of the ELFs.
-    qemu : Path
-        ``qemu-system-ppc``.
-    qemu_src : Path
-        Its source tree.
     virtual_s : float
         Virtual seconds to run.
 
@@ -300,49 +201,42 @@ def run_variant(variant: str, bench_dir: Path, qemu: Path, qemu_src: Path,
         What it recorded.
     """
     elf = bench_dir / f"TickBench-{variant}.elf"
-    sil = load_e200_sil(qemu_src)
-    nets = qemu_src / "plans" / "devkit-mpc5744p-nets.tsv"
     leds = list(LED_OF_TASK.values()) + [HEART_LED, BLUE_LED]
-    run = Run(variant, edges={led: [] for led in leds})
-    with tempfile.TemporaryDirectory(prefix="tickbench-sil-") as tmp:
-        sil_path = Path(tmp) / "sil"
-        qmp_path = Path(tmp) / "qmp"
-        with open(Path(tmp) / "qemu.log", "wb") as log:
-            proc = subprocess.Popen([
-                str(qemu), "-M", f"devkit-mpc5744p,sil=sil,sil-strict=on,potentiometer={POT}",
-                "-chardev", f"socket,id=sil,path={sil_path},server=on,wait=off",
-                "-qmp", f"unix:{qmp_path},server=on,wait=off",
-                "-icount", "shift=4,sleep=off",
-                "-display", "none", "-monitor", "none", "-serial", "null",
-                "-kernel", str(elf)], stderr=log)
-            try:
-                h: Any = sil.Harness(str(sil_path), timeout=300)
-                qmp = Qmp(qmp_path)
-                h.hello(mode="lockstep", quantum_ns=QUANTUM_NS,
-                        map_hash=sil.map_hash(str(nets)))
-                start = h.sync["t"]
-                until = start + int(virtual_s * S) // QUANTUM_NS * QUANTUM_NS
-                t0 = time.monotonic()
-                while h.sync["t"] < until:
-                    h.step()
-                    for msg in h.events:
-                        batch = msg["edges"] if msg["type"] == "EDGE_BATCH" else [msg]
-                        for e in batch:
-                            if (e.get("type", "OBSERVE") == "OBSERVE"
-                                    and e.get("id") in run.edges):
-                                run.edges[e["id"]].append((int(e["t"]),
-                                                           str(e["value"])))
-                    h.events.clear()
-                run.host_s = time.monotonic() - t0
-                run.virtual_s = (h.sync["t"] - start) / S
-                run.diag = decode_diag(qmp.read(symbol(elf, "bench_diag"),
-                                                DIAG_BYTES))
-                qmp.close()
-                h.close()
-            finally:
-                proc.kill()
-                proc.wait()
+    run = Run(variant)
+    with Board(elf, step=10 * MS * PS_PER_NS) as board:
+        board.pot(POT)
+        board.watch(*leds)
+        t0 = time.monotonic()
+        board.run(int(virtual_s * S) * PS_PER_NS)
+        run.host_s = time.monotonic() - t0
+        run.virtual_s = board.now()
+        run.edges = {led: [(t // PS_PER_NS, value)
+                           for t, value in board.led_edges(led)] for led in leds}
+        run.diag = decode_diag(board.read(symbol(elf, "bench_diag"), DIAG_BYTES))
     return run
+
+
+def run_all(bench_dir: Path, virtual_s: float = 12.5) -> dict[str, Run]:
+    """Run every variant, several at a time.
+
+    Parameters
+    ----------
+    bench_dir : Path
+        Directory of the ELFs.
+    virtual_s : float
+        Virtual seconds to run.
+
+    Returns
+    -------
+    dict[str, Run]
+        The runs by variant. The virtual results do not depend on how many
+        run at a time; the host times do. ``TB_JOBS=1`` runs them one by
+        one.
+    """
+    jobs = int(os.environ.get("TB_JOBS", str(len(VARIANTS))))
+    with ThreadPoolExecutor(jobs) as pool:
+        runs = pool.map(lambda v: run_variant(v, bench_dir, virtual_s), VARIANTS)
+        return dict(zip(VARIANTS, runs))
 
 
 def task_metrics(t: dict[str, int]) -> dict[str, float]:
@@ -669,11 +563,8 @@ def main() -> int:
         0.
     """
     bench_dir = env_path("TB_BENCH_DIR")
-    qemu = env_path("TB_QEMU")
-    qemu_src = env_path("TB_QEMU_SRC")
     results = []
-    for v in VARIANTS:
-        run = run_variant(v, bench_dir, qemu, qemu_src, 12.5)
+    for v, run in run_all(bench_dir).items():
         r = summarize(run)
         results.append(r)
         print(f"{v}: {r['isrs_per_s']:.0f} interrupts/s, busy "

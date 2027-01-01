@@ -5,8 +5,7 @@
  * Every variant uses the unchanged FreeRTOS V11.2.0 kernel and MPC5744P
  * port of ../Hello_World_FreeRTOS. Static allocation only.
  *
- * Test HW:   DEVKIT-MPC5744P Rev. E1; in QEMU, the e200 fork's
- *            devkit-mpc5744p machine
+ * Test HW:   DEVKIT-MPC5744P Rev. E1; the emulator e200-rs
  * Fsys:      160 MHz PLL with 40 MHz crystal reference
  */
 #include "FreeRTOS.h"
