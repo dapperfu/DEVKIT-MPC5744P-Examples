@@ -1,0 +1,1365 @@
+# Scenarios of `devkit-spice test`. Times in microseconds.
+#
+# harness   hardware (hardware/harness.csv) or spec (harness/spec.toml)
+# stimuli   what the pads do: see src/stimulus.rs
+# event     open_circuit, close_circuit (component: a part of the harness),
+#           short_to_ground, short_to_3v3 (node), set (component: a voltage source)
+# param     other values of .param names
+# replace   other SPICE lines for parts, by name; extra: more lines
+# expect    measure = kind:node; freq, duty, edges, mean, pp, level, adc, delay
+#           (ns), uart, sent, canbits. q_<pad> is what the input buffer reads.
+# F001 to F020 are the faults of the specification, section 19.
+
+[pwm_hardware]
+name = "Six PWM outputs to eTimer inputs and LEDs"
+harness = "hardware"
+duration_us = 4100
+stimuli = ["pwm"]
+
+[[pwm_hardware.expect]]
+measure = "freq:q_pa0"
+value = 1000
+tol = 0.1
+[[pwm_hardware.expect]]
+measure = "duty:q_pa0"
+value = 0.15
+tol = 0.0005
+[[pwm_hardware.expect]]
+measure = "delay:g_pd10>q_pa0"
+min = 1
+max = 60
+[[pwm_hardware.expect]]
+measure = "freq:q_pa1"
+value = 1000
+tol = 0.1
+[[pwm_hardware.expect]]
+measure = "duty:q_pa1"
+value = 0.3
+tol = 0.0005
+[[pwm_hardware.expect]]
+measure = "delay:g_pd11>q_pa1"
+min = 1
+max = 60
+[[pwm_hardware.expect]]
+measure = "freq:q_pa2"
+value = 2000
+tol = 0.2
+[[pwm_hardware.expect]]
+measure = "duty:q_pa2"
+value = 0.45
+tol = 0.0005
+[[pwm_hardware.expect]]
+measure = "delay:g_pf0>q_pa2"
+min = 1
+max = 60
+[[pwm_hardware.expect]]
+measure = "freq:q_pa3"
+value = 2000
+tol = 0.2
+[[pwm_hardware.expect]]
+measure = "duty:q_pa3"
+value = 0.6
+tol = 0.0005
+[[pwm_hardware.expect]]
+measure = "delay:g_pd14>q_pa3"
+min = 1
+max = 60
+[[pwm_hardware.expect]]
+measure = "freq:q_pa4"
+value = 4000
+tol = 0.4
+[[pwm_hardware.expect]]
+measure = "duty:q_pa4"
+value = 0.75
+tol = 0.0005
+[[pwm_hardware.expect]]
+measure = "delay:g_pg3>q_pa4"
+min = 1
+max = 60
+[[pwm_hardware.expect]]
+measure = "freq:q_pe13"
+value = 4000
+tol = 0.4
+[[pwm_hardware.expect]]
+measure = "duty:q_pe13"
+value = 0.9
+tol = 0.0005
+[[pwm_hardware.expect]]
+measure = "delay:g_pg4>q_pe13"
+min = 1
+max = 60
+[[pwm_hardware.expect]]
+measure = "mean:vi_l0#"
+from_us = 1000
+to_us = 4000
+value = 0.00018
+tol = 0.0001
+[[pwm_hardware.expect]]
+measure = "mean:vi_l1#"
+from_us = 1000
+to_us = 4000
+value = 0.00036
+tol = 0.0001
+[[pwm_hardware.expect]]
+measure = "mean:vi_l2#"
+from_us = 1000
+to_us = 4000
+value = 0.00054
+tol = 0.0001
+[[pwm_hardware.expect]]
+measure = "mean:vi_l3#"
+from_us = 1000
+to_us = 4000
+value = 0.00072
+tol = 0.0001
+[[pwm_hardware.expect]]
+measure = "mean:vi_l4#"
+from_us = 1000
+to_us = 4000
+value = 0.0009
+tol = 0.0001
+[[pwm_hardware.expect]]
+measure = "mean:vi_l5#"
+from_us = 1000
+to_us = 4000
+value = 0.00108
+tol = 0.0001
+
+[pwm_spec]
+name = "Six PWM outputs to eTimer inputs and LEDs"
+harness = "spec"
+duration_us = 4100
+stimuli = ["pwm"]
+
+[[pwm_spec.expect]]
+measure = "freq:q_pa0"
+value = 1000
+tol = 0.1
+[[pwm_spec.expect]]
+measure = "duty:q_pa0"
+value = 0.15
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "delay:g_pd10>q_pa0"
+min = 1
+max = 60
+[[pwm_spec.expect]]
+measure = "freq:q_pa1"
+value = 1000
+tol = 0.1
+[[pwm_spec.expect]]
+measure = "duty:q_pa1"
+value = 0.3
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "delay:g_pd11>q_pa1"
+min = 1
+max = 60
+[[pwm_spec.expect]]
+measure = "freq:q_pa2"
+value = 2000
+tol = 0.2
+[[pwm_spec.expect]]
+measure = "duty:q_pa2"
+value = 0.45
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "delay:g_pf0>q_pa2"
+min = 1
+max = 60
+[[pwm_spec.expect]]
+measure = "freq:q_pa3"
+value = 2000
+tol = 0.2
+[[pwm_spec.expect]]
+measure = "duty:q_pa3"
+value = 0.6
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "delay:g_pd14>q_pa3"
+min = 1
+max = 60
+[[pwm_spec.expect]]
+measure = "freq:q_pa4"
+value = 4000
+tol = 0.4
+[[pwm_spec.expect]]
+measure = "duty:q_pa4"
+value = 0.75
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "delay:g_pg3>q_pa4"
+min = 1
+max = 60
+[[pwm_spec.expect]]
+measure = "freq:q_pe13"
+value = 4000
+tol = 0.4
+[[pwm_spec.expect]]
+measure = "duty:q_pe13"
+value = 0.9
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "delay:g_pg4>q_pe13"
+min = 1
+max = 60
+[[pwm_spec.expect]]
+measure = "duty:q_pc14"
+value = 0.75
+tol = 0.0005
+[[pwm_spec.expect]]
+measure = "mean:vi_led_0#"
+from_us = 1000
+to_us = 4000
+value = 0.00018
+tol = 0.0001
+[[pwm_spec.expect]]
+measure = "mean:vi_led_1#"
+from_us = 1000
+to_us = 4000
+value = 0.00036
+tol = 0.0001
+[[pwm_spec.expect]]
+measure = "mean:vi_led_2#"
+from_us = 1000
+to_us = 4000
+value = 0.00054
+tol = 0.0001
+[[pwm_spec.expect]]
+measure = "mean:vi_led_3#"
+from_us = 1000
+to_us = 4000
+value = 0.00072
+tol = 0.0001
+[[pwm_spec.expect]]
+measure = "mean:vi_led_4#"
+from_us = 1000
+to_us = 4000
+value = 0.0009
+tol = 0.0001
+[[pwm_spec.expect]]
+measure = "mean:vi_led_5#"
+from_us = 1000
+to_us = 4000
+value = 0.00108
+tol = 0.0001
+
+[gpio_hardware]
+name = "Walking one through the GPIO loops"
+harness = "hardware"
+duration_us = 100
+stimuli = ["gpio"]
+
+[[gpio_hardware.expect]]
+measure = "level:q_pb6"
+to_us = 30
+value = 1
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "level:q_pb6"
+to_us = 50
+value = 0
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "level:q_pb6"
+to_us = 70
+value = 0
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "edges:q_pb6"
+value = 2
+tol = 0
+[[gpio_hardware.expect]]
+measure = "level:q_pe14"
+to_us = 30
+value = 0
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "level:q_pe14"
+to_us = 50
+value = 1
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "level:q_pe14"
+to_us = 70
+value = 0
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "edges:q_pe14"
+value = 2
+tol = 0
+[[gpio_hardware.expect]]
+measure = "level:q_pa12"
+to_us = 30
+value = 0
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "level:q_pa12"
+to_us = 50
+value = 0
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "level:q_pa12"
+to_us = 70
+value = 1
+tol = 0.1
+[[gpio_hardware.expect]]
+measure = "edges:q_pa12"
+value = 2
+tol = 0
+
+[uart_hardware]
+name = "LINFlexD_1 loop and both directions of the USB serial port"
+harness = "hardware"
+duration_us = 500
+stimuli = ["uart"]
+
+[[uart_hardware.expect]]
+measure = "uart:q_pf15"
+equals = "HIL!"
+[[uart_hardware.expect]]
+measure = "uart:host_rxd"
+equals = "SDA"
+[[uart_hardware.expect]]
+measure = "uart:q_pb3"
+equals = "PC>"
+
+[sent_hardware]
+name = "Three SENT frames"
+harness = "hardware"
+duration_us = 800
+stimuli = ["sent"]
+
+[[sent_hardware.expect]]
+measure = "sent:q_pd5"
+equals = "SENT_0"
+[[sent_hardware.expect]]
+measure = "sent:q_pg10"
+equals = "SENT_1"
+[[sent_hardware.expect]]
+measure = "sent:q_pd7"
+equals = "SENT_2"
+
+[faultpins_hardware]
+name = "PWM fault stimuli reach the fault inputs"
+harness = "hardware"
+duration_us = 100
+stimuli = ["pwm_faults"]
+
+[[faultpins_hardware.expect]]
+measure = "level:q_pa9"
+to_us = 15
+value = 0
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pa9"
+to_us = 25
+value = 1
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pa9"
+to_us = 95
+value = 0
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pd6"
+to_us = 15
+value = 0
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pd6"
+to_us = 35
+value = 1
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pd6"
+to_us = 95
+value = 0
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pd8"
+to_us = 15
+value = 0
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pd8"
+to_us = 45
+value = 1
+tol = 0.1
+[[faultpins_hardware.expect]]
+measure = "level:q_pd8"
+to_us = 95
+value = 0
+tol = 0.1
+
+[can_mcu_hardware]
+name = "500 kbit/s from PB0 and PA14 to the PC, and read back"
+harness = "hardware"
+duration_us = 70
+stimuli = ["can_mcu"]
+
+[[can_mcu_hardware.expect]]
+measure = "canbits:host_can0_rxd"
+equals = "CAN_BITS"
+[[can_mcu_hardware.expect]]
+measure = "canbits:host_can1_rxd"
+equals = "CAN_BITS"
+[[can_mcu_hardware.expect]]
+measure = "canbits:q_pb1"
+equals = "CAN_BITS"
+[[can_mcu_hardware.expect]]
+measure = "canbits:q_pa15"
+equals = "CAN_BITS"
+[[can_mcu_hardware.expect]]
+measure = "level:host0_h-host0_l"
+to_us = 11.6
+min = 1.5
+max = 3
+[[can_mcu_hardware.expect]]
+measure = "level:host1_h-host1_l"
+to_us = 11.6
+min = 1.5
+max = 3
+[[can_mcu_hardware.expect]]
+measure = "level:host1_h-host1_l"
+to_us = 13.6
+value = 0
+tol = 0.05
+
+[can_host_hardware]
+name = "500 kbit/s from the PC to PB1 and PA15"
+harness = "hardware"
+duration_us = 70
+stimuli = ["can_host"]
+
+[[can_host_hardware.expect]]
+measure = "canbits:q_pb1"
+equals = "CAN_BITS"
+[[can_host_hardware.expect]]
+measure = "canbits:q_pa15"
+equals = "CAN_BITS"
+
+[gpio_spec]
+name = "Walking one through the GPIO loops"
+harness = "spec"
+duration_us = 100
+stimuli = ["gpio"]
+
+[[gpio_spec.expect]]
+measure = "level:q_pb6"
+to_us = 30
+value = 1
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "level:q_pb6"
+to_us = 50
+value = 0
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "level:q_pb6"
+to_us = 70
+value = 0
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "edges:q_pb6"
+value = 2
+tol = 0
+[[gpio_spec.expect]]
+measure = "level:q_pe14"
+to_us = 30
+value = 0
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "level:q_pe14"
+to_us = 50
+value = 1
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "level:q_pe14"
+to_us = 70
+value = 0
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "edges:q_pe14"
+value = 2
+tol = 0
+[[gpio_spec.expect]]
+measure = "level:q_pa8"
+to_us = 30
+value = 0
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "level:q_pa8"
+to_us = 50
+value = 0
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "level:q_pa8"
+to_us = 70
+value = 1
+tol = 0.1
+[[gpio_spec.expect]]
+measure = "edges:q_pa8"
+value = 2
+tol = 0
+
+[uart_spec]
+name = "LINFlexD_1 loop and both directions of the USB serial port"
+harness = "spec"
+duration_us = 500
+stimuli = ["uart"]
+
+[[uart_spec.expect]]
+measure = "uart:q_pf15"
+equals = "HIL!"
+[[uart_spec.expect]]
+measure = "uart:host_rxd"
+equals = "SDA"
+[[uart_spec.expect]]
+measure = "uart:q_pb3"
+equals = "PC>"
+
+[sent_spec]
+name = "Three SENT frames"
+harness = "spec"
+duration_us = 800
+stimuli = ["sent"]
+
+[[sent_spec.expect]]
+measure = "sent:q_pd5"
+equals = "SENT_0"
+[[sent_spec.expect]]
+measure = "sent:q_pg10"
+equals = "SENT_1"
+[[sent_spec.expect]]
+measure = "sent:q_pd7"
+equals = "SENT_2"
+
+[faultpins_spec]
+name = "PWM fault stimuli reach the fault inputs"
+harness = "spec"
+duration_us = 100
+stimuli = ["pwm_faults"]
+
+[[faultpins_spec.expect]]
+measure = "level:q_pa9"
+to_us = 15
+value = 0
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pa9"
+to_us = 25
+value = 1
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pa9"
+to_us = 95
+value = 0
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pd6"
+to_us = 15
+value = 0
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pd6"
+to_us = 35
+value = 1
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pd6"
+to_us = 95
+value = 0
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pc5"
+to_us = 15
+value = 0
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pc5"
+to_us = 45
+value = 1
+tol = 0.1
+[[faultpins_spec.expect]]
+measure = "level:q_pc5"
+to_us = 95
+value = 0
+tol = 0.1
+
+[can_mcu_spec]
+name = "500 kbit/s from PB0 and PA14 to the PC, and read back"
+harness = "spec"
+duration_us = 70
+stimuli = ["can_mcu"]
+
+[[can_mcu_spec.expect]]
+measure = "canbits:host_can0_rxd"
+equals = "CAN_BITS"
+[[can_mcu_spec.expect]]
+measure = "canbits:host_can1_rxd"
+equals = "CAN_BITS"
+[[can_mcu_spec.expect]]
+measure = "canbits:q_pb1"
+equals = "CAN_BITS"
+[[can_mcu_spec.expect]]
+measure = "canbits:q_pa15"
+equals = "CAN_BITS"
+[[can_mcu_spec.expect]]
+measure = "level:host0_h-host0_l"
+to_us = 11.6
+min = 1.5
+max = 3
+[[can_mcu_spec.expect]]
+measure = "level:host1_h-host1_l"
+to_us = 11.6
+min = 1.5
+max = 3
+[[can_mcu_spec.expect]]
+measure = "level:host1_h-host1_l"
+to_us = 13.6
+value = 0
+tol = 0.05
+
+[can_host_spec]
+name = "500 kbit/s from the PC to PB1 and PA15"
+harness = "spec"
+duration_us = 70
+stimuli = ["can_host"]
+
+[[can_host_spec.expect]]
+measure = "canbits:q_pb1"
+equals = "CAN_BITS"
+[[can_host_spec.expect]]
+measure = "canbits:q_pa15"
+equals = "CAN_BITS"
+
+[adc_hardware]
+name = "PWM through the RC filters to the ADC inputs"
+harness = "hardware"
+duration_us = 82000
+stimuli = ["pwm"]
+
+[[adc_hardware.expect]]
+measure = "adc:cs_pb9"
+from_us = 80000
+to_us = 82000
+value = 611
+tol = 5
+[[adc_hardware.expect]]
+measure = "pp:pb9"
+from_us = 80000
+to_us = 82000
+min = 0.001
+max = 0.08
+[[adc_hardware.expect]]
+measure = "adc:cs_pb10"
+from_us = 80000
+to_us = 82000
+value = 1832
+tol = 5
+[[adc_hardware.expect]]
+measure = "pp:pb10"
+from_us = 80000
+to_us = 82000
+min = 0.001
+max = 0.08
+[[adc_hardware.expect]]
+measure = "adc:cs_pb11"
+from_us = 80000
+to_us = 82000
+value = 3053
+tol = 5
+[[adc_hardware.expect]]
+measure = "pp:pb11"
+from_us = 80000
+to_us = 82000
+min = 0.001
+max = 0.08
+
+[adc_spec]
+name = "PWM through the RC filters to the ADC inputs"
+harness = "spec"
+duration_us = 82000
+stimuli = ["pwm"]
+
+[[adc_spec.expect]]
+measure = "adc:cs_pb9"
+from_us = 80000
+to_us = 82000
+value = 613
+tol = 5
+[[adc_spec.expect]]
+measure = "pp:pb9"
+from_us = 80000
+to_us = 82000
+min = 0.001
+max = 0.08
+[[adc_spec.expect]]
+measure = "adc:cs_pb10"
+from_us = 80000
+to_us = 82000
+value = 1840
+tol = 5
+[[adc_spec.expect]]
+measure = "pp:pb10"
+from_us = 80000
+to_us = 82000
+min = 0.001
+max = 0.08
+[[adc_spec.expect]]
+measure = "adc:cs_pb11"
+from_us = 80000
+to_us = 82000
+value = 3067
+tol = 5
+[[adc_spec.expect]]
+measure = "pp:pb11"
+from_us = 80000
+to_us = 82000
+min = 0.001
+max = 0.08
+
+[board]
+name = "Rails, pot, RGB LED, strap and ground sense at rest"
+harness = "hardware"
+duration_us = 200
+stimuli = ["hil_enable"]
+[[board.event]]
+time_us = 0
+action = "set"
+component = "vg_pc11"
+value = -1
+[[board.event]]
+time_us = 0
+action = "set"
+component = "vg_pc12"
+value = -1
+[[board.event]]
+time_us = 0
+action = "set"
+component = "vg_pc13"
+value = 1
+
+[[board.expect]]
+measure = "level:v3v3_sr2"
+value = 3.3
+tol = 0.03
+[[board.expect]]
+measure = "level:vdd_lv"
+value = 1.25
+tol = 0.02
+[[board.expect]]
+measure = "level:v5v0_sr1"
+value = 5
+tol = 0.1
+[[board.expect]]
+measure = "level:inrst"
+value = 0
+tol = 0.01
+[[board.expect]]
+measure = "adc:cs_pe12"
+value = 2048
+tol = 4
+[[board.expect]]
+measure = "adc:cs_pe7"
+value = 0
+tol = 1
+[[board.expect]]
+measure = "level:q_pa8"
+value = 0
+tol = 0.1
+[[board.expect]]
+measure = "level:canh0"
+value = 2.5
+tol = 0.1
+[[board.expect]]
+measure = "mean:vd7r#"
+from_us = 100
+to_us = 200
+min = 0.002
+max = 0.006
+[[board.expect]]
+measure = "mean:vd7g#"
+from_us = 100
+to_us = 200
+min = 0.0005
+max = 0.004
+[[board.expect]]
+measure = "mean:vd7b#"
+from_us = 100
+to_us = 200
+value = 0
+tol = 1e-06
+
+[reset]
+name = "MCU_RSTx during a press of SW3: pads off, boot pins low"
+harness = "hardware"
+duration_us = 3000
+stimuli = ["pwm"]
+[[reset.event]]
+time_us = 0
+action = "set"
+component = "vsw3"
+value = 0
+[[reset.event]]
+time_us = 400
+action = "set"
+component = "vsw3"
+value = 1
+[[reset.event]]
+time_us = 1300
+action = "set"
+component = "vsw3"
+value = 0
+
+[[reset.expect]]
+measure = "edges:q_pa1"
+from_us = 0
+to_us = 390
+min = 2
+[[reset.expect]]
+measure = "level:inrst"
+to_us = 1200
+value = 1
+tol = 0.05
+[[reset.expect]]
+measure = "edges:q_pa1"
+from_us = 600
+to_us = 1700
+value = 0
+tol = 0
+[[reset.expect]]
+measure = "level:pa2"
+to_us = 1200
+value = 0
+tol = 0.05
+[[reset.expect]]
+measure = "level:inrst"
+to_us = 2990
+value = 0
+tol = 0.05
+
+[sbc_supply]
+name = "The board on the PowerSBC (J43 to J45 on 2-3), without USB"
+harness = "hardware"
+duration_us = 200
+stimuli = []
+param = { sbc_sel = 1 }
+[sbc_supply.replace]
+"vusb" = "Vusb usb_src 0 DC 0"
+
+[[sbc_supply.expect]]
+measure = "level:v3v3_sr2"
+value = 3.3
+tol = 0.03
+[[sbc_supply.expect]]
+measure = "level:v3v3_sr1"
+value = 3.3
+tol = 0.03
+[[sbc_supply.expect]]
+measure = "level:v5v0_sr1"
+value = 5
+tol = 0.1
+[[sbc_supply.expect]]
+measure = "level:inrst"
+value = 0
+tol = 0.01
+
+[F001]
+name = "PWM capture wire open from 2 ms, closed again at 5 ms"
+harness = "hardware"
+duration_us = 8100
+stimuli = ["pwm"]
+[[F001.event]]
+time_us = 2000
+action = "open_circuit"
+component = "A0"
+[[F001.event]]
+time_us = 5000
+action = "close_circuit"
+component = "A0"
+
+[[F001.expect]]
+measure = "edges:q_pa0"
+from_us = 0
+to_us = 1900
+min = 3
+[[F001.expect]]
+measure = "edges:q_pa0"
+from_us = 2100
+to_us = 5000
+value = 0
+tol = 0
+[[F001.expect]]
+measure = "freq:q_pa0"
+from_us = 5000
+to_us = 8100
+value = 1000
+tol = 1
+[[F001.expect]]
+measure = "freq:q_pa1"
+value = 1000
+tol = 1
+
+[F002]
+name = "PWM input shorted to ground"
+harness = "hardware"
+duration_us = 5000
+stimuli = ["pwm"]
+[[F002.event]]
+time_us = 2000
+action = "short_to_ground"
+node = "j5_1"
+
+[[F002.expect]]
+measure = "edges:q_pa0"
+from_us = 0
+to_us = 1900
+min = 3
+[[F002.expect]]
+measure = "edges:q_pa0"
+from_us = 2100
+to_us = 5000
+value = 0
+tol = 0
+[[F002.expect]]
+measure = "level:q_pa0"
+value = 0
+tol = 0.1
+
+[F003]
+name = "PWM input shorted to 3.3 V"
+harness = "hardware"
+duration_us = 5000
+stimuli = ["pwm"]
+[[F003.event]]
+time_us = 2000
+action = "short_to_3v3"
+node = "j5_1"
+
+[[F003.expect]]
+measure = "edges:q_pa0"
+from_us = 0
+to_us = 1900
+min = 3
+[[F003.expect]]
+measure = "edges:q_pa0"
+from_us = 2100
+to_us = 5000
+value = 0
+tol = 0
+[[F003.expect]]
+measure = "level:q_pa0"
+value = 1
+tol = 0.1
+
+[F004]
+name = "100 kohm in the capture wire: late edges"
+harness = "hardware"
+duration_us = 3000
+stimuli = ["pwm"]
+[F004.replace]
+"x_a0" = "X_a0 j1_5 j5_1 sw_a0 WIRE r=100k"
+
+[[F004.expect]]
+measure = "freq:q_pa0"
+value = 1000
+tol = 1
+[[F004.expect]]
+measure = "delay:g_pd10>q_pa0"
+min = 300
+max = 3000
+
+[F005]
+name = "10 nF on the capture wire: the 4 kohm of the translator is too weak"
+harness = "hardware"
+duration_us = 3000
+stimuli = ["pwm"]
+extra = ['Cflt j5_1 0 10n']
+
+[[F005.expect]]
+measure = "freq:q_pa0"
+value = 1000
+tol = 1
+[[F005.expect]]
+measure = "delay:g_pd10>q_pa0"
+min = 10000
+max = 80000
+
+[F006]
+name = "LED0 open"
+harness = "hardware"
+duration_us = 5000
+stimuli = ["pwm"]
+[[F006.event]]
+time_us = 2000
+action = "open_circuit"
+component = "L0"
+
+[[F006.expect]]
+measure = "mean:vi_l0#"
+from_us = 0
+to_us = 2000
+min = 0.0001
+[[F006.expect]]
+measure = "mean:vi_l0#"
+from_us = 2100
+to_us = 5000
+value = 0
+tol = 1e-07
+[[F006.expect]]
+measure = "freq:q_pa0"
+value = 1000
+tol = 1
+
+[F007]
+name = "LED0 shorted: more current in its resistor"
+harness = "hardware"
+duration_us = 5000
+stimuli = ["pwm"]
+extra = ['Bled0 led0_i 0 V=(v(n_led0_drive)-v(n_led0_anode))/1000']
+[[F007.event]]
+time_us = 2000
+action = "short_to_ground"
+node = "n_led0_anode"
+
+[[F007.expect]]
+measure = "level:led0_i"
+to_us = 100
+min = 0.001
+max = 0.0015
+[[F007.expect]]
+measure = "level:led0_i"
+to_us = 3100
+min = 0.0028
+max = 0.0034
+[[F007.expect]]
+measure = "freq:q_pa0"
+value = 1000
+tol = 1
+
+[F008]
+name = "RC resistor open from the start"
+harness = "hardware"
+duration_us = 20000
+stimuli = ["pwm"]
+[[F008.event]]
+time_us = 0.001
+action = "open_circuit"
+component = "D1_R"
+
+[[F008.expect]]
+measure = "adc:cs_pb9"
+from_us = 18000
+to_us = 20000
+value = 0
+tol = 8
+
+[F009]
+name = "RC capacitor open: PWM ripple at the ADC"
+harness = "hardware"
+duration_us = 5000
+stimuli = ["pwm"]
+[[F009.event]]
+time_us = 0.001
+action = "open_circuit"
+component = "D1_C"
+
+[[F009.expect]]
+measure = "pp:pb9"
+from_us = 3000
+to_us = 5000
+min = 3
+
+[F010]
+name = "RC capacitor shorted"
+harness = "hardware"
+duration_us = 20000
+stimuli = ["pwm"]
+[[F010.event]]
+time_us = 1
+action = "short_to_ground"
+node = "j4_5"
+
+[[F010.expect]]
+measure = "adc:cs_pb9"
+from_us = 18000
+to_us = 20000
+value = 0
+tol = 4
+
+[F011]
+name = "ADC reference from 5 V (J19 on 2-3)"
+harness = "hardware"
+duration_us = 82000
+stimuli = ["pwm"]
+[F011.replace]
+"rj19" = "RJ19 v5v0_sr1 vdd_aref 0.02"
+
+[[F011.expect]]
+measure = "adc:cs_pb10"
+from_us = 80000
+to_us = 82000
+value = 1221
+tol = 20
+[[F011.expect]]
+measure = "adc:cs_pe12"
+value = 2048
+tol = 10
+
+[F012]
+name = "UART wire open"
+harness = "hardware"
+duration_us = 500
+stimuli = ["uart"]
+[[F012.event]]
+time_us = 0.001
+action = "open_circuit"
+component = "F1"
+
+[[F012.expect]]
+measure = "uart:q_pf15"
+not_equals = "HIL!"
+[[F012.expect]]
+measure = "edges:q_pf15"
+max = 1
+[[F012.expect]]
+measure = "uart:host_rxd"
+equals = "SDA"
+
+[F013]
+name = "3 mA of noise at 300 kHz into the UART wire"
+harness = "spec"
+duration_us = 500
+stimuli = ["uart"]
+extra = ['Iflt 0 j3_16 SIN(0 3m 300k)']
+
+[[F013.expect]]
+measure = "uart:q_pf15"
+not_equals = "HIL!"
+
+[F014]
+name = "CANH of can0 open: the PC misses the bits, CAN1 does not"
+harness = "hardware"
+duration_us = 70
+stimuli = ["can_mcu"]
+[[F014.event]]
+time_us = 0.001
+action = "set"
+component = "vsw_can0h"
+value = 0
+
+[[F014.expect]]
+measure = "canbits:host_can0_rxd"
+not_equals = "CAN_BITS"
+[[F014.expect]]
+measure = "canbits:host_can1_rxd"
+equals = "CAN_BITS"
+
+[F015]
+name = "One termination of can0 missing: higher bus voltage"
+harness = "hardware"
+duration_us = 70
+stimuli = ["can_mcu"]
+[[F015.event]]
+time_us = 0.001
+action = "set"
+component = "vsw_term0"
+value = 0
+
+[[F015.expect]]
+measure = "level:host0_h-host0_l"
+to_us = 11.6
+min = 2.4
+max = 3.6
+
+[F016]
+name = "PWM fault pin forced high from outside"
+harness = "hardware"
+duration_us = 100
+stimuli = []
+[[F016.event]]
+time_us = 50
+action = "short_to_3v3"
+node = "j6_17"
+
+[[F016.expect]]
+measure = "level:q_pa9"
+to_us = 40
+value = 0
+tol = 0.1
+[[F016.expect]]
+measure = "level:q_pa9"
+value = 1
+tol = 0.1
+
+[F017]
+name = "Shunt on J27: U105 off"
+harness = "hardware"
+duration_us = 5000
+stimuli = ["pwm"]
+[[F017.event]]
+time_us = 0
+action = "set"
+component = "voe_u105"
+value = 1
+[[F017.event]]
+time_us = 2000
+action = "set"
+component = "voe_u105"
+value = 0
+
+[[F017.expect]]
+measure = "edges:q_pa0"
+from_us = 0
+to_us = 1900
+min = 3
+[[F017.expect]]
+measure = "edges:q_pa0"
+from_us = 2100
+to_us = 5000
+value = 0
+tol = 0
+[[F017.expect]]
+measure = "freq:q_pa2"
+value = 2000
+tol = 1
+
+[F018]
+name = "SW1 bounces four times"
+harness = "hardware"
+duration_us = 1000
+stimuli = []
+[[F018.event]]
+time_us = 0
+action = "set"
+component = "vsw1"
+value = 0
+[[F018.event]]
+time_us = 100
+action = "set"
+component = "vsw1"
+value = 1
+[[F018.event]]
+time_us = 130
+action = "set"
+component = "vsw1"
+value = 0
+[[F018.event]]
+time_us = 160
+action = "set"
+component = "vsw1"
+value = 1
+[[F018.event]]
+time_us = 200
+action = "set"
+component = "vsw1"
+value = 0
+[[F018.event]]
+time_us = 250
+action = "set"
+component = "vsw1"
+value = 1
+[[F018.event]]
+time_us = 270
+action = "set"
+component = "vsw1"
+value = 0
+[[F018.event]]
+time_us = 350
+action = "set"
+component = "vsw1"
+value = 1
+[[F018.event]]
+time_us = 360
+action = "set"
+component = "vsw1"
+value = 0
+[[F018.event]]
+time_us = 420
+action = "set"
+component = "vsw1"
+value = 1
+
+[[F018.expect]]
+measure = "edges:q_pf12"
+value = 9
+tol = 0
+[[F018.expect]]
+measure = "level:q_pf12"
+value = 1
+tol = 0.1
+
+[F019]
+name = "Ground-sense wire open: its pull-up shows"
+harness = "hardware"
+duration_us = 400
+stimuli = []
+[[F019.event]]
+time_us = 100
+action = "open_circuit"
+component = "B2"
+
+[[F019.expect]]
+measure = "level:q_pe7"
+to_us = 90
+value = 0
+tol = 0.1
+[[F019.expect]]
+measure = "level:q_pe7"
+value = 1
+tol = 0.1
+[[F019.expect]]
+measure = "adc:cs_pe7"
+from_us = 300
+to_us = 400
+min = 3900
+
+[F020]
+name = "USB supply dips to 2.5 V from 2 to 4 ms: reset, then the PWM is back"
+harness = "hardware"
+duration_us = 9000
+stimuli = ["pwm"]
+[[F020.event]]
+time_us = 0
+action = "set"
+component = "vusb"
+value = 5
+[[F020.event]]
+time_us = 2000
+action = "set"
+component = "vusb"
+value = 2.5
+[[F020.event]]
+time_us = 4000
+action = "set"
+component = "vusb"
+value = 5
+
+[[F020.expect]]
+measure = "edges:q_pa0"
+from_us = 0
+to_us = 1900
+min = 3
+[[F020.expect]]
+measure = "level:inrst"
+to_us = 3900
+value = 1
+tol = 0.05
+[[F020.expect]]
+measure = "edges:q_pa0"
+from_us = 3000
+to_us = 3990
+value = 0
+tol = 0
+[[F020.expect]]
+measure = "level:inrst"
+value = 0
+tol = 0.05
+[[F020.expect]]
+measure = "freq:q_pa0"
+from_us = 7000
+to_us = 9000
+value = 1000
+tol = 1
