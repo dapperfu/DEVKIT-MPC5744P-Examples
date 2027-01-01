@@ -70,12 +70,11 @@ Build
   cmake -B build-llvm && cmake --build build-llvm
   cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
 
-Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
-  make qemu-test QEMU=/path/to/qemu-system-ppc
-  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
-  and checks CAN frame 0x120 against the ADC input and the XCP reads
-  (qemu_test.py). The machine has no model of the pins, so the buttons and
-  the LEDs are not checked.
+Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
+  make sil-test [E200_SIM=/path/to/e200-sim]
+  Runs the ELF on e200-rs (sil_test.py) and checks CAN frame 0x120 against
+  the potentiometer, the XCP reads, and SW1 and SW2 with the blue and the
+  red LED.
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference

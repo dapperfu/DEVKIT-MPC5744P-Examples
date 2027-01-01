@@ -68,12 +68,12 @@ ${SYM}: ${ELF}
 ${A2L}: ${ELF} ${SYM}
 	${XCP_A2L} --map "${BIN_ROOT}.map" --elf "${ELF}" --sym "${SYM}" --out "$@"
 
-# Run the program in QEMU and check its CAN and XCP output. Needs the e200
-# QEMU fork (see qemu_test.py): make qemu-test QEMU=/path/to/qemu-system-ppc
-QEMU ?= qemu-system-ppc
-.PHONY: qemu-test
-qemu-test: ${ELF}
-	./qemu_test.py --qemu "${QEMU}" --nm "${NM}" "${ELF}"
+# Run the program on e200-rs, the emulator of the board, and check
+# its CAN and XCP output. Needs e200-sim (github.com/dapperfu/e200-emu-rs) in
+# PATH, or: make sil-test E200_SIM=/path/to/e200-sim
+.PHONY: sil-test
+sil-test: ${ELF}
+	./sil_test.py --nm "${NM}" "${ELF}"
 
 clean: clean-a2l
 .PHONY: clean-a2l
