@@ -1,6 +1,6 @@
 # SIL report: LED_Blink_XCP_MPC5744P
 
-**Result: PASS.** Red, green and blue blink at 2, 1 and 0.5 Hz, on for half of each period; the sine, square and sawtooth wave go out on CAN at 1 Hz and at the frequencies set over XCP.
+**Result: PASS.** Red, green and blue blink at 2, 1 and 0.5 Hz, on for half of each period; the sine, square and sawtooth wave go out on CAN at 1 Hz and at the frequencies set over XCP, and the LEDs, buttons and potentiometer in a 3 byte message.
 
 ## Run
 
@@ -11,8 +11,9 @@
 
 ## Observed
 
-- `make sil-test` also checks XCP with calibration and DAQ, and the period and shape of each wave at 1 Hz and at 2, 5 and 4 Hz: 44 checks pass.
+- `make sil-test` also checks XCP with calibration and DAQ, and the period and shape of each wave at 1 Hz and at 2, 5 and 4 Hz: 52 checks pass.
 - CAN message 0x170 (`WAVEFORMS`): 292 frames, every 10 ms from 80.9 ms. The first is `00002710d8f0`: sine 0, square 1, sawtooth -1.
+- CAN message 0x171 (`IO`): 292 frames, every 10 ms from 81.1 ms. The first is `000700`: the three LEDs on, the buttons released, potentiometer 0. `make sil-test` checks each signal alone and all together against the DBC file.
 
 | Signal | Changes | Median gap | First changes (ms, level) |
 | --- | ---: | ---: | --- |
