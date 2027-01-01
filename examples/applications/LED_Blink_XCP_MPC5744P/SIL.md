@@ -1,6 +1,6 @@
 # SIL report: LED_Blink_XCP_MPC5744P
 
-**Result: PASS.** Red, green and blue change every 250, 500 and 1000 ms; the sine, square and sawtooth wave go out on CAN at 1 Hz and at the frequencies set over XCP.
+**Result: PASS.** Red, green and blue blink at 2, 1 and 0.5 Hz, on for half of each period; the sine, square and sawtooth wave go out on CAN at 1 Hz and at the frequencies set over XCP.
 
 ## Run
 
@@ -11,14 +11,14 @@
 
 ## Observed
 
-- `make sil-test` also checks XCP with calibration and DAQ, and the period and shape of each wave at 1 Hz and at 2, 5 and 4 Hz: 42 checks pass.
+- `make sil-test` also checks XCP with calibration and DAQ, and the period and shape of each wave at 1 Hz and at 2, 5 and 4 Hz: 44 checks pass.
 - CAN message 0x170 (`WAVEFORMS`): 292 frames, every 10 ms from 80.9 ms. The first is `00002710d8f0`: sine 0, square 1, sawtooth -1.
 
 | Signal | Changes | Median gap | First changes (ms, level) |
 | --- | ---: | ---: | --- |
-| `LED_RED` | 11 | 250 ms | 330.659 on, 580.660 off, 830.659 on, 1080.660 off, 1330.659 on … |
-| `LED_GREEN` | 5 | 500 ms | 580.660 on, 1080.660 off, 1580.660 on, 2080.660 off, 2580.660 on |
-| `LED_BLUE` | 2 | 1000 ms | 1080.660 on, 2080.660 off |
+| `LED_RED` | 12 | 250 ms | 80.679 on, 330.665 off, 581.663 on, 831.663 off, 1081.663 on … |
+| `LED_GREEN` | 6 | 500 ms | 80.679 on, 581.663 off, 1081.663 on, 1581.663 off, 2081.663 on |
+| `LED_BLUE` | 3 | 1000 ms | 80.679 on, 1081.663 off, 2080.666 on |
 
 ## Reproduce
 
