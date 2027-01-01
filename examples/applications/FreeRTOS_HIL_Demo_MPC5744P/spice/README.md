@@ -31,7 +31,9 @@ cargo run --release -- cosim --elf ../FreeRTOS_HIL_Demo_MPC5744P.elf --a2l ../Fr
 | `--without A0` | Leave out wire A0 of `../hardware/harness.csv` |
 | `--fault 'Rflt j5_1 0 1'` | Add a SPICE line, here a short of J5-1 to ground |
 | `--pot 0.25` | Turn the potentiometer |
-| `--csv FILE` | Save the logic analyzer channels and the ADC pads |
+| `--csv FILE` | Save the logic analyzer channels, the fault outputs and the ADC pads |
+| `--read HIL_GroundVoltage_V` | Print a variable of the A2L after the tests |
+| `--write FAULT_ResponseLimit_us=400` | Set a calibration before the tests |
 | `--quantum 20` | Microseconds between two exchanges of signals |
 
 While all six PWM outputs run, one second of the board takes three to four minutes. Choose tests with `--select`, and start several runs side by side.
@@ -106,6 +108,13 @@ Do not build fault 3 of the specification on a board whose PowerSBC is in use: P
 - **Estimates:** LED curves, regulator drop-out and start-up, the load of the MCU core, the time-out and threshold of the reset supervisor, the length of the NTB0104's edge pulse, wire and cable parasitics, the 1 Mohm and 10 pF of the analyzer.
 
 Nothing has been compared with a real board yet.
+
+## Tests that fail here, and why
+
+These follow from the circuit or the firmware, not from the coupling.
+
+- **HIL-ADC-004**, full scale: 0.19 V off, 0.075 V allowed. The weak pull-down of the eTimer input (modelled as 73 kohm) loads the 4 kohm output of the NTB0104, so a steady high level is 3.115 V. The data sheet allows 10 to 80 uA for the pull, which is 0.04 to 0.32 V.
+- **HIL-PWM-005**: 182 us, 50 us allowed. The outputs are off within one quantum of the fault. The test task measures the time itself, and the 1 ms stimulus and measurement tasks interrupt it. With `--write FAULT_ResponseLimit_us=400` it passes.
 
 ## Limits
 
