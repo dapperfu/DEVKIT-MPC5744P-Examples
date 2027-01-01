@@ -1,7 +1,7 @@
 # Heartbeat verification
 
 How each requirement of [requirements.md](requirements.md) is verified, the
-results measured in QEMU, and the procedure for the board. **Physical
+results measured on the emulator e200-rs, and the procedure for the board. **Physical
 verification is an open gate (HB-ACC-004):** no measurement on a board is
 recorded yet.
 
@@ -20,15 +20,12 @@ make dbc-test
 ```
 
 ```bash
-make sil-test QEMU_SRC=/path/to/qemu-powerpc-e200-eabi
+make sil-test
 ```
 
-`make sil-test` needs the e200 fork of QEMU (`qemu-system-ppc` with the
-`devkit-mpc5744p` machine, found on `PATH` or in `/opt/e200-toolchain/bin`,
-or `QEMU=`). It also needs that fork's source tree for `scripts/e200_sil.py`
-and `plans/devkit-mpc5744p-nets.tsv`. The tests run in their own user and
-network namespace (`unshare -Urn`) with a `vcan0` interface: no root, no
-`sudo`. `HB_WINDOW_S=N` shortens the 60 s acceptance window.
+`make sil-test` needs `e200-sim` of [e200-rs](https://github.com/dapperfu/e200-emu-rs),
+in `PATH` or named by `E200_SIM`. It needs no root and no CAN interface, and
+takes some minutes. `HB_WINDOW_S=N` shortens the 60 s acceptance window.
 
 A SIL run writes `tests/build/sil_report.json`, which holds every measurement
 below, and `tests/build/stack_hwm.json`. After it, `make ram-report` shows the
@@ -36,25 +33,21 @@ measured stack marks.
 
 ## What a SIL run measures, and how
 
-| Quantity | Source | Resolution | Clock |
-| --- | --- | --- | --- |
-| Task release timing | the firmware's own time stamps, PIT_0 channel 1, kept in `heartbeat_diag` and read with QMP `pmemsave` | 25 ns | virtual (`-icount shift=4`) |
-| Release to mailbox write ("submission") | the same time stamps, in `CanTxTask` | 25 ns | virtual |
-| GPIO (LED) transitions | harness OBSERVE events of `led:D7-red/green/blue` | 1 ns | virtual |
-| CAN frames on the bus | `vcan0`, stamped with the end of the lockstep quantum they were read in | 1 ms (one quantum) | virtual |
+| Quantity | Source | Resolution |
+| --- | --- | --- |
+| Task release timing | the firmware's own time stamps, PIT_0 channel 1, kept in `heartbeat_diag` and read from the SRAM in a snapshot of the emulator | 25 ns |
+| Release to mailbox write ("submission") | the same time stamps, in `CanTxTask` | 25 ns |
+| GPIO (LED) transitions | the edges at the pins PC11, PC12 and PC13 | 1 ps |
+| CAN frames on the bus | the end of each frame on FlexCAN_0's network, with its bit time and arbitration | 1 ps |
 
-These four are kept apart. The QEMU FlexCAN model puts a frame on the bus as
-soon as its mailbox is written: it has no arbitration and no bit time. So a
-SIL CAN stamp is the submission time rounded to the quantum. It says nothing
-about bus latency. On the board, `candump` times are physical bus and host
-receive times, and they include arbitration and transmission. Neither is
-RTOS jitter, and the analysis reports them separately.
+All of them are in virtual time and kept apart. On the board, `candump` times
+also include the adapter and the host. Neither is RTOS jitter, and the
+analysis reports them separately.
 
-## Results in QEMU
+## Results on e200-rs
 
-From a 60 s window. QEMU is the e200 fork with the `devkit-mpc5744p` machine,
-strict lockstep, `-icount shift=4` (16 ns per instruction) and the LLVM build
-of commit `07de08e`. All 29 SIL tests pass in about 15 s of host time.
+From a 60 s window on `e200-sim` 0.1.2 with instruction timing and the LLVM
+build. All 29 SIL tests pass.
 
 ### CAN (HB-ACC-001)
 
@@ -69,7 +62,7 @@ of commit `07de08e`. All 29 SIL tests pass in about 15 s of host time.
 | Counter discontinuities | 0 | 0 |
 | Queue overflows / aborted frames / mailbox timeouts | 0 / 0 / 0 | 0 / 0 / 0 |
 | Missed releases (all tasks) | 0 | 0 |
-| Frame period at 1 ms quantum resolution | 10/100/1000/2000 ms | every gap exact, no drift |
+| Frame period, largest error of one gap | 10/100/1000/2000 ms | 0.019 / 0.018 / 0.126 / 0.118 ms, no drift |
 
 ### Task release timing (HB-ACC-003, HB-TIM-002)
 
@@ -79,24 +72,23 @@ are in µs.
 
 | Task | Releases | Period min | Period max | Period std | Period p2p | Phase min | Phase max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| HeartbeatU32Task (10 ms) | 6300 | 9990.7 | 10009.3 | 1.8 | 18.6 | -7.8 | 1.5 |
-| HeartbeatU16Task (100 ms) | 630 | 99992.2 | 100007.9 | 3.8 | 15.7 | -4.9 | 2.9 |
-| HeartbeatU8IncTask (1 s) | 63 | 999958.4 | 1000041.3 | 40.7 | 82.9 | 0.0 | 47.8 |
-| HeartbeatU8DecTask (2 s) | 32 | 1999969.6 | 2000000.1 | 5.4 | 30.5 | -31.0 | 0.0 |
-| LedRedTask (500 ms) | 126 | 499982.4 | 500003.3 | 2.9 | 20.9 | -17.7 | 0.0 |
-| LedGreenTask (250 ms) | 252 | 249934.0 | 250066.0 | 63.9 | 132.0 | -60.4 | 5.6 |
-| LedBlueTask (125 ms) | 504 | 124870.7 | 125129.3 | 100.5 | 258.7 | -103.9 | 25.4 |
+| HeartbeatU32Task (10 ms) | 6298 | 9985.0 | 10014.8 | 2.8 | 29.8 | -15.0 | 0.0 |
+| HeartbeatU16Task (100 ms) | 630 | 99987.7 | 100012.3 | 6.0 | 24.6 | -10.0 | 2.4 |
+| HeartbeatU8IncTask (1 s) | 63 | 999931.6 | 1000068.3 | 67.6 | 136.8 | 0.0 | 77.3 |
+| HeartbeatU8DecTask (2 s) | 32 | 1999947.7 | 2000000.1 | 9.2 | 52.4 | -52.6 | 0.0 |
+| LedRedTask (500 ms) | 126 | 499966.0 | 500004.9 | 4.8 | 39.0 | -34.1 | 0.0 |
+| LedGreenTask (250 ms) | 252 | 249887.6 | 250112.4 | 109.6 | 224.9 | -105.4 | 7.1 |
+| LedBlueTask (125 ms) | 504 | 124769.6 | 125230.5 | 176.9 | 460.9 | -177.8 | 52.7 |
 
-The mean period of every task is nominal within 1 µs. The phase stays
+The mean period of every task is nominal within 2 µs. The phase stays
 bounded, so releases do not drift. The jitter is the order in which tasks
 released on the same tick run. It is largest for blue, because on some
 ticks blue runs after the producers, `CanTxTask`, green and red. The worst
-case, 130 µs, is well inside the 1 ms target. These are virtual times at
-16 ns per instruction, about 2.6 times slower than the 160 MHz core, so
-the board should show less.
+case, 231 µs, is well inside the 1 ms target. The emulator is slower than the
+chip, so the board should show less.
 
-Release to mailbox write: min 17.7 µs, mean 19.6 µs, max 19.8 µs, over
-7025 frames.
+Release to mailbox write: min 34.6 µs, mean 37.8 µs, max 47.0 µs, over
+7023 frames.
 
 ### RGB LED (HB-ACC-002)
 
@@ -105,10 +97,10 @@ Release to mailbox write: min 17.7 µs, mean 19.6 µs, max 19.8 µs, over
 | Frequency | 1.000 Hz | 2.000 Hz | 4.000 Hz |
 | Cycles in 60 s | 60 | 120 | 240 |
 | Edges in 60 s | 120 | 240 | 480 |
-| Duty (mean) | 50.00 % | 49.99 % | 49.96 % |
-| Half period std | 2.4 µs | 63.9 µs | 100.5 µs |
-| Half period p2p | 6.4 µs | 131.7 µs | 258.3 µs |
-| Cumulative phase, worst | -3.3 µs | -66.0 µs | -129.4 µs |
+| Duty (mean) | 50.00 % | 49.98 % | 49.93 % |
+| Half period std | 3.7 µs | 109.5 µs | 178.2 µs |
+| Half period p2p | 9.8 µs | 224.8 µs | 460.8 µs |
+| Cumulative phase, worst | -4.9 µs | -112.5 µs | -230.5 µs |
 | Polarity | lit = PC11 low | lit = PC12 low | lit = PC13 low |
 | State before the first release | off | off | off |
 
@@ -118,15 +110,15 @@ High-water marks in words, from the idle hook's measurements over the run.
 
 | Task | Stack | Used max | Free min |
 | --- | --- | --- | --- |
-| CanTxTask | 256 | 76 | 180 |
-| HeartbeatU32Task | 192 | 100 | 92 |
-| HeartbeatU16Task | 192 | 97 | 95 |
-| HeartbeatU8IncTask | 192 | 98 | 94 |
-| HeartbeatU8DecTask | 192 | 99 | 93 |
-| LedRedTask | 160 | 79 | 81 |
-| LedGreenTask | 160 | 78 | 82 |
-| LedBlueTask | 160 | 77 | 83 |
-| idle | 128 | 76 | 52 |
+| CanTxTask | 256 | 86 | 170 |
+| HeartbeatU32Task | 192 | 99 | 93 |
+| HeartbeatU16Task | 192 | 100 | 92 |
+| HeartbeatU8IncTask | 192 | 97 | 95 |
+| HeartbeatU8DecTask | 192 | 98 | 94 |
+| LedRedTask | 160 | 93 | 67 |
+| LedGreenTask | 160 | 80 | 80 |
+| LedBlueTask | 160 | 83 | 77 |
+| idle | 128 | 75 | 53 |
 
 Every stack keeps at least 40 % free at -O0. Interrupt handlers run on the
 4 KiB start-up stack, not on these. The tests require at least a quarter
@@ -139,44 +131,39 @@ semaphore and the kernel variables. There is no heap.
 
 | Requirement | Verified by | Status |
 | --- | --- | --- |
-| HB-SYS-001 | SIL: the same ELF in QEMU; `test_deterministic_startup` | SIL pass; board open |
+| HB-SYS-001 | SIL: the same ELF on e200-rs; `test_deterministic_startup` | SIL pass; board open |
 | HB-SYS-002 | `make` and `make TOOLCHAIN=gcc` build; CMake build | pass |
 | HB-SYS-003, HB-SYS-004 | inspection of `src/main.c` | done |
 | HB-CAN-001 | `test_identifiers_and_lengths`; bit rate on the board only | SIL pass; board open |
-| HB-CAN-002 .. HB-CAN-005 | `test_serialization.c`, `test_counter_sequence`, `test_frame_period_at_quantum_resolution` | pass |
+| HB-CAN-002 .. HB-CAN-005 | `test_serialization.c`, `test_counter_sequence`, `test_frame_period` | pass |
 | HB-CAN-006 | `test_serialization.c` (little-endian host), `test_dbc.py` | pass |
 | HB-CAN-007 | `test_serialization.c`; LBUF = 0 by inspection | pass |
 | HB-CAN-008 | `test_frame_counts_in_window` | pass |
 | HB-CNT-001 .. HB-CNT-003 | `test_counters.c`, `test_counter_sequence`, `test_rollover_every_width`, `test_reset_restarts_counters` | pass |
-| HB-CNT-004 | `test_bus_lost_and_back` | pass |
+| HB-CNT-004 | `test_bus_taken_and_back` | pass |
 | HB-LED-001 .. HB-LED-003 | `test_edges_and_cycles`, `test_half_periods_and_duty` | pass |
 | HB-LED-004 | `test_all_off_before_start_and_active_low`, `test_first_edge_is_on` | pass |
-| HB-LED-005 | `test_bus_lost_and_back`, `test_transceiver_unpowered`, `test_led_phases_aligned` | pass |
+| HB-LED-005 | `test_bus_taken_and_back`, `test_bus_never_free`, `test_led_phases_aligned` | pass |
 | HB-LED-006 | inspection: no FlexPWM or eTimer set-up | done |
 | HB-RTOS-001 .. HB-RTOS-006 | `test_config_is_static_only`, `test_release_timing`, `test_diagnostics_healthy` | pass |
 | HB-MEM-001 .. HB-MEM-004 | build check (`Heartbeat.static-ok`), `test_no_allocator_linked`, `test_config_is_static_only` | pass |
 | HB-MEM-005, HB-MEM-006 | `make ram-report`, `test_stack_high_water` | pass |
 | HB-TX-001 .. HB-TX-003, HB-TX-005 | `test_diagnostics_healthy`; inspection | pass |
-| HB-TX-004 | board only, see the fault test below | **open** |
+| HB-TX-004 | `test_bus_taken_and_back`, `test_bus_never_free`; a missing node on the board only, see the fault test below | SIL pass; board open |
 | HB-TIM-001 .. HB-TIM-003 | `test_release_timing` | pass |
 | HB-DBC-001 | `test_dbc.py` | pass |
-| HB-BRD-001 | Rev. E in QEMU (Rev. E1 netlist); `make BOARD_REV=B` builds | Rev. E SIL pass; both revisions open on a board |
+| HB-BRD-001 | Rev. E on e200-rs; `make BOARD_REV=B` builds | Rev. E SIL pass; both revisions open on a board |
 | HB-ACC-001 .. HB-ACC-003 | SIL, above | SIL pass; board open |
 | HB-ACC-004 | this document | **open** |
 
-### What QEMU cannot show
+### What e200-rs cannot show
 
-- **No ACK, error frames and bus-off.** The QEMU FlexCAN model has no
-  error states. A frame goes on the bus when it is written, or, while its
-  pads are not muxed to CAN, stays in its mailbox. A harness cannot change
-  that at run time. Taking 12 V away (`ext-12v=off`) disconnects the bus,
-  but the model still completes the frames. So the mailbox timeout and
-  take-back (HB-TX-004), the error interrupt and the bus-off count are
-  verified on the board only. The SIL fault tests cover what the model
-  has: no transceiver supply (`test_transceiver_unpowered`) and a bus that
-  goes away and comes back (`test_bus_lost_and_back`).
-- **Bus timing.** Arbitration and bit times are not modelled.
-- **The SBC.** Its CAN mode and watchdog are not modelled.
+- **No ACK, error frames and bus-off.** Every frame is acknowledged. The SIL
+  fault tests let another node fill the bus with identifier 0 instead, so the
+  program's frames lose the arbitration and its mailboxes time out. The error
+  interrupt and the bus-off count are verified on the board only.
+- **The SBC.** The transceiver, its 12 V supply, its CAN mode and its watchdog
+  are not modelled.
 
 ## Physical hardware procedure
 
