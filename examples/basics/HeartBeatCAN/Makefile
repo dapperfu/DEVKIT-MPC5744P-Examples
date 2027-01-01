@@ -10,7 +10,7 @@
 #   make unit-test        - Host tests
 #   make dbc-test         - HeartBeatCAN.dbc shape
 #   make tool-test        - validate_heartbeat.py on a synthetic log
-#   make sil-test         - Records SIL as BLOCKED (STM and eTimer)
+#   make sil-test         - CAN counters and LED carrier on e200-rs
 #   make check            - unit-test, dbc-test, tool-test, sil-test
 ########################################################################
 
@@ -71,8 +71,8 @@ ${STATIC_OK}: ${ELF}
 	@touch "$@"
 
 ########################################################################
-# Host tests and the log tool. sil-test records BLOCKED. It is not a
-# functional pass. See docs/verification.md.
+# Host tests, the log tool, and the test on e200-rs, which needs e200-sim
+# (github.com/dapperfu/e200-emu-rs) in PATH or in E200_SIM.
 ########################################################################
 
 HOST_CC ?= cc
@@ -113,9 +113,7 @@ tool-test:
 		echo "error: bad endian log was accepted" >&2; exit 1; \
 	fi
 
-sil-test:
-	@echo "SIL BLOCKED: STM_0 is unimplemented (SIL_BLOCKING.md B3), so this image cannot run its scheduler in QEMU."
-	@echo "SIL BLOCKED: eTimer_0 is unimplemented (SIL_BLOCKING.md B4), so the PWM carrier cannot be checked in QEMU."
-	@echo "sil-test exits 0 to record that status. It is not a functional pass. See docs/verification.md."
+sil-test: ${ELF}
+	${PYTHON3} tests/sil_test.py "${ELF}"
 
 check: unit-test dbc-test tool-test sil-test
