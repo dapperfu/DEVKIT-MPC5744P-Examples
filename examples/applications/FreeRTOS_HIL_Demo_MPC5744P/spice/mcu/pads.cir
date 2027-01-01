@@ -1,0 +1,275 @@
+* Pads of the MPC5744P. g_<pad> and p_<pad> are what the MCU does (models/mcu.cir);
+* q_<pad> is what it reads; cs_<pad> is the sampling capacitor of an ADC input
+* Written by 'devkit-spice generate' from hardware/pinmux.csv: change that
+
+* PD10, J1-5: FlexPWM_0 A0
+Vg_pd10 g_pd10 0 DC 0
+Vp_pd10 p_pd10 0 DC 0
+X_pd10 pd10 g_pd10 p_pd10 q_pd10 vdd_hv_io PAD_IO
+* PD11, J1-7: FlexPWM_0 B0
+Vg_pd11 g_pd11 0 DC 0
+Vp_pd11 p_pd11 0 DC 0
+X_pd11 pd11 g_pd11 p_pd11 q_pd11 vdd_hv_io PAD_IO
+* PF0, J1-9: FlexPWM_0 A1
+Vg_pf0 g_pf0 0 DC 0
+Vp_pf0 p_pf0 0 DC 0
+X_pf0 pf0 g_pf0 p_pf0 q_pf0 vdd_hv_io PAD_IO
+* PD14, J1-11: FlexPWM_0 B1
+Vg_pd14 g_pd14 0 DC 0
+Vp_pd14 p_pd14 0 DC 0
+X_pd14 pd14 g_pd14 p_pd14 q_pd14 vdd_hv_io PAD_IO
+* PG3, J1-13: FlexPWM_0 A2
+Vg_pg3 g_pg3 0 DC 0
+Vp_pg3 p_pg3 0 DC 0
+X_pg3 pg3 g_pg3 p_pg3 q_pg3 vdd_hv_io PAD_IO
+* PG4, J1-15: FlexPWM_0 B2
+Vg_pg4 g_pg4 0 DC 0
+Vp_pg4 p_pg4 0 DC 0
+X_pg4 pg4 g_pg4 p_pg4 q_pg4 vdd_hv_io PAD_IO
+* PA0, J5-1: eTimer_0 ETC0
+Vg_pa0 g_pa0 0 DC 0
+Vp_pa0 p_pa0 0 DC 0
+X_pa0 pa0 g_pa0 p_pa0 q_pa0 vdd_hv_io PAD_IO
+* PA1, J5-3: eTimer_0 ETC1
+Vg_pa1 g_pa1 0 DC 0
+Vp_pa1 p_pa1 0 DC 0
+X_pa1 pa1 g_pa1 p_pa1 q_pa1 vdd_hv_io PAD_IO
+* PA2, J5-5: eTimer_0 ETC2 (boot pin ABS0)
+Vg_pa2 g_pa2 0 DC 0
+Vp_pa2 p_pa2 0 DC 0
+X_pa2 pa2 g_pa2 p_pa2 q_pa2 vdd_hv_io PAD_IO
+* PA3, J1-2: eTimer_0 ETC3 (boot pin ABS2)
+Vg_pa3 g_pa3 0 DC 0
+Vp_pa3 p_pa3 0 DC 0
+X_pa3 pa3 g_pa3 p_pa3 q_pa3 vdd_hv_io PAD_IO
+* PA4, J1-4: eTimer_0 ETC4 (boot pin FAB)
+Vg_pa4 g_pa4 0 DC 0
+Vp_pa4 p_pa4 0 DC 0
+X_pa4 pa4 g_pa4 p_pa4 q_pa4 vdd_hv_io PAD_IO
+* PE13, J3-8: eTimer_0 ETC5
+Vg_pe13 g_pe13 0 DC 0
+Vp_pe13 p_pe13 0 DC 0
+X_pe13 pe13 g_pe13 p_pe13 q_pe13 vdd_hv_io PAD_IO
+* PA5, J1-6: GPIO loop 0
+Vg_pa5 g_pa5 0 DC 0
+Vp_pa5 p_pa5 0 DC 0
+X_pa5 pa5 g_pa5 p_pa5 q_pa5 vdd_hv_io PAD_IO
+* PA6, J1-8: GPIO loop 1
+Vg_pa6 g_pa6 0 DC 0
+Vp_pa6 p_pa6 0 DC 0
+X_pa6 pa6 g_pa6 p_pa6 q_pa6 vdd_hv_io PAD_IO
+* PA7, J1-10: GPIO loop 2
+Vg_pa7 g_pa7 0 DC 0
+Vp_pa7 p_pa7 0 DC 0
+X_pa7 pa7 g_pa7 p_pa7 q_pa7 vdd_hv_io PAD_IO
+* PB6, J1-16: GPIO loop 0; SIUL2 REQ18
+Vg_pb6 g_pb6 0 DC 0
+Vp_pb6 p_pb6 0 DC 0
+X_pb6 pb6 g_pb6 p_pb6 q_pb6 vdd_hv_io PAD_IO
+* PE14, J3-10: GPIO loop 1; SIUL2 REQ26
+Vg_pe14 g_pe14 0 DC 0
+Vp_pe14 p_pe14 0 DC 0
+X_pe14 pe14 g_pe14 p_pe14 q_pe14 vdd_hv_io PAD_IO
+* PA12, J6-19: GPIO loop 2; SIUL2 REQ11
+Vg_pa12 g_pa12 0 DC 0
+Vp_pa12 p_pa12 0 DC 0
+X_pa12 pa12 g_pa12 p_pa12 q_pa12 vdd_hv_io PAD_IO
+* PA8, J1-12: Arm strap; internal pull-up
+Vg_pa8 g_pa8 0 DC 0
+Vp_pa8 p_pa8 0 DC 0
+X_pa8 pa8 g_pa8 p_pa8 q_pa8 vdd_hv_io PAD_IO
+* PE7, J1-14: Ground sense; ADC_0 AN6
+Vg_pe7 g_pe7 0 DC 0
+Vp_pe7 p_pe7 0 DC 0
+X_pe7 pe7 g_pe7 p_pe7 q_pe7 vdd_hv_io PAD_IO
+Xadc_pe7 pe7 cs_pe7 adc_smp ADC_IN
+* PB9, J4-5: ADC_0 and ADC_1 AN11
+Vg_pb9 g_pb9 0 DC 0
+Vp_pb9 p_pb9 0 DC 0
+X_pb9 pb9 g_pb9 p_pb9 q_pb9 vdd_hv_io PAD_IO
+Xadc_pb9 pb9 cs_pb9 adc_smp ADC_IN
+* PB10, J4-7: ADC_0 and ADC_1 AN12
+Vg_pb10 g_pb10 0 DC 0
+Vp_pb10 p_pb10 0 DC 0
+X_pb10 pb10 g_pb10 p_pb10 q_pb10 vdd_hv_io PAD_IO
+Xadc_pb10 pb10 cs_pb10 adc_smp ADC_IN
+* PB11, J4-9: ADC_0 and ADC_1 AN13
+Vg_pb11 g_pb11 0 DC 0
+Vp_pb11 p_pb11 0 DC 0
+X_pb11 pb11 g_pb11 p_pb11 q_pb11 vdd_hv_io PAD_IO
+Xadc_pb11 pb11 cs_pb11 adc_smp ADC_IN
+* PE12, RV1: ADC_1 AN6
+Vg_pe12 g_pe12 0 DC 0
+Vp_pe12 p_pe12 0 DC 0
+X_pe12 pe12 g_pe12 p_pe12 q_pe12 vdd_hv_io PAD_IO
+Xadc_pe12 pe12 cs_pe12 adc_smp ADC_IN
+* PF7, J6-4: Fault stimulus 0
+Vg_pf7 g_pf7 0 DC 0
+Vp_pf7 p_pf7 0 DC 0
+X_pf7 pf7 g_pf7 p_pf7 q_pf7 vdd_hv_io PAD_IO
+* PF11, J6-20: Fault stimulus 1
+Vg_pf11 g_pf11 0 DC 0
+Vp_pf11 p_pf11 0 DC 0
+X_pf11 pf11 g_pf11 p_pf11 q_pf11 vdd_hv_io PAD_IO
+* PF10, J6-18: Fault stimulus 2
+Vg_pf10 g_pf10 0 DC 0
+Vp_pf10 p_pf10 0 DC 0
+X_pf10 pf10 g_pf10 p_pf10 q_pf10 vdd_hv_io PAD_IO
+* PA9, J6-17: FlexPWM_0 FAULT0
+Vg_pa9 g_pa9 0 DC 0
+Vp_pa9 p_pa9 0 DC 0
+X_pa9 pa9 g_pa9 p_pa9 q_pa9 vdd_hv_io PAD_IO
+* PD6, J5-4: FlexPWM_0 FAULT1
+Vg_pd6 g_pd6 0 DC 0
+Vp_pd6 p_pd6 0 DC 0
+X_pd6 pd6 g_pd6 p_pd6 q_pd6 vdd_hv_io PAD_IO
+* PD8, J5-8: FlexPWM_0 FAULT3
+Vg_pd8 g_pd8 0 DC 0
+Vp_pd8 p_pd8 0 DC 0
+X_pd8 pd8 g_pd8 p_pd8 q_pd8 vdd_hv_io PAD_IO
+* PF4, J6-1: SENT stimulus 0
+Vg_pf4 g_pf4 0 DC 0
+Vp_pf4 p_pf4 0 DC 0
+X_pf4 pf4 g_pf4 p_pf4 q_pf4 vdd_hv_io PAD_IO
+* PF5, J6-2: SENT stimulus 1
+Vg_pf5 g_pf5 0 DC 0
+Vp_pf5 p_pf5 0 DC 0
+X_pf5 pf5 g_pf5 p_pf5 q_pf5 vdd_hv_io PAD_IO
+* PF6, J6-3: SENT stimulus 2
+Vg_pf6 g_pf6 0 DC 0
+Vp_pf6 p_pf6 0 DC 0
+X_pf6 pf6 g_pf6 p_pf6 q_pf6 vdd_hv_io PAD_IO
+* PD5, J5-2: SENT0 RX0
+Vg_pd5 g_pd5 0 DC 0
+Vp_pd5 p_pd5 0 DC 0
+X_pd5 pd5 g_pd5 p_pd5 q_pd5 vdd_hv_io PAD_IO
+* PG10, J5-19: SENT0 RX1
+Vg_pg10 g_pg10 0 DC 0
+Vp_pg10 p_pg10 0 DC 0
+X_pg10 pg10 g_pg10 p_pg10 q_pg10 vdd_hv_io PAD_IO
+* PD7, J5-6: SENT1 RX0
+Vg_pd7 g_pd7 0 DC 0
+Vp_pd7 p_pd7 0 DC 0
+X_pd7 pd7 g_pd7 p_pd7 q_pd7 vdd_hv_io PAD_IO
+* PB0, P111: CAN0_TX through the FS6500
+Vg_pb0 g_pb0 0 DC 0
+Vp_pb0 p_pb0 0 DC 0
+X_pb0 pb0 g_pb0 p_pb0 q_pb0 vdd_hv_io PAD_IO
+* PB1, P111: CAN0_RX through the FS6500
+Vg_pb1 g_pb1 0 DC 0
+Vp_pb1 p_pb1 0 DC 0
+X_pb1 pb1 g_pb1 p_pb1 q_pb1 vdd_hv_io PAD_IO
+* PA14, J5-15: CAN1_TX
+Vg_pa14 g_pa14 0 DC 0
+Vp_pa14 p_pa14 0 DC 0
+X_pa14 pa14 g_pa14 p_pa14 q_pa14 vdd_hv_io PAD_IO
+* PA15, J5-13: CAN1_RX
+Vg_pa15 g_pa15 0 DC 0
+Vp_pa15 p_pa15 0 DC 0
+X_pa15 pa15 g_pa15 p_pa15 q_pa15 vdd_hv_io PAD_IO
+* PB2, USB: LINFlexD_0 TX to OpenSDA
+Vg_pb2 g_pb2 0 DC 0
+Vp_pb2 p_pb2 0 DC 0
+X_pb2 pb2 g_pb2 p_pb2 q_pb2 vdd_hv_io PAD_IO
+* PB3, USB: LINFlexD_0 RX from OpenSDA
+Vg_pb3 g_pb3 0 DC 0
+Vp_pb3 p_pb3 0 DC 0
+X_pb3 pb3 g_pb3 p_pb3 q_pb3 vdd_hv_io PAD_IO
+* PF14, J3-14: LINFlexD_1 TX
+Vg_pf14 g_pf14 0 DC 0
+Vp_pf14 p_pf14 0 DC 0
+X_pf14 pf14 g_pf14 p_pf14 q_pf14 vdd_hv_io PAD_IO
+* PF15, J3-16: LINFlexD_1 RX
+Vg_pf15 g_pf15 0 DC 0
+Vp_pf15 p_pf15 0 DC 0
+X_pf15 pf15 g_pf15 p_pf15 q_pf15 vdd_hv_io PAD_IO
+* PC11, D7: RGB LED red; active low
+Vg_pc11 g_pc11 0 DC 0
+Vp_pc11 p_pc11 0 DC 0
+X_pc11 pc11 g_pc11 p_pc11 q_pc11 vdd_hv_io PAD_IO
+* PC12, D7: RGB LED green; active low
+Vg_pc12 g_pc12 0 DC 0
+Vp_pc12 p_pc12 0 DC 0
+X_pc12 pc12 g_pc12 p_pc12 q_pc12 vdd_hv_io PAD_IO
+* PC13, D7: RGB LED blue; active low
+Vg_pc13 g_pc13 0 DC 0
+Vp_pc13 p_pc13 0 DC 0
+X_pc13 pc13 g_pc13 p_pc13 q_pc13 vdd_hv_io PAD_IO
+* PF12, SW1: Start the tests
+Vg_pf12 g_pf12 0 DC 0
+Vp_pf12 p_pf12 0 DC 0
+X_pf12 pf12 g_pf12 p_pf12 q_pf12 vdd_hv_io PAD_IO
+* PF13, SW2: Clear the results
+Vg_pf13 g_pf13 0 DC 0
+Vp_pf13 p_pf13 0 DC 0
+X_pf13 pf13 g_pf13 p_pf13 q_pf13 vdd_hv_io PAD_IO
+* PC4
+Vg_pc4 g_pc4 0 DC 0
+Vp_pc4 p_pc4 0 DC 0
+X_pc4 pc4 g_pc4 p_pc4 q_pc4 vdd_hv_io PAD_IO
+* PC5
+Vg_pc5 g_pc5 0 DC 0
+Vp_pc5 p_pc5 0 DC 0
+X_pc5 pc5 g_pc5 p_pc5 q_pc5 vdd_hv_io PAD_IO
+* PC6
+Vg_pc6 g_pc6 0 DC 0
+Vp_pc6 p_pc6 0 DC 0
+X_pc6 pc6 g_pc6 p_pc6 q_pc6 vdd_hv_io PAD_IO
+* PC7
+Vg_pc7 g_pc7 0 DC 0
+Vp_pc7 p_pc7 0 DC 0
+X_pc7 pc7 g_pc7 p_pc7 q_pc7 vdd_hv_io PAD_IO
+* PC14
+Vg_pc14 g_pc14 0 DC 0
+Vp_pc14 p_pc14 0 DC 0
+X_pc14 pc14 g_pc14 p_pc14 q_pc14 vdd_hv_io PAD_IO
+* PD9
+Vg_pd9 g_pd9 0 DC 0
+Vp_pd9 p_pd9 0 DC 0
+X_pd9 pd9 g_pd9 p_pd9 q_pd9 vdd_hv_io PAD_IO
+* PD12
+Vg_pd12 g_pd12 0 DC 0
+Vp_pd12 p_pd12 0 DC 0
+X_pd12 pd12 g_pd12 p_pd12 q_pd12 vdd_hv_io PAD_IO
+* PB14
+Vg_pb14 g_pb14 0 DC 0
+Vp_pb14 p_pb14 0 DC 0
+X_pb14 pb14 g_pb14 p_pb14 q_pb14 vdd_hv_io PAD_IO
+
+* All ADC inputs sample while adc_smp is 1 V
+Vadc_smp adc_smp 0 DC 1
+
+* Pads on the headers that stay in their reset state
+X_pa10 pa10 PAD_HIZ
+X_pa11 pa11 PAD_HIZ
+X_pa13 pa13 PAD_HIZ
+X_pb7 pb7 PAD_HIZ
+X_pb8 pb8 PAD_HIZ
+X_pb12 pb12 PAD_HIZ
+X_pb13 pb13 PAD_HIZ
+X_pb15 pb15 PAD_HIZ
+X_pc0 pc0 PAD_HIZ
+X_pc1 pc1 PAD_HIZ
+X_pc2 pc2 PAD_HIZ
+X_pc10 pc10 PAD_HIZ
+X_pe0 pe0 PAD_HIZ
+X_pe2 pe2 PAD_HIZ
+X_pe4 pe4 PAD_HIZ
+X_pe5 pe5 PAD_HIZ
+X_pe6 pe6 PAD_HIZ
+X_pe9 pe9 PAD_HIZ
+X_pe10 pe10 PAD_HIZ
+X_pe11 pe11 PAD_HIZ
+X_pe15 pe15 PAD_HIZ
+X_pf3 pf3 PAD_HIZ
+X_pf8 pf8 PAD_HIZ
+X_pf9 pf9 PAD_HIZ
+X_pg2 pg2 PAD_HIZ
+X_pg5 pg5 PAD_HIZ
+X_pg6 pg6 PAD_HIZ
+X_pg7 pg7 PAD_HIZ
+X_pg8 pg8 PAD_HIZ
+X_pg9 pg9 PAD_HIZ
+X_pg11 pg11 PAD_HIZ
+X_pj8 pj8 PAD_HIZ
+X_pj9 pj9 PAD_HIZ
