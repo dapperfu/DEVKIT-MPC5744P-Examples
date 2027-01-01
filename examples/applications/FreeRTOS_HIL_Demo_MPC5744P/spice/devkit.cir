@@ -1,0 +1,12 @@
+* DEVKIT-MPC5744P Rev. E1: the whole board, without a harness
+* Include this, one of harness/*.cir, and a .tran line
+.options method=gear reltol=2e-3 abstol=1n vntol=10u gmin=1e-12 itl4=50
+.global one inrst ninrst ref_io
+.include models/mcu.cir
+.include models/parts.cir
+.include board/power.cir
+.include board/peripherals.cir
+.include board/translators.cir
+.include board/comms.cir
+.include board/connectors.cir
+.include mcu/pads.cir
