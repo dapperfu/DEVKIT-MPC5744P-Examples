@@ -52,7 +52,8 @@ CAN messages, every 100 ms (Turn_Signal_MPC5744P.dbc describes them)
   0x7E1         XCP responses and DAQ packets, board to master
 
   With can-utils and cantools on a Linux PC:
-  candump can0 | cantools decode Turn_Signal_MPC5744P.dbc
+  candump can0 | cantools decode --no-strict Turn_Signal_MPC5744P.dbc
+  (--no-strict: XCP frames may be shorter than 8 bytes)
 
 UART, one line every 100 ms
   sw1=0 sw2=1 pot=4095 red=0 green=0 blue=1 mode=right lane=1 left=2 period=500 count=7
