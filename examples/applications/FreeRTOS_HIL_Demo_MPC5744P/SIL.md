@@ -24,6 +24,7 @@ Differences from the board:
 
 - `FAULT_ResponseLimit_us` is 1000 in place of 10: a fault crosses two wires of 200 µs. HIL-PWM-005 shows 400.2 µs, nearly all of it harness.
 - The board model connects PB9, PB10 and PB11 to ADC_1 only. The harness sets the same inputs of ADC_0 over QMP. That the two agree exactly is therefore no evidence about the converters.
+- No test judges `HIL_GroundVoltage_V` (PE7 on ADC_0 AN6). A pass says nothing about the analog path of that pin.
 - The time of HIL-CAN-003 is not judged, only that no frame is lost.
 
 ## Measured
@@ -40,7 +41,7 @@ Differences from the board:
 | CAN against XCP waveform | 200 frames, all equal |
 | Tick interrupts | about 250 a second in place of 1000 |
 | Kernel tick against PIT_0 | 3760 ms and 3760 ms |
-| Least stack left | 74 % |
+| Least stack left | 72 % |
 
 ## The tests can fail
 
