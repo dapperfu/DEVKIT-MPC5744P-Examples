@@ -1,220 +1,191 @@
-"""The jumper harness of hardware/harness.csv, for the emulated board.
+"""The board and its jumper harness on e200-rs, for the tests of host/.
 
-QEMU stops every quantum and tells which nets changed, at which time. A wire
-repeats those edges on its other end one quantum later, each at its own time:
-the delay is constant, so frequency and duty cycle are exact. An RC filter is
-integrated over the same edges and its voltage set once per quantum.
+The wires of hardware/harness.csv become nets of the emulator, so a signal
+passes them in no time, and an unconnected wire can be left out. Only the RC
+filters are worked out here, from the edges of their PWM signals.
 
-Everything runs in a thread: the tests talk to the board over CAN meanwhile.
+Time moves only while a test waits. The same run gives the same result again,
+however busy the computer is.
 """
 import csv
-import json
 import math
 import os
-import socket
-import threading
-import time
+import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "tests"))
 
-LEVEL = {"low": 0, "high": 1}
-ADC0_CHANNEL = {"J4-5": 11, "J4-7": 12, "J4-9": 13}
+from e200_sil import HIGH, LOW, US, Client, analog
 
+from canbus import Bus
 
-class Qmp:
-    def __init__(self, path):
-        self.file = connect(path).makefile("rw", encoding="utf-8")
-        self.file.readline()
-        self._send([dict(execute="qmp_capabilities")])
-
-    def _send(self, commands):
-        self.file.write("".join(json.dumps(c) + "\n" for c in commands))
-        self.file.flush()
-        left = len(commands)
-        while left:
-            msg = json.loads(self.file.readline())
-            if "error" in msg:
-                raise RuntimeError("QMP: %s" % msg["error"]["desc"])
-            left -= "return" in msg
-
-    def set_inputs(self, values):
-        self._send([dict(execute="qom-set", arguments=dict(
-            path="/machine/soc/adc_0", property="input[%d]" % ch, value=v)) for ch, v in values])
+PS = 1e-12
+VIO = 3300000.0             # uV
+UART_TX, UART_RX = "dut.PB2", "dut.PB3"     # LINFlexD_0, the OpenSDA port
 
 
 class Rc:
-    def __init__(self, dst, tau_ns, high_mv):
-        self.dst, self.tau, self.high = dst, tau_ns, high_mv
-        self.v, self.level, self.t, self.sent = 0.0, 0, 0, None
+    def __init__(self, source, pin, tau_ms):
+        self.source, self.pin, self.tau = source, pin, tau_ms * 1e9
+        self.uv, self.high, self.time, self.sent = 0.0, False, 0, None
 
-    def advance(self, t):
-        goal = self.high if self.level else 0.0
-        self.v = goal + (self.v - goal) * math.exp(-(t - self.t) / self.tau)
-        self.t = t
+    def advance(self, time):
+        goal = VIO if self.high else 0.0
+        self.uv = goal + (self.uv - goal) * math.exp(-(time - self.time) / self.tau)
+        self.time = time
 
 
-class SilHarness(threading.Thread):
-    def __init__(self, sil_path, address, netlist, harness_csv, quantum_ns, tau_ms, on_error=None,
-                 qmp=None):
-        super().__init__(daemon=True)
-        import sys
-        sys.path.insert(0, sil_path)
-        import e200_sil
-        end = time.monotonic() + 20
-        while not os.path.exists(address) and time.monotonic() < end:
-            time.sleep(0.02)
-        self.h = e200_sil.Harness(address, timeout=60, connect_timeout=20)
-        self.h.sock.settimeout(60)
-        ready = self.h.hello(mode="lockstep", quantum_ns=quantum_ns, observe="batch",
-                             map_hash=e200_sil.map_hash(netlist))
-        self.quantum = quantum_ns
-        self.net_of = {c["id"]: c["net"] for c in ready["conns"] if c.get("net")}
-        self.wires, self.rcs, self.grounds = {}, {}, []
+class Harness:
+    def __init__(self, client, harness_csv, tau_ms, quantum_us, without=()):
+        self.client, self.quantum = client, quantum_us * US
+        self.time = int(client.ready()["time"])
+        self.cans, self.rcs, self.uart = [], [], None
         with open(harness_csv, newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                if row["kind"] == "wire":
-                    self.wires.setdefault(self.net_of[row["from"]], []).append(row["to"])
-                elif row["kind"] == "rc":
-                    self.rcs.setdefault(self.net_of[row["from"]], []).append(
-                        Rc(row["to"], tau_ms * 1e6, 3300.0))
-                elif row["kind"] == "ground":
-                    self.grounds.append(row["from"])
-        # QEMU connects the shared analog pads to ADC_1 only: set ADC_0 too
-        self.qmp = Qmp(qmp) if qmp else None
-        self.adc0 = []
-        self.todo = []
-        self.lock = threading.Lock()
-        self.now = self.h.sync["t"]
-        self.end = False
-        self.error = None
-        self.edges = {}
-        self.on_error = on_error
-        for pin in self.grounds:
-            self.strap(pin, True)
+            every = list(csv.DictReader(f))
+        rows = [r for r in every if r["id"] not in without]
+        # An open ADC pin still has some voltage
+        for r in every:
+            if r["id"] in without and r["kind"] == "rc":
+                client.drive("dut." + r["to"], analog(1000000))
+            elif r["id"] in without and r["from"] == "J1-14":
+                client.drive("dut.J1-14", analog(round(VIO)))      # its pull-up
+        nets = {}
+        for r in rows:
+            if r["kind"] in ("wire", "uart"):
+                nets.setdefault(r["from"], []).append(r["to"])
+            elif r["kind"] == "rc":
+                self.rcs.append(Rc("dut." + r["from"], "dut." + r["to"], tau_ms))
+            elif r["kind"] == "ground":
+                self.ground(r["from"], True)
+        for a, others in nets.items():
+            client.connect("wire_" + a, ["dut." + pin for pin in [a] + others])
+        client.drive(UART_RX, HIGH)
+        client.capture(UART_TX, *sorted({rc.source for rc in self.rcs}))
+        self._filters()
 
-    def strap(self, pin, closed):
-        with self.lock:
-            self.todo.append(dict(id=pin, value=0 if closed else None))
+    def ground(self, pin, closed):
+        """The strap J1-12, or the ground sense J1-14, which the ADC reads too"""
+        if closed:
+            self.client.drive("dut." + pin, analog(0) if pin == "J1-14" else LOW)
+        else:
+            self.client.release("dut." + pin)
 
-    def drive_pot(self, value):
-        with self.lock:
-            self.todo.append(dict(id="part:RV1", value=value))
+    def _filters(self):
+        for rc in self.rcs:
+            uv = round(rc.uv)
+            if rc.sent is None or abs(uv - rc.sent) >= 200:
+                rc.sent = uv
+                self.client.drive(rc.pin, analog(uv))
 
-    def _step(self):
-        h, out = self.h, []
-        with self.lock:
-            todo, self.todo = self.todo, []
+    def now(self):
+        return self.time * PS
 
-        def send(kind, **f):
-            f.update(v=2, seq=h.seq, type=kind)
-            h.seq += 1
-            out.append(json.dumps(f))
-        for d in todo:
-            send("DRIVE", **d)
-        for t, pin, value in self.pending:
-            send("DRIVE", id=pin, value=value, t=max(t, self.now + 1))
-        for rcs in self.rcs.values():
-            for rc in rcs:
-                mv = round(rc.v)
-                if rc.sent is None or abs(mv - rc.sent) >= 3:   # 3 mV
-                    rc.sent = mv
-                    send("DRIVE", id=rc.dst, mode="analog", mv=mv)
-                    self.adc0.append((ADC0_CHANNEL[rc.dst], min(4095, mv * 4096 // 3300)))
-        send("CONTINUE", ref=h.sync["seq"])
-        if self.qmp and self.adc0:
-            self.qmp.set_inputs(self.adc0)
-            self.adc0 = []
-        h.file.write("\n".join(out) + "\n")
-        h.file.flush()
-        edges = []
+    def advance(self, until):
+        run = self.client.run_until(until)
+        if run.reason != "time_reached":
+            raise RuntimeError("the emulator stopped at %.6f s: %s" % (run.time * PS, run.stop))
+        self.time = run.time
+        for e in self.client.edges():
+            if e.endpoint == UART_TX:
+                if self.uart:
+                    self.uart.edge(e.time, e.state != "low")
+            for rc in self.rcs:
+                if rc.source == e.endpoint:
+                    rc.advance(e.time)
+                    rc.high = e.state == "high"
+        if self.client.lost_edges:
+            raise RuntimeError("the emulator lost edges: shorten quantum_us")
+        for rc in self.rcs:
+            rc.advance(self.time)
+        self._filters()
+        for can in self.cans:
+            can.poll()
+
+    def wait(self, done, timeout):
+        end = self.time + round(timeout / PS)
         while True:
-            msg = json.loads(h.file.readline())
-            kind = msg["type"]
-            if kind == "EDGE_BATCH":
-                edges += msg["edges"]
-            elif kind == "SYNC":
-                h.sync = msg
-                break
-            elif kind == "ERROR":
-                raise RuntimeError("QEMU: %s: %s" % (msg["code"], msg["message"]))
-        self.now = h.sync["t"]
-        self.pending = []
-        for e in edges:
-            net = e.get("net")
-            level = LEVEL.get(e["value"])
-            if level is None or e.get("cause") == "harness":
-                continue
-            for pin in self.wires.get(net, ()):
-                self.pending.append((e["t"] + self.quantum, pin, level))
-                self.edges[pin] = self.edges.get(pin, 0) + 1
-            for rc in self.rcs.get(net, ()):
-                rc.advance(e["t"])
-                rc.level = level
-        self.pending.sort(key=lambda p: p[0])
-        for rcs in self.rcs.values():
-            for rc in rcs:
-                rc.advance(self.now)
-
-    def run(self):
-        self.pending = []
-        try:
-            while not self.end:
-                self._step()
-        except Exception as e:
-            if not self.end:
-                self.error = e
-                if self.on_error:
-                    self.on_error(e)
-
-    def close(self):
-        self.end = True
-        self.join(5)
+            if done():
+                return True
+            if self.time >= end:
+                return False
+            self.advance(min(end, self.time + self.quantum))
 
 
-class Echo(threading.Thread):
-    """LINFlexD_1 as a socket: the jumper J3-14 to J3-16"""
+class SimCan(Bus):
+    """A CAN network of the emulator, like canbus.CanBus"""
 
-    def __init__(self, path):
-        super().__init__(daemon=True)
-        self.sock = connect(path)
+    def __init__(self, harness, network):
+        super().__init__()
+        self.harness, self.network, self.cursor = harness, network, 0
+        self.now, self.wait = harness.now, harness.wait
+        harness.cans.append(self)
 
-    def run(self):
-        while True:
-            try:
-                data = self.sock.recv(4096)
-                if not data:
-                    return
-                self.sock.sendall(data)
-            except OSError:
-                return
+    def send(self, can_id, data):
+        self.harness.client.can_send(self.network, can_id, bytes(data))
+
+    def poll(self):
+        frames, self.cursor = self.harness.client.can_receive(self.network, self.cursor)
+        if self.harness.client.lost_frames:
+            raise RuntimeError("the emulator lost CAN frames: shorten quantum_us")
+        for f in frames:
+            if not (f.extended or f.remote or f.fd) and f.source.startswith("dut"):
+                for fn in list(self.listeners):
+                    fn(f.time * PS, f.id, f.data)
 
 
-class SocketPort:
-    """A serial port of QEMU, like host/serialport.SerialPort"""
+class SimPort:
+    """The PC's end of the serial port, bit by bit: like serialport.SerialPort"""
 
-    def __init__(self, path):
-        self.sock = connect(path)
+    def __init__(self, harness, baud=115200):
+        self.harness, self.bit = harness, 1e12 / baud
+        self.now = harness.now
+        self.free = 0               # the line to the board is free from here on
+        self.edges = []             # (time, level) of the line from the board
+        self.level = True
+        harness.uart = self
 
     def write(self, data):
-        self.sock.sendall(data)
+        t, points, last = max(self.free, self.harness.time + US), [], True
+        for byte in data:
+            for bit in [0] + [byte >> i & 1 for i in range(8)] + [1]:
+                if bool(bit) != last:
+                    last = bool(bit)
+                    points.append((round(t), HIGH if last else LOW))
+                t += self.bit
+        self.free = t
+        self.harness.client.wave({UART_RX: points})
+
+    def edge(self, time, level):
+        self.edges.append((time, level))
+
+    def _bytes(self):
+        """The bytes whose stop bit has passed"""
+        out = bytearray()
+        while True:
+            while self.edges and (self.edges[0][1] or not self.level):
+                self.level = self.edges.pop(0)[1]
+            if not self.edges or self.edges[0][0] + 9.5 * self.bit > self.harness.time:
+                return bytes(out)
+            start, level, bits = self.edges[0][0], True, []
+            for i in range(10):
+                while self.edges and self.edges[0][0] <= start + (i + 0.5) * self.bit:
+                    level = self.edges.pop(0)[1]
+                bits.append(level)
+            self.level = level
+            if not bits[0] and bits[9]:
+                out.append(sum(b << i for i, b in enumerate(bits[1:9])))
 
     def read(self, timeout):
-        self.sock.settimeout(timeout)
-        try:
-            return self.sock.recv(4096)
-        except (socket.timeout, TimeoutError):
-            return b""
+        got = []
+
+        def ready():
+            data = self._bytes()
+            if data:
+                got.append(data)
+            return got
+        self.harness.wait(ready, timeout)
+        return b"".join(got)
 
 
-def connect(path):
-    """A Unix socket that QEMU is about to make"""
-    end = time.monotonic() + 20
-    while True:
-        s = socket.socket(socket.AF_UNIX)
-        try:
-            s.connect(path)
-            return s
-        except OSError:
-            s.close()
-            if time.monotonic() > end:
-                raise
-            time.sleep(0.05)
+def connect(path, timeout=900):
+    return Client.unix(path, timeout)

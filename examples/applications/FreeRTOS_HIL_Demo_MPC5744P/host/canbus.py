@@ -1,4 +1,4 @@
-"""One CAN interface over Linux SocketCAN, with the standard library only."""
+"""A CAN bus for the tests: Linux SocketCAN, standard library only."""
 import select
 import socket
 import struct
@@ -10,23 +10,80 @@ TSTAMP = struct.Struct("@ll")
 SO_TIMESTAMP = getattr(socket, "SO_TIMESTAMP", 29)     # Linux, not named by Python
 
 
-class CanBus:
-    """Receives in a thread, so that no frame is lost while a test computes.
+class Bus:
+    """What the tests need of a CAN bus and its clock.
 
-    Every frame is (time, id, data). add_listener() gets each one as it comes;
-    recv() waits for one.
+    A subclass has send(can_id, data), now() in seconds and
+    wait(done, timeout), which lets time pass until done() is true. So the
+    same tests run in real time on the board and in virtual time on e200-rs.
     """
 
+    def __init__(self):
+        self.listeners = []
+
+    def add_listener(self, fn):
+        """fn(time, id, data) for every frame"""
+        self.listeners.append(fn)
+
+    def remove_listener(self, fn):
+        self.listeners.remove(fn)
+
+    def sleep(self, seconds):
+        self.wait(lambda: False, seconds)
+
+    def collect(self, ids, done, timeout):
+        """Frames with one of these ids until done(frames) or the timeout."""
+        frames = []
+
+        def fn(when, can_id, data):
+            if can_id in ids:
+                frames.append((when, can_id, data))
+        self.add_listener(fn)
+        try:
+            self.wait(lambda: done(frames), timeout)
+            return list(frames)
+        finally:
+            self.remove_listener(fn)
+
+    def request(self, can_id, data, answer_bus, answer_id, match, timeout):
+        """Send, and wait for the answer; (round trip in s, data) or None."""
+        got = []
+
+        def fn(when, rx_id, rx):
+            if rx_id == answer_id and match(rx):
+                got.append((when, rx))
+        answer_bus.add_listener(fn)
+        try:
+            t0 = self.now()
+            self.send(can_id, data)
+            answer_bus.wait(lambda: got, timeout)
+            return (got[0][0] - t0, got[0][1]) if got else None
+        finally:
+            answer_bus.remove_listener(fn)
+
+
+class CanBus(Bus):
+    """Linux SocketCAN. Receives in a thread, so that no frame is lost while a
+    test computes."""
+
     def __init__(self, name):
+        super().__init__()
         self.name = name
         self.sock = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 << 20)
         self.sock.setsockopt(socket.SOL_SOCKET, SO_TIMESTAMP, 1)
         self.sock.bind((name,))
-        self.listeners = []
+        self.cond = threading.Condition()
         self.stop = False
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
+
+    def now(self):
+        return time.time()              # the clock of the time stamps
+
+    def wait(self, done, timeout):
+        with self.cond:
+            return bool(self.cond.wait_for(done, timeout))
 
     def _run(self):
         while not self.stop:
@@ -44,14 +101,10 @@ class CanBus:
             can_id, dlc, data = FRAME.unpack(raw)
             if can_id & 0xE0000000:     # extended, remote or error frame
                 continue
-            for fn in list(self.listeners):
-                fn(when, can_id, data[:dlc])
-
-    def add_listener(self, fn):
-        self.listeners.append(fn)
-
-    def remove_listener(self, fn):
-        self.listeners.remove(fn)
+            with self.cond:
+                for fn in list(self.listeners):
+                    fn(when, can_id, data[:dlc])
+                self.cond.notify_all()
 
     def send(self, can_id, data):
         frame = FRAME.pack(can_id, len(data), bytes(data).ljust(8, b"\0"))
@@ -63,44 +116,6 @@ class CanBus:
                 if e.errno != 105:      # ENOBUFS: the interface queue is full
                     raise
                 time.sleep(0.001)
-
-    def collect(self, ids, done, timeout):
-        """Frames with one of these ids until done(frames) or the timeout."""
-        frames = []
-        cond = threading.Condition()
-
-        def fn(when, can_id, data):
-            if can_id in ids:
-                with cond:
-                    frames.append((when, can_id, data))
-                    cond.notify()
-        self.add_listener(fn)
-        try:
-            with cond:
-                cond.wait_for(lambda: done(frames), timeout)
-                return list(frames)
-        finally:
-            self.remove_listener(fn)
-
-    def request(self, can_id, data, answer_bus, answer_id, match, timeout):
-        """Send, and wait for the answer; (round trip in s, data) or None."""
-        got = []
-        cond = threading.Condition()
-
-        def fn(when, rx_id, rx):
-            if rx_id == answer_id and match(rx):
-                with cond:
-                    got.append((time.time(), rx))
-                    cond.notify()
-        answer_bus.add_listener(fn)
-        try:
-            t0 = time.time()
-            self.send(can_id, data)
-            with cond:
-                cond.wait_for(lambda: got, timeout)
-            return (got[0][0] - t0, got[0][1]) if got else None
-        finally:
-            answer_bus.remove_listener(fn)
 
     def close(self):
         self.stop = True

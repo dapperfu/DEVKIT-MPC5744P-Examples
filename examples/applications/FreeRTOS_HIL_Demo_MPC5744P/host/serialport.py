@@ -43,6 +43,9 @@ class SerialPort:
             return os.read(self.fd, 4096)
         return b""
 
+    def now(self):
+        return time.monotonic()
+
     def close(self):
         os.close(self.fd)
 
@@ -50,10 +53,10 @@ class SerialPort:
 def exchange(port, kind, payload, timeout):
     """Send a request; the payload of its answer, or None."""
     port.write(packet(kind, payload))
-    end = time.monotonic() + timeout
+    end = port.now() + timeout
     buf = b""
-    while time.monotonic() < end:
-        buf += port.read(0.05)
+    while port.now() < end:
+        buf += port.read(0.005)
         i = buf.find(b"\xA5\x5A")
         if i >= 0 and len(buf) >= i + 4 and len(buf) >= i + 6 + buf[i + 3]:
             n = buf[i + 3]

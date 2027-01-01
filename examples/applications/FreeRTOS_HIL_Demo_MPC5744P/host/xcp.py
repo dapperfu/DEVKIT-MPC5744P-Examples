@@ -3,9 +3,8 @@
 Small on purpose, and with the standard library only. Any other master (pyXCP,
 CANape) works with the same A2L file.
 """
-import queue
+import collections
 import struct
-import time
 
 import a2l
 
@@ -24,7 +23,7 @@ class Xcp:
         self.bus = bus
         self.timeout = timeout
         self.sym = a2l.load(a2l_path)
-        self.answers = queue.Queue()
+        self.answers = collections.deque()
         self.daq_fn = None
         bus.add_listener(self._rx)
 
@@ -32,20 +31,18 @@ class Xcp:
         if can_id != DTO or not data:
             return
         if data[0] >= 0xFC:
-            self.answers.put(data)
+            self.answers.append(data)
         elif self.daq_fn:
             self.daq_fn(when, data)
 
     def command(self, *data, timeout=None):
-        while not self.answers.empty():
-            self.answers.get_nowait()
+        self.answers.clear()
         self.bus.send(CRO, bytes(data))
-        end = time.monotonic() + (timeout or self.timeout)
+        end = self.bus.now() + (timeout or self.timeout)
         while True:
-            try:
-                r = self.answers.get(timeout=max(0.0, end - time.monotonic()))
-            except queue.Empty:
-                raise TimeoutError("XCP: no answer to 0x%02X" % data[0]) from None
+            if not self.bus.wait(lambda: self.answers, max(0.0, end - self.bus.now())):
+                raise TimeoutError("XCP: no answer to 0x%02X" % data[0])
+            r = self.answers.popleft()
             if r[0] == 0xFF:
                 return r
             if r[0] == 0xFE:

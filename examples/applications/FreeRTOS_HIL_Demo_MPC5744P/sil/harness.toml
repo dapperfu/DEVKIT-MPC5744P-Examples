@@ -1,26 +1,12 @@
-# The emulated board and its harness. The wires themselves are those of
+# The harness for e200-rs. The wires themselves are those of
 # hardware/harness.csv.
 
-[qemu]
-# The e200 fork, github.com/dapperfu/qemu, with the sil= interface
-binary = "/opt/e200-toolchain/bin/qemu-system-e200"
-# Its source: scripts/e200_sil.py and plans/devkit-mpc5744p-nets.tsv
-source = "/keg/projects/qemu/qemu-powerpc-e200-eabi"
-# 2^3 ns per instruction: 125 million a second
-icount_shift = 3
-
 [harness]
+# How often the filter voltages are set and the CAN frames fetched
 quantum_us = 200
+# 47 kohm and 220 nF
 rc_tau_ms = 10.34
-pot = 2048
 
 [tests]
-# Without HIL-SENT-001 and -002 (bits 21, 22): SRX has no pins in QEMU
+# Without HIL-SENT-001 and -002 (bits 21, 22): e200-rs has no SENT receiver
 select = 0xFF9FFFFF
-# Host time the tests allow, as a multiple of that on the board
-slow = 30.0
-
-[calibrations]
-# A wire takes one quantum here, and the answer comes back over another
-FAULT_ResponseLimit_us = 1000
-GPIO_Settle_ms = 2

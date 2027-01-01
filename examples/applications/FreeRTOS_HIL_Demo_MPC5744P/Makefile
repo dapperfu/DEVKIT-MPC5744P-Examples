@@ -13,7 +13,7 @@
 #   make dbc                - Write the DBC file from host/make_dbc.py
 #   make flash              - Flash to board (requires opensda)
 #   make test-unit          - Host tests of the code without registers
-#   make test-sil           - The self-tests in QEMU, with a virtual harness
+#   make test-sil           - The self-tests on e200-rs, the emulator
 #   make test-hil           - The tests on the board (CAN, UART)
 #   make test-hil-endurance - The same for an hour (HOURS=24 for a day)
 #   make report             - reports/report.md from the last results

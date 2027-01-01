@@ -5,7 +5,7 @@
                   --can1 can1 --uart /dev/ttyACM0
 
 Results go to reports/<date>.json and .md. Exit status 0: nothing failed.
-sil/run_sil.py runs the same class on the emulated board.
+sil/run_sil.py runs the same class on e200-rs, the emulator.
 """
 import argparse
 import datetime
@@ -15,7 +15,6 @@ import os
 import random
 import struct
 import sys
-import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,15 +34,15 @@ class Skip(Exception):
 
 
 class Regression:
-    """slow: factor for the timeouts. sil: host time says nothing."""
+    """The tests. All waiting is on the clock of bus0."""
 
-    def __init__(self, bus0, bus1, uart, a2l_path, slow=1.0, sil=False, select=0xFFFFFFFF,
+    def __init__(self, bus0, bus1, uart, a2l_path, select=0xFFFFFFFF,
                  settings=None, strap=None):
         self.bus0, self.bus1, self.uart = bus0, bus1, uart
-        self.slow, self.sil, self.select = slow, sil, select
+        self.select = select
         self.settings = settings or {}
         self.strap = strap              # strap(False) opens the jumper: SIL
-        self.xcp = Xcp(bus0, a2l_path, timeout=2.0 * slow)
+        self.xcp = Xcp(bus0, a2l_path, timeout=2.0)
         self.results = []
         self.only = None
 
@@ -68,11 +67,11 @@ class Regression:
             self.record(test_id, name, "fail", note=str(e))
 
     def wait(self, fn, timeout):
-        end = time.monotonic() + timeout * self.slow
-        while time.monotonic() < end:
+        end = self.bus0.now() + timeout
+        while self.bus0.now() < end:
             if fn():
                 return True
-            time.sleep(0.02)
+            self.bus0.sleep(0.02)
         return False
 
     # ---- host tests ----
@@ -103,12 +102,9 @@ class Regression:
     def t_daq_and_waves(self):
         """1 ms DAQ of the sine; every CAN frame has to equal its sample."""
         x, samples, frames = self.xcp, [], []
-        enough = threading.Event()
 
         def on_sample(vals):
             samples.append(vals)
-            if len(samples) >= 2000:
-                enough.set()
 
         def on_frame(_when, can_id, data):
             if can_id == 0x03A:
@@ -117,7 +113,7 @@ class Regression:
         self.bus0.add_listener(on_frame)
         try:
             x.daq_start(odts, on_sample)
-            enough.wait(10 * self.slow)
+            self.bus0.wait(lambda: len(samples) >= 2000, 10)
         finally:
             x.daq_stop()
             self.bus0.remove_listener(on_frame)
@@ -168,7 +164,7 @@ class Regression:
     def t_wave_frequency(self):
         """Rising zero crossings of the sine, in the time of the board"""
         n = 420
-        frames = self.bus0.collect({0x03A}, lambda f: len(f) >= n, 20 * self.slow)
+        frames = self.bus0.collect({0x03A}, lambda f: len(f) >= n, 20)
         t, last, cross = 0.0, None, []
         for _when, _id, data in frames:
             v, _seq, ms = struct.unpack("<fHH", data)
@@ -191,7 +187,7 @@ class Regression:
         for i in range(n):
             data = struct.pack("<HIH", i, rng.getrandbits(32), i ^ 0xFFFF)
             r = bus.request(0x200, data, bus, 0x201,
-                            lambda d: d[:2] == bytes(b ^ 0xFF for b in data[:2]), 0.5 * self.slow)
+                            lambda d: d[:2] == bytes(b ^ 0xFF for b in data[:2]), 0.5)
             lost += r is None
             bad += r is not None and r[1] != bytes(b ^ 0xFF for b in data)
         return lost == 0 and bad == 0, lost + bad, "%d requests" % n
@@ -203,15 +199,13 @@ class Regression:
         for i in range(n):
             a, b = (self.bus0, self.bus1) if i % 2 else (self.bus1, self.bus0)
             data = struct.pack("<II", i, 0xC0DE5744)
-            r = a.request(0x210, data, b, 0x211, lambda d: d == data, 0.5 * self.slow)
+            r = a.request(0x210, data, b, 0x211, lambda d: d == data, 0.5)
             if r is None:
                 lost += 1
             else:
                 times.append(r[0] * 1000.0)
         p99 = sorted(times)[int(0.99 * (len(times) - 1))] if times else math.inf
         note = "%d requests, %d lost" % (n, lost)
-        if self.sil:
-            return lost == 0, None, note + "; the time is not judged in SIL"
         return lost == 0 and p99 < 5.0, p99, note
 
     def t_bus_errors(self):
@@ -238,7 +232,7 @@ class Regression:
         rng, bad = random.Random(5744), 0
         for i in range(n):
             data = bytes(rng.getrandbits(8) for _ in range(1 + i % 64))
-            bad += exchange(self.uart, 0x01, data, 0.5 * self.slow) != data
+            bad += exchange(self.uart, 0x01, data, 0.5) != data
         return bad == 0, bad, "%d packets" % n
 
     def t_disarm(self):
