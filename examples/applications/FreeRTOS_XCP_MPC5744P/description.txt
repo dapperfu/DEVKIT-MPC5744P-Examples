@@ -15,12 +15,16 @@ Connections
          standard (11 bit) identifiers. Another node must be on the bus to
          acknowledge the frames.
 
-CAN messages
+CAN messages (FreeRTOS_XCP_MPC5744P.dbc describes them)
   0x100  DLC 1  byte 0: counter
   0x101  DLC 3  byte 0: LED colour (bit 0 red, bit 1 green, bit 2 blue)
                 bytes 1-2: ADC raw value, 0..4095, most significant byte first
   0x7E0         XCP commands, master to board
   0x7E1         XCP responses and DAQ packets, board to master
+
+  With can-utils and cantools on a Linux PC:
+  candump can0 | cantools decode --no-strict FreeRTOS_XCP_MPC5744P.dbc
+  (--no-strict: XCP frames may be shorter than 8 bytes)
 
 The LED colour is the top three bits of the 12 bit ADC value: off, red, green,
 yellow, blue, magenta, cyan, white as the potentiometer turns.
