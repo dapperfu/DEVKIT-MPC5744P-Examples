@@ -2,7 +2,7 @@
 
 ## **1. Objective**
 
-Develop a repeatable benchmark that runs the **same compiled firmware image** on both the physical DEVKIT-MPC5744P Rev E and the QEMU-based software-in-the-loop (SIL) environment.
+Develop a repeatable benchmark that runs the **same compiled firmware image** on both the physical DEVKIT-MPC5744P Rev E and the e200-rs software-in-the-loop (SIL) environment.
 
 The benchmark shall characterize:
 
@@ -10,7 +10,7 @@ The benchmark shall characterize:
 - Software-generated GPIO timing and jitter.
 - FreeRTOS scheduling latency and determinism.
 - Interrupt latency under varying CPU loads.
-- Timing fidelity of QEMU peripheral emulation.
+- Timing fidelity of e200-rs peripheral emulation.
 - Maximum sustainable GPIO switching frequency.
 - Correlation between physical and simulated hardware.
 
@@ -302,11 +302,11 @@ Because several FlexPWM signals pass through onboard level translators, the meas
 
 ## **8. Software-in-the-loop measurement**
 
-Integrate the benchmark with the existing `qemu-eabivle-sil` infrastructure.&#x20;
+Integrate the benchmark with the existing e200-rs infrastructure.&#x20;
 
-### **8.1 QEMU timing requirements**
+### **8.1 e200-rs timing requirements**
 
-QEMU shall implement the actual peripheral behavior rather than synthesize the expected benchmark waveforms.
+e200-rs shall implement the actual peripheral behavior rather than synthesize the expected benchmark waveforms.
 
 The following shall be modeled:
 
@@ -339,7 +339,7 @@ Every pin transition shall be timestamped at its source, before transmission thr
 
 The SIL client shall not use message arrival time as the timestamp of a simulated pin transition.
 
-Standard QEMU instruction counting is not sufficient by itself to establish cycle-accurate MPC5744P behavior. Until the CPU timing model has been validated, software-generated GPIO jitter results shall be classified as model-dependent.
+Plain instruction counting is not sufficient by itself to establish cycle-accurate MPC5744P behavior. Until the CPU timing model has been validated, software-generated GPIO jitter results shall be classified as model-dependent.
 
 ### **8.3 SIL throughput requirements**
 
@@ -516,7 +516,7 @@ timing-benchmark/
 | 5     | Implement statically allocated FreeRTOS benchmarks                 |
 | 6     | Implement synthetic workload generation                            |
 | 7     | Implement automated GPIO frequency sweep                           |
-| 8     | Integrate QEMU peripheral event capture                            |
+| 8     | Integrate e200-rs peripheral event capture                            |
 | 9     | Implement physical logic analyzer data import                      |
 | 10    | Implement common jitter analysis pipeline                          |
 | 11    | Execute physical and SIL benchmark matrix                          |
@@ -540,4 +540,4 @@ This benchmark shall ultimately establish four distinct timing envelopes:
 
 The autonomous FlexPWM outputs are particularly valuable because they provide an independent timing reference while the CPU is subjected to increasingly demanding workloads.
 
-The objective is not merely to demonstrate that QEMU produces the correct waveforms. It is to quantify **how accurately QEMU reproduces the temporal behavior of the physical MPC5744P**, and establish a repeatable regression benchmark for future improvements to its timing model.
+The objective is not merely to demonstrate that e200-rs produces the correct waveforms. It is to quantify **how accurately e200-rs reproduces the temporal behavior of the physical MPC5744P**, and establish a repeatable regression benchmark for future improvements to its timing model.
