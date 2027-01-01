@@ -1,0 +1,243 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: HIL_Board Host
+
+BO_ 58 HIL_Wave_Sine: 8 HIL_Board
+ SG_ Wave_Sine : 0|32@1- (1,0) [0|0] "" Host
+ SG_ Sequence : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ Time : 48|16@1+ (1,0) [0|65535] "ms" Host
+
+BO_ 59 HIL_Wave_Square: 8 HIL_Board
+ SG_ Wave_Square : 0|32@1- (1,0) [0|0] "" Host
+ SG_ Sequence : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ Time : 48|16@1+ (1,0) [0|65535] "ms" Host
+
+BO_ 60 HIL_Wave_Sawtooth: 8 HIL_Board
+ SG_ Wave_Sawtooth : 0|32@1- (1,0) [0|0] "" Host
+ SG_ Sequence : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ Time : 48|16@1+ (1,0) [0|65535] "ms" Host
+
+BO_ 256 HIL_Heartbeat: 1 HIL_Board
+ SG_ Heartbeat : 0|8@1+ (1,0) [0|255] "" Host
+
+BO_ 257 HIL_Status: 8 HIL_Board
+ SG_ State : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ CurrentTest : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ TestsPassed : 16|8@1+ (1,0) [0|255] "" Host
+ SG_ TestsFailed : 24|8@1+ (1,0) [0|255] "" Host
+ SG_ FailedMask : 32|32@1+ (1,0) [0|4294967295] "" Host
+
+BO_ 272 HIL_GPIO: 8 HIL_Board
+ SG_ GPIO_Commanded : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ GPIO_Measured : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ GPIO0_Edges : 16|16@1+ (1,0) [0|65535] "" Host
+ SG_ GPIO1_Edges : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ GPIO2_Edges : 48|16@1+ (1,0) [0|65535] "" Host
+
+BO_ 288 HIL_PWM0: 8 HIL_Board
+ SG_ PWM0_Frequency : 0|32@1- (1,0) [0|0] "Hz" Host
+ SG_ PWM0_Duty : 32|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ PWM0_CommandedDuty : 48|16@1+ (0.01,0) [0|655.35] "%" Host
+
+BO_ 289 HIL_PWM1: 8 HIL_Board
+ SG_ PWM1_Frequency : 0|32@1- (1,0) [0|0] "Hz" Host
+ SG_ PWM1_Duty : 32|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ PWM1_CommandedDuty : 48|16@1+ (0.01,0) [0|655.35] "%" Host
+
+BO_ 290 HIL_PWM2: 8 HIL_Board
+ SG_ PWM2_Frequency : 0|32@1- (1,0) [0|0] "Hz" Host
+ SG_ PWM2_Duty : 32|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ PWM2_CommandedDuty : 48|16@1+ (0.01,0) [0|655.35] "%" Host
+
+BO_ 291 HIL_PWM3: 8 HIL_Board
+ SG_ PWM3_Frequency : 0|32@1- (1,0) [0|0] "Hz" Host
+ SG_ PWM3_Duty : 32|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ PWM3_CommandedDuty : 48|16@1+ (0.01,0) [0|655.35] "%" Host
+
+BO_ 292 HIL_PWM4: 8 HIL_Board
+ SG_ PWM4_Frequency : 0|32@1- (1,0) [0|0] "Hz" Host
+ SG_ PWM4_Duty : 32|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ PWM4_CommandedDuty : 48|16@1+ (0.01,0) [0|655.35] "%" Host
+
+BO_ 293 HIL_PWM5: 8 HIL_Board
+ SG_ PWM5_Frequency : 0|32@1- (1,0) [0|0] "Hz" Host
+ SG_ PWM5_Duty : 32|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ PWM5_CommandedDuty : 48|16@1+ (0.01,0) [0|655.35] "%" Host
+
+BO_ 304 HIL_ADC0: 8 HIL_Board
+ SG_ ADC0_Raw0 : 0|16@1+ (1,0) [0|65535] "" Host
+ SG_ ADC0_Raw1 : 16|16@1+ (1,0) [0|65535] "" Host
+ SG_ ADC0_Raw2 : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ GroundVoltage : 48|16@1+ (1,0) [0|65535] "mV" Host
+
+BO_ 305 HIL_ADC1: 8 HIL_Board
+ SG_ ADC1_Raw0 : 0|16@1+ (1,0) [0|65535] "" Host
+ SG_ ADC1_Raw1 : 16|16@1+ (1,0) [0|65535] "" Host
+ SG_ ADC1_Raw2 : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ PotVoltage : 48|16@1+ (1,0) [0|65535] "mV" Host
+
+BO_ 306 HIL_Potentiometer: 8 HIL_Board
+ SG_ Pot_Voltage : 0|32@1- (1,0) [0|0] "V" Host
+ SG_ Pot_Filtered : 32|32@1- (1,0) [0|0] "V" Host
+
+BO_ 320 HIL_UART: 8 HIL_Board
+ SG_ UART_Packets : 0|16@1+ (1,0) [0|65535] "" Host
+ SG_ UART_CrcErrors : 16|16@1+ (1,0) [0|65535] "" Host
+ SG_ UART_Latency : 32|16@1+ (1,0) [0|65535] "us" Host
+ SG_ UART_Timeouts : 48|16@1+ (1,0) [0|65535] "" Host
+
+BO_ 336 HIL_RTOS: 8 HIL_Board
+ SG_ CPU_Load : 0|16@1+ (0.01,0) [0|655.35] "%" Host
+ SG_ StackFree : 16|16@1+ (1,0) [0|65535] "%" Host
+ SG_ Overruns : 32|16@1+ (1,0) [0|65535] "" Host
+ SG_ TickInterrupts : 48|16@1+ (1,0) [0|65535] "Hz" Host
+
+BO_ 352 HIL_Errors: 8 HIL_Board
+ SG_ CAN0_Dropped : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ CAN1_Dropped : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ CAN0_BusOff : 16|8@1+ (1,0) [0|255] "" Host
+ SG_ CAN1_BusOff : 24|8@1+ (1,0) [0|255] "" Host
+ SG_ PWM_Faults : 32|8@1+ (1,0) [0|255] "" Host
+ SG_ ETIMER_Overruns : 40|8@1+ (1,0) [0|255] "" Host
+ SG_ UART_CRC : 48|8@1+ (1,0) [0|255] "" Host
+ SG_ SENT_CRC : 56|8@1+ (1,0) [0|255] "" Host
+
+BO_ 512 HIL_TestRequest: 8 Host
+ SG_ Request_Byte0 : 0|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte1 : 8|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte2 : 16|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte3 : 24|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte4 : 32|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte5 : 40|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte6 : 48|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Request_Byte7 : 56|8@1+ (1,0) [0|255] "" HIL_Board
+
+BO_ 513 HIL_TestResponse: 8 HIL_Board
+ SG_ Response_Byte0 : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte1 : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte2 : 16|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte3 : 24|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte4 : 32|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte5 : 40|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte6 : 48|8@1+ (1,0) [0|255] "" Host
+ SG_ Response_Byte7 : 56|8@1+ (1,0) [0|255] "" Host
+
+BO_ 528 HIL_GatewayRequest: 8 Host
+ SG_ GatewayIn_Byte0 : 0|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte1 : 8|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte2 : 16|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte3 : 24|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte4 : 32|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte5 : 40|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte6 : 48|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ GatewayIn_Byte7 : 56|8@1+ (1,0) [0|255] "" HIL_Board
+
+BO_ 529 HIL_GatewayResponse: 8 HIL_Board
+ SG_ GatewayOut_Byte0 : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte1 : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte2 : 16|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte3 : 24|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte4 : 32|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte5 : 40|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte6 : 48|8@1+ (1,0) [0|255] "" Host
+ SG_ GatewayOut_Byte7 : 56|8@1+ (1,0) [0|255] "" Host
+
+BO_ 768 HIL_Command: 8 Host
+ SG_ Command : 0|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CommandSequence : 8|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ Reserved : 16|16@1+ (1,0) [0|65535] "" HIL_Board
+ SG_ TestSelect : 32|32@1+ (1,0) [0|4294967295] "" HIL_Board
+
+BO_ 769 HIL_CommandAck: 8 HIL_Board
+ SG_ AckCommand : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ AckSequence : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ Ack : 16|8@1+ (1,0) [0|255] "" Host
+ SG_ AckState : 24|8@1+ (1,0) [0|255] "" Host
+ SG_ AckReserved : 32|32@1+ (1,0) [0|4294967295] "" Host
+
+BO_ 2016 XCP_CRO: 8 Host
+ SG_ CRO_Byte0 : 0|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte1 : 8|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte2 : 16|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte3 : 24|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte4 : 32|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte5 : 40|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte6 : 48|8@1+ (1,0) [0|255] "" HIL_Board
+ SG_ CRO_Byte7 : 56|8@1+ (1,0) [0|255] "" HIL_Board
+
+BO_ 2017 XCP_DTO: 8 HIL_Board
+ SG_ DTO_Byte0 : 0|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte1 : 8|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte2 : 16|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte3 : 24|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte4 : 32|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte5 : 40|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte6 : 48|8@1+ (1,0) [0|255] "" Host
+ SG_ DTO_Byte7 : 56|8@1+ (1,0) [0|255] "" Host
+
+CM_ BO_ 58 "Sine waveform";
+CM_ BO_ 59 "Square waveform";
+CM_ BO_ 60 "Sawtooth waveform";
+CM_ BO_ 256 "Counts up";
+CM_ BO_ 257 "State of the self-test";
+CM_ BO_ 272 "GPIO loops";
+CM_ BO_ 288 "PWM loop 0";
+CM_ BO_ 289 "PWM loop 1";
+CM_ BO_ 290 "PWM loop 2";
+CM_ BO_ 291 "PWM loop 3";
+CM_ BO_ 292 "PWM loop 4";
+CM_ BO_ 293 "PWM loop 5";
+CM_ BO_ 304 "ADC_0: AN11 to AN13 and the ground sense";
+CM_ BO_ 305 "ADC_1: AN11 to AN13 and the potentiometer";
+CM_ BO_ 306 "Potentiometer";
+CM_ BO_ 320 "UART statistics";
+CM_ BO_ 336 "FreeRTOS statistics";
+CM_ BO_ 352 "Error counters";
+CM_ BO_ 512 "Answered on the same bus";
+CM_ BO_ 513 "The request, inverted";
+CM_ BO_ 528 "Repeated on the other bus";
+CM_ BO_ 529 "The request from the other bus";
+CM_ BO_ 768 "Command; TestSelect: bit n runs test n";
+CM_ BO_ 769 "Answer to HIL_Command";
+CM_ BO_ 2016 "XCP command";
+CM_ BO_ 2017 "XCP response and DAQ";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 58 10;
+BA_ "GenMsgCycleTime" BO_ 59 10;
+BA_ "GenMsgCycleTime" BO_ 60 10;
+BA_ "GenMsgCycleTime" BO_ 256 100;
+BA_ "GenMsgCycleTime" BO_ 257 100;
+BA_ "GenMsgCycleTime" BO_ 272 100;
+BA_ "GenMsgCycleTime" BO_ 288 100;
+BA_ "GenMsgCycleTime" BO_ 289 100;
+BA_ "GenMsgCycleTime" BO_ 290 100;
+BA_ "GenMsgCycleTime" BO_ 291 100;
+BA_ "GenMsgCycleTime" BO_ 292 100;
+BA_ "GenMsgCycleTime" BO_ 293 100;
+BA_ "GenMsgCycleTime" BO_ 304 100;
+BA_ "GenMsgCycleTime" BO_ 305 100;
+BA_ "GenMsgCycleTime" BO_ 306 100;
+BA_ "GenMsgCycleTime" BO_ 320 100;
+BA_ "GenMsgCycleTime" BO_ 336 1000;
+BA_ "GenMsgCycleTime" BO_ 352 1000;
+VAL_ 257 State 0 "Disarmed" 1 "Armed" 2 "Running" 3 "Passed" 4 "Failed" ;
+VAL_ 768 Command 1 "Start" 2 "Stop" 3 "Clear" 4 "Apply" ;
+VAL_ 769 AckCommand 1 "Start" 2 "Stop" 3 "Clear" 4 "Apply" ;
+VAL_ 769 Ack 0 "OK" 1 "NotArmed" 2 "Unknown" 3 "Busy" ;
+VAL_ 769 AckState 0 "Disarmed" 1 "Armed" 2 "Running" 3 "Passed" 4 "Failed" ;
+SIG_VALTYPE_ 58 Wave_Sine : 1;
+SIG_VALTYPE_ 59 Wave_Square : 1;
+SIG_VALTYPE_ 60 Wave_Sawtooth : 1;
+SIG_VALTYPE_ 288 PWM0_Frequency : 1;
+SIG_VALTYPE_ 289 PWM1_Frequency : 1;
+SIG_VALTYPE_ 290 PWM2_Frequency : 1;
+SIG_VALTYPE_ 291 PWM3_Frequency : 1;
+SIG_VALTYPE_ 292 PWM4_Frequency : 1;
+SIG_VALTYPE_ 293 PWM5_Frequency : 1;
+SIG_VALTYPE_ 306 Pot_Voltage : 1;
+SIG_VALTYPE_ 306 Pot_Filtered : 1;
