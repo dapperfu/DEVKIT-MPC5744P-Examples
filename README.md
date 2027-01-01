@@ -149,8 +149,8 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `basics` | `Hello_World_PLL_Interrupt` | PIT and software interrupts |
 | `basics` | `Hello_World_FreeRTOS` | First steps with FreeRTOS: three tasks blink the red, green and blue LED at 0.5, 1 and 2 Hz |
 | `basics` | `Blink6` | Five FreeRTOS tasks blink LEDs plugged into header J1 at 2, 4, 8, 16 and 32 Hz |
-| `basics` | `Heartbeat` | Eight statically allocated FreeRTOS tasks: four CAN heartbeat counters (U32, U16, U8 up, U8 down) on FlexCAN_0 and the RGB LED at 1, 2 and 4 Hz, with a DBC file, host and QEMU SIL tests |
-| `basics` | `TickBench` | One workload of four FreeRTOS tasks (3000, 1024, 128, 100 Hz) released five ways: 1 kHz and 10 kHz tick, tickless idle, a deadline timer, and both; benchmarked for release latency, jitter, interrupts and CPU use in QEMU |
+| `basics` | `Heartbeat` | Eight statically allocated FreeRTOS tasks: four CAN heartbeat counters (U32, U16, U8 up, U8 down) on FlexCAN_0 and the RGB LED at 1, 2 and 4 Hz, with a DBC file, host tests and SIL tests on e200-rs |
+| `basics` | `TickBench` | One workload of four FreeRTOS tasks (3000, 1024, 128, 100 Hz) released five ways: 1 kHz and 10 kHz tick, tickless idle, a deadline timer, and both; benchmarked for release latency, jitter, interrupts and CPU use on e200-rs |
 | `llvm-ir` | `RGB_LED_Blink` | The same RGB LED blink as `Hello_World_FreeRTOS`, written in LLVM IR (`.ll`) with PIT polling; LLVM toolchain only |
 | `analog` | `ADC_MPC5744P` | Analog-to-Digital Converter |
 | `analog` | `TSENS_MPC5744P` | Temperature sensor |
@@ -169,13 +169,13 @@ Every directory under `examples/` except `examples/rust/`, the Rust versions of 
 | `safety` | `FLASH_ECC_Error_Injection_MPC5744P` | Flash ECC error injection |
 | `safety` | `SIUL_RegisterProtection_MPC5744P` | SIUL2 register protection |
 | `safety` | `XBIC_DMA_MPC5744P` | Crossbar integrity checker with DMA |
-| `applications` | `20Square` | Twenty concurrent square waves (ten FlexPWM + ten GPIO) for timing and jitter on Rev E and in QEMU SIL, with five GPIO modes and a shared analysis pipeline |
+| `applications` | `20Square` | Twenty concurrent square waves (ten FlexPWM + ten GPIO) for timing and jitter on Rev E and in SIL on e200-rs, with five GPIO modes and a shared analysis pipeline |
 | `applications` | `Benchmark_MPC5744P` | Times integer and floating-point operations, built with GCC or LLVM, and prints them on the UART ([results on the board](examples/applications/Benchmark_MPC5744P/BENCHMARK_RESULTS.md)) |
 | `applications` | `Benchmark_EWL_MPC5744P` | Times the EWL math functions with the `fp` and the `soft` library of the e200z4 in one image, and prints them on the UART |
 | `applications` | `Buttons_Pot_CAN_MPC5744P` | Buttons and potentiometer drive the RGB LED and go out in a CAN message, with a DBC file, an XCP server on CAN and its A2L file |
 | `applications` | `XCP_CanFlash` | Flash programming over CAN with XCP: a bootloader, an application that hands over to it, and a flash tool for the PC. Programs any other example too |
 | `applications` | `FreeRTOS_XCP_MPC5744P` | FreeRTOS with UART, CAN, ADC and an XCP server on CAN |
-| `applications` | `FreeRTOS_HIL_Demo_MPC5744P` | The board tests its own PWM, eTimer, ADC, CTU, GPIO, SENT, UART and CAN through jumper wires, on static, tickless FreeRTOS; results on CAN (with a DBC file) and XCP (with the A2L file), and a virtual harness to run the same tests in QEMU |
+| `applications` | `FreeRTOS_HIL_Demo_MPC5744P` | The board tests its own PWM, eTimer, ADC, CTU, GPIO, SENT, UART and CAN through jumper wires, on static, tickless FreeRTOS; results on CAN (with a DBC file) and XCP (with the A2L file), and a virtual harness to run the same tests on e200-rs |
 | `applications` | `Turn_Signal_MPC5744P` | Turn signal and hazard stalk on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
 | `applications` | `Fault_Manager_MPC5744P` | Sensor fault and limp-home manager on FreeRTOS: buttons, potentiometer and RGB LED on CAN (with a DBC file) and UART every 100 ms, and on XCP every millisecond, with the A2L file |
 | `applications` | `LED_Blink_XCP_MPC5744P` | The three LEDs blink on FreeRTOS at rates set over XCP on CAN, each with an enable; the buttons and the potentiometer are read over XCP, with the A2L file |
