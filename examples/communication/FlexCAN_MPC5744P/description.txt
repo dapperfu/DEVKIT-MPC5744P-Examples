@@ -1,5 +1,5 @@
 DEVKIT-MPC5744P board: FlexCAN Example
-MPC5744P sends CAN message "Hello".
+MPC5744P sends CAN message "Hello" (ID 0x555, 5 bytes; FlexCAN_MPC5744P.dbc describes it).
 The macros DEVKIT and LOOPBACK in can.h determine mode of operation of this demo.
 DEVKIT = 1 if using XDEVKIT-MPC5744P, LOOPBACK = 1 if using loopback function.
 DEVKIT MUST use LOOPBACK mode. This code example ships configured for DEVKIT and loopback.
