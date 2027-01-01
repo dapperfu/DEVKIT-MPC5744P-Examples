@@ -385,7 +385,7 @@ int main(void)
     pad_input(PAD_SW1, 0U);                 /* pulled down on the board */
     pad_input(PAD_SW2, 0U);
     pad_input(PAD_HIL_ENABLE, 2U);
-    pad_input(PAD_GND_SENSE, 0U);
+    pad_analog_input(PAD_GND_SENSE);
 
     flexpwm_init();                         /* masked: all outputs low */
     etimer_init();

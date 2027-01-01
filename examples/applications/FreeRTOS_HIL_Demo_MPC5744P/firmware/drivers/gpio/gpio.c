@@ -65,6 +65,11 @@ void pad_analog(uint32_t pad)
     SIUL2.MSCR[pad].R = MSCR_APC;
 }
 
+void pad_analog_input(uint32_t pad)
+{
+    SIUL2.MSCR[pad].R = MSCR_APC | MSCR_IBE | MSCR_HYS;
+}
+
 void gpio_init(void)
 {
     uint32_t i;

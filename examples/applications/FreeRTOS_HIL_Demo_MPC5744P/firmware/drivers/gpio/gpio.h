@@ -22,6 +22,7 @@ void pad_periph_out(uint32_t pad, uint32_t sss);
 void pad_input(uint32_t pad, uint32_t pull);
 void pad_route(uint32_t imcr, uint32_t sss);
 void pad_analog(uint32_t pad);
+void pad_analog_input(uint32_t pad);    /* for the ADC and pad_read() */
 void pad_write(uint32_t pad, uint32_t level);
 uint32_t pad_read(uint32_t pad);
 

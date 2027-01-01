@@ -86,6 +86,21 @@ class Tests(unittest.TestCase):
         masks = [p for p in run_sil.PARTS if isinstance(p, int)]
         self.assertEqual(sum(masks), (1 << len(TARGET)) - 1)        # each test once
 
+    def test_analog_pads(self):
+        """A pad the ADC converts needs its analog path on (MSCR[APC])"""
+        code = ""
+        for top in ("src", "firmware"):
+            for folder, _, names in os.walk(os.path.join(ROOT, top)):
+                for name in names:
+                    if name.endswith(".c"):
+                        with open(os.path.join(folder, name)) as f:
+                            code += f.read()
+        with open(os.path.join(ROOT, "hardware", "pinmux.csv")) as f:
+            pads = [line.split(",")[0] for line in f if "ADC" in line and line.startswith("PAD_")]
+        self.assertIn("PAD_GND_SENSE", pads)
+        for pad in pads:
+            self.assertRegex(code, r"pad_analog(_input)?\(%s\)" % pad)
+
     def test_requirements(self):
         """Every requirement is implemented, tested and in the matrix."""
         srs = set(re.findall(r"^\| (HIL-SRS-\d+)", read("requirements", "SRS.md"), re.M))
