@@ -37,7 +37,8 @@ CAN message, every 10 ms (Buttons_Pot_CAN_MPC5744P.dbc describes it)
   0x7E1         XCP responses and DAQ packets, board to master
 
   With can-utils and cantools on a Linux PC:
-  candump can0 | cantools decode Buttons_Pot_CAN_MPC5744P.dbc
+  candump can0 | cantools decode --no-strict Buttons_Pot_CAN_MPC5744P.dbc
+  (--no-strict: XCP frames may be shorter than 8 bytes)
 
 XCP
   The server is the one of the xcp-tooling project (xcp/, see xcp/README.txt).
