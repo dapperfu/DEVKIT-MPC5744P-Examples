@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A free simulator for embedded processors | DEVKIT-MPC5744P-Examples</title>
-  <meta name="description" content="Why embedded processors need a free, available simulator, and how this project uses LLVM and QEMU to teach the SIL and HIL process on a desktop with a $100 MPC5744P board.">
+  <meta name="description" content="Why embedded processors need a free, available simulator, and how this project uses LLVM and e200-rs to teach the SIL and HIL process on a desktop with a $100 MPC5744P board.">
   <script>
     // Follow the reader's light or dark preference.
     (function () {
@@ -39,7 +39,7 @@
     .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 1rem; border: 1px solid; white-space: nowrap; }
     .tag-nxp { color: var(--nxp); border-color: var(--nxp); }
     .tag-later { color: var(--later); border-color: var(--later); }
-    .tag-qemu { color: var(--ember); border-color: var(--ember); }
+    .tag-sil { color: var(--ember); border-color: var(--ember); }
     .ex-list code { color: inherit; }
     .ex-list dt { font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-secondary-color); }
     .ex-list dd { margin-bottom: .9rem; }
@@ -74,7 +74,7 @@
       practise the process that every job posting asks for.
     </p>
     <p class="col-lg-9 mb-4">
-      This project puts that process on a desktop: a free LLVM compiler, a QEMU model of the MPC5744P, and a development board that costs
+      This project puts that process on a desktop: a free LLVM compiler, the e200-rs emulator of the MPC5744P, and a development board that costs
       about $100.
     </p>
     <a class="btn btn-primary me-2 mb-2" href="#loop">How the loop works here</a>
@@ -104,8 +104,8 @@
       <div class="col-lg-5">
         <div class="card mb-3">
           <div class="card-body">
-            <div class="figure-big">0</div>
-            <p class="mb-0 mt-2">MPC57xx machines in upstream QEMU. It has no VLE decoder either, and the MPC5744P's core executes nothing but VLE.</p>
+            <div class="figure-big">1</div>
+            <p class="mb-0 mt-2">free emulator with the whole board: e200-rs runs the MPC5744P's VLE code and models its peripherals, pins, buttons and LEDs.</p>
           </div>
         </div>
         <div class="card">
@@ -152,17 +152,11 @@
             <td><span class="badge text-bg-danger">No</span></td>
             <td>On the real chip</td>
           </tr>
-          <tr>
-            <td>Upstream QEMU</td>
-            <td>Open-source emulator</td>
-            <td><span class="badge text-bg-success">Yes</span></td>
-            <td>No: no VLE, no MPC57xx machine</td>
-          </tr>
           <tr class="table-active">
-            <td><strong>QEMU with the <code>devkit-mpc5744p</code> machine</strong></td>
-            <td>This project's <a href="https://github.com/dapperfu/qemu/tree/e200-vle-mpc5744p">QEMU branch</a></td>
+            <td><strong>e200-rs</strong></td>
+            <td>An <a href="https://github.com/dapperfu/e200-emu-rs">emulator</a> of the MPC5744P and the DEVKIT board, written in Rust</td>
             <td><span class="badge text-bg-success">Yes</span></td>
-            <td>Yes, in development</td>
+            <td>Yes, with the peripherals and the pins</td>
           </tr>
         </tbody>
       </table>
@@ -198,7 +192,7 @@
               <tbody>
                 <tr><th scope="row" class="bg-transparent">A Linux desktop</th><td class="bg-transparent">Already have</td></tr>
                 <tr><th scope="row" class="bg-transparent">LLVM with e200 support</th><td class="bg-transparent">Free</td></tr>
-                <tr><th scope="row" class="bg-transparent">QEMU with the board model</th><td class="bg-transparent">Free</td></tr>
+                <tr><th scope="row" class="bg-transparent">e200-rs</th><td class="bg-transparent">Free</td></tr>
                 <tr><th scope="row" class="bg-transparent">This repository</th><td class="bg-transparent">Free</td></tr>
                 <tr><th scope="row" class="bg-transparent">DEVKIT-MPC5744P</th><td class="bg-transparent">About $100, for the hardware step</td></tr>
                 <tr><th scope="row" class="bg-transparent">Licence server</th><td class="bg-transparent">None</td></tr>
@@ -214,7 +208,7 @@
     <h2 class="mb-3">SIL and HIL on your desktop</h2>
     <p class="col-lg-9">
       <strong>Software in the loop (SIL)</strong> runs the firmware against a simulated processor. <strong>Hardware in the loop (HIL)</strong>
-      runs it on the real processor while a test drives its inputs. With LLVM and QEMU, both steps fit on a desk.
+      runs it on the real processor while a test drives its inputs. With LLVM and e200-rs, both steps fit on a desk.
     </p>
     <div class="row g-4">
       <div class="col-lg-7">
@@ -224,12 +218,12 @@
             differently for the simulator.
           </li>
           <li>
-            <strong>Run it in QEMU.</strong> The <code>devkit-mpc5744p</code> machine boots that ELF. Its FlexCAN is joined to a virtual CAN
-            interface on the host and its UART is written to a file.
+            <strong>Run it on e200-rs.</strong> <code>e200-sim</code> boots that ELF on the board <code>DEVKIT-MPC5744P</code>, in virtual time.
+            A test sees every pin, and its CAN can also join a virtual CAN interface of the host.
           </li>
           <li>
-            <strong>Test it in the loop.</strong> A Python script sets the ADC input, presses the buttons through XCP calibration values, and
-            checks the CAN messages, the XCP measurements and the UART lines that come back.
+            <strong>Test it in the loop.</strong> A Python script turns the potentiometer, presses the buttons, and checks the LEDs, the CAN
+            messages, the XCP measurements and the UART lines that come back.
           </li>
           <li>
             <strong>Flash the board.</strong> <code>make flash</code> programs the DEVKIT over its OpenSDA USB port. The same DBC and A2L files
@@ -240,17 +234,16 @@
       <div class="col-lg-5">
         <pre class="bg-body-tertiary border rounded p-3 mb-2"><code>cd examples/applications/FreeRTOS_XCP_MPC5744P
 make TOOLCHAIN=llvm
-make qemu-test QEMU=/path/to/qemu-system-ppc
+make sil-test E200_SIM=/path/to/e200-sim
 make flash</code></pre>
         <p class="text-body-secondary small mb-0">
-          The test makes its virtual CAN interface in a user and network namespace of its own, so it needs no root and leaves nothing
-          behind. It exits with status 0 when every check passes.
+          The test needs no root and no CAN interface. It exits with status 0 when every check passes.
         </p>
       </div>
     </div>
     <p class="text-body-secondary small col-lg-9 mt-4 mb-0">
-      What is not there yet: the QEMU machine has no model of the pins, so the tests reach the buttons and LEDs through XCP and CAN in
-      place of GPIO. The automated tests run against QEMU; on the board the checks are still made by hand.
+      What is not there yet: e200-rs was never compared with hardware, and it has no CAN transceiver and no SENT receiver. The automated
+      tests run against e200-rs; on the board most checks are still made by hand.
     </p>
   </section>
 
@@ -264,7 +257,7 @@ make flash</code></pre>
     <p class="mb-4">
       <span class="tag tag-nxp">From NXP</span>
       <span class="tag tag-later ms-1">Created later</span>
-      <span class="tag tag-qemu ms-1">Tested in QEMU</span>
+      <span class="tag tag-sil ms-1">Tested on e200-rs</span>
     </p>
     <div class="row g-4">
       <div class="col-lg-5">
@@ -299,30 +292,30 @@ make flash</code></pre>
             <p class="mb-1"><span class="tag tag-later">Created later</span></p>
             <h3 class="h5">5 applications</h3>
             <p class="small text-body-secondary">
-              Written for this project, in <code>examples/applications/</code>. Four of them carry a <code>qemu_test.py</code> and a
-              <code>make qemu-test</code> target.
+              Written for this project, in <code>examples/applications/</code>. Four of them carry a <code>sil_test.py</code> and a
+              <code>make sil-test</code> target.
             </p>
             <div class="later-item">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <strong><code>Buttons_Pot_CAN</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+                <strong><code>Buttons_Pot_CAN</code></strong><span class="tag tag-sil">Tested on e200-rs</span>
               </div>
               The two buttons and the potentiometer drive the RGB LED and go out in one CAN message. An XCP server on CAN reads the same values.
             </div>
             <div class="later-item">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <strong><code>FreeRTOS_XCP</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+                <strong><code>FreeRTOS_XCP</code></strong><span class="tag tag-sil">Tested on e200-rs</span>
               </div>
               Three FreeRTOS tasks: a counter on UART and CAN, an ADC reading shown on the LED, and an XCP server.
             </div>
             <div class="later-item">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <strong><code>Turn_Signal</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+                <strong><code>Turn_Signal</code></strong><span class="tag tag-sil">Tested on e200-rs</span>
               </div>
               A turn signal and hazard stalk. The buttons are the stalk, the LEDs are the lamps, and a tap gives a three-flash lane change.
             </div>
             <div class="later-item">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <strong><code>Fault_Manager</code></strong><span class="tag tag-qemu">Tested in QEMU</span>
+                <strong><code>Fault_Manager</code></strong><span class="tag tag-sil">Tested on e200-rs</span>
               </div>
               A sensor with a valid range. An out-of-range value is confirmed as a fault after a time, and the program limps home on a
               substitute value until the sensor has recovered.
@@ -349,13 +342,13 @@ make flash</code></pre>
           not a judgement about which processors deserve a simulator. It is all the hardware the developer has access to.
         </p>
         <p>
-          A simulator is only worth trusting where it has been compared with silicon. Each peripheral model in QEMU has to behave the way
+          A simulator is only worth trusting where it has been compared with silicon. Each peripheral model in e200-rs has to behave the way
           the chip does, and the only way to know is to run the same program on both. So the scope is held to what can be compared:
         </p>
         <ul>
           <li>One core: e200z4251n3, VLE only.</li>
           <li>One board: DEVKIT-MPC5744P, programmed over its on-board OpenSDA interface.</li>
-          <li>One QEMU machine: <code>devkit-mpc5744p</code>.</li>
+          <li>One emulator: e200-rs, with the board <code>DEVKIT-MPC5744P</code>.</li>
         </ul>
         <p class="mb-0">
           Other embedded processors, including the rest of the MPC57xx family, are not simulated and not claimed. The case made on this
@@ -370,9 +363,9 @@ make flash</code></pre>
               <tbody>
                 <tr><th scope="row" class="bg-transparent">MCU</th><td class="bg-transparent">MPC5744P</td></tr>
                 <tr><th scope="row" class="bg-transparent">Board</th><td class="bg-transparent">DEVKIT-MPC5744P</td></tr>
-                <tr><th scope="row" class="bg-transparent">Simulator</th><td class="bg-transparent">QEMU, <code>devkit-mpc5744p</code></td></tr>
-                <tr><th scope="row" class="bg-transparent">Driven by the tests</th><td class="bg-transparent">CAN, UART, ADC input</td></tr>
-                <tr><th scope="row" class="bg-transparent">Not modelled</th><td class="bg-transparent">The pins</td></tr>
+                <tr><th scope="row" class="bg-transparent">Simulator</th><td class="bg-transparent">e200-rs</td></tr>
+                <tr><th scope="row" class="bg-transparent">Driven by the tests</th><td class="bg-transparent">Pins, buttons, potentiometer, LEDs, CAN, UART</td></tr>
+                <tr><th scope="row" class="bg-transparent">Not modelled</th><td class="bg-transparent">CAN transceiver, SENT, temperature sensors</td></tr>
                 <tr><th scope="row" class="bg-transparent">Other processors</th><td class="bg-transparent">None</td></tr>
               </tbody>
             </table>
@@ -390,7 +383,7 @@ make flash</code></pre>
     <span>
       <a class="link-secondary" href="index.html">Free compiler</a> ·
       <a class="link-secondary" href="https://github.com/dapperfu/DEVKIT-Makefile">Repository</a> ·
-      <a class="link-secondary" href="https://github.com/dapperfu/qemu/tree/e200-vle-mpc5744p">QEMU branch</a> ·
+      <a class="link-secondary" href="https://github.com/dapperfu/e200-emu-rs">e200-rs</a> ·
       <a class="link-secondary" href="https://github.com/dapperfu/llvm-project/tree/ppc-e200-vle-claude">LLVM branch</a>
     </span>
   </div>
