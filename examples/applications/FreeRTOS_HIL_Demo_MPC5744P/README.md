@@ -2,7 +2,7 @@
 
 The DEVKIT-MPC5744P tests its own peripherals at the pins. It makes PWM, GPIO, SENT, fault, UART and CAN signals, reads them back through jumper wires, judges 26 tests, and shows every value on CAN and XCP. A program on a Linux PC adds tests of its own, so the board does not only vouch for itself.
 
-**State: it passes in QEMU with a virtual harness. It has never run on a board.** See [What is not verified](#what-is-not-verified) before you wire anything.
+**State: it passes on e200-rs, the emulator of the board. It has never run on a board.** See [What is not verified](#what-is-not-verified) before you wire anything.
 
 - FreeRTOS at 160 MHz, static allocation only, tickless idle
 - Six FlexPWM outputs on three carriers ("Blink6"), each captured by an eTimer channel
@@ -20,7 +20,7 @@ make && make a2l
 make test-sil
 ```
 
-Six emulated boards run side by side for about 80 seconds. This needs the e200 fork of QEMU and its source; [`sil/harness.toml`](sil/harness.toml) says where they are. `make test-unit` needs only Python 3.11 and a C compiler. The results are in [SIL.md](SIL.md).
+Six emulated boards run side by side for about 30 seconds. This needs `e200-sim` of [e200-rs](https://github.com/dapperfu/e200-emu-rs), in `PATH` or named by the variable `E200_SIM`. `make test-unit` needs only Python 3.11 and a C compiler. The results are in [SIL.md](SIL.md).
 
 To see tests fail, leave out a wire: `python3 sil/run_sil.py --elf *.elf --a2l *.a2l --part 2 --without A3`.
 
@@ -96,8 +96,8 @@ DAQ packets carry no timestamp, as it would take half of each frame. Measure `Wa
 ## What is not verified
 
 - **Anything electrical.** Level translators, RC filters, ADC accuracy, rise times and fault response need a board. The thresholds are estimates.
-- **SENT.** QEMU has no SENT pins, so HIL-SENT-001 and -002 have never run with a signal. Software makes the pulses; check them with a logic analyzer.
-- **CAN timing.** The gateway's round-trip time means nothing in emulation.
+- **SENT.** e200-rs has no SENT receiver, so HIL-SENT-001 and -002 have never run with a signal. Software makes the pulses; check them with a logic analyzer.
+- **Timing.** The times of e200-rs repeat exactly, but they are not those of the chip.
 - **The GCC build.** Only the LLVM build was made, with make and with CMake.
 - **Endurance.** No run of an hour or a day has been made.
 
