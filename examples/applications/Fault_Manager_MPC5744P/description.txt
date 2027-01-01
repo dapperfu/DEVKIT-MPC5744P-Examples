@@ -151,16 +151,14 @@ Build
   cmake -B build-llvm && cmake --build build-llvm
   cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
 
-Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
-  make qemu-test QEMU=/path/to/qemu-system-ppc
-  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
-  (qemu_test.py). The machine has no model of the pins: the test presses
-  the buttons with sim_enable and sim_buttons over XCP, and reads the LEDs
-  from the CAN messages. It checks both CAN messages, the low fault of
-  ADC input 0 from pending to healed, a DAQ list on the event "1ms" (100
-  packets per CAN message), SW1, the open circuit of SW2, a fault made by
-  calibrating cal_limit_high, XCP uploads and downloads, and the UART
-  lines.
+Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
+  make sil-test [E200_SIM=/path/to/e200-sim]
+  Runs the ELF on e200-rs (sil_test.py), with SW1, SW2 and the potentiometer
+  of the board. It checks both CAN messages, the low fault of ADC input 0
+  from pending to healed, a DAQ list on the event "1ms" (100 packets per
+  CAN message), SW1, the open circuit of SW2, a fault made by calibrating
+  cal_limit_high, the pins of the LEDs, sim_enable and sim_buttons, XCP
+  uploads and downloads, and the UART lines.
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference

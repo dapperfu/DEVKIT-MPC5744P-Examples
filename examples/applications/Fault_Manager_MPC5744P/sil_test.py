@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Run Fault_Manager_MPC5744P in QEMU and check its CAN, UART and XCP output.
+"""Run Fault_Manager_MPC5744P on e200-rs and check its CAN, UART and XCP output.
 
-Needs the e200 QEMU fork (github.com/dapperfu/qemu, branch
-e200-vle-mpc5744p), which has the devkit-mpc5744p machine, and Linux: the
-test makes a virtual CAN interface in a user and network namespace of its
-own, so it needs no root and leaves nothing behind.
+Needs e200-sim, the emulator of the board, in PATH or named by E200_SIM:
+github.com/dapperfu/e200-emu-rs.
 
-  ./qemu_test.py --qemu /path/to/qemu-system-ppc [--nm powerpc-eabivle-nm]
-                 [Fault_Manager_MPC5744P.elf]
+  ./sil_test.py [--nm powerpc-eabivle-nm] [Fault_Manager_MPC5744P.elf]
 
-The machine has no model of the pins, so the test presses the buttons by
-writing the calibration values sim_enable and sim_buttons over XCP, and
-reads the LEDs from the CAN messages.
+The test presses SW1 and SW2 and turns the potentiometer of the board, and
+reads the LEDs from the CAN messages and from their pins.
 
 Checks: CAN messages 0x150 and 0x151; the fault of ADC input 0 confirmed
 at start-up, healed with the input in range and cleared by SW1; an XCP DAQ
@@ -21,21 +17,21 @@ cal_limit_high; XCP SHORT_UPLOAD against the CAN values; the UART lines.
 Exit status 0 when every check passes.
 """
 import argparse
-import json
 import os
 import socket
 import struct
 import subprocess
 import sys
-import tempfile
-import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "../../../tests"))
+from e200_board import Board  # noqa: E402
 
 CAN_ID_IO = 0x150
 CAN_ID_STATUS = 0x151
 CAN_ID_XCP_CMD = 0x7E0
 CAN_ID_XCP_RES = 0x7E1
-IFACE = "vcan0"
-TIMEOUT = 60     # seconds, for each thing the test waits for
+TIMEOUT = 60     # seconds of the board, for each thing the test waits for
 
 OK, PENDING, LIMP_HOME, HEALING = range(4)
 SW1, SW2 = 1, 2
@@ -90,12 +86,11 @@ class Test:
     def rx(self, done, timeout=TIMEOUT):
         """Collect (id, data) frames until done(frames) or the timeout.
 
-        The guest can run far behind wall time on a busy host, so the test
-        waits for what it expects instead of for a fixed time.
+        The time is that of the emulator.
         """
         out = []
-        end = time.time() + timeout
-        while not done(out) and time.time() < end:
+        end = self.board.now() + timeout
+        while not done(out) and self.board.now() < end:
             try:
                 raw = self.can.recv(16)
             except socket.timeout:
@@ -159,16 +154,24 @@ class Test:
         self.xcp_ok([0xF0, size] + list(value.to_bytes(size, "big")))
 
     def buttons(self, bits):
-        self.download("sim_buttons", 1, bits)
+        """Press SW1 and SW2, or let them go"""
+        self.board.button("SW1", bits & SW1)
+        self.board.button("SW2", bits & SW2)
 
-    def qmp(self, command, **arguments):
-        self.qmp_file.write(json.dumps({"execute": command,
-                                        "arguments": arguments}) + "\n")
-        self.qmp_file.flush()
-        while True:
-            reply = json.loads(self.qmp_file.readline())
-            if "return" in reply or "error" in reply:
-                return reply
+    def sim_buttons(self):
+        """The buttons as calibration values, without the real ones"""
+        self.download("sim_enable", 1, 1)
+        self.download("sim_buttons", 1, SW2)
+        self.wait("sim_enable, sim_buttons 2: SW2 reads pressed",
+                  lambda io, st: io["button2"] and not io["button1"])
+        self.download("sim_buttons", 1, 0)
+        self.wait("sim_buttons 0: SW2 reads released",
+                  lambda io, st: not io["button2"])
+
+    def leds_on(self):
+        """(red, green, blue) as the pins light them"""
+        return tuple(int(self.board.state("LED_" + c) == "on")
+                     for c in ("RED", "GREEN", "BLUE"))
 
     def daq(self):
         """One DAQ list on event 0 (1 ms): button1, button2, potentiometer."""
@@ -204,37 +207,11 @@ class Test:
                    "2000", packets and
                    packets[-1] == bytes([0, 0, 0, 0x07, 0xD0]))
 
-    def run(self, qemu, elf, tmp):
-        uart_log = os.path.join(tmp, "uart.log")
-        qmp_path = os.path.join(tmp, "qmp.sock")
-
-        subprocess.check_call(["ip", "link", "add", IFACE, "type", "vcan"])
-        subprocess.check_call(["ip", "link", "set", IFACE, "up"])
-        proc = subprocess.Popen([
-            qemu, "-M", "devkit-mpc5744p,canbus0=canbus0",
-            "-display", "none", "-monitor", "none",
-            "-object", "can-bus,id=canbus0",
-            "-object", "can-host-socketcan,id=can0,if=%s,canbus=canbus0"
-            % IFACE,
-            "-qmp", "unix:%s,server=on,wait=off" % qmp_path,
-            # serial0 is LINFlexD_0, serial1 is LINFlexD_1 (PD9/PD12), the
-            # UART this example writes
-            "-serial", "null", "-serial", "file:" + uart_log,
-            "-kernel", elf])
-        try:
-            self.can = socket.socket(socket.AF_CAN, socket.SOCK_RAW,
-                                     socket.CAN_RAW)
-            self.can.bind((IFACE,))
+    def run(self, elf):
+        with Board(elf, uart=("PD9", 19200)) as self.board:
+            self.can = self.board.can
             self.can.settimeout(0.2)
-            for _ in range(int(TIMEOUT * 10)):
-                if os.path.exists(qmp_path):
-                    break
-                time.sleep(0.1)
-            qmp_sock = socket.socket(socket.AF_UNIX)
-            qmp_sock.connect(qmp_path)
-            self.qmp_file = qmp_sock.makefile("rw")
-            self.qmp_file.readline()
-            self.qmp("qmp_capabilities")
+            self.board.pot(0)
 
             def leds(io):
                 return (io["red"], io["green"], io["blue"])
@@ -253,6 +230,8 @@ class Test:
                           "low": TEST_FAILED | CONFIRMED | ACTIVE, "high": 0,
                           "raw": 0, "value": 1000, "count": 1} and
                       leds(io) == (1, 0, 0) and io["pot"] == 0)
+            self.check("the red LED is lit, green and blue are not",
+                       self.leds_on() == (1, 0, 0))
             self.check("before that: pending with the blue LED, value held",
                        any(st["state"] == PENDING and leds(io) == (0, 0, 1)
                            and st["low"] == TEST_FAILED | DTC_PENDING
@@ -260,8 +239,7 @@ class Test:
                            for io, st in self.history if io))
 
             # Potentiometer: ADC_1 channel 6
-            self.qmp("qom-set", path="/machine/soc/adc_1",
-                     property="input[6]", value=2000)
+            self.board.pot(2000)
             self.wait("ADC input 2000: healing, red and blue LED, still the "
                       "substitute",
                       lambda io, st: st["state"] == HEALING and
@@ -278,17 +256,18 @@ class Test:
                        res and res[0] == 0xFF and res[2] & 1)
             self.daq()
 
-            # Buttons by XCP
-            self.download("sim_enable", 1, 1)
+            # Buttons
             self.buttons(SW1)
             self.wait("SW1: fault memory cleared, green LED",
                       lambda io, st: io["button1"] and st["low"] == 0 and
                       st["count"] == 0 and leds(io) == (0, 1, 0))
             self.buttons(0)
             self.wait("SW1 up", lambda io, st: not io["button1"])
+            self.check("the green LED is lit, red and blue are not",
+                       self.leds_on() == (0, 1, 0))
 
             # Open circuit. A long confirmation time, so that the pending
-            # state can be read however fast the guest runs.
+            # state can be read in any case.
             self.download("cal_confirm_ms", 2, 3000)
             self.buttons(SW2)
             self.wait("SW2: open circuit, raw 4095, pending, blue LED, "
@@ -335,12 +314,9 @@ class Test:
             self.wait("cal_limit_high 3900: ok again",
                       lambda io, st: st["state"] == OK and
                       st["value"] == 2000)
-        finally:
-            proc.terminate()
-            proc.wait()
+            self.sim_buttons()
 
-        with open(uart_log, newline="") as f:
-            uart = f.read()
+        uart = self.board.uart.text
         lines = uart.split("\r\n")
         print("UART: %d lines, among them:" % len(lines))
         shown = set()
@@ -361,21 +337,13 @@ class Test:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("elf", nargs="?", default="Fault_Manager_MPC5744P.elf")
-    parser.add_argument("--qemu", default="qemu-system-ppc")
     parser.add_argument("--nm", default="nm",
                         help="an nm that reads the ELF (any binutils or "
                              "llvm-nm)")
     args = parser.parse_args()
 
-    if os.environ.get("QEMU_TEST_IN_NS") != "1":
-        # Again, as root of a new user and network namespace
-        env = dict(os.environ, QEMU_TEST_IN_NS="1")
-        os.execvpe("unshare", ["unshare", "-Urn", sys.executable] + sys.argv,
-                   env)
-
     sym = symbols(args.nm, args.elf, SYMBOLS)
-    with tempfile.TemporaryDirectory() as tmp:
-        ok = Test(sym).run(args.qemu, args.elf, tmp)
+    ok = Test(sym).run(args.elf)
     sys.exit(0 if ok else 1)
 
 
