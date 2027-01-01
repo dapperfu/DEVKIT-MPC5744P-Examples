@@ -1,0 +1,27 @@
+* User peripherals of the DEVKIT-MPC5744P Rev. E1, SCH-29333 sheet 9
+
+* D7, common anode on 3V3_SR2, active low. V sources of 0 V measure currents.
+RR68 pc11 d7r 270
+RR69 pc12 d7g 270
+RR70 pc13 d7b 270
+VD7R v3v3_sr2 d7ra 0
+VD7G v3v3_sr2 d7ga 0
+VD7B v3v3_sr2 d7ba 0
+DD7R d7ra d7r LED_RED
+DD7G d7ga d7g LED_GREEN
+DD7B d7ba d7b LED_BLUE
+
+* RV1, 5 kohm on VDD_AREF; pot is its position, 0 to 1
+.param pot=0.5
+RV1a vdd_aref wiper {5000*(1-pot)+1}
+RV1b wiper 0 {5000*pot+1}
+C57 wiper 0 0.1u
+RR65 wiper pe12 0.01
+
+* SW1 and SW2 to 3V3_SR2, 10 kohm pull-downs; 1 V on sw1_ctl presses SW1
+Vsw1 sw1_ctl 0 DC 0
+Vsw2 sw2_ctl 0 DC 0
+SSW1 v3v3_sr2 pf12 sw1_ctl 0 SW_BTN
+SSW2 v3v3_sr2 pf13 sw2_ctl 0 SW_BTN
+RR66 pf12 0 10k
+RR67 pf13 0 10k
