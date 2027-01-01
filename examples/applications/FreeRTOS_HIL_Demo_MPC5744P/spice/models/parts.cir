@@ -1,0 +1,131 @@
+* Parts of the DEVKIT-MPC5744P and of its harness
+
+.model SW_ON  SW(vt=0.5 vh=0.1 ron=0.05 roff=1e10)
+.model SW_BTN SW(vt=0.5 vh=0.1 ron=0.1  roff=1e10)
+.model SW_BUF SW(vt=0.5 vh=0.1 ron=30   roff=1e11)
+.model SW_CMP SW(vt=0.5 vh=0.1 ron=1    roff=1e9)
+
+* ---- NTB0104/NTB0102 channel, NXP data sheet Rev. 4.1 ------------------
+* Weak static drivers of 4 kohm each way (Table 9, RO(ser) 3 to 5), and 50
+* ohm one-shots after an edge (12.2) that here last tos. Delay 0.9 to 4.7 ns
+* (Table 11); thresholds 0.35/0.65 VCC (Table 9), a Schmitt about 0.5 VCC.
+* refa and refb are half of the two supplies; oe is 1 V while enabled.
+.model SW_4K SW(vt=0.5 vh=0.1 ron=4k roff=1e10)
+.model SW_OS SW(vt=0.5 vh=0.02 ron=49 roff=1e11)
+.subckt NTB_HALF in ref out vcco oe tos=10n
+X1 in ref q RX td=2n
+* static output
+S1 vcco w q 0 SW_CMP
+S2 w 0 one q SW_CMP
+S3 w out oe 0 SW_4K
+* one-shots: q against itself tos later
+R1 q qd 10k
+C1 qd 0 {tos/6930}
+S4 vcco s q qd SW_OS
+S5 s 0 qd q SW_OS
+S6 s out oe 0 SW_CMP
+R2 s 0 1G
+C2 out 0 4p
+.ends
+.subckt NTB_CH a b vcca vccb refa refb oe
+X1 a refa b vccb oe NTB_HALF
+X2 b refb a vcca oe NTB_HALF
+.ends
+
+* ---- CMOS buffer: 74HC244, 74LVC2T45, 74LVCH1T45 ------------------------
+.subckt BUF in out vdd ref td=8n
+X1 in ref q RX td={td}
+S1 vdd out q 0 SW_BUF
+S2 out 0 one q SW_BUF
+C1 in 0 3.5p
+.ends
+
+* ---- LEDs: the forward voltage at 20 mA is typical for the colour -------
+.model LED_RED    D(is=1e-20   n=2 rs=5  cjo=20p)
+.model LED_GREEN  D(is=2e-20   n=3 rs=5  cjo=20p)
+.model LED_BLUE   D(is=2e-20   n=3 rs=5  cjo=20p)
+.model LED_YELLOW D(is=5e-21   n=2 rs=5  cjo=20p)
+.model LED_PWR    D(is=1e-20   n=2 rs=5  cjo=20p)
+.model D_SCHOTTKY D(is=1e-6    n=1.05 rs=0.03 cjo=100p)
+
+* ---- Wire of the harness: a jumper that ctl opens -----------------------
+* 20 cm Dupont wire: about 10 pF; r adds the protection resistor.
+.subckt WIRE a b ctl r=0.05
+S1 a m ctl 0 SW_ON
+R1 m b {r}
+C1 a 0 5p
+C2 b 0 5p
+.ends
+
+* ---- Regulator, averaged ------------------------------------------------
+* Output vset, less when the input is within vdrop of it, off below uvlo,
+* behind rout, with soft start tss. It sources current only, and has no
+* current limit. Takes its output current from the input (eff=0: linear) or
+* its output power (a converter, efficiency eff).
+.subckt REG in out vset=3.3 vdrop=0.3 uvlo=3 rout=0.02 tss=1m eff=0
+B1 ref 0 V=min({vset},max(v(in)-{vdrop},0))*0.5*(1+tanh(20*(v(in)-{uvlo})))
+R1 ref ss 1k
+C1 ss 0 {tss/2.2k}
+B2 i 0 V=(v(ss) > v(out)) ? (v(ss)-v(out))/{rout} : 1e-6*(v(ss)-v(out))
+B3 0 out I=v(i)
+B4 in 0 I=({eff} > 0) ? v(i)*max(v(out),0)/({eff}+1e-9)/max(v(in),1) : v(i)
+R2 out 0 100k
+.ends
+
+* ---- High-speed CAN transceiver ------------------------------------------
+* txd low is dominant. Receiver 0.65/0.75 V differential (SN65HVD230, 8.6),
+* ron and vbias by the part. cm is the recessive bias. en 1 V enables it.
+.model D_CAN D(is=1e-9 n=1 rs=0.1 cjo=5p)
+.model SW_CANRX SW(vt=0.70 vh=0.05 ron=1 roff=1e9)
+.subckt CAN_XCVR txd rxd canh canl vcc vio refio en ron=10 kbias=0.5 rin=35k tdrv=40n trx=35n
+.model SW_BUS SW(vt=0.5 vh=0.1 ron={ron} roff=1e10)
+R1 vio txd 50k
+C1 txd 0 5p
+X1 txd refio t RX td={tdrv}
+S1 vcc h en t SW_BUS
+D1 h canh D_CAN
+D2 canl l D_CAN
+S2 l 0 en t SW_BUS
+E1 cm 0 vcc 0 {kbias}
+R2 canh cm {rin}
+R3 canl cm {rin}
+C2 canh 0 32p
+C3 canl 0 32p
+S3 one rx canh canl SW_CANRX
+R4 rx 0 100
+R5 rx rq 1k
+C4 rq 0 {trx/690}
+S4 vio rxd one rq SW_BUF
+S5 rxd 0 rq 0 SW_BUF
+.ends
+
+* Two wires of a CAN cable, lumped: 0.5 m, 5 ns/m, 120 ohm
+.subckt CAN_CABLE h1 l1 h2 l2 ctlh ctll
+SH h1 h3 ctlh 0 SW_ON
+SL l1 l3 ctll 0 SW_ON
+LH h3 h4 150n
+LL l3 l4 150n
+RH h4 h2 0.05
+RL l4 l2 0.05
+RDH h3 h4 1k
+RDL l3 l4 1k
+C1 h2 l2 20p
+.ends
+
+* ---- LIN transceiver, slave side -----------------------------------------
+.model SW_LINRX SW(vt=0 vh=0.6 ron=1 roff=1e9)
+.subckt LIN_XCVR txl rxl lin vsup vio refio
+R1 vio txl 50k
+X1 txl refio t RX td=2u
+S1 lin d one t SW_BUF
+D1 d 0 D_CAN
+D2 vsup a D_CAN
+R2 a lin 30k
+E1 half 0 vsup 0 0.5
+S2 one rx lin half SW_LINRX
+R3 rx 0 100
+R4 rx rq 1k
+C1 rq 0 2n
+S3 vio rxl rq 0 SW_BUF
+S4 rxl 0 one rq SW_BUF
+.ends
