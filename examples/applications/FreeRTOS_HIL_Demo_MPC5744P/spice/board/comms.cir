@@ -1,0 +1,58 @@
+* CAN, LIN and USB serial of the DEVKIT-MPC5744P Rev. E1, SCH-29333 sheets 8, 11
+* and what is at the other end of them: the nodes host_* belong to the PC.
+
+* ---- CAN0: PB0/PB1 through J174 to the PowerSBC, connector P111 ----------
+* The SBC's driver is enabled over SPI; v(en_can0) stands for that command.
+Ven_can0 en_can0 0 DC 1
+RJ174a pb0 sbc_can_txd 0.02
+RJ174b pb1 sbc_can_rxd 0.02
+XSBC_CAN sbc_can_txd sbc_can_rxd dr_canh dr_canl sb_can v3v3_sr2 ref_33 en_can0 CAN_XCVR ron=22
+* L104 ACT1210-510 common-mode choke, 51 uH; R192 and R193 are not fitted
+L104a dr_canh canh0 51u
+L104b dr_canl canl0 51u
+K104 L104a L104b 0.998
+R_L104a dr_canh canh0 5k
+R_L104b dr_canl canl0 5k
+* Split termination, 120.8 ohm
+RR128 canh0 can0_split 60.4
+RR131 canl0 can0_split 60.4
+C133 can0_split 0 4700p
+C132 canh0 0 100p
+C135 canl0 0 100p
+RP111_1 canh0 p111_1 0.02
+RP111_2 canl0 p111_2 0.02
+* Cable and the USB-CAN interface of the PC, with the other termination
+Vsw_can0h sw_can0h 0 DC 1
+Vsw_can0l sw_can0l 0 DC 1
+Vsw_term0 sw_term0 0 DC 1
+Xcable0 p111_1 p111_2 host0_h host0_l sw_can0h sw_can0l CAN_CABLE
+Sterm0 host0_h host0_t sw_term0 0 SW_ON
+Rterm0 host0_t host0_l 120
+V5_host v5_host 0 DC 5
+V3_host v3_host 0 DC 3.3
+Eref_host ref_host 0 v3_host 0 0.5
+Vhost_can0 host_can0_txd 0 DC 3.3
+Xhost0 host_can0_txd host_can0_rxd host0_h host0_l v5_host v3_host ref_host one CAN_XCVR ron=22
+
+* ---- LIN: PD9/PD12 through J175 to the PowerSBC, connector P110 ----------
+* A slave: J181 (the 1 kohm of a master) is open
+RJ175a pd9 sbc_lin_txl 0.02
+RJ175b pd12 sbc_lin_rxl 0.02
+XSBC_LIN sbc_lin_txl sbc_lin_rxl p110_4 vsup3 v3v3_sr2 ref_33 LIN_XCVR
+C134 p110_4 0 1000p
+
+* ---- LINFlexD_0: PB2 to U12, and U14 to PB3, towards the MK20 (OpenSDA) --
+XU12 pb2 host_rxd v3v3_sr2 ref_33 BUF td=4n
+Vhost_txd host_txd 0 DC 3.3
+XU14 host_txd pb3 v3v3_sr2 ref_33 BUF td=4n
+
+* ---- SPI of the PowerSBC: R285 to R288 are 0 ohm; its inputs are loads ----
+C_NCS pc4 0 7p
+R_NCS v3v3_sr2 pc4 200k
+C_SCLK pc5 0 7p
+C_MOSI pc6 0 7p
+C_MISO pc7 0 7p
+* MUX_OUT to PB14 through R118 and R267
+V_MUX sbc_mux 0 DC 0
+RR118 sbc_mux pb14 1k
+C127 pb14 0 0.01u
