@@ -19,11 +19,11 @@ FreeRTOS
 Build
   make            clang; make a2l also writes the A2L file
   make test-unit  tests on the PC
-  make test-sil   the self-tests in QEMU, with a virtual harness
+  make test-sil   the self-tests on e200-rs, the emulator
   make test-hil   the self-tests on the board
   CMake:
   cmake -B build-llvm && cmake --build build-llvm
 
-Test HW: DEVKIT-MPC5744P Rev E/E1. Not yet run on a board; passes in QEMU.
+Test HW: DEVKIT-MPC5744P Rev E/E1. Not yet run on a board; passes on e200-rs.
 Fsys:    160 MHz PLL with 40 MHz crystal reference
 Target:  FLASH
