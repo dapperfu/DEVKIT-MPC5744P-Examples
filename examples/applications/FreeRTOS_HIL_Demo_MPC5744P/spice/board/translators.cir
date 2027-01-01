@@ -1,0 +1,30 @@
+* Level translators between the MCU and the FRDM+ headers, SCH-29333 sheet 9
+* lt_* is the header side. VCCB is 3V3_SR2 (J20, J22, J24, J28, J179 on 1-2).
+* A shunt on J21, J23, J25, J27 or J29 turns a chip off: 0 V on its oe_*.
+
+Voe_u103 oe_u103 0 DC 1
+Voe_u104 oe_u104 0 DC 1
+Voe_u19  oe_u19  0 DC 1
+Voe_u105 oe_u105 0 DC 1
+Voe_u22  oe_u22  0 DC 1
+
+XU103_1 pa13 lt_pa13 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u103 NTB_CH
+XU103_2 pg8  lt_pg8  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u103 NTB_CH
+XU104_1 pe15 lt_pe15 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u104 NTB_CH
+XU104_2 pc5  lt_pc5  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u104 NTB_CH
+XU104_3 pc6  lt_pc6  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u104 NTB_CH
+XU104_4 pc7  lt_pc7  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u104 NTB_CH
+XU19_1  pf0  lt_pf0  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u19 NTB_CH
+XU19_2  pd14 lt_pd14 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u19 NTB_CH
+XU19_3  cb_pd2 lt_pd2 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u19 NTB_CH
+XU19_4  pg7  lt_pg7  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u19 NTB_CH
+XU105_1 pg3  lt_pg3  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u105 NTB_CH
+XU105_2 pg4  lt_pg4  v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u105 NTB_CH
+XU105_3 pd11 lt_pd11 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u105 NTB_CH
+XU105_4 pd10 lt_pd10 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u105 NTB_CH
+XU22_1  pa10 lt_pa10 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u22 NTB_CH
+XU22_2  pa11 lt_pa11 v3v3_sr2 v3v3_sr2 ref_33 ref_33 oe_u22 NTB_CH
+
+* U25: LT_MCU-RSTx is low while MCU_RSTx is, else high impedance
+SU25 lt_mcu_rstx 0 ref_33 mcu_rstx SW_U26
+R_U25 lt_mcu_rstx 0 20Meg
