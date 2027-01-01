@@ -37,7 +37,9 @@ CAN message, every 10 ms (XCP_CanFlash.dbc describes it)
   0x7E1         XCP responses and DAQ packets, board to master
 
   With can-utils and cantools on a Linux PC:
-  candump can0 | cantools decode XCP_CanFlash.dbc
+  candump can0 | cantools decode --no-strict XCP_CanFlash.dbc
+  (--no-strict: XCP frames may be shorter than 8 bytes)
+  The bootloader has its own, XCP_CanFlash_Boot/XCP_CanFlash_Boot.dbc.
 
 Flash programming over CAN
   Once, with the USB cable: program the bootloader, by
