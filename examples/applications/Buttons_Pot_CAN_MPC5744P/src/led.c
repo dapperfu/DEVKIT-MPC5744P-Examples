@@ -2,9 +2,9 @@
  * led.c - the RGB LED of the DEVKIT-MPC5744P: red (PC11) and blue (PC13)
  * on or off, green (PC12) dimmed by a software PWM.
  *
- * PIT_0 channel 0 interrupts LED_DUTY_MAX (255) times per PWM period of
- * 10 ms. The green LED is on for the first <duty> of those steps, so duty 0
- * is off and duty 255 is on all the time. The period also is the 10 ms tick
+ * PIT_0 channel 0 interrupts PWM_STEPS (64) times per PWM period of
+ * 10 ms. The 8 bit duty cycle is rounded to those steps, so duty 0 is off
+ * and duty 255 is on all the time. The period also is the 10 ms tick
  * of the main loop.
  */
 #include "MPC5744P.h"
@@ -12,10 +12,11 @@
 #include "board.h"
 #include "led.h"
 
-/* The PIT counts the 40 MHz PBRIDGE clock (system160mhz). 1569 counts per
- * step: 25494 steps per second, 255 steps in 10.0 ms (100 Hz PWM). */
+/* The PIT counts the 40 MHz PBRIDGE clock (system160mhz). 6250 counts per
+ * step: 6400 steps per second, 64 steps in 10 ms (100 Hz PWM). */
 #define PIT_CLOCK_HZ     40000000U
-#define PWM_STEP_HZ      (100U * LED_DUTY_MAX)
+#define PWM_STEPS        64U
+#define PWM_STEP_HZ      (100U * PWM_STEPS)
 #define PWM_STEP_COUNTS  ((PIT_CLOCK_HZ + (PWM_STEP_HZ / 2U)) / PWM_STEP_HZ)
 
 #define PIT0_VECTOR      226
@@ -77,17 +78,18 @@ uint32_t led_ticks(void)
 /* INTC vector 226: PIT_0 channel 0, one PWM step */
 void PIT0_isr(void)
 {
-    static uint8_t step;               /* 0 .. LED_DUTY_MAX - 1 */
-    static uint8_t duty;               /* duty cycle of this period */
+    static uint8_t step;               /* 0 .. PWM_STEPS - 1 */
+    static uint8_t duty;               /* steps that are on in this period */
 
     if (step == 0U) {
-        duty = duty_next;              /* a new value never cuts a period */
+        /* a new value never cuts a period */
+        duty = (uint8_t)(((duty_next * PWM_STEPS) + (LED_DUTY_MAX / 2U)) / LED_DUTY_MAX);
         ticks++;
     }
     SIUL2.GPDO[PIN_LED_GREEN].R = (step < duty) ? LED_ON : LED_OFF;
 
     step++;
-    if (step >= LED_DUTY_MAX) {
+    if (step >= PWM_STEPS) {
         step = 0;
     }
 

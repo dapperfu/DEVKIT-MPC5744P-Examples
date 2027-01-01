@@ -90,6 +90,9 @@ int main(void)
     for (;;) {
         while (led_ticks() == tick) {  /* until the next 10 ms tick: */
             xcp_port_poll();           /* answer the XCP master */
+            /* Sleep until the next PWM interrupt, 156 us at most. One that
+             * comes just before this only delays the loop by a PWM step. */
+            __asm__ volatile ("wait" ::: "memory");
         }
         tick++;
 

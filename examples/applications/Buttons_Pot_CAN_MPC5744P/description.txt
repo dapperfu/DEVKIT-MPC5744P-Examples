@@ -15,7 +15,8 @@ The potentiometer is read by ADC_1 channel 6 with 12 bit (0..4095). The green
 LED is dimmed by a software PWM with an 8 bit duty cycle (0..255, 100 Hz),
 so the ADC value is cast to 8 bit by keeping its top 8 bits:
 duty = (uint8_t)(adc >> 4). The PWM is made by the interrupt of PIT_0
-channel 0, 255 times per 10 ms period.
+channel 0, 64 times per 10 ms period: the duty cycle is rounded to 64 steps.
+Between those interrupts the main loop sleeps (wait instruction).
 
 Connections
   CAN    FlexCAN_0 (PB0 TX, PB1 RX) on the board's CAN transceiver, 500 kbit/s,
