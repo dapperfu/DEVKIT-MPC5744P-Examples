@@ -4,7 +4,9 @@ mod board;
 mod cosim;
 mod generate;
 mod measure;
+mod parts;
 mod scenario;
+mod split;
 mod stimulus;
 mod xcp;
 
@@ -24,7 +26,7 @@ devkit-spice: the DEVKIT-MPC5744P and its HIL harness as a circuit
   devkit-spice cosim --elf FILE --a2l FILE [--select MASK] [--without ID]
                      [--fault 'SPICE line'] [--pot PART] [--quantum US]
                      [--csv FILE] [--read NAME]
-                     [--write NAME=VALUE]
+                     [--write NAME=VALUE] [--whole]
       Close the loop: the firmware on e200-rs, the board and harness on
       spice-rs. MASK selects the board's own tests, bit n for test n of
       ../host/hil_tests.py. --without opens a part of ../hardware/harness.csv,
@@ -34,6 +36,7 @@ devkit-spice: the DEVKIT-MPC5744P and its HIL harness as a circuit
       analyzer, the fault outputs and the ADC pads. --read prints a
       measurement or calibration of the A2L after the tests, --write sets a
       calibration before them. Both can be repeated.
+      --whole solves the board as one circuit: much slower, to check the parts.
   devkit-spice generate [--check]
       Write the netlists that follow from tables, or tell whether they are
       out of date.
@@ -120,7 +123,7 @@ fn run() -> Result<bool> {
             Ok(!check || stale.is_empty())
         }
         "cosim" => {
-            let a = Arguments::parse(rest, &[], &["--elf", "--a2l", "--select", "--without", "--fault", "--pot", "--quantum", "--csv", "--read", "--write"])?;
+            let a = Arguments::parse(rest, &["--whole"], &["--elf", "--a2l", "--select", "--without", "--fault", "--pot", "--quantum", "--csv", "--read", "--write"])?;
             let select = match a.last("--select") {
                 Some(text) => Some(match text.strip_prefix("0x") {
                     Some(hex) => u32::from_str_radix(hex, 16)?,
@@ -139,6 +142,7 @@ fn run() -> Result<bool> {
                 csv: a.last("--csv").map(PathBuf::from),
                 read: a.all("--read"),
                 write: a.all("--write"),
+                whole: a.has("--whole"),
             })
         }
         "-h" | "--help" | "help" => {

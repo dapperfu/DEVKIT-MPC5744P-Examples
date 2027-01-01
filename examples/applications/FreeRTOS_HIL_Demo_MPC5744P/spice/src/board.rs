@@ -38,6 +38,15 @@ impl Board {
         self.equations.get(&key).copied().ok_or_else(|| format!("no node {name} in the circuit").into())
     }
 
+    /// All equations by name; a branch current ends in `#branch`.
+    pub fn signals(&self) -> &HashMap<String, usize> {
+        &self.equations
+    }
+
+    pub fn devices(&self) -> &HashMap<String, usize> {
+        &self.devices
+    }
+
     pub fn source(&self, name: &str) -> Result<usize> {
         self.devices.get(name).copied().ok_or_else(|| format!("no source {name} in the circuit").into())
     }

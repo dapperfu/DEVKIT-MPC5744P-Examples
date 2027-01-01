@@ -448,12 +448,12 @@ dependencies = [
 [[package]]
 name = "sparse-rs"
 version = "0.1.0"
-source = "git+https://github.com/dapperfu/spice-rs.git?rev=167366da1273395fcee9b1fec2fc85d2e753acaf#167366da1273395fcee9b1fec2fc85d2e753acaf"
+source = "git+https://github.com/dapperfu/spice-rs.git?rev=9fe63f41c175ac06041d8bc7db0441e119ec61eb#9fe63f41c175ac06041d8bc7db0441e119ec61eb"
 
 [[package]]
 name = "spice-rs"
 version = "0.1.0"
-source = "git+https://github.com/dapperfu/spice-rs.git?rev=167366da1273395fcee9b1fec2fc85d2e753acaf#167366da1273395fcee9b1fec2fc85d2e753acaf"
+source = "git+https://github.com/dapperfu/spice-rs.git?rev=9fe63f41c175ac06041d8bc7db0441e119ec61eb#9fe63f41c175ac06041d8bc7db0441e119ec61eb"
 dependencies = [
  "num-complex",
  "sparse-rs",

@@ -13,7 +13,7 @@ sim-kernel = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff65
 sim-mcu = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
 sim-nets = { git = "https://github.com/dapperfu/e200-emu-rs.git", rev = "bff650dfbf78ddf2a868755dcec7dc7687a2117b" }
 # The circuit simulator
-spice-rs = { git = "https://github.com/dapperfu/spice-rs.git", rev = "167366da1273395fcee9b1fec2fc85d2e753acaf" }
+spice-rs = { git = "https://github.com/dapperfu/spice-rs.git", rev = "9fe63f41c175ac06041d8bc7db0441e119ec61eb" }
 csv = "1"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
