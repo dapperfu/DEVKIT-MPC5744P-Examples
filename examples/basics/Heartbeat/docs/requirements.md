@@ -26,7 +26,7 @@ References:
 
 | ID | Requirement |
 | --- | --- |
-| HB-SYS-001 | One ELF image SHALL run unchanged on the board and in the QEMU `devkit-mpc5744p` machine. |
+| HB-SYS-001 | One ELF image SHALL run unchanged on the board and on the emulator e200-rs. |
 | HB-SYS-002 | The image SHALL build with the LLVM e200 toolchain (`make`, the repository default) and with NXP GCC (`make TOOLCHAIN=gcc`). |
 | HB-SYS-003 | `main()` SHALL initialise, in this order: exception vectors and the INTC (software vector mode), peripheral clock gating and the 160 MHz system clock, the RGB LED pads (LEDs off), FlexCAN_0 and its pads, the timing instrumentation timer, the static CAN transmit queue and semaphore, the application tasks, then the scheduler. The start-up code (`platform/MPC5744P/Startup_Code/startup.S`) has already set up RAM and turned off the SWT watchdogs; the FCCU is left in its reset configuration, as in every example of this repository. |
 | HB-SYS-004 | The application SHALL NOT program the checker core of the lockstep pair: it runs on core 0 only. |
