@@ -14,7 +14,7 @@
 #   make TOOLCHAIN=gcc
 #   make unit-test    - Host tests (FlexPWM math, PIT quantize, heartbeat,
 #                       jitter)
-#   make sil-test     - SIL smoke in QEMU when QEMU_SRC is set
+#   make sil-test     - The waves and LEDs at the pins, on e200-rs
 #   make check        - unit-test, mypy, sil-test
 #   make bench        - Full matrix (long); not part of check
 #   make clean
@@ -109,11 +109,11 @@ unit-test: ${TEST_DIR}/test_flexpwm_math ${TEST_DIR}/test_pit_quantize ${TEST_DI
 	cd "${PROJ_DIR}" && PYTHONPATH="${PYTHONPATH}" ${VENV}/bin/pytest -q tests/test_jitter.py tests/test_pit_report.py
 
 mypy: ${VENV}/.installed
-	cd "${PROJ_DIR}" && PYTHONPATH="${PYTHONPATH}" ${VENV}/bin/mypy --strict analysis tests
+	cd "${PROJ_DIR}" && MYPYPATH="${PROJ_DIR}/${E200MK_DIR}/tests" PYTHONPATH="${PYTHONPATH}" ${VENV}/bin/mypy --strict analysis tests
 
-QEMU     ?= ${or ${shell command -v qemu-system-ppc 2>/dev/null},/opt/e200-toolchain/bin/qemu-system-ppc}
-QEMU_SRC ?=
-SIL_ENV  := SQ_QEMU="${QEMU}" SQ_QEMU_SRC="${QEMU_SRC}" SQ_ELF="${PROJ_DIR}/${ELF}" SQ_NM="${NM}"
+# Needs e200-sim (github.com/dapperfu/e200-emu-rs) in PATH, or
+# E200_SIM=/path/to/e200-sim
+SIL_ENV  := SQ_ELF="${PROJ_DIR}/${ELF}"
 
 sil-test: ${ELF} ${VENV}/.installed
 	cd "${PROJ_DIR}" && ${SIL_ENV} PYTHONPATH="${PYTHONPATH}" ${VENV}/bin/pytest -v tests/test_sil_smoke.py
