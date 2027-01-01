@@ -54,6 +54,10 @@ pub struct Options {
     pub pot: f64,
     pub quantum_us: u64,
     pub csv: Option<PathBuf>,
+    /// Variables of the A2L to print after the tests.
+    pub read: Vec<String>,
+    /// Calibrations to set before the tests, as NAME=VALUE.
+    pub write: Vec<String>,
 }
 
 /// The board with its harness, without the parts that cannot switch here.
@@ -168,7 +172,7 @@ impl<'b> Loop<'b> {
         }
         let csv = match &options.csv {
             Some(path) => {
-                let nodes: Vec<String> = ANALYZER.iter().map(|pin| node(pin)).chain(["pb9", "pb10", "pb11", "pe12"].map(String::from)).collect();
+                let nodes: Vec<String> = ANALYZER.iter().map(|pin| node(pin)).chain(["j6_4", "j6_20", "j6_18", "pb9", "pb10", "pb11", "pe12"].map(String::from)).collect();
                 let mut file = BufWriter::new(File::create(path).map_err(|e| format!("{}: {e}", path.display()))?);
                 writeln!(file, "time,{}", nodes.join(","))?;
                 Some((file, nodes.iter().map(|n| board.signal(n)).collect::<Result<_>>()?))
@@ -399,6 +403,10 @@ fn run_tests<B: Bus>(root: &Path, options: &Options, bus: &mut B) -> Result<bool
     // A wire takes one quantum, and the answer to a fault comes back over another.
     let limit = xcp.read("FAULT_ResponseLimit_us")?[0] + 2.0 * options.quantum_us as f64;
     xcp.write("FAULT_ResponseLimit_us", limit)?;
+    for text in &options.write {
+        let (name, value) = text.split_once('=').ok_or_else(|| format!("--write {text}: NAME=VALUE is needed"))?;
+        xcp.write(name, value.parse()?)?;
+    }
     if !wait(&mut xcp, "HIL_Armed", 3.0, |v| v == 1.0)? {
         println!("FAIL     HIL-ARM       The strap J1-12 to J2-13 arms the board");
         return Ok(false);
@@ -423,6 +431,10 @@ fn run_tests<B: Bus>(root: &Path, options: &Options, bus: &mut B) -> Result<bool
         good &= result == "PASS";
         let value = values.get(n).map_or(String::new(), |v| format_g(*v));
         println!("{result:<8} {id:<13} {name:<42} {value} {unit}");
+    }
+    for name in &options.read {
+        let values: Vec<String> = xcp.read(name)?.into_iter().map(format_g).collect();
+        println!("{name} = {}", values.join(" "));
     }
     Ok(good)
 }

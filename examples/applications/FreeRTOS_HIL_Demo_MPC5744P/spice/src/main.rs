@@ -23,14 +23,17 @@ devkit-spice: the DEVKIT-MPC5744P and its HIL harness as a circuit
       List the scenarios.
   devkit-spice cosim --elf FILE --a2l FILE [--select MASK] [--without ID]
                      [--fault 'SPICE line'] [--pot PART] [--quantum US]
-                     [--csv FILE]
+                     [--csv FILE] [--read NAME]
+                     [--write NAME=VALUE]
       Close the loop: the firmware on e200-rs, the board and harness on
       spice-rs. MASK selects the board's own tests, bit n for test n of
       ../host/hil_tests.py. --without opens a part of ../hardware/harness.csv,
       --fault adds a line to the circuit, such as 'Rflt j5_1 0 1'. Both can be
       repeated. --pot turns the potentiometer, 0 to 1. --quantum is the time
       between two exchanges of signals. --csv saves the waveforms of the logic
-      analyzer and the ADC pads.
+      analyzer, the fault outputs and the ADC pads. --read prints a
+      measurement or calibration of the A2L after the tests, --write sets a
+      calibration before them. Both can be repeated.
   devkit-spice generate [--check]
       Write the netlists that follow from tables, or tell whether they are
       out of date.
@@ -117,7 +120,7 @@ fn run() -> Result<bool> {
             Ok(!check || stale.is_empty())
         }
         "cosim" => {
-            let a = Arguments::parse(rest, &[], &["--elf", "--a2l", "--select", "--without", "--fault", "--pot", "--quantum", "--csv"])?;
+            let a = Arguments::parse(rest, &[], &["--elf", "--a2l", "--select", "--without", "--fault", "--pot", "--quantum", "--csv", "--read", "--write"])?;
             let select = match a.last("--select") {
                 Some(text) => Some(match text.strip_prefix("0x") {
                     Some(hex) => u32::from_str_radix(hex, 16)?,
@@ -134,6 +137,8 @@ fn run() -> Result<bool> {
                 pot: a.last("--pot").map_or(Ok(0.5), |v| v.parse())?,
                 quantum_us: a.last("--quantum").map_or(Ok(cosim::QUANTUM_US), |v| v.parse())?,
                 csv: a.last("--csv").map(PathBuf::from),
+                read: a.all("--read"),
+                write: a.all("--write"),
             })
         }
         "-h" | "--help" | "help" => {
