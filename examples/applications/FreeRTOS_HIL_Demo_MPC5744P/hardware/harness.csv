@@ -1,0 +1,32 @@
+id,from,to,kind,purpose
+A0,J1-5,J5-1,wire,PWM A0 to eTimer ETC0
+A1,J1-7,J5-3,wire,PWM B0 to eTimer ETC1
+A2,J1-9,J5-5,wire,PWM A1 to eTimer ETC2
+A3,J1-11,J1-2,wire,PWM B1 to eTimer ETC3
+A4,J1-13,J1-4,wire,PWM A2 to eTimer ETC4
+A5,J1-15,J3-8,wire,PWM B2 to eTimer ETC5
+B1,J1-12,J2-13,ground,HIL enable strap: grounds PA8 and arms the stimuli
+B2,J1-14,J2-13,ground,Ground sense PE7; also 10 kohm from J1-14 to J5-10 (3.3 V)
+C1,J1-6,J1-16,wire,GPIO loop 0: PA5 to PB6
+C2,J1-8,J3-10,wire,GPIO loop 1: PA6 to PE14
+C3,J1-10,J6-19,wire,GPIO loop 2: PA7 to PA12
+D1,J1-5,J4-5,rc,47 kohm in series; 220 nF from J4-5 to J3-11 (GND)
+D2,J1-9,J4-7,rc,47 kohm in series; 220 nF from J4-7 to J3-11 (GND)
+D3,J1-13,J4-9,rc,47 kohm in series; 220 nF from J4-9 to J3-13 (GND)
+E1,J5-15,CAN-TXD,module,CAN1 transmit to the SN65HVD230 module
+E2,CAN-RXD,J5-13,module,CAN1 receive from the SN65HVD230 module
+E3,J5-10,CAN-VCC,module,3.3 V
+E4,J5-12,CAN-GND,module,Ground
+F1,J3-14,J3-16,uart,LINFlexD_1 transmit to receive
+G1,J6-1,J5-2,wire,SENT output 0 to SENT0 RX0
+G2,J6-2,J5-19,wire,SENT output 1 to SENT0 RX1
+G3,J6-3,J5-6,wire,SENT output 2 to SENT1 RX0
+H1,J6-4,J6-17,wire,PWM fault 0: PF7 to PA9
+H2,J6-20,J5-4,wire,PWM fault 1: PF11 to PD6
+H3,J6-18,J5-8,wire,PWM fault 3: PF10 to PD8
+L0,J1-5,LED0,led,Through a buffer: see README
+L1,J1-7,LED1,led,Through a buffer: see README
+L2,J1-9,LED2,led,Through a buffer: see README
+L3,J1-11,LED3,led,Through a buffer: see README
+L4,J1-13,LED4,led,Through a buffer: see README
+L5,J1-15,LED5,led,Through a buffer: see README
