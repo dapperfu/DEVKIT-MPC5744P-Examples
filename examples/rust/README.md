@@ -52,8 +52,9 @@ is the `xcp-server` crate of the
 [xcp-tooling](https://github.com/dapperfu/xcp-tooling) repository, the Rust
 counterpart of the C version's `xcp/xcp_core.c`; cargo fetches it at the
 revision in [`rust/Cargo.toml`](../../rust/Cargo.toml), and the board crate re-exports it as
-`devkit_mpc5744p::xcp`. Its CAN message is the one of the C example's
-[`Buttons_Pot_CAN_MPC5744P.dbc`](../applications/Buttons_Pot_CAN_MPC5744P/Buttons_Pot_CAN_MPC5744P.dbc).
+`devkit_mpc5744p::xcp`. Its CAN messages are those of the C example;
+[`buttons_pot_can.dbc`](applications/buttons_pot_can.dbc) describes them, as
+[`flexcan.dbc`](communication/flexcan.dbc) does for `flexcan`.
 The XCP variables are declared with `#[measurement]` and have the C names in
 the ELF file (`button1`, `potentiometer`, ...), each with a record in the
 `xcp_symbols` section, so `xcp-a2l` of the same repository writes the A2L
