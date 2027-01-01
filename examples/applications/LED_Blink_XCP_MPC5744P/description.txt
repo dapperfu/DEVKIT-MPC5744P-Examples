@@ -102,14 +102,12 @@ Build
   cmake -B build-llvm && cmake --build build-llvm
   cmake -B build-gcc -DTOOLCHAIN=gcc && cmake --build build-gcc
 
-Test in QEMU (e200 fork, github.com/dapperfu/qemu, branch e200-vle-mpc5744p)
-  make qemu-test QEMU=/path/to/qemu-system-ppc
-  Runs the ELF on the devkit-mpc5744p machine with a virtual CAN interface
-  (qemu_test.py). The machine has no model of the pins: the test reads the
-  LEDs from red_led, green_led and blue_led, and sees the buttons released
-  only. It checks the six parameters, a DAQ list on the event "10ms", the
-  rate of each LED, a new red_rate, green_enabled cleared and set, and the
-  potentiometer following the ADC input.
+Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
+  make sil-test [E200_SIM=/path/to/e200-sim]
+  Runs the ELF on e200-rs (sil_test.py). It checks the six parameters, a
+  DAQ list on the event "10ms", the rate of each LED over XCP and at its
+  pin, a new red_rate, green_enabled cleared and set, the potentiometer,
+  and SW1 and SW2.
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference
