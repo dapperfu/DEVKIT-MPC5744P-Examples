@@ -44,7 +44,8 @@ Wiring
 XCP
   The XCP server (xcp/, as in LED_Blink_XCP_MPC5744P) is on FlexCAN_0 at
   500 kbit/s: commands on 0x7E0, responses and DAQ on 0x7E1. Blink5.a2l
-  describes the variables for the XCP master (CANape, pyxcp, ...).
+  describes the variables for the XCP master (CANape, pyxcp, ...),
+  Blink5.dbc the two CAN messages.
 
   Parameters (in RAM: their defaults again after a reset)
 
