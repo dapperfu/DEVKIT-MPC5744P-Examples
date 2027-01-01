@@ -21,6 +21,10 @@ Connections
 CAN messages (LED_Blink_XCP_MPC5744P.dbc describes them)
   0x170         Sine, square and sawtooth, every 10 ms: three signed 16 bit
                 numbers, most significant byte first, 0.0001 per count
+  0x171         LEDs, buttons and potentiometer, every 10 ms, packed in 17 bits
+                (3 bytes): byte 0 and the upper half of byte 1 are the
+                potentiometer, most significant bit first; byte 1 bit 0 red,
+                bit 1 green, bit 2 blue LED, bit 3 SW1; byte 2 bit 0 SW2
   0x7E0         XCP commands, master to board
   0x7E1         XCP responses and DAQ packets, board to master
 
@@ -76,7 +80,7 @@ XCP
     The task "loop" runs at a nominal rate of 10 ms (XCP_LOOP_PERIOD_MS in
     include/board.h). Each run reads the buttons and the potentiometer,
     computes the waves, samples the DAQ lists of the event "10ms", the only
-    event channel, and sends CAN message 0x170.
+    event channel, and sends CAN messages 0x170 and 0x171.
     A button changes after three equal readings (30 ms). Every read only
     object can be measured on that event, or polled (SHORT_UPLOAD).
     With another period, name the event to match: XCP_EVENT_LOOP.
@@ -108,7 +112,7 @@ FreeRTOS
   xcp    3         -        XCP commands, as they arrive
   blink  2         1 tick   the three LEDs
   loop   1         10 ms    the XCP loop: buttons, potentiometer, waves, XCP
-                            event "10ms", CAN message 0x170
+                            event "10ms", CAN messages 0x170, 0x171
 
 Build
   make                    clang (LLVM in /opt/e200-toolchain, or
@@ -125,7 +129,7 @@ Test on e200-rs (e200-sim, github.com/dapperfu/e200-emu-rs)
   DAQ list on the event "10ms", the rate of each LED over XCP and at its
   pin, a new red_rate, green_enabled cleared and set, a blue_rate of 0, the potentiometer,
   SW1 and SW2, and the shape and the frequency of the waves on CAN and in a
-  DAQ list.
+  DAQ list, and each signal of message 0x171.
 
 Test HW: DEVKIT-MPC5744P
 Fsys:    160 MHz PLL with 40 MHz crystal reference
