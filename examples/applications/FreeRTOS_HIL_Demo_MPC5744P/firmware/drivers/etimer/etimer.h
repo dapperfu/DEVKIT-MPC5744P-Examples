@@ -24,6 +24,11 @@ int etimer_read(uint32_t ch, capture_t *out);
 /* Hardware edge counting on all channels, in place of capture */
 void etimer_count_start(void);
 void etimer_count_stop(uint16_t edges[ETIMER_CHS]);
+/* Pull-downs of channels 0, 2 and 4, whose signals also feed the RC filters.
+ * Their 10 to 80 uA through the 4 kOhm of the level translator take 0.04 to
+ * 0.32 V off a high level: off while voltages are judged. Otherwise on, so
+ * that an input without its wire does not float. */
+void etimer_pulls(uint32_t on);
 uint32_t etimer_pin(uint32_t ch);
 void etimer_isr0(void);             /* vectors 611 .. 616 */
 void etimer_isr1(void);

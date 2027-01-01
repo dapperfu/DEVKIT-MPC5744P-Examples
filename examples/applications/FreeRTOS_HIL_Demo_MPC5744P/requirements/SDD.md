@@ -38,6 +38,11 @@ All stacks, control blocks and queues are static; the build has no heap.
 | Diagnostics | 100 ms | 2 |
 | Statistics | 1 s | 1 |
 
+## Measuring without disturbing
+
+- **Fault response**: HIL-PWM-005 masks interrupts from the fault until the outputs are low. Otherwise a task or an interrupt that runs in between counts as response time. The limit is therefore at most 900 µs: the 1 ms tasks must not miss a period.
+- **Pull-downs of the capture inputs**: they keep an input without its wire from floating, but on ETC0, ETC2 and ETC4 they also load the signal to the RC filters. 10 to 80 µA through the 4 kΩ of the level translator is 0.04 to 0.32 V at a high level. They are off during the HIL-ADC tests and on at all other times, so outside these tests the ADC voltages read low by up to that much.
+
 ## Decisions that differ from the specification
 
 | Specification | Here | Why |

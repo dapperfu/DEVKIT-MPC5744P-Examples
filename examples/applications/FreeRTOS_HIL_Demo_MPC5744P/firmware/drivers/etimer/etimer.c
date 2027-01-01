@@ -101,6 +101,15 @@ void etimer_range(uint32_t ch, uint8_t prsc)
     arm(ch);
 }
 
+void etimer_pulls(uint32_t on)
+{
+    uint32_t ch;
+
+    for (ch = 0U; ch < ETIMER_CHS; ch += 2U) {
+        pad_input(etc_pad[ch], (on != 0U) ? 1U : 0U);
+    }
+}
+
 void etimer_init(void)
 {
     uint32_t ch;

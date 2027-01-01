@@ -288,7 +288,7 @@ static int test_pwm_fault(float *v)
         { PAD_FAULT_OUT0, PAD_FAULT_OUT1, PAD_FAULT_OUT2 };
     stim_t s = steady(10000.0f, 95.0f);
     uint32_t active = 0U;
-    uint32_t limit = cal_u(FAULT_ResponseLimit_us, 1U, 20000U);
+    uint32_t limit = cal_u(FAULT_ResponseLimit_us, 1U, 900U);
     uint32_t i;
     int ok = 1;
 
@@ -315,19 +315,25 @@ static int test_pwm_fault(float *v)
         float us;
 
         ok = ((flexpwm_fault_pins() | flexpwm_fault_flags()) == 0U) ? ok : 0;
+        /* Nothing in between, or its run time counts as response time. Less
+         * than 1 ms, so that the 1 ms tasks miss no period. */
+        taskENTER_CRITICAL();
         t0 = stm_now();
         pad_write(pad[i], level);
-        do {                        /* a low pulse is 5 us: twice low */
-            dt = stm_now() - t0;
+        do {
             k = pins_low(i);
-            if (k != 0U) {
+            dt = stm_now() - t0;
+            if (k != 0U) {          /* a low pulse is 5 us: still low after 8? */
                 uint32_t t1 = stm_now();
 
+                taskEXIT_CRITICAL();
                 while (((stm_now() - t1) < (8U * STM_PER_US)) && (k != 0U)) {
                     k = pins_low(i);
                 }
+                taskENTER_CRITICAL();
             }
         } while ((k == 0U) && (dt < (limit * STM_PER_US)));
+        taskEXIT_CRITICAL();
         us = (float)dt / (float)STM_PER_US;
         *v = (us > *v) ? us : *v;
         ok = ((k != 0U) && (us <= (float)limit)) ? ok : 0;
@@ -923,6 +929,7 @@ static void run(uint32_t select)
             continue;
         }
         HIL_CurrentTest = (uint8_t)i;
+        etimer_pulls(((i >= (uint32_t)T_ADC_RAILS) && (i <= (uint32_t)T_ADC_TIME)) ? 0U : 1U);
         ok = tests[i](&v);
         stimulus_set(NULL);
         if (aborted() != 0) {
@@ -939,6 +946,7 @@ static void run(uint32_t select)
         }
     }
     HIL_CurrentTest = 0xFFU;
+    etimer_pulls(1U);
     meas_hold_etimer = 0U;
     (void)comms_uart_apply(1U);
     HIL_State = (uint8_t)((i < (uint32_t)T_COUNT) ? ST_DISARMED
