@@ -6,7 +6,7 @@
 #   make                  - clang, then the allocator and RAM checks
 #   make TOOLCHAIN=gcc    - NXP GCC
 #   make host-test        - codec, rollover and DBC decode
-#   make qemu-test        - QEMU CAN, rollover, fault and LED checks
+#   make sil-test         - CAN, rollover, fault and LED checks on e200-rs
 #   make clean
 #   make flash
 ########################################################################
@@ -63,14 +63,14 @@ host-test: ${REQ_STAMP}
 	${HOST_CC} ${HOST_CFLAGS} -o "${HOST_BUILD}/test_serialization" \
 		"${PROJ_DIR}/tests/test_serialization.c" "${PROJ_DIR}/src/heartbeat_codec.c"
 	"${HOST_BUILD}/test_serialization"
-	"${VENV}/bin/mypy" "${PROJ_DIR}/tests" "${PROJ_DIR}/scripts"
+	MYPYPATH="${PROJ_DIR}/../../../tests" "${VENV}/bin/mypy" "${PROJ_DIR}/tests" "${PROJ_DIR}/scripts"
 	"${VENV}/bin/pytest" -q -p no:cacheprovider --noconftest \
 		"${PROJ_DIR}/tests/test_dbc.py"
 
-QEMU ?= /opt/e200-toolchain/bin/qemu-system-ppc
-.PHONY: qemu-test
-qemu-test: ${ELF} ${REQ_STAMP}
-	unshare -Urn env HB_NS=1 QEMU="${QEMU}" NM="${NM}" ELF="${ELF}" \
+# Needs e200-sim (github.com/dapperfu/e200-emu-rs) in PATH or in E200_SIM
+.PHONY: sil-test
+sil-test: ${ELF} ${REQ_STAMP}
+	env NM="${NM}" ELF="${ELF}" \
 		"${PYTHON}" -m pytest -q -p no:cacheprovider \
 		"${PROJ_DIR}/tests/test_heartbeats.py" \
 		"${PROJ_DIR}/tests/test_led_timing.py"

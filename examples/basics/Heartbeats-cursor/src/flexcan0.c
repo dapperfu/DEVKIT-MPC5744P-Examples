@@ -47,12 +47,17 @@
 static StaticSemaphore_t heartbeat_tx_sem;
 static SemaphoreHandle_t tx_sem;
 
+/* A mailbox whose interrupt is still pending is not free: taking it would
+ * clear the flag, and FlexCAN0_TxISR would never count the frame or give
+ * tx_sem back. */
 static int find_free_mb(void)
 {
     uint8_t mb;
+    uint32_t pending = CAN_0.IFLAG1.R;
 
     for (mb = 0U; mb < HEARTBEAT_TX_MAILBOXES; mb++) {
-        if (MB_CODE(CAN_0.MB[mb].CS.R) != MB_TX_DATA) {
+        if (((pending & (1UL << mb)) == 0U) &&
+            (MB_CODE(CAN_0.MB[mb].CS.R) != MB_TX_DATA)) {
             return (int)mb;
         }
     }

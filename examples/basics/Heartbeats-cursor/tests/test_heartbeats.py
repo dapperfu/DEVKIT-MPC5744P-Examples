@@ -1,4 +1,4 @@
-"""CAN counts, rollover and a transmit fault, observed in QEMU.
+"""CAN counts, rollover and a transmit fault, observed on e200-rs.
 
 Verifies: HB-ACC-001, HB-CNT-002, HB-CNT-003, HB-LED-005, HB-TX-004
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 import cantools.database
 
 from sil_guest import (
+    MS,
     ROOT,
     Diag,
     Guest,
@@ -49,11 +50,10 @@ def _values(database: cantools.database.Database, frames: list[tuple[int, bytes]
     return values
 
 
-def _tools() -> tuple[Path, str, str]:
+def _tools() -> tuple[Path, str]:
     elf = Path(os.environ.get("ELF", str(ROOT / "Heartbeats-cursor.elf")))
-    qemu = os.environ.get("QEMU", "/opt/e200-toolchain/bin/qemu-system-ppc")
     nm = os.environ.get("NM", "/opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-nm")
-    return elf, qemu, nm
+    return elf, nm
 
 
 def test_can_counts_for_60s(acceptance: RunResult) -> None:
@@ -94,17 +94,13 @@ def test_can_counts_for_60s(acceptance: RunResult) -> None:
 
 
 def test_release_jitter_is_one_tick(acceptance: RunResult) -> None:
-    """Phase error stays inside a single 1 ms tick before the final single-step.
+    """Phase error stays inside a single 1 ms tick.
 
     The idle hook also stored a non-zero stack watermark for every task.
-    The last few ticks are single-stepped so the stop lands in the window,
-    and that probe can add a tick of phase. The check uses the phase recorded
-    on the pause before that single-step.
     """
     for name in ("u32", "u16", "u8_inc", "u8_dec", "led_red", "led_green", "led_blue"):
         task = acceptance.diag.task(name)
-        phase_max = acceptance.settled_phase_max.get(name, task.phase_max_ticks)
-        assert -1 <= task.phase_min_ticks <= phase_max <= 1
+        assert -1 <= task.phase_min_ticks <= task.phase_max_ticks <= 1
         assert task.period_max_pit > 0
         assert 64 <= task.stack_free_words < 256
     assert 64 <= acceptance.diag.idle_stack_free_words < 256
@@ -117,15 +113,14 @@ def test_rollover_patched_elf() -> None:
     The running sources are unchanged. Only the ``.data`` initialiser in
     the copy is rewritten.
     """
-    elf, qemu, nm = _tools()
+    elf, nm = _tools()
     with tempfile.TemporaryDirectory() as tmp:
         patched = Path(tmp) / "rollover.elf"
         patch_counters(elf, patched, nm)
-        guest = Guest(patched, qemu, nm, peer=True)
-        guest.start()
+        guest = Guest(patched, nm)
         try:
             # The decrement wraps on its third release, which is tick 6000.
-            result = guest.run_until_tick(6010, hang_s=60)
+            result = guest.run_until_tick(6010)
         finally:
             guest.close()
     database = _database()
@@ -163,20 +158,18 @@ def _led_releases(diag: Diag) -> tuple[int, int, int]:
 
 
 def test_can_fault_leds_continue() -> None:
-    """With no CAN peer, mailboxes abort and the LED tasks keep releasing.
+    """With the bus taken, mailboxes abort and the LED tasks keep releasing.
 
-        If the model still completes transmits without a peer, the test
-        masks the transmit interrupt and freezes FlexCAN_0 so a mailbox
-        stays busy until the timeout aborts it.
-        """
-    elf, qemu, nm = _tools()
-    guest = Guest(elf, qemu, nm, peer=False)
-    guest.start()
+    Another node sends frames of the highest priority without a pause, so
+    the mailboxes stay busy until their timeout aborts them.
+    """
+    elf, nm = _tools()
+    guest = Guest(elf, nm)
     try:
-        first = guest.run_until_tick(400, hang_s=30)
-        if _aborted(first.diag) == 0:
-            guest.mask_tx_irq()
-        second = guest.run_until_tick(first.diag.tick + 500, hang_s=30)
+        first = guest.run_until_tick(400)
+        assert _aborted(first.diag) == 0
+        guest.board.occupy(600 * MS)
+        second = guest.run_until_tick(first.diag.tick + 500)
     finally:
         guest.close()
     before = _led_releases(first.diag)

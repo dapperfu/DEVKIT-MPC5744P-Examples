@@ -1,11 +1,11 @@
-"""LED edge rate, duty and the SIUL2.GPDO latch, observed in QEMU.
+"""LED edge rate and duty, in the program and at the pins, on e200-rs.
 
 Verifies: HB-ACC-002, HB-LED-001, HB-LED-002, HB-LED-003, HB-LED-005
 """
 
 from __future__ import annotations
 
-from sil_guest import RunResult, pad_levels
+from sil_guest import MS, RunResult
 
 PERIODS = {"led_red": 500, "led_green": 250, "led_blue": 125}
 
@@ -31,31 +31,18 @@ def test_led_edges_follow_guest_ticks(acceptance: RunResult) -> None:
     assert diag.led_blue == diag.task("led_blue").last_level
 
 
-def test_gpio_latch_or_documented_gap(acceptance: RunResult) -> None:
-    """Read SIUL2.GPDO for PC11, PC12 and PC13.
+def test_led_pins_follow_the_releases(acceptance: RunResult) -> None:
+    """The pins of PC11, PC12 and PC13 change once per release.
 
-    The expected byte is the active-low level implied by that colour's
-    release count, which the tick test already ties to the guest tick.
-    When the reads are not those levels, this records the pin-model gap.
-    It does not add a CAN frame.
+    The times are those of the emulator, outside the program: every half
+    period within one tick, lit first, and 50 percent duty.
     """
-    samples = acceptance.gpio
-    matched = [sample for sample in samples if sample.raw == pad_levels(sample.releases)]
-    if acceptance.gpio_error is not None or len(matched) < max(4, len(samples) // 2):
-        reason = acceptance.gpio_error or (
-            f"matched {len(matched)} of {len(samples)} samples"
-        )
-        print(
-            "GPIO gap: SIUL2.GPDO at 0xFFFC132B is not the RGB latch "
-            f"({reason}). Pin duty cycle stays in the hardware procedure. "
-            "Edges were checked from heartbeat_diag."
-        )
-        return
-
-    assert len(matched) == len(samples)
-    for index, name in enumerate(("red", "green", "blue")):
-        seen = {sample.raw[index] for sample in samples}
-        assert seen == {0, 1}, name
-        on = sum(1 for sample in samples if sample.raw[index] == 0)
-        assert min(on, len(samples) - on) >= 1
-    print(f"GPIO latch matched the LED levels on {len(samples)} samples")
+    for name, period in PERIODS.items():
+        edges = acceptance.edges[name]
+        assert len(edges) == acceptance.diag.task(name).releases, name
+        assert edges[0][1] == "on", name
+        times = [(b - a) / MS for a, b in zip([t for t, _ in edges],
+                                              [t for t, _ in edges[1:]])]
+        assert all(abs(t - period) <= 1 for t in times), (name, min(times), max(times))
+        lit, dark = times[0::2], times[1::2]
+        assert abs(sum(lit) / len(lit) - sum(dark) / len(dark)) <= 0.01 * period, name

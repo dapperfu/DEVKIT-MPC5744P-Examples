@@ -31,7 +31,7 @@
 #define HEARTBEAT_PRIO_U8              2U
 
 /* Words. The port minimum is 256, and the saved context is 40 words.
- * A QEMU run to guest tick 4002 left these unused words (high-water):
+ * An earlier emulator run to guest tick 4002 left these unused words (high-water):
  * U32 144, U16 147, U8 inc 147, U8 dec 146, red 172, green 173, blue 174,
  * CAN TX 185, idle 181. Used words plus a 64-word margin is still below
  * 256, so the depth stays at the port minimum. */
